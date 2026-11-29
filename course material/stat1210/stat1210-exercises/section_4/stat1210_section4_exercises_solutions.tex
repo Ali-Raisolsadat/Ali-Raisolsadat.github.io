@@ -1,0 +1,531 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{environ}
+\usepackage[most]{tcolorbox}
+
+\definecolor{courseblue}{RGB}{41,77,115}
+\definecolor{coursegray}{RGB}{92,105,117}
+\definecolor{CodeBack}{RGB}{245,247,249}
+
+\renewcommand{\arraystretch}{1.15}
+
+\setlist[enumerate]{leftmargin=1em,itemsep=1pt,topsep=1pt}
+\setlist[itemize]{leftmargin=1em,itemsep=1pt,topsep=1pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{STAT 1210-2}
+\rhead{Inference about a Mean and a Proportion Solutions}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+\newcounter{exercise}
+\newcommand{\solutionheading}[1]{%
+  \subsection*{Solution #1}
+}
+
+\newenvironment{answer}{%
+  \begin{quote}\small\color{black}
+}{%
+  \end{quote}
+}
+
+% Each solution is kept together on one page
+\NewEnviron{question}{%
+  \par\medskip
+  \refstepcounter{exercise}%
+  \begin{tcolorbox}[blank, enhanced, before upper={\setlength{\parskip}{0pt}}]
+  \solutionheading{\theexercise}
+  \begin{answer}
+  \BODY
+  \end{answer}
+  \end{tcolorbox}}
+
+\title{\textbf{STAT 1210-2}\\[2mm]
+\large Section 4: Specific Inference Procedures Exercise Solutions}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{question}
+\begin{enumerate}
+  \item In the $df=12$ row, $2.303$ has upper-tail probability $0.02$ and $2.681$ has upper-tail probability $0.01$. Since $2.303<2.40<2.681$,
+  \[
+  0.01<P(T\geq2.40)<0.02
+  \]
+  (Software: $0.0168$.) Larger $t$ values have smaller tail areas.
+  \item By symmetry, $P(T\leq-1.50)=P(T\geq1.50)$. In the $df=12$ row, $1.356<1.50<1.782$ (upper tails $0.10$ and $0.05$), so
+  \[
+  0.05<P(T\leq-1.50)<0.10
+  \]
+  (Software: $0.0797$.)
+  \item A level $C$ interval leaves $(1-C)/2$ in each tail: $90\%$ uses the $0.05$ column, $95\%$ the $0.025$ column and $99\%$ the $0.005$ column.
+  \[
+  t^*_{90\%}=1.782\qquad t^*_{95\%}=2.179\qquad t^*_{99\%}=3.055
+  \]
+  Each is larger than the matching $z^*$, so $t$ intervals are wider than $z$ intervals with the same standard error.
+  \item $P(T\geq2)$ is larger. The $t(12)$ distribution has heavier tails than $N(0,1)$ to allow for the extra variability from estimating $\sigma$ with $s$, so it puts more area beyond $2$. (Software: $0.0343$ versus $0.0228$.)
+  \item The deviations from $\bar x=20$ must sum to zero:
+  \[
+  (18-20)+(23-20)+(17-20)+(21-20)+(x_5-20)=0
+  \]
+  \[
+  -2+3-3+1+(x_5-20)=0
+  \quad\Rightarrow\quad x_5=21
+  \]
+  Once $\bar x$ is known, only $4$ of the $5$ deviations are free to vary; the last is forced. The sample standard deviation is built from these deviations, so it has $df=n-1=4$.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item $\mu$ is the population mean blood hemoglobin of all weaned grey seal pups on Sable Island (the population the sample represents).
+  \item
+  \[
+  \bar x=\frac{163.0}{10}=16.30\text{ g/dL}
+  \qquad
+  s=\sqrt{\frac{8.46}{9}}=\sqrt{0.94}\approx0.970\text{ g/dL}
+  \]
+  \[
+  SE=\frac{0.970}{\sqrt{10}}\approx0.307\text{ g/dL}
+  \]
+  \item $df=10-1=9$, and the $0.025$ column gives $t^*=2.262$.
+  \item $m=2.262(0.307)\approx0.694$, so
+  \[
+  16.30\pm0.694=\boxed{(15.61,\ 16.99)\text{ g/dL}}
+  \]
+  \item We are $95\%$ confident that the mean hemoglobin of all weaned grey seal pups on Sable Island is between about $15.61$ and $16.99$ g/dL. ``$95\%$ confident'' means the method captures $\mu$ in about $95\%$ of repeated random samples.
+  \item Incorrect. The interval estimates the \emph{mean}, not individual values. Individual pups vary much more (here from $14.9$ to $18.0$, and $4$ of the $10$ sampled pups lie outside the interval). The interval width is based on $s/\sqrt n$, not on $s$.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item $df=n-1=14$, so $n=15$ trout.
+  \item The confidence interval $(22.83,\ 26.37)$ cm, centred at the estimate $\bar x=24.6$ cm.
+  \item The margin of error is half the width:
+  \[
+  m=\frac{26.37206-22.82794}{2}=1.772\text{ cm}
+  \]
+  \[
+  SE=\frac{m}{t^*}=\frac{1.772}{2.145}\approx0.826\text{ cm}
+  \qquad
+  s=SE\sqrt{n}=0.826\sqrt{15}\approx3.20\text{ cm}
+  \]
+  \item By default \texttt{t.test()} tests $H_0:\mu=0$. No trout has length $0$, so rejecting it tells us nothing. Only interpret the parts of the output that answer your question.
+  \item $25$ lies inside the $95\%$ interval $(22.83,\ 26.37)$, so it is a plausible value of $\mu$ and we fail to reject $H_0$ at $\alpha=0.05$. The command is \texttt{t.test(length, mu = 25)} (two-sided is the default).
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item $\mu$ is the population mean blood mercury of adult common loons on lakes in southwestern Nova Scotia.
+  \[
+  H_0:\mu=3.0\qquad H_a:\mu>3.0
+  \]
+  Upper-tailed because the question asks whether the mean \emph{exceeds} $3.0$.
+  \item
+  \[
+  SE=\frac{0.90}{\sqrt{20}}\approx0.201
+  \qquad
+  t=\frac{3.45-3.0}{0.201}\approx2.24
+  \qquad
+  df=19
+  \]
+  \item In the $df=19$ row, $2.205<2.24<2.539$ (upper tails $0.02$ and $0.01$), so $0.01<P<0.02$. (Software: $P=0.0188$.)
+  \item At $\alpha=0.05$: $P<0.02<0.05$, so reject $H_0$. There is significant evidence that mean blood mercury exceeds $3.0$ $\mu$g/g.
+  At $\alpha=0.01$: $P>0.01$, so fail to reject $H_0$. The evidence is not strong enough at the $1\%$ level.
+  \item With $t^*=2.093$, $m=2.093(0.201)\approx0.421$, so
+  \[
+  3.45\pm0.421=(3.03,\ 3.87)\ \mu\text{g/g}
+  \]
+  The test only says the mean is probably above $3.0$. The interval shows \emph{how much} above: anywhere from barely above ($3.03$) to almost $0.9$ $\mu$g/g above. Whether this is biologically important is a question for loon biologists, not for the P-value.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item For $n<15$ the data should be close to symmetric and single-peaked with no outliers. The values run from $37.6$ to $38.7$ with no gaps or extreme values, so a $t$ procedure is reasonable.
+  \item
+  \[
+  \bar x=\frac{305.8}{8}=38.225^\circ\text{C}
+  \qquad
+  s=\sqrt{\frac{0.915}{7}}\approx0.362^\circ\text{C}
+  \qquad
+  SE=\frac{0.362}{\sqrt8}\approx0.128^\circ\text{C}
+  \]
+  \item $H_0:\mu=38.0$ versus $H_a:\mu\neq38.0$.
+  \[
+  t=\frac{38.225-38.0}{0.128}\approx1.76\qquad df=7
+  \]
+  In the $df=7$ row, $1.415<1.76<1.895$ (upper tails $0.10$ and $0.05$), so the one-tail area is between $0.05$ and $0.10$. Doubling for a two-sided test,
+  \[
+  0.10<P<0.20
+  \]
+  (Software: $P=0.1218$.)
+  \item $P>0.05$, so fail to reject $H_0$. The data do not give significant evidence that the mean temperature differs from $38.0^\circ$C. This does not prove that the mean equals $38.0^\circ$C.
+  \item $t^*=2.365$, $m=2.365(0.128)\approx0.302$:
+  \[
+  38.225\pm0.302=(37.92,\ 38.53)^\circ\text{C}
+  \]
+  $38.0$ is inside the interval, so it is plausible, matching the decision to fail to reject.
+  \item No. $P>0.10$, so we still fail to reject. With $t^*=1.895$, $m=1.895(0.128)\approx0.242$, giving $(37.98,\ 38.47)^\circ$C, which still contains $38.0$ (just barely).
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item $\mu$ = population mean recovery time under the new protocol. $H_0:\mu=75$ versus $H_a:\mu<75$ (lower-tailed).
+  \item
+  \[
+  SE=\frac{9.5}{\sqrt{25}}=1.9
+  \qquad
+  t=\frac{72.4-75}{1.9}\approx-1.37
+  \qquad
+  df=24
+  \]
+  By symmetry $P=P(T\leq-1.37)=P(T\geq1.37)$. In the $df=24$ row, $1.318<1.37<1.711$, so $0.05<P<0.10$. (Software: $P=0.0919$.)
+  \item $P>0.05$, so fail to reject $H_0$. The data do not give significant evidence at the $5\%$ level that the new protocol reduces mean recovery time.
+  \item Failing to reject is \emph{not} evidence that $H_0$ is true. The sample mean was $2.6$ minutes lower, and with only $25$ dogs the study may simply lack the precision to detect a reduction of this size. The correct statement is: ``The data do not provide convincing evidence of a reduction.''
+  \item
+  \[
+  SE=\frac{9.5}{\sqrt{100}}=0.95
+  \qquad
+  t=\frac{72.4-75}{0.95}\approx-2.74
+  \qquad
+  df=99
+  \]
+  The table has no $df=99$ row, so use the next smaller row, $df=80$ (conservative). There $2.639<2.74<2.887$, so $0.0025<P<0.005$. (Software: $P=0.0037$.) Now reject $H_0$. The observed effect is identical, but the standard error is half as large, so the same $2.6$-minute difference is now about $2.7$ standard errors from $75$ instead of $1.4$. Larger samples detect smaller effects. Whether $2.6$ minutes matters clinically is a separate question.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item Each dog is measured twice, so each ``after'' value is linked to the same dog's ``before'' value. Analysing the within-dog differences removes dog-to-dog variation. $\mu_d$ is the population mean change (after $-$ before) in resting heart rate for sled dogs like these. A decrease gives a negative $d$, so
+  \[
+  H_0:\mu_d=0\qquad H_a:\mu_d<0
+  \]
+  \item The differences are
+  \[
+  -6,\ -7,\ -1,\ -9,\ -2,\ -8,\ -1,\ -7,\ -4
+  \]
+  \[
+  \bar d=\frac{-45}{9}=-5.0
+  \qquad
+  s_d=\sqrt{\frac{76}{8}}=\sqrt{9.5}\approx3.082
+  \qquad
+  SE=\frac{3.082}{\sqrt9}\approx1.027
+  \]
+  (The squared deviations from $-5$ are $1,4,16,16,9,9,16,4,1$, which sum to $76$.)
+  \item
+  \[
+  t=\frac{-5.0-0}{1.027}\approx-4.87\qquad df=9-1=8
+  \]
+  In the $df=8$ row, $4.501<4.87<5.041$ (upper tails $0.001$ and $0.0005$), so $0.0005<P<0.001$. (Software: $P=0.0006$.) Reject $H_0$: very strong evidence that mean resting heart rate is lower after the program.
+  \item $t^*=2.306$, $m=2.306(1.027)\approx2.37$:
+  \[
+  -5.0\pm2.37=(-7.37,\ -2.63)\text{ bpm}
+  \]
+  We are $95\%$ confident that, for sled dogs like these, mean resting heart rate falls by between about $2.6$ and $7.4$ beats per minute after the program.
+  \item There is no control group of dogs that were not conditioned. Other changes over the eight weeks (season, age, the dogs getting used to being measured) could explain part of the drop. The dogs also belong to one musher and were not randomly sampled.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item \textbf{Matched pairs.} Both measurements come from the same patient. Use the $14$ differences (wrist $-$ arm): $df=13$.
+  \item \textbf{Matched pairs.} Twins are matched on genetics and rearing. Use the $11$ within-pair differences: $df=10$.
+  \item \textbf{One sample.} Each trout gives one measurement, compared with a fixed value: one-sample $t$ test of $H_0:\mu=250$ with $df=34$.
+  \item \textbf{Neither.} The two groups are independent; no rat in one group is linked to a particular rat in the other. This needs a two-sample procedure (Chapter 18), not the procedures of this section.
+  \item \textbf{Matched pairs.} Each patient provides both treatments. Use the $16$ differences: $df=15$.
+  \item The student treated the $22$ calves as one sample ($22-1=21$). The unit of analysis is the \emph{pair}, so there are $11$ differences and $df=11-1=10$. Ignoring the pairing also throws away the benefit of matching.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item
+  \begin{enumerate}[label=(\alph*)]
+    \item Not reliable. With $n<15$, strong skewness means $\bar x$ may be far from Normal.
+    \item Reasonable. For $15\leq n<40$, mild skewness without outliers is acceptable.
+    \item Reasonable. With $n\geq40$, the Central Limit Theorem makes $\bar x$ approximately Normal even for strongly skewed data.
+    \item Not without investigation. $t$ procedures are \emph{not} robust to outliers at any sample size.
+  \end{enumerate}
+  \item With all values: $SE=1.30/\sqrt{12}\approx0.375$ mm. Without $6.9$: $SE=0.21/\sqrt{11}\approx0.064$ mm. One value pulls the mean up by almost $0.4$ mm and makes the standard error about six times larger, so any interval or test would change dramatically.
+  \item Investigate it first. Check for a recording error (for example, $6.9$ typed for $2.9$) and correct it if found. If the value is genuine (for example, a different tumour type), do not delete it silently: report results with and without it, or analyse that mouse separately. With $n=12$ and this outlier, a $t$ procedure on all $12$ values is not trustworthy.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item
+  \[
+  \mu_{\hat p}=p=0.12
+  \qquad
+  \sigma_{\hat p}=\sqrt{\frac{0.12(0.88)}{300}}=\sqrt{0.000352}\approx0.0188
+  \]
+  \item Expected counts: $np=300(0.12)=36\geq10$ and $n(1-p)=300(0.88)=264\geq10$. The shipment is very large, so $n\leq0.10N$. $\hat p$ is approximately Normal.
+  \item
+  \[
+  z=\frac{0.15-0.12}{0.0188}\approx1.60
+  \qquad
+  P(\hat p>0.15)\approx P(Z>1.60)=1-0.9452=0.0548
+  \]
+  \item
+  \[
+  z=\pm\frac{0.02}{0.0188}\approx\pm1.07
+  \qquad
+  P(0.10<\hat p<0.14)\approx0.8577-0.1423=0.7154
+  \]
+  About $72\%$ of samples of $300$ tubers give $\hat p$ within $2$ percentage points of the truth.
+  \item
+  \[
+  \sqrt{\frac{0.12(0.88)}{n}}\leq0.01
+  \;\Rightarrow\;
+  \frac{0.1056}{n}\leq0.0001
+  \;\Rightarrow\;
+  n\geq1056
+  \]
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item Random sample; the cod population is far larger than $4800$; observed counts $X=132\geq15$ and $n-X=348\geq15$. The conditions are met.
+  \item
+  \[
+  \hat p=\frac{132}{480}=0.275
+  \qquad
+  SE=\sqrt{\frac{0.275(0.725)}{480}}\approx0.0204
+  \]
+  \item
+  $90\%$: $0.275\pm1.645(0.0204)=0.275\pm0.0335=(0.2415,\ 0.3085)$\\
+  $95\%$: $0.275\pm1.960(0.0204)=0.275\pm0.0399=(0.2351,\ 0.3149)$\\
+  $99\%$: $0.275\pm2.576(0.0204)=0.275\pm0.0525=(0.2225,\ 0.3275)$\\
+  All are centred at $0.275$; higher confidence gives a wider interval.
+  \item We are $95\%$ confident that between about $23.5\%$ and $31.5\%$ of adult cod in the southern Gulf are infected with sealworm.
+  \item The margin is proportional to $1/\sqrt n$, so halving it requires about $4\times480=1920$ cod.
+  \item No. The margin of error covers only random sampling variation. If small cod are missed and their infection rate differs from that of larger cod, the estimate is biased, and no sample size fixes that. (Strictly, the result applies to cod the trawl catches.)
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item $p$ = proportion of all the supplier's seeds of this type that germinate under standard conditions. $H_0:p=0.85$ versus $H_a:p<0.85$.
+  \item Random sample; the supplier's stock is far larger than $2000$ seeds; expected counts \emph{under $H_0$} are $np_0=200(0.85)=170\geq10$ and $n(1-p_0)=200(0.15)=30\geq10$.
+  \item
+  \[
+  \hat p=\frac{159}{200}=0.795
+  \qquad
+  SE_0=\sqrt{\frac{0.85(0.15)}{200}}\approx0.0252
+  \qquad
+  z=\frac{0.795-0.85}{0.0252}\approx-2.18
+  \]
+  \[
+  P=P(Z\leq-2.18)=0.0146
+  \]
+  \item At $\alpha=0.05$: reject $H_0$; there is significant evidence that the germination rate is below $85\%$. At $\alpha=0.01$: $0.0146>0.01$, so fail to reject.
+  \item $P(\hat p\leq0.795\mid p=0.85)\approx0.0146$. If the true germination rate were $85\%$, only about $1.5\%$ of random samples of $200$ seeds would give a germination rate of $79.5\%$ or lower. It is not the probability that the supplier's claim is true.
+  \item A test calculates everything assuming $H_0$ is true, so the standard deviation of $\hat p$ is computed under $p_0=0.85$. A confidence interval has no null value and uses $\hat p$.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item $p$ = proportion of females among loggerhead hatchlings at this beach. $H_0:p=0.5$ versus $H_a:p\neq0.5$. Expected counts $400(0.5)=200\geq10$ for each sex.
+  \[
+  \hat p=\frac{228}{400}=0.57
+  \qquad
+  SE_0=\sqrt{\frac{0.5(0.5)}{400}}=0.025
+  \qquad
+  z=\frac{0.57-0.50}{0.025}=2.80
+  \]
+  \[
+  P=2P(Z\geq2.80)=2(1-0.9974)=0.0052
+  \]
+  Reject $H_0$: strong evidence that the proportion of females differs from $0.5$; the sample suggests more females.
+  \item Observed counts $228$ and $172$ are both at least $15$.
+  \[
+  SE=\sqrt{\frac{0.57(0.43)}{400}}\approx0.0248
+  \qquad
+  0.57\pm1.960(0.0248)=0.57\pm0.0485=(0.5215,\ 0.6185)
+  \]
+  The interval excludes $0.5$, consistent with rejecting $H_0$.
+  \item The test uses $SE_0=0.0250$, computed from $p_0=0.5$, because it assumes $H_0$ is true. The interval uses $SE=0.0248$, computed from $\hat p=0.57$, because it has no null value.
+  \item Independence. Hatchlings from the same nest experienced the same sand temperature, so their sexes are strongly related. The sample is really $20$ clusters, not $400$ independent observations, and the true uncertainty is larger than the formulas suggest. The results also apply only to this one beach.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item
+  \begin{enumerate}[label=(\alph*)]
+    \item Not appropriate. The interval needs $X\geq15$ and $n-X\geq15$, but $X=6$.
+    \item Not appropriate. Expected successes under $H_0$ are $np_0=150(0.04)=6<10$. Use an exact binomial test instead.
+    \item Appropriate. A test uses expected counts \emph{under $H_0$}: $60(0.25)=15\geq10$ and $60(0.75)=45\geq10$. The observed $X=9$ would be too small for a confidence interval, but that condition does not apply to the test.
+    \item Not appropriate. The counts are large, but a voluntary response sample is not random and is likely biased. No formula fixes a biased sample.
+  \end{enumerate}
+  \item Errors:
+  \begin{itemize}[itemsep=0.1em]
+    \item A proportion uses $z^*=1.960$, not $t^*$. The spread of $\hat p$ depends only on $p$, so there is no separate $\sigma$ to estimate.
+    \item A confidence interval has no null value, so its standard error uses $\hat p$, not $p_0$.
+    \item The interpretation is about the population proportion $p$, not about individual rabbits (each rabbit is either positive or not).
+  \end{itemize}
+  Conditions: $X=27\geq15$ and $n-X=63\geq15$.
+  \[
+  SE=\sqrt{\frac{0.30(0.70)}{90}}\approx0.0483
+  \qquad
+  0.30\pm1.960(0.0483)=0.30\pm0.0947=(0.205,\ 0.395)
+  \]
+  We are $95\%$ confident that between about $20.5\%$ and $39.5\%$ of wild rabbits in this population carry the virus.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item Each ewe is measured before and after treatment, so the two counts are linked. $\mu_d$ is the population mean reduction (before $-$ after) in FEC for ewes like these. A reduction gives a positive $d$:
+  \[
+  H_0:\mu_d=0\qquad H_a:\mu_d>0
+  \]
+  \item With $n=30$ ($15\leq n<40$), moderate skewness without outliers is acceptable, although the ewes are not a random sample (see Part 6).
+  \[
+  SE=\frac{380}{\sqrt{30}}\approx69.4
+  \qquad
+  t=\frac{420-0}{69.4}\approx6.05
+  \qquad
+  df=29
+  \]
+  In the $df=29$ row, $6.05>3.659$ (upper tail $0.0005$), so $P<0.0005$. Very strong evidence that mean FEC decreased.
+  \item $t^*=2.045$, $m=2.045(69.4)\approx141.9$:
+  \[
+  420\pm141.9=(278.1,\ 561.9)\text{ eggs per gram}
+  \]
+  We are $95\%$ confident that the mean reduction in FEC for ewes like these is between about $278$ and $562$ eggs per gram.
+  \item Expected counts under $H_0$: $30(0.60)=18\geq10$ and $30(0.40)=12\geq10$.
+  \[
+  \hat p=\frac{24}{30}=0.80
+  \qquad
+  SE_0=\sqrt{\frac{0.60(0.40)}{30}}\approx0.0894
+  \qquad
+  z=\frac{0.80-0.60}{0.0894}\approx2.24
+  \]
+  \[
+  P=P(Z\geq2.24)=1-0.9875=0.0125
+  \]
+  Reject $H_0$: significant evidence that more than $60\%$ of ewes like these achieve a $95\%$ reduction. The exact P-value $0.0172$ leads to the same decision; the approximation is somewhat off because the expected counts only just meet the condition.
+  \item No. The interval requires $X\geq15$ and $n-X\geq15$, but only $n-X=6$ ewes failed to reach a $95\%$ reduction.
+  \item (i) The ewes were chosen \emph{because} their counts were highest. Extreme values tend to be followed by values closer to average even without treatment (regression to the mean), so part of the reduction may not be due to the dewormer. (ii) There is no untreated control group, so natural changes over the $14$ days (weather, pasture, immunity) cannot be separated from the treatment effect. The ewes also come from a single farm, which limits generalization. A better design would randomly assign ewes (ideally from several farms) to the dewormer or to an untreated control and compare the changes in FEC between the groups.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item $\mu$ is the population mean height of all one-year-old red spruce seedlings grown in the new soil mix at this nursery. (Not $25.9$, which is the sample mean, and not $24$, which is the value for the standard soil.)
+  \item
+  \[
+  H_0:\mu=24\qquad H_a:\mu>24
+  \]
+  Hypotheses are about the parameter $\mu$, not $\bar x$. The alternative is upper-tailed because the planned question was ``greater than.''
+  \item
+  \[
+  SE=\frac{s}{\sqrt n}=\frac{4.0}{\sqrt{16}}=\frac{4.0}{4}=1.000\text{ cm}
+  \]
+  \item
+  \[
+  t=\frac{\bar x-\mu_0}{s/\sqrt n}=\frac{25.9-24}{1.000}=1.900
+  \qquad
+  df=n-1=16-1=15
+  \]
+  \item In the $df=15$ row, $1.753<1.900<2.131$ (upper tails $0.05$ and $0.025$). The test is upper-tailed, so
+  \[
+  0.025<P<0.05
+  \]
+  (Software: $P=0.0384$.)
+  \item $P<0.05$, so reject $H_0$. The data give statistically significant evidence that the population mean height of seedlings grown in the new mix is greater than $24$ cm. (The conclusion is about $\mu$, not about the sample mean, and it does not prove that $\mu=25.9$.)
+  \item $H_a:\mu\neq24$. Both tails count, so the P-value doubles:
+  \[
+  2(0.025)<P<2(0.05)\quad\Rightarrow\quad 0.05<P<0.10
+  \]
+  (Software: $P=0.0768$.) Now $P>0.05$, so fail to reject $H_0$. The same data give different decisions because the one-sided P-value is half the two-sided one. If the direction were chosen after seeing that $\bar x>24$, the stated P-value would understate the real chance of a false positive, so the alternative must come from the research question before the data are seen.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item Matched pairs: each otter gives one difference, so the analysis is a one-sample $t$ procedure on the $12$ differences with $df=12-1=11$. The before and after values come from the same otters, so they are not independent samples, and the sample size is the number of otters ($12$), not the number of measurements ($24$).
+  \item $\mu_d$ is the population mean change (after $-$ before) in cortisol for otters like these. A decrease gives a negative difference, so
+  \[
+  H_0:\mu_d=0\qquad H_a:\mu_d<0
+  \]
+  \item
+  \[
+  SE_{\bar d}=\frac{s_d}{\sqrt n}=\frac{25.0}{\sqrt{12}}\approx7.217\text{ nmol/L}
+  \qquad
+  t=\frac{\bar d-0}{SE_{\bar d}}=\frac{-18.0}{7.217}\approx-2.494
+  \]
+  \item By symmetry $P=P(T\leq-2.494)=P(T\geq2.494)$. In the $df=11$ row, $2.328<2.494<2.718$ (upper tails $0.02$ and $0.01$), so
+  \[
+  0.01<P<0.02
+  \]
+  (Software: $P=0.0149$.) $P<0.05$, so reject $H_0$: there is statistically significant evidence that mean cortisol is lower after the enrichment program.
+  \item $m=2.201(7.217)\approx15.884$, so
+  \[
+  -18.0\pm15.884=(-33.884,\ -2.116)\text{ nmol/L}
+  \]
+  We are $95\%$ confident that, for otters like these, mean cortisol falls by between about $2.1$ and $33.9$ nmol/L after the program. The interval is wide because there are only $12$ otters. With no control group, part of the change could be due to other factors (season, adjustment to handling).
+  \item Reversing the subtraction flips every sign: $\bar d=18.0$ and $t=2.494$. A decrease now gives a positive difference, so $H_a:\mu_d>0$. The standard error, degrees of freedom, P-value range ($0.01<P<0.02$) and conclusion are unchanged.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+\begin{enumerate}
+  \item $p$ is the proportion of \emph{all} wild Atlantic salmon smolts leaving this river this year that carry sea lice. (Not $\hat p=0.20$, not the previous $0.15$, and not the count $72$.)
+  \item
+  \[
+  H_0:p=0.15\qquad H_a:p\neq0.15
+  \]
+  Two-sided, because the question asks whether the proportion has \emph{changed}.
+  \item The test uses expected counts under $H_0$:
+  \[
+  np_0=360(0.15)=54\geq10
+  \qquad
+  n(1-p_0)=360(0.85)=306\geq10
+  \]
+  The condition is met. (The smolts are a random sample, and $360$ is far less than $10\%$ of the population.)
+  \item
+  \[
+  \hat p=\frac{72}{360}=0.200
+  \qquad
+  SE_0=\sqrt{\frac{0.15(0.85)}{360}}\approx0.0188
+  \qquad
+  z=\frac{0.200-0.15}{0.0188}\approx2.657
+  \]
+  \item In the $z^*$ row, $2.576<2.657<2.807$ (upper tails $0.005$ and $0.0025$), so the one-tail area is between $0.0025$ and $0.005$. Doubling for the two-sided test,
+  \[
+  0.005<P<0.010
+  \]
+  (Standard Normal table: $P=2(1-0.9961)=0.0078$.) $P<0.05$, so reject $H_0$: there is statistically significant evidence that the proportion of smolts carrying sea lice has changed from $15\%$; the sample suggests it has increased.
+  \item Observed counts: $X=72\geq15$ and $n-X=288\geq15$.
+  \[
+  SE=\sqrt{\frac{0.20(0.80)}{360}}\approx0.0211
+  \qquad
+  0.200\pm1.960(0.0211)=0.200\pm0.0413=(0.159,\ 0.241)
+  \]
+  The interval's standard error uses $\hat p$, while the test's uses $p_0$.
+  \item We are $95\%$ confident that between about $15.9\%$ and $24.1\%$ of all smolts leaving the river this year carry sea lice. The interval excludes $0.15$, so $0.15$ is not a plausible value of $p$, which is consistent with rejecting $H_0$. (It is not a $95\%$ probability statement about $p$, and it is not a range for individual smolts.)
+\end{enumerate}
+\end{question}
+
+\end{document}

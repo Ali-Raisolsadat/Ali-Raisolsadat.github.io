@@ -1,0 +1,508 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.5in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{environ}
+\usepackage[most]{tcolorbox}
+
+\definecolor{courseblue}{RGB}{41,77,115}
+\definecolor{coursegray}{RGB}{92,105,117}
+\definecolor{CodeBack}{RGB}{245,247,249}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcounter{exercise}
+\newcommand{\questionheading}[1]{%
+  \subsection*{Question #1}
+}
+
+% Each question is kept together on one page
+\NewEnviron{question}{%
+  \par\medskip
+  \refstepcounter{exercise}%
+  \begin{tcolorbox}[blank, enhanced, before upper={\setlength{\parskip}{0pt}}]
+  \questionheading{\theexercise}
+  \BODY
+  \end{tcolorbox}}
+
+\title{\textbf{STAT 1210-2}\\[2mm]
+\large Section 4: Specific Inference Procedures Exercises}
+\date{}
+
+\begin{document}
+\maketitle
+
+\textit{A $t$ table and a Standard Normal table are provided at the end. When a $t$ table is used, a P-value can only be given as a range; exact software values are given in the solutions file for comparison.}
+
+\begin{question}
+
+Let $T$ have a $t$ distribution with $12$ degrees of freedom.
+
+\begin{enumerate}
+  \item Use the $t$ table to give a range for $P(T\geq2.40)$.
+  \item Use the $t$ table to give a range for $P(T\leq-1.50)$.
+  \item Find the critical values $t^*$ for $90\%$, $95\%$ and $99\%$ confidence intervals. Compare them with the Normal values $z^*=1.645$, $1.960$ and $2.576$.
+  \item Which is larger, $P(T\geq2)$ or $P(Z\geq2)$? Explain without calculating.
+  \item A sample of $n=5$ observations has mean $\bar x=20$. Four of the observations are $18$, $23$, $17$ and $21$. Find the fifth observation and use this to explain why the degrees of freedom are $n-1$.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+A marine mammal veterinarian measures blood hemoglobin (g/dL) in a random sample of $10$ weaned grey seal pups on Sable Island:
+\[
+15.2,\ 16.8,\ 14.9,\ 17.3,\ 16.1,\ 15.6,\ 18.0,\ 16.4,\ 15.8,\ 16.9
+\]
+A dot plot shows a roughly symmetric, single-peaked distribution with no outliers. The sum of squared deviations from the mean is $\sum(x_i-\bar x)^2=8.46$.
+
+\begin{enumerate}
+  \item Define the parameter $\mu$ in context.
+  \item Calculate $\bar x$, $s$ and the standard error of $\bar x$.
+  \item State the degrees of freedom and find $t^*$ for a $95\%$ confidence interval.
+  \item Construct the $95\%$ confidence interval for $\mu$.
+  \item Interpret the interval in context.
+  \item A classmate says, ``About $95\%$ of grey seal pups have hemoglobin in this interval.'' Is this correct? Explain.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+A biologist measures the length (cm) of a random sample of brook trout from a stream and runs \texttt{t.test(length)} in R. Part of the output is shown below.
+
+\begin{tcolorbox}[colback=CodeBack, colframe=black!25, boxrule=0.4pt, arc=1pt]
+\small\ttfamily
+One Sample t-test\\
+data:\ \ length\\
+t = 29.774, df = 14, p-value = 4.63e-14\\
+alternative hypothesis: true mean is not equal to 0\\
+95 percent confidence interval:\\
+\ 22.82794 26.37206\\
+sample estimates:\\
+mean of x\\
+\ \ \ \ \ 24.6
+\end{tcolorbox}
+
+\begin{enumerate}
+  \item How many trout were measured?
+  \item Which part of the output answers the question ``What is the mean length of brook trout in this stream?''
+  \item Using $t^*=2.145$, find the margin of error, the standard error and the sample standard deviation $s$.
+  \item The output reports a test with $t=29.774$ and a tiny P-value. Why is this test not useful here?
+  \item The stream's management plan lists a mean length of $25$ cm. Without further calculation, test $H_0:\mu=25$ versus $H_a:\mu\neq25$ at $\alpha=0.05$. Write the R command that would carry out this test.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+Blood mercury above $3.0$ $\mu$g/g is associated with reduced breeding success in common loons. Researchers capture a random sample of $20$ adult loons on lakes in southwestern Nova Scotia and find a mean blood mercury of $\bar x=3.45$ $\mu$g/g with $s=0.90$ $\mu$g/g. The data are roughly symmetric with no outliers. Before collecting data, the researchers planned to test whether the mean exceeds $3.0$ $\mu$g/g.
+
+\begin{enumerate}
+  \item Define $\mu$ and state the hypotheses.
+  \item Calculate the standard error, the test statistic and the degrees of freedom.
+  \item Use the $t$ table to give a range for the P-value.
+  \item State your conclusions at $\alpha=0.05$ and at $\alpha=0.01$.
+  \item Construct a $95\%$ confidence interval for $\mu$. What does it add to the test result?
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+A large-animal veterinarian wonders whether the mean rectal temperature of healthy alpacas on PEI farms differs from the textbook value of $38.0^\circ$C. Temperatures for a random sample of $8$ healthy alpacas are
+\[
+37.6,\ 38.3,\ 37.9,\ 38.6,\ 38.4,\ 38.1,\ 38.7,\ 38.2
+\]
+The sum of squared deviations from the mean is $\sum(x_i-\bar x)^2=0.915$.
+
+\begin{enumerate}
+  \item The sample is small. What must the data look like for a $t$ procedure to be appropriate? Are these data acceptable?
+  \item Calculate $\bar x$, $s$ and the standard error.
+  \item State the hypotheses, calculate the test statistic and give a range for the two-sided P-value.
+  \item State your conclusion at $\alpha=0.05$.
+  \item Construct a $95\%$ confidence interval and explain how it agrees with the test.
+  \item Would the conclusion change at $\alpha=0.10$? Confirm with a $90\%$ confidence interval.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+Historically, dogs at a veterinary teaching hospital took a mean of $75$ minutes to recover from anaesthesia after routine surgery. A new protocol is tried on a random sample of $25$ dogs, giving $\bar x=72.4$ minutes and $s=9.5$ minutes, with no strong skewness or outliers. The question, stated in advance, was whether the new protocol \emph{reduces} the mean recovery time.
+
+\begin{enumerate}
+  \item State the hypotheses.
+  \item Calculate the test statistic and give a range for the P-value.
+  \item State the conclusion at $\alpha=0.05$.
+  \item A colleague says, ``So the study shows that the new protocol does not change recovery time.'' Explain what is wrong with this statement.
+  \item Suppose a larger study of $n=100$ dogs gave exactly the same $\bar x$ and $s$. Recalculate the test statistic and P-value range, and explain why the conclusion changes.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+A musher in Labrador records the resting heart rate (beats per minute) of $9$ sled dogs before and after an eight-week conditioning program. The question, stated in advance, is whether conditioning \emph{lowers} mean resting heart rate.
+
+\begin{center}
+\begin{tabular}{lccccccccc}
+\toprule
+Dog & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+\midrule
+Before & 98 & 104 & 91 & 110 & 95 & 102 & 88 & 107 & 99\\
+After  & 92 & 97 & 90 & 101 & 93 & 94 & 87 & 100 & 95\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}
+  \item Explain why a matched pairs analysis is appropriate. Define $d=\text{after}-\text{before}$ and $\mu_d$, and state the hypotheses.
+  \item Calculate the nine differences, $\bar d$, $s_d$ and the standard error.
+  \item Calculate the test statistic, state the degrees of freedom and give a range for the P-value. State the conclusion at $\alpha=0.05$.
+  \item Construct and interpret a $95\%$ confidence interval for $\mu_d$.
+  \item Give one reason why the study cannot show that the program \emph{caused} the change.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+For each study, decide whether the data should be analysed as one sample, as matched pairs, or neither. When a one-sample or paired $t$ procedure applies, state its degrees of freedom.
+
+\begin{enumerate}
+  \item Each of $14$ patients has blood pressure measured with both a wrist cuff and an upper-arm cuff.
+  \item Eleven pairs of twin calves are studied. In each pair, one calf is randomly chosen to receive a vitamin supplement and the other is not.
+  \item The weights of a random sample of $35$ hatchery trout are compared with the hatchery's target weight of $250$ g.
+  \item Twenty-four rats are randomly divided into two groups of $12$; one group receives a new diet and the other a standard diet.
+  \item In each of $16$ glaucoma patients, a new eye drop is put in one randomly chosen eye and a standard drop in the other.
+  \item For the twin calves in Part 2, a student reports a $t$ test with $df=21$. Explain the error.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+\begin{enumerate}
+  \item For each situation, decide whether a one-sample $t$ procedure is reasonable.
+  \begin{enumerate}[label=(\alph*)]
+    \item A random sample of $10$ daily fish counts at a weir is strongly right-skewed.
+    \item A random sample of $30$ lab values is mildly left-skewed with no outliers.
+    \item A random sample of $60$ hospital stays (days) is strongly right-skewed with no isolated extreme values.
+    \item A random sample of $25$ measurements contains one value about ten times larger than all the others.
+  \end{enumerate}
+  \item A researcher measures tumour diameter (mm) in $12$ mice:
+  \[
+  2.1,\ 2.4,\ 2.6,\ 2.2,\ 2.8,\ 2.5,\ 2.3,\ 2.7,\ 2.4,\ 2.6,\ 2.5,\ 6.9
+  \]
+  With all $12$ values, $\bar x=2.83$ and $s=1.30$. Without the value $6.9$, $\bar x=2.46$ and $s=0.21$. Calculate the standard error in each case and describe the effect of the unusual value.
+  \item What should the researcher do about the value $6.9$?
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+Suppose $12\%$ of the tubers in a very large shipment of PEI potatoes have common scab, so $p=0.12$. An inspector examines a random sample of $n=300$ tubers.
+
+\begin{enumerate}
+  \item Find the mean and standard deviation of the sampling distribution of $\hat p$.
+  \item Check that the sampling distribution is approximately Normal.
+  \item Find the probability that more than $15\%$ of the sampled tubers have scab.
+  \item Find the probability that $\hat p$ is within $0.02$ of $p$.
+  \item How large a sample is needed for the standard deviation of $\hat p$ to be at most $0.01$?
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+In a fisheries survey of the southern Gulf of St.\ Lawrence, a random sample of $480$ adult Atlantic cod is examined and $132$ are infected with sealworm larvae.
+
+\begin{enumerate}
+  \item Check the conditions for a large-sample confidence interval for $p$.
+  \item Calculate $\hat p$ and its standard error.
+  \item Construct $90\%$, $95\%$ and $99\%$ confidence intervals for $p$.
+  \item Interpret the $95\%$ interval in context.
+  \item Approximately how many cod would be needed to cut the $95\%$ margin of error in half?
+  \item The survey trawl is known to miss many small cod. Does the margin of error account for this? Explain.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+A seed supplier claims that $85\%$ of its native wildflower seeds germinate. A conservation group suspects the rate is lower. In a random sample of $200$ seeds planted under standard conditions, $159$ germinate.
+
+\begin{enumerate}
+  \item Define $p$ and state the hypotheses.
+  \item Check the conditions for a one-proportion $z$ test.
+  \item Calculate the test statistic and the P-value.
+  \item State your conclusions at $\alpha=0.05$ and at $\alpha=0.01$.
+  \item Interpret the P-value as a conditional probability.
+  \item Why does the standard error use $0.85$ rather than $\hat p$?
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+In sea turtles, nest temperature determines the sex of the hatchlings, and warmer sand produces more females. Researchers determine the sex of a sample of $400$ loggerhead hatchlings from one nesting beach and find $228$ females.
+
+\begin{enumerate}
+  \item Test whether the proportion of females differs from $0.5$. State the hypotheses, check the conditions, and calculate the test statistic and P-value. State a conclusion at $\alpha=0.05$.
+  \item Construct a $95\%$ confidence interval for the proportion of females. Is it consistent with the test?
+  \item The test and the interval use different standard errors. State both values and explain why they differ.
+  \item The $400$ hatchlings came from $20$ nests ($20$ hatchlings per nest). Which condition does this threaten, and why?
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+\begin{enumerate}
+  \item For each situation, decide whether the large-sample procedure is appropriate.
+  \begin{enumerate}[label=(\alph*)]
+    \item A $95\%$ confidence interval for $p$ when $6$ of $40$ cats test positive for a parasite.
+    \item A test of $H_0:p=0.04$ using a sample of $n=150$ animals.
+    \item A test of $H_0:p=0.25$ when $9$ of $60$ sampled birds carry a virus.
+    \item A $95\%$ confidence interval from a voluntary online poll in which $640$ of $2000$ pet owners answer ``yes.''
+  \end{enumerate}
+  \item In a random sample of $90$ wild rabbits, $27$ test positive for a virus. A student computes a $95\%$ confidence interval as follows:
+
+  \begin{tcolorbox}[colback=CodeBack, colframe=black!25, boxrule=0.4pt, arc=1pt]
+  $\hat p=27/90=0.30$. Since $\sigma$ is unknown, use $t^*$ with $df=89$: $t^*=1.987$.\\
+  Using last year's prevalence $p_0=0.25$: $SE=\sqrt{0.25(0.75)/90}=0.0456$.\\
+  Interval: $0.30\pm1.987(0.0456)=(0.209,\ 0.391)$.\\
+  ``$95\%$ of the rabbits in the sample have a prevalence in this interval.''
+  \end{tcolorbox}
+
+  Identify three errors and construct the correct interval with a correct interpretation.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+
+A veterinarian on a Nova Scotia sheep farm selects the $30$ ewes with the \emph{highest} fecal egg counts (FEC, eggs per gram) and treats them with a dewormer. FEC is measured before treatment and $14$ days after. For each ewe, $d=\text{before}-\text{after}$. The differences have $\bar d=420$ and $s_d=380$ eggs per gram and are moderately right-skewed with no extreme outliers. In addition, $24$ of the $30$ ewes had a reduction in FEC of at least $95\%$, the industry standard for an effective treatment.
+
+\begin{enumerate}
+  \item Explain why the egg count data are matched pairs. Define $\mu_d$ and state hypotheses to test whether the dewormer reduces mean FEC.
+  \item Are the conditions for a paired $t$ procedure reasonable? Calculate the test statistic and give a range for the P-value.
+  \item Construct and interpret a $95\%$ confidence interval for $\mu_d$.
+  \item Let $p$ be the proportion of ewes like these that achieve at least a $95\%$ reduction. Test $H_0:p=0.60$ versus $H_a:p>0.60$ at $\alpha=0.05$. (Software gives the exact binomial P-value as $0.0172$; compare it with your answer.)
+  \item Can a large-sample $95\%$ confidence interval for $p$ be constructed from these data? Explain.
+  \item Give two reasons why these results may overstate the effect of the dewormer, and describe a better design.
+\end{enumerate}
+\end{question}
+
+\begin{question}
+A forestry nursery in New Brunswick knows that one-year-old red spruce seedlings grown in its standard soil have a population mean height of $24$ cm. The nursery tries a new peat-compost soil mix and selects a random sample of $16$ one-year-old seedlings from the several thousand grown in it. The sample has mean height $\bar x=25.9$ cm and sample standard deviation $s=4.0$ cm. A dot plot of the sample is approximately symmetric with no outliers.
+
+Before collecting the data, the nursery planned to test whether the population mean height in the new mix is \textbf{greater than} $24$ cm. Use $\alpha=0.05$.
+
+\begin{enumerate}
+  \item Define the population parameter $\mu$ in context.
+  \item State the null and alternative hypotheses.
+  \item Calculate the estimated standard error of $\bar x$.
+  \item Calculate the test statistic and state its degrees of freedom.
+  \item Use the $t$ table to give a range for the P-value.
+  \item State the decision and the conclusion in context at $\alpha=0.05$.
+  \item Suppose the nursery had instead planned to test whether the population mean height \textbf{differs from} $24$ cm, using the same data. Give the P-value range and the decision. Why must the choice between a one-sided and a two-sided alternative be made before seeing the data?
+\end{enumerate}
+\end{question}
+
+\begin{question}
+A wildlife park wants to know whether an $8$-week enrichment program (puzzle feeders and new pool features) \textbf{lowers} mean plasma cortisol, a stress hormone, in captive North American river otters. Cortisol (nmol/L) is measured in the same $12$ otters before and after the program, and each difference is defined as
+\[
+d=\text{after}-\text{before}
+\]
+The $12$ differences have mean $\bar d=-18.0$ nmol/L and standard deviation $s_d=25.0$ nmol/L. A dot plot of the differences is roughly symmetric with no outliers. Use $\alpha=0.05$.
+
+\begin{enumerate}
+  \item Describe the correct analysis: how many observations are analysed, and with how many degrees of freedom? Why is it incorrect to treat the data as $24$ measurements or as two independent samples?
+  \item State the hypotheses in terms of $\mu_d$.
+  \item Calculate the standard error of $\bar d$ and the test statistic.
+  \item Use the $t$ table to give a range for the P-value, and state the conclusion at $\alpha=0.05$.
+  \item Using $t^*=2.201$, construct and interpret a $95\%$ confidence interval for $\mu_d$.
+  \item Suppose the park had instead defined $d=\text{before}-\text{after}$. Give the new $\bar d$, test statistic and alternative hypothesis. Do the P-value and conclusion change?
+\end{enumerate}
+\end{question}
+
+\begin{question}
+A monitoring program from previous years estimated that $15\%$ of wild Atlantic salmon smolts leaving a Nova Scotia river carried sea lice. This year, biologists examine a random sample of $360$ smolts from the tens of thousands leaving the river. Of these, $72$ carry sea lice.
+
+The biologists want to determine whether the proportion of smolts carrying sea lice has \textbf{changed} from $15\%$. Use $\alpha=0.05$.
+
+\begin{enumerate}
+  \item Define the population parameter $p$ in context.
+  \item State the null and alternative hypotheses.
+  \item Check the large-count condition for the test.
+  \item Calculate the sample proportion, the null standard error and the test statistic.
+  \item Use the $z^*$ row of the $t$ table to give a range for the P-value, and state the decision.
+  \item Using $z^*=1.960$, construct a $95\%$ large-sample confidence interval for $p$. Check its large-count condition first.
+  \item Interpret the confidence interval and explain how it relates to the test decision.
+\end{enumerate}
+\end{question}
+
+% =============================================================
+\clearpage
+\section*{$t$ Distribution Critical Values}
+
+Entries give the value $t^*$ with upper-tail probability $p$ under the $t$ distribution with the stated degrees of freedom. If the exact $df$ is not listed, use the next smaller $df$.
+
+\vspace{0.2cm}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{center}
+\begin{tabular}{c*{12}{r}}
+\toprule
+ & \multicolumn{12}{c}{Upper-tail probability $p$}\\
+\cmidrule(lr){2-13}
+$df$ & $.25$ & $.20$ & $.15$ & $.10$ & $.05$ & $.025$ & $.02$ & $.01$ & $.005$ & $.0025$ & $.001$ & $.0005$ \\
+\midrule
+$1$ & $1.000$ & $1.376$ & $1.963$ & $3.078$ & $6.314$ & $12.706$ & $15.895$ & $31.821$ & $63.657$ & $127.321$ & $318.309$ & $636.619$ \\
+$2$ & $0.816$ & $1.061$ & $1.386$ & $1.886$ & $2.920$ & $4.303$ & $4.849$ & $6.965$ & $9.925$ & $14.089$ & $22.327$ & $31.599$ \\
+$3$ & $0.765$ & $0.978$ & $1.250$ & $1.638$ & $2.353$ & $3.182$ & $3.482$ & $4.541$ & $5.841$ & $7.453$ & $10.215$ & $12.924$ \\
+$4$ & $0.741$ & $0.941$ & $1.190$ & $1.533$ & $2.132$ & $2.776$ & $2.999$ & $3.747$ & $4.604$ & $5.598$ & $7.173$ & $8.610$ \\
+$5$ & $0.727$ & $0.920$ & $1.156$ & $1.476$ & $2.015$ & $2.571$ & $2.757$ & $3.365$ & $4.032$ & $4.773$ & $5.893$ & $6.869$ \\
+$6$ & $0.718$ & $0.906$ & $1.134$ & $1.440$ & $1.943$ & $2.447$ & $2.612$ & $3.143$ & $3.707$ & $4.317$ & $5.208$ & $5.959$ \\
+$7$ & $0.711$ & $0.896$ & $1.119$ & $1.415$ & $1.895$ & $2.365$ & $2.517$ & $2.998$ & $3.499$ & $4.029$ & $4.785$ & $5.408$ \\
+$8$ & $0.706$ & $0.889$ & $1.108$ & $1.397$ & $1.860$ & $2.306$ & $2.449$ & $2.896$ & $3.355$ & $3.833$ & $4.501$ & $5.041$ \\
+$9$ & $0.703$ & $0.883$ & $1.100$ & $1.383$ & $1.833$ & $2.262$ & $2.398$ & $2.821$ & $3.250$ & $3.690$ & $4.297$ & $4.781$ \\
+$10$ & $0.700$ & $0.879$ & $1.093$ & $1.372$ & $1.812$ & $2.228$ & $2.359$ & $2.764$ & $3.169$ & $3.581$ & $4.144$ & $4.587$ \\
+$11$ & $0.697$ & $0.876$ & $1.088$ & $1.363$ & $1.796$ & $2.201$ & $2.328$ & $2.718$ & $3.106$ & $3.497$ & $4.025$ & $4.437$ \\
+$12$ & $0.695$ & $0.873$ & $1.083$ & $1.356$ & $1.782$ & $2.179$ & $2.303$ & $2.681$ & $3.055$ & $3.428$ & $3.930$ & $4.318$ \\
+$13$ & $0.694$ & $0.870$ & $1.079$ & $1.350$ & $1.771$ & $2.160$ & $2.282$ & $2.650$ & $3.012$ & $3.372$ & $3.852$ & $4.221$ \\
+$14$ & $0.692$ & $0.868$ & $1.076$ & $1.345$ & $1.761$ & $2.145$ & $2.264$ & $2.624$ & $2.977$ & $3.326$ & $3.787$ & $4.140$ \\
+$15$ & $0.691$ & $0.866$ & $1.074$ & $1.341$ & $1.753$ & $2.131$ & $2.249$ & $2.602$ & $2.947$ & $3.286$ & $3.733$ & $4.073$ \\
+$16$ & $0.690$ & $0.865$ & $1.071$ & $1.337$ & $1.746$ & $2.120$ & $2.235$ & $2.583$ & $2.921$ & $3.252$ & $3.686$ & $4.015$ \\
+$17$ & $0.689$ & $0.863$ & $1.069$ & $1.333$ & $1.740$ & $2.110$ & $2.224$ & $2.567$ & $2.898$ & $3.222$ & $3.646$ & $3.965$ \\
+$18$ & $0.688$ & $0.862$ & $1.067$ & $1.330$ & $1.734$ & $2.101$ & $2.214$ & $2.552$ & $2.878$ & $3.197$ & $3.610$ & $3.922$ \\
+$19$ & $0.688$ & $0.861$ & $1.066$ & $1.328$ & $1.729$ & $2.093$ & $2.205$ & $2.539$ & $2.861$ & $3.174$ & $3.579$ & $3.883$ \\
+$20$ & $0.687$ & $0.860$ & $1.064$ & $1.325$ & $1.725$ & $2.086$ & $2.197$ & $2.528$ & $2.845$ & $3.153$ & $3.552$ & $3.850$ \\
+$21$ & $0.686$ & $0.859$ & $1.063$ & $1.323$ & $1.721$ & $2.080$ & $2.189$ & $2.518$ & $2.831$ & $3.135$ & $3.527$ & $3.819$ \\
+$22$ & $0.686$ & $0.858$ & $1.061$ & $1.321$ & $1.717$ & $2.074$ & $2.183$ & $2.508$ & $2.819$ & $3.119$ & $3.505$ & $3.792$ \\
+$23$ & $0.685$ & $0.858$ & $1.060$ & $1.319$ & $1.714$ & $2.069$ & $2.177$ & $2.500$ & $2.807$ & $3.104$ & $3.485$ & $3.768$ \\
+$24$ & $0.685$ & $0.857$ & $1.059$ & $1.318$ & $1.711$ & $2.064$ & $2.172$ & $2.492$ & $2.797$ & $3.091$ & $3.467$ & $3.745$ \\
+$25$ & $0.684$ & $0.856$ & $1.058$ & $1.316$ & $1.708$ & $2.060$ & $2.167$ & $2.485$ & $2.787$ & $3.078$ & $3.450$ & $3.725$ \\
+$26$ & $0.684$ & $0.856$ & $1.058$ & $1.315$ & $1.706$ & $2.056$ & $2.162$ & $2.479$ & $2.779$ & $3.067$ & $3.435$ & $3.707$ \\
+$27$ & $0.684$ & $0.855$ & $1.057$ & $1.314$ & $1.703$ & $2.052$ & $2.158$ & $2.473$ & $2.771$ & $3.057$ & $3.421$ & $3.690$ \\
+$28$ & $0.683$ & $0.855$ & $1.056$ & $1.313$ & $1.701$ & $2.048$ & $2.154$ & $2.467$ & $2.763$ & $3.047$ & $3.408$ & $3.674$ \\
+$29$ & $0.683$ & $0.854$ & $1.055$ & $1.311$ & $1.699$ & $2.045$ & $2.150$ & $2.462$ & $2.756$ & $3.038$ & $3.396$ & $3.659$ \\
+$30$ & $0.683$ & $0.854$ & $1.055$ & $1.310$ & $1.697$ & $2.042$ & $2.147$ & $2.457$ & $2.750$ & $3.030$ & $3.385$ & $3.646$ \\
+$40$ & $0.681$ & $0.851$ & $1.050$ & $1.303$ & $1.684$ & $2.021$ & $2.123$ & $2.423$ & $2.704$ & $2.971$ & $3.307$ & $3.551$ \\
+$50$ & $0.679$ & $0.849$ & $1.047$ & $1.299$ & $1.676$ & $2.009$ & $2.109$ & $2.403$ & $2.678$ & $2.937$ & $3.261$ & $3.496$ \\
+$60$ & $0.679$ & $0.848$ & $1.045$ & $1.296$ & $1.671$ & $2.000$ & $2.099$ & $2.390$ & $2.660$ & $2.915$ & $3.232$ & $3.460$ \\
+$80$ & $0.678$ & $0.846$ & $1.043$ & $1.292$ & $1.664$ & $1.990$ & $2.088$ & $2.374$ & $2.639$ & $2.887$ & $3.195$ & $3.416$ \\
+$100$ & $0.677$ & $0.845$ & $1.042$ & $1.290$ & $1.660$ & $1.984$ & $2.081$ & $2.364$ & $2.626$ & $2.871$ & $3.174$ & $3.390$ \\
+$1000$ & $0.675$ & $0.842$ & $1.037$ & $1.282$ & $1.646$ & $1.962$ & $2.056$ & $2.330$ & $2.581$ & $2.813$ & $3.098$ & $3.300$ \\
+\midrule
+$z^*$ & $0.674$ & $0.842$ & $1.036$ & $1.282$ & $1.645$ & $1.960$ & $2.054$ & $2.326$ & $2.576$ & $2.807$ & $3.090$ & $3.291$ \\
+\midrule
+$C$ & $50\%$ & $60\%$ & $70\%$ & $80\%$ & $90\%$ & $95\%$ & $96\%$ & $98\%$ & $99\%$ & $99.5\%$ & $99.8\%$ & $99.9\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+
+The bottom row gives the confidence level $C$ for which the column entry is the critical value $t^*$.
+
+\clearpage
+\section*{Standard Normal Cumulative Probability Table (Positive $z$)}
+
+Entries give $P(Z\leq z)$ for a Standard Normal random variable $Z$.
+
+\vspace{0.2cm}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c*{10}{r}}
+\toprule
+$z$ & $.00$ & $.01$ & $.02$ & $.03$ & $.04$ & $.05$ & $.06$ & $.07$ & $.08$ & $.09$ \\
+\midrule
+$0.0$ & $0.5000$ & $0.5040$ & $0.5080$ & $0.5120$ & $0.5160$ & $0.5199$ & $0.5239$ & $0.5279$ & $0.5319$ & $0.5359$ \\
+$0.1$ & $0.5398$ & $0.5438$ & $0.5478$ & $0.5517$ & $0.5557$ & $0.5596$ & $0.5636$ & $0.5675$ & $0.5714$ & $0.5753$ \\
+$0.2$ & $0.5793$ & $0.5832$ & $0.5871$ & $0.5910$ & $0.5948$ & $0.5987$ & $0.6026$ & $0.6064$ & $0.6103$ & $0.6141$ \\
+$0.3$ & $0.6179$ & $0.6217$ & $0.6255$ & $0.6293$ & $0.6331$ & $0.6368$ & $0.6406$ & $0.6443$ & $0.6480$ & $0.6517$ \\
+$0.4$ & $0.6554$ & $0.6591$ & $0.6628$ & $0.6664$ & $0.6700$ & $0.6736$ & $0.6772$ & $0.6808$ & $0.6844$ & $0.6879$ \\
+$0.5$ & $0.6915$ & $0.6950$ & $0.6985$ & $0.7019$ & $0.7054$ & $0.7088$ & $0.7123$ & $0.7157$ & $0.7190$ & $0.7224$ \\
+$0.6$ & $0.7257$ & $0.7291$ & $0.7324$ & $0.7357$ & $0.7389$ & $0.7422$ & $0.7454$ & $0.7486$ & $0.7517$ & $0.7549$ \\
+$0.7$ & $0.7580$ & $0.7611$ & $0.7642$ & $0.7673$ & $0.7704$ & $0.7734$ & $0.7764$ & $0.7794$ & $0.7823$ & $0.7852$ \\
+$0.8$ & $0.7881$ & $0.7910$ & $0.7939$ & $0.7967$ & $0.7995$ & $0.8023$ & $0.8051$ & $0.8078$ & $0.8106$ & $0.8133$ \\
+$0.9$ & $0.8159$ & $0.8186$ & $0.8212$ & $0.8238$ & $0.8264$ & $0.8289$ & $0.8315$ & $0.8340$ & $0.8365$ & $0.8389$ \\
+$1.0$ & $0.8413$ & $0.8438$ & $0.8461$ & $0.8485$ & $0.8508$ & $0.8531$ & $0.8554$ & $0.8577$ & $0.8599$ & $0.8621$ \\
+$1.1$ & $0.8643$ & $0.8665$ & $0.8686$ & $0.8708$ & $0.8729$ & $0.8749$ & $0.8770$ & $0.8790$ & $0.8810$ & $0.8830$ \\
+$1.2$ & $0.8849$ & $0.8869$ & $0.8888$ & $0.8907$ & $0.8925$ & $0.8944$ & $0.8962$ & $0.8980$ & $0.8997$ & $0.9015$ \\
+$1.3$ & $0.9032$ & $0.9049$ & $0.9066$ & $0.9082$ & $0.9099$ & $0.9115$ & $0.9131$ & $0.9147$ & $0.9162$ & $0.9177$ \\
+$1.4$ & $0.9192$ & $0.9207$ & $0.9222$ & $0.9236$ & $0.9251$ & $0.9265$ & $0.9279$ & $0.9292$ & $0.9306$ & $0.9319$ \\
+$1.5$ & $0.9332$ & $0.9345$ & $0.9357$ & $0.9370$ & $0.9382$ & $0.9394$ & $0.9406$ & $0.9418$ & $0.9429$ & $0.9441$ \\
+$1.6$ & $0.9452$ & $0.9463$ & $0.9474$ & $0.9484$ & $0.9495$ & $0.9505$ & $0.9515$ & $0.9525$ & $0.9535$ & $0.9545$ \\
+$1.7$ & $0.9554$ & $0.9564$ & $0.9573$ & $0.9582$ & $0.9591$ & $0.9599$ & $0.9608$ & $0.9616$ & $0.9625$ & $0.9633$ \\
+$1.8$ & $0.9641$ & $0.9649$ & $0.9656$ & $0.9664$ & $0.9671$ & $0.9678$ & $0.9686$ & $0.9693$ & $0.9699$ & $0.9706$ \\
+$1.9$ & $0.9713$ & $0.9719$ & $0.9726$ & $0.9732$ & $0.9738$ & $0.9744$ & $0.9750$ & $0.9756$ & $0.9761$ & $0.9767$ \\
+$2.0$ & $0.9772$ & $0.9778$ & $0.9783$ & $0.9788$ & $0.9793$ & $0.9798$ & $0.9803$ & $0.9808$ & $0.9812$ & $0.9817$ \\
+$2.1$ & $0.9821$ & $0.9826$ & $0.9830$ & $0.9834$ & $0.9838$ & $0.9842$ & $0.9846$ & $0.9850$ & $0.9854$ & $0.9857$ \\
+$2.2$ & $0.9861$ & $0.9864$ & $0.9868$ & $0.9871$ & $0.9875$ & $0.9878$ & $0.9881$ & $0.9884$ & $0.9887$ & $0.9890$ \\
+$2.3$ & $0.9893$ & $0.9896$ & $0.9898$ & $0.9901$ & $0.9904$ & $0.9906$ & $0.9909$ & $0.9911$ & $0.9913$ & $0.9916$ \\
+$2.4$ & $0.9918$ & $0.9920$ & $0.9922$ & $0.9925$ & $0.9927$ & $0.9929$ & $0.9931$ & $0.9932$ & $0.9934$ & $0.9936$ \\
+$2.5$ & $0.9938$ & $0.9940$ & $0.9941$ & $0.9943$ & $0.9945$ & $0.9946$ & $0.9948$ & $0.9949$ & $0.9951$ & $0.9952$ \\
+$2.6$ & $0.9953$ & $0.9955$ & $0.9956$ & $0.9957$ & $0.9959$ & $0.9960$ & $0.9961$ & $0.9962$ & $0.9963$ & $0.9964$ \\
+$2.7$ & $0.9965$ & $0.9966$ & $0.9967$ & $0.9968$ & $0.9969$ & $0.9970$ & $0.9971$ & $0.9972$ & $0.9973$ & $0.9974$ \\
+$2.8$ & $0.9974$ & $0.9975$ & $0.9976$ & $0.9977$ & $0.9977$ & $0.9978$ & $0.9979$ & $0.9979$ & $0.9980$ & $0.9981$ \\
+$2.9$ & $0.9981$ & $0.9982$ & $0.9982$ & $0.9983$ & $0.9984$ & $0.9984$ & $0.9985$ & $0.9985$ & $0.9986$ & $0.9986$ \\
+$3.0$ & $0.9987$ & $0.9987$ & $0.9987$ & $0.9988$ & $0.9988$ & $0.9989$ & $0.9989$ & $0.9989$ & $0.9990$ & $0.9990$ \\
+$3.1$ & $0.9990$ & $0.9991$ & $0.9991$ & $0.9991$ & $0.9992$ & $0.9992$ & $0.9992$ & $0.9992$ & $0.9993$ & $0.9993$ \\
+$3.2$ & $0.9993$ & $0.9993$ & $0.9994$ & $0.9994$ & $0.9994$ & $0.9994$ & $0.9994$ & $0.9995$ & $0.9995$ & $0.9995$ \\
+$3.3$ & $0.9995$ & $0.9995$ & $0.9995$ & $0.9996$ & $0.9996$ & $0.9996$ & $0.9996$ & $0.9996$ & $0.9996$ & $0.9997$ \\
+$3.4$ & $0.9997$ & $0.9997$ & $0.9997$ & $0.9997$ & $0.9997$ & $0.9997$ & $0.9997$ & $0.9997$ & $0.9997$ & $0.9998$ \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\clearpage
+\section*{Standard Normal Cumulative Probability Table (Negative $z$)}
+
+\vspace{0.2cm}
+\small
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c*{10}{r}}
+\toprule
+$z$ & $.00$ & $.01$ & $.02$ & $.03$ & $.04$ & $.05$ & $.06$ & $.07$ & $.08$ & $.09$ \\
+\midrule
+$-0.0$ & $0.5000$ & $0.4960$ & $0.4920$ & $0.4880$ & $0.4840$ & $0.4801$ & $0.4761$ & $0.4721$ & $0.4681$ & $0.4641$ \\
+$-0.1$ & $0.4602$ & $0.4562$ & $0.4522$ & $0.4483$ & $0.4443$ & $0.4404$ & $0.4364$ & $0.4325$ & $0.4286$ & $0.4247$ \\
+$-0.2$ & $0.4207$ & $0.4168$ & $0.4129$ & $0.4090$ & $0.4052$ & $0.4013$ & $0.3974$ & $0.3936$ & $0.3897$ & $0.3859$ \\
+$-0.3$ & $0.3821$ & $0.3783$ & $0.3745$ & $0.3707$ & $0.3669$ & $0.3632$ & $0.3594$ & $0.3557$ & $0.3520$ & $0.3483$ \\
+$-0.4$ & $0.3446$ & $0.3409$ & $0.3372$ & $0.3336$ & $0.3300$ & $0.3264$ & $0.3228$ & $0.3192$ & $0.3156$ & $0.3121$ \\
+$-0.5$ & $0.3085$ & $0.3050$ & $0.3015$ & $0.2981$ & $0.2946$ & $0.2912$ & $0.2877$ & $0.2843$ & $0.2810$ & $0.2776$ \\
+$-0.6$ & $0.2743$ & $0.2709$ & $0.2676$ & $0.2643$ & $0.2611$ & $0.2578$ & $0.2546$ & $0.2514$ & $0.2483$ & $0.2451$ \\
+$-0.7$ & $0.2420$ & $0.2389$ & $0.2358$ & $0.2327$ & $0.2296$ & $0.2266$ & $0.2236$ & $0.2206$ & $0.2177$ & $0.2148$ \\
+$-0.8$ & $0.2119$ & $0.2090$ & $0.2061$ & $0.2033$ & $0.2005$ & $0.1977$ & $0.1949$ & $0.1922$ & $0.1894$ & $0.1867$ \\
+$-0.9$ & $0.1841$ & $0.1814$ & $0.1788$ & $0.1762$ & $0.1736$ & $0.1711$ & $0.1685$ & $0.1660$ & $0.1635$ & $0.1611$ \\
+$-1.0$ & $0.1587$ & $0.1562$ & $0.1539$ & $0.1515$ & $0.1492$ & $0.1469$ & $0.1446$ & $0.1423$ & $0.1401$ & $0.1379$ \\
+$-1.1$ & $0.1357$ & $0.1335$ & $0.1314$ & $0.1292$ & $0.1271$ & $0.1251$ & $0.1230$ & $0.1210$ & $0.1190$ & $0.1170$ \\
+$-1.2$ & $0.1151$ & $0.1131$ & $0.1112$ & $0.1093$ & $0.1075$ & $0.1056$ & $0.1038$ & $0.1020$ & $0.1003$ & $0.0985$ \\
+$-1.3$ & $0.0968$ & $0.0951$ & $0.0934$ & $0.0918$ & $0.0901$ & $0.0885$ & $0.0869$ & $0.0853$ & $0.0838$ & $0.0823$ \\
+$-1.4$ & $0.0808$ & $0.0793$ & $0.0778$ & $0.0764$ & $0.0749$ & $0.0735$ & $0.0721$ & $0.0708$ & $0.0694$ & $0.0681$ \\
+$-1.5$ & $0.0668$ & $0.0655$ & $0.0643$ & $0.0630$ & $0.0618$ & $0.0606$ & $0.0594$ & $0.0582$ & $0.0571$ & $0.0559$ \\
+$-1.6$ & $0.0548$ & $0.0537$ & $0.0526$ & $0.0516$ & $0.0505$ & $0.0495$ & $0.0485$ & $0.0475$ & $0.0465$ & $0.0455$ \\
+$-1.7$ & $0.0446$ & $0.0436$ & $0.0427$ & $0.0418$ & $0.0409$ & $0.0401$ & $0.0392$ & $0.0384$ & $0.0375$ & $0.0367$ \\
+$-1.8$ & $0.0359$ & $0.0351$ & $0.0344$ & $0.0336$ & $0.0329$ & $0.0322$ & $0.0314$ & $0.0307$ & $0.0301$ & $0.0294$ \\
+$-1.9$ & $0.0287$ & $0.0281$ & $0.0274$ & $0.0268$ & $0.0262$ & $0.0256$ & $0.0250$ & $0.0244$ & $0.0239$ & $0.0233$ \\
+$-2.0$ & $0.0228$ & $0.0222$ & $0.0217$ & $0.0212$ & $0.0207$ & $0.0202$ & $0.0197$ & $0.0192$ & $0.0188$ & $0.0183$ \\
+$-2.1$ & $0.0179$ & $0.0174$ & $0.0170$ & $0.0166$ & $0.0162$ & $0.0158$ & $0.0154$ & $0.0150$ & $0.0146$ & $0.0143$ \\
+$-2.2$ & $0.0139$ & $0.0136$ & $0.0132$ & $0.0129$ & $0.0125$ & $0.0122$ & $0.0119$ & $0.0116$ & $0.0113$ & $0.0110$ \\
+$-2.3$ & $0.0107$ & $0.0104$ & $0.0102$ & $0.0099$ & $0.0096$ & $0.0094$ & $0.0091$ & $0.0089$ & $0.0087$ & $0.0084$ \\
+$-2.4$ & $0.0082$ & $0.0080$ & $0.0078$ & $0.0075$ & $0.0073$ & $0.0071$ & $0.0069$ & $0.0068$ & $0.0066$ & $0.0064$ \\
+$-2.5$ & $0.0062$ & $0.0060$ & $0.0059$ & $0.0057$ & $0.0055$ & $0.0054$ & $0.0052$ & $0.0051$ & $0.0049$ & $0.0048$ \\
+$-2.6$ & $0.0047$ & $0.0045$ & $0.0044$ & $0.0043$ & $0.0041$ & $0.0040$ & $0.0039$ & $0.0038$ & $0.0037$ & $0.0036$ \\
+$-2.7$ & $0.0035$ & $0.0034$ & $0.0033$ & $0.0032$ & $0.0031$ & $0.0030$ & $0.0029$ & $0.0028$ & $0.0027$ & $0.0026$ \\
+$-2.8$ & $0.0026$ & $0.0025$ & $0.0024$ & $0.0023$ & $0.0023$ & $0.0022$ & $0.0021$ & $0.0021$ & $0.0020$ & $0.0019$ \\
+$-2.9$ & $0.0019$ & $0.0018$ & $0.0018$ & $0.0017$ & $0.0016$ & $0.0016$ & $0.0015$ & $0.0015$ & $0.0014$ & $0.0014$ \\
+$-3.0$ & $0.0013$ & $0.0013$ & $0.0013$ & $0.0012$ & $0.0012$ & $0.0011$ & $0.0011$ & $0.0011$ & $0.0010$ & $0.0010$ \\
+$-3.1$ & $0.0010$ & $0.0009$ & $0.0009$ & $0.0009$ & $0.0008$ & $0.0008$ & $0.0008$ & $0.0008$ & $0.0007$ & $0.0007$ \\
+$-3.2$ & $0.0007$ & $0.0007$ & $0.0006$ & $0.0006$ & $0.0006$ & $0.0006$ & $0.0006$ & $0.0005$ & $0.0005$ & $0.0005$ \\
+$-3.3$ & $0.0005$ & $0.0005$ & $0.0005$ & $0.0004$ & $0.0004$ & $0.0004$ & $0.0004$ & $0.0004$ & $0.0004$ & $0.0003$ \\
+$-3.4$ & $0.0003$ & $0.0003$ & $0.0003$ & $0.0003$ & $0.0003$ & $0.0003$ & $0.0003$ & $0.0003$ & $0.0003$ & $0.0002$ \\
+\bottomrule
+\end{tabular}
+\normalsize
+
+\end{document}
