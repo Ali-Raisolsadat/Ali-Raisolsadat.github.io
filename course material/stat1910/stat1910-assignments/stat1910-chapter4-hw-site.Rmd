@@ -1,0 +1,598 @@
+---
+title: "STAT 1910: Chapter 4 Homework"
+subtitle: "Exploring Categorical Data<br>Introduction to Modern Statistics (2e)"
+author: "Instructor: Ali Raisolsadat"
+date: "Practice questions with solutions"
+output:
+  html_document:
+    self_contained: true
+    toc: false
+    number_sections: false
+    theme: flatly
+    highlight: tango
+---
+
+<style>
+/* ============================================================
+   STAT 1910 HOMEWORK — same palette as the lecture notes
+   ============================================================ */
+
+:root {
+  --ink: #23364a;
+  --muted: #5f7184;
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --page: #eef2f6;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.main-container {
+  max-width: 1000px !important;
+  width: calc(100% - 40px) !important;
+  margin: 28px auto 48px !important;
+  padding: 10px 52px 52px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ---------- Title banner ---------- */
+
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2em 2em 1.6em;
+  margin: 1.6em 0 2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.05em;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  font-weight: 500;
+  margin: 0 0 0.9em;
+}
+
+#header h4.author,
+#header h4.date {
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+  margin: 0.15em 0;
+}
+
+/* ---------- Instructions box ---------- */
+
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+  padding: 0.7em 1em;
+  margin: 1.2em 0 1.6em;
+}
+
+/* ---------- Question cards ---------- */
+
+.question-card {
+  margin: 1.8em 0 2.2em;
+  padding: 0 1.4em 1.1em;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(35, 54, 74, 0.07);
+  overflow: hidden;
+}
+
+.question-card h3 {
+  margin: 0 -1.4em 1em;
+  padding: 0.6em 1.1em;
+  background: #eef3f8;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 8px 0 0;
+  font-size: 1.2em;
+}
+
+.question-card h3 .topic {
+  float: right;
+  color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 0.2em;
+}
+
+/* ---------- Solutions (collapsed) ---------- */
+
+details.solution {
+  margin-top: 1.2em;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+  border-radius: 7px;
+  background: #f4faf6;
+  overflow: hidden;
+}
+
+details.solution summary {
+  padding: 0.65em 0.95em;
+  color: var(--solution);
+  background: #e6f2ea;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+details.solution summary:hover { background: #d9ecdf; }
+
+.solution-body { padding: 0.9em 1.1em 0.6em; }
+.solution-body li { margin-bottom: 0.6em; }
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  margin: 1.2em auto;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: #ffffff;
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.65em 0.85em !important;
+  background: var(--navy);
+  color: #ffffff;
+  border: 0 !important;
+  font-weight: 700;
+}
+
+table tbody td {
+  padding: 0.55em 0.85em !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+}
+
+table tbody tr:nth-child(even) td { background: #f7f9fb; }
+table tbody tr:last-child td { border-bottom: 0 !important; }
+
+/* ---------- Figures, code and maths ---------- */
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2em auto;
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+pre {
+  border: 1px solid #dfe6ee;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.math.display { overflow-x: auto; }
+
+@media (max-width: 768px) {
+  .main-container {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6px 18px 36px;
+    border-radius: 0;
+  }
+}
+
+@media print {
+  body { background: #ffffff; font-size: 11pt; }
+  .main-container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .question-card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.retina = 2,
+  out.width = "85%"
+)
+
+library(tidyverse)
+library(openintro)
+
+navy   <- "#1F3A5F"
+accent <- "#2A6FA8"
+green  <- "#2E7D5B"
+gold   <- "#B7862A"
+red    <- "#B03A2E"
+grey   <- "#A7B3BF"
+
+options(pillar.sigfig = 5)
+
+theme_set(
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold", colour = navy),
+      panel.grid.minor = element_blank()
+    )
+)
+```
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("details.solution").forEach(function (item) {
+    item.removeAttribute("open");
+  });
+});
+</script>
+
+> **How to use this homework.** Try every part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the packages used are `tidyverse` and `openintro`.
+
+::: {.question-card}
+### Question 1 <span class="topic">Contingency tables</span>
+
+A polling firm asked $800$ randomly selected Maritime adults whether they would support a four-day work week. The results, by age group, are illustrative.
+
+| Age group | Support | Oppose | Undecided | Total |
+|:--|--:|--:|--:|--:|
+| 18–34 | $180$ | $40$ | $30$ | $250$ |
+| 35–54 | $170$ | $90$ | $40$ | $300$ |
+| 55 and over | $90$ | $120$ | $40$ | $250$ |
+| Total | $440$ | $250$ | $110$ | $800$ |
+
+1. What proportion of all respondents support a four-day work week?
+2. What proportion of respondents aged 18–34 support it? Aged 55 and over?
+3. Of the respondents who support the idea, what proportion are aged 18–34?
+4. Parts 2 and 3 both involve the number $180$ but give different answers. Explain the difference in words.
+5. Do support and age group appear to be associated? Use **row proportions** to justify your answer.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $$\frac{440}{800}=0.55$$
+2. 18–34: $$\frac{180}{250}=0.72$$ 55 and over: $$\frac{90}{250}=0.36$$
+3. $$\frac{180}{440}\approx0.409$$
+4. Part 2 is a **row proportion**: among people aged 18–34, $72\%$ support the idea. Part 3 is a **column proportion**: among supporters, $40.9\%$ are aged 18–34. The numerator is the same, but the group we divide by is different.
+5. Yes. The proportion who support it drops with age: $0.72$ (18–34), $170/300\approx0.567$ (35–54) and $0.36$ (55+). If the variables were independent, these row proportions would be about the same in every age group (close to the overall $0.55$).
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 2 <span class="topic">R: frequency table and bar plot</span>
+
+An energy advisor records the main heating source for $25$ homes she visited this month.
+
+```{r q2-data, echo=TRUE}
+heating <- tibble(
+  source = c("Heat pump", "Oil", "Heat pump", "Electric", "Oil",
+             "Heat pump", "Wood", "Heat pump", "Oil", "Electric",
+             "Heat pump", "Oil", "Heat pump", "Electric", "Heat pump",
+             "Oil", "Wood", "Heat pump", "Electric", "Oil",
+             "Heat pump", "Heat pump", "Oil", "Electric", "Heat pump")
+)
+```
+
+1. Build a frequency table (counts and proportions) by hand.
+2. Check your table with `count()` and `mutate()`.
+3. **R.** Make a bar plot with the bars sorted from most to least common.
+4. Would a pie chart be a reasonable display here? Which display makes it easier to compare Oil with Electric?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1.
+
+| Source | Count | Proportion |
+|:--|--:|--:|
+| Heat pump | $11$ | $0.44$ |
+| Oil | $7$ | $0.28$ |
+| Electric | $5$ | $0.20$ |
+| Wood | $2$ | $0.08$ |
+| Total | $25$ | $1.00$ |
+
+2.
+```{r q2-count, echo=TRUE}
+heating %>%
+  count(source) %>%
+  mutate(proportion = n / sum(n))
+```
+3.
+```{r q2-bar, echo=TRUE, fig.width=7, fig.height=4}
+ggplot(heating, aes(x = fct_infreq(source))) +
+  geom_bar(fill = accent) +
+  labs(x = "Main heating source", y = "Number of homes")
+```
+
+4. A pie chart is possible because there are only four categories that make up a whole. However, the bar plot makes it much easier to compare Oil ($7$) with Electric ($5$), because comparing bar heights on a common scale is easier than comparing angles.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 3 <span class="topic">Choosing a bar plot</span>
+
+The four plots below all show the work-week survey from Question 1.
+
+```{r q3-bars, fig.width=10, fig.height=7.2, out.width="100%"}
+workweek <- tibble(
+  age = rep(c("18-34", "35-54", "55+"), each = 3),
+  response = rep(c("Support", "Oppose", "Undecided"), times = 3),
+  n = c(180, 40, 30, 170, 90, 40, 90, 120, 40)
+) %>%
+  mutate(response = factor(response, levels = c("Support", "Oppose", "Undecided")))
+
+pal <- c(Support = accent, Oppose = red, Undecided = grey)
+base <- ggplot(workweek, aes(x = age, y = n, fill = response)) +
+  scale_fill_manual(values = pal) +
+  labs(x = "Age group", fill = NULL) +
+  theme(legend.position = "bottom")
+
+p1 <- base + geom_col() + labs(title = "A: Stacked", y = "Count")
+p2 <- base + geom_col(position = "dodge") + labs(title = "B: Dodged", y = "Count")
+p3 <- base + geom_col(position = "fill") + labs(title = "C: Standardized", y = "Proportion")
+
+widths <- workweek %>% group_by(age) %>% summarise(w = sum(n)) %>%
+  mutate(xmax = cumsum(w), xmin = xmax - w)
+mos <- workweek %>% left_join(widths, by = "age") %>% group_by(age) %>%
+  arrange(age, response) %>% mutate(p = n / w, ymax = cumsum(p), ymin = ymax - p) %>% ungroup()
+p4 <- ggplot(mos) +
+  geom_rect(aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = response),
+            colour = "white", linewidth = 1) +
+  scale_fill_manual(values = pal) +
+  scale_x_continuous(breaks = (widths$xmin + widths$xmax) / 2, labels = widths$age) +
+  labs(title = "D: Mosaic", x = "Age group (width = group size)", y = "Proportion", fill = NULL) +
+  theme(legend.position = "bottom", panel.grid = element_blank())
+
+gridExtra::grid.arrange(p1, p2, p3, p4, ncol = 2)
+```
+
+1. Which plot makes it easiest to see that the **proportion** who support the idea falls with age? Why are plots A and B less helpful for that question?
+2. Which plot makes it easiest to see the actual **number** of supporters in each age group?
+3. What extra information does the mosaic plot (D) show that the standardized bar plot (C) does not?
+4. If support did **not** depend on age, what would plot C look like?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Plot C (standardized bars), or the mosaic plot D. Each bar has height $1$, so the blue segments can be compared directly as proportions. In A and B the age groups have different sizes (the 35–54 group has $300$ people), so comparing raw counts can mislead.
+2. Plot B (dodged bars) shows each count on a common baseline.
+3. The **widths** of the mosaic columns show the size of each age group, so the 35–54 column is the widest.
+4. The coloured segments would be (roughly) the same heights in every bar, so the dividing lines would be flat across the age groups.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 4 <span class="topic">Conditional proportions</span>
+
+A rapid test for a respiratory virus is given to $1000$ people at a clinic. Later, a lab test confirms who was truly infected. The numbers are illustrative.
+
+|  | Test positive | Test negative | Total |
+|:--|--:|--:|--:|
+| Infected | $40$ | $10$ | $50$ |
+| Not infected | $95$ | $855$ | $950$ |
+| Total | $135$ | $865$ | $1000$ |
+
+1. Among the infected people, what proportion tested positive?
+2. Among the people who were not infected, what proportion tested negative?
+3. A patient tests positive. Based on these data, what proportion of people who test positive are actually infected?
+4. Many people are surprised by the answer to part 3. Explain why it is so low even though the test catches most infections.
+5. Which of the proportions above are row proportions and which are column proportions?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $$\frac{40}{50}=0.80$$
+2. $$\frac{855}{950}=0.90$$
+3. $$\frac{40}{135}\approx0.296$$ Only about $30\%$ of positive tests come from infected people.
+4. Very few people at the clinic are infected ($50$ of $1000$). Even though only $10\%$ of the $950$ uninfected people test positive, that is still $95$ false positives, more than double the $40$ true positives.
+5. Parts 1 and 2 are **row proportions** (we divide by the row totals: infected or not). Part 3 is a **column proportion** (we divide by the column total of positive tests).
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5 <span class="topic">Pie or bar?</span>
+
+The market shares of five (fictional) grocery chains are shown in two ways.
+
+```{r q5-pie, fig.width=10, fig.height=4.2, out.width="100%"}
+shares <- tibble(
+  chain = c("A", "B", "C", "D", "E"),
+  share = c(23, 21, 20, 19, 17)
+)
+pie_cols <- c(navy, accent, "#6FA3CE", gold, grey)
+
+pp <- ggplot(shares, aes(x = "", y = share, fill = chain)) +
+  geom_col(width = 1, colour = "white") +
+  coord_polar(theta = "y") +
+  scale_fill_manual(values = pie_cols) +
+  labs(title = "Pie chart", fill = "Chain") +
+  theme_void(base_size = 14) +
+  theme(plot.title = element_text(face = "bold", colour = navy, hjust = 0.5))
+
+pb <- ggplot(shares, aes(x = chain, y = share)) +
+  geom_col(fill = accent) +
+  labs(title = "Bar plot", x = "Chain", y = "Market share (%)")
+
+gridExtra::grid.arrange(pp, pb, ncol = 2)
+```
+
+1. Using **only the pie chart**, can you tell whether chain B or chain C has the larger share? Can you tell from the bar plot?
+2. Give one reason why bar plots are usually preferred over pie charts.
+3. When could a pie chart be a reasonable choice?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. From the pie chart it is very hard to tell, because the slices are nearly the same size and people judge angles poorly. The bar plot makes it clear that B ($21\%$) is slightly larger than C ($20\%$).
+2. People compare lengths on a common baseline much more accurately than angles or areas, so small differences are easier to see in a bar plot.
+3. When there are only a few categories and the main message is a part of a whole, especially when one category is much larger than the others (for example, "about three quarters of respondents said yes").
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 6 <span class="topic">Numerical data across groups</span>
+
+The `births14` data in `openintro` is a random sample of $1000$ births in the United States in 2014. We compare birth weight (in pounds) for babies of mothers who smoked and mothers who did not. The $19$ births with a missing smoking habit are removed.
+
+```{r q6-births, echo=TRUE, fig.width=10, fig.height=4.2, out.width="100%"}
+births <- births14 %>% filter(!is.na(habit))
+
+ggplot(births, aes(x = habit, y = weight, fill = habit)) +
+  geom_boxplot(show.legend = FALSE, alpha = 0.85) +
+  scale_fill_manual(values = c(nonsmoker = accent, smoker = gold)) +
+  labs(x = "Mother's smoking habit", y = "Birth weight (lb)")
+```
+
+1. Compare the **centres** of the two groups using the box plots.
+2. Compare the **spreads** of the two groups.
+3. Both groups show points beyond the lower whisker. What do these points represent?
+4. **R.** Use `group_by()` and `summarise()` to calculate the number of births, the median and the IQR of birth weight for each group. Do the numbers agree with what you read from the plot?
+5. Can we conclude from these data that smoking during pregnancy *causes* lower birth weight? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The median birth weight is lower for babies of smokers (about $7.0$ lb) than for babies of nonsmokers (about $7.35$ lb).
+2. The smoker group is more spread out: its box (IQR) is taller and its lower whisker reaches lower.
+3. They are potential **outliers**: babies with unusually low birth weights (many are premature). Both groups are skewed to the left.
+4.
+```{r q6-summary, echo=TRUE}
+births %>%
+  group_by(habit) %>%
+  summarise(n = n(), median = median(weight), IQR = IQR(weight))
+```
+Yes: the smokers' median ($7.03$ lb) is lower than the nonsmokers' ($7.35$ lb), and the smokers' IQR ($1.85$ lb) is larger than the nonsmokers' ($1.49$ lb). Note also that the smoker group is much smaller ($114$ vs $867$ births).
+
+5. No. These are observational data, since mothers were not randomly assigned to smoke. Smokers may differ from nonsmokers in other ways (such as diet, income or prenatal care) that also affect birth weight. The data show an association; other medical research gives strong evidence that smoking does harm birth weight, but this dataset alone cannot prove it.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 7 <span class="topic">R: from raw data to a table</span>
+
+An instructor records the section and final result (pass or fail) for $16$ students.
+
+```{r q7-data, echo=TRUE}
+results <- tibble(
+  section = rep(c("Morning", "Evening"), each = 8),
+  result = c(rep("Pass", 6), rep("Fail", 2),
+             rep("Pass", 4), rep("Fail", 4))
+)
+```
+
+1. Build the $2\times2$ contingency table of section and result by hand, including totals.
+2. **R.** Use `table()` to build the same table, and `prop.table(..., margin = 1)` to find the row proportions.
+3. Which section had the higher pass rate? Is $16$ students enough to be confident that one section really does better?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1.
+
+| Section | Pass | Fail | Total |
+|:--|--:|--:|--:|
+| Morning | $6$ | $2$ | $8$ |
+| Evening | $4$ | $4$ | $8$ |
+| Total | $10$ | $6$ | $16$ |
+
+2.
+```{r q7-solution, echo=TRUE}
+tab <- table(results$section, results$result)
+tab
+prop.table(tab, margin = 1)
+```
+
+3. The morning section had the higher pass rate ($6/8=0.75$ vs $4/8=0.50$). With only $8$ students per section, a difference of two students could easily happen by chance, so we should not be confident. The inference chapters show how to check this formally.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 8 <span class="topic">Choosing a display</span>
+
+For each research question, choose the most appropriate display: **bar plot**, **standardized bar plot**, **side-by-side box plots**, **faceted histograms** or **pie chart**. Briefly explain each choice.
+
+1. How do the commute times of students who live on campus and off campus compare?
+2. What share of a city's budget goes to each of three departments, where one department takes about $70\%$?
+3. Is the proportion of patients who recover different for three treatments that had very different numbers of patients?
+4. How many students are enrolled in each of eight programs?
+5. Do the shapes of the salary distributions differ for four job categories?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. **Side-by-side box plots**: one numerical variable compared across two groups.
+2. **Pie chart** (or a bar plot): few categories, a part-of-a-whole message, and one category is clearly dominant.
+3. **Standardized bar plot**: comparing proportions across groups of different sizes.
+4. **Bar plot**: counts for one categorical variable with many levels (sorted from largest to smallest).
+5. **Faceted histograms**: these show the full shape (skew, modes) of each distribution, which box plots hide.
+
+</div>
+</details>
+:::

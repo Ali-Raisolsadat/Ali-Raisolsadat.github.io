@@ -1,0 +1,505 @@
+---
+title: "STAT 1910: Chapter 3 Homework"
+subtitle: "Applications: Data<br>Introduction to Modern Statistics (2e)"
+author: "Instructor: Ali Raisolsadat"
+date: "Practice questions with solutions"
+output:
+  html_document:
+    self_contained: true
+    toc: false
+    number_sections: false
+    theme: flatly
+    highlight: tango
+---
+
+<style>
+/* ============================================================
+   STAT 1910 HOMEWORK — same palette as the lecture notes
+   ============================================================ */
+
+:root {
+  --ink: #23364a;
+  --muted: #5f7184;
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --page: #eef2f6;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.main-container {
+  max-width: 1000px !important;
+  width: calc(100% - 40px) !important;
+  margin: 28px auto 48px !important;
+  padding: 10px 52px 52px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ---------- Title banner ---------- */
+
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2em 2em 1.6em;
+  margin: 1.6em 0 2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.05em;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  font-weight: 500;
+  margin: 0 0 0.9em;
+}
+
+#header h4.author,
+#header h4.date {
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+  margin: 0.15em 0;
+}
+
+/* ---------- Instructions box ---------- */
+
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+  padding: 0.7em 1em;
+  margin: 1.2em 0 1.6em;
+}
+
+/* ---------- Question cards ---------- */
+
+.question-card {
+  margin: 1.8em 0 2.2em;
+  padding: 0 1.4em 1.1em;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(35, 54, 74, 0.07);
+  overflow: hidden;
+}
+
+.question-card h3 {
+  margin: 0 -1.4em 1em;
+  padding: 0.6em 1.1em;
+  background: #eef3f8;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 8px 0 0;
+  font-size: 1.2em;
+}
+
+.question-card h3 .topic {
+  float: right;
+  color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 0.2em;
+}
+
+/* ---------- Solutions (collapsed) ---------- */
+
+details.solution {
+  margin-top: 1.2em;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+  border-radius: 7px;
+  background: #f4faf6;
+  overflow: hidden;
+}
+
+details.solution summary {
+  padding: 0.65em 0.95em;
+  color: var(--solution);
+  background: #e6f2ea;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+details.solution summary:hover { background: #d9ecdf; }
+
+.solution-body { padding: 0.9em 1.1em 0.6em; }
+.solution-body li { margin-bottom: 0.6em; }
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  margin: 1.2em auto;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: #ffffff;
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.65em 0.85em !important;
+  background: var(--navy);
+  color: #ffffff;
+  border: 0 !important;
+  font-weight: 700;
+}
+
+table tbody td {
+  padding: 0.55em 0.85em !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+}
+
+table tbody tr:nth-child(even) td { background: #f7f9fb; }
+table tbody tr:last-child td { border-bottom: 0 !important; }
+
+/* ---------- Figures, code and maths ---------- */
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2em auto;
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+pre {
+  border: 1px solid #dfe6ee;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.math.display { overflow-x: auto; }
+
+@media (max-width: 768px) {
+  .main-container {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6px 18px 36px;
+    border-radius: 0;
+  }
+}
+
+@media print {
+  body { background: #ffffff; font-size: 11pt; }
+  .main-container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .question-card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.retina = 2,
+  out.width = "85%"
+)
+
+library(tidyverse)
+library(openintro)
+
+navy   <- "#1F3A5F"
+accent <- "#2A6FA8"
+green  <- "#2E7D5B"
+gold   <- "#B7862A"
+red    <- "#B03A2E"
+grey   <- "#A7B3BF"
+
+options(pillar.sigfig = 5)
+
+theme_set(
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold", colour = navy),
+      panel.grid.minor = element_blank()
+    )
+)
+```
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("details.solution").forEach(function (item) {
+    item.removeAttribute("open");
+  });
+});
+</script>
+
+> **How to use this homework.** Try every part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the packages used are `tidyverse` and `openintro`.
+
+::: {.question-card}
+### Question 1 <span class="topic">Preparing a variable</span>
+
+The table shows five finishers in a (fictional) Charlottetown marathon. Finish times are recorded as `hours:minutes:seconds`.
+
+| bib | sex | age_group | finish |
+|:--|:--|:--|:--|
+| 104 | F | 30–39 | 2:58:30 |
+| 221 | M | 40–49 | 3:42:15 |
+| 318 | F | 50–59 | 4:05:48 |
+| 402 | M | 20–29 | 3:15:06 |
+| 517 | F | 60–69 | 4:51:36 |
+
+1. Classify each variable (`bib`, `sex`, `age_group`, `finish`).
+2. As stored, can R calculate the mean of `finish`? Why or why not?
+3. Convert each finish time to **decimal minutes** by hand. (Hint: minutes $=60\times\text{hours}+\text{minutes}+\text{seconds}/60$.)
+4. **R.** Run the code below to do the same conversion. Then use it to find the mean finish time in minutes.
+
+```{r q1-data, echo=TRUE}
+marathon <- tibble(
+  bib = c(104, 221, 318, 402, 517),
+  sex = c("F", "M", "F", "M", "F"),
+  age_group = c("30-39", "40-49", "50-59", "20-29", "60-69"),
+  finish = c("2:58:30", "3:42:15", "4:05:48", "3:15:06", "4:51:36")
+)
+
+marathon <- marathon %>%
+  separate(finish, into = c("h", "m", "s"), sep = ":",
+           convert = TRUE, remove = FALSE) %>%
+  mutate(minutes = 60 * h + m + s / 60)
+```
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. `bib`: an identifier (categorical label, not analysed). `sex`: categorical, nominal. `age_group`: categorical, ordinal. `finish`: a time, which is numerical and continuous, **but** it is stored as text.
+2. No. R sees `"2:58:30"` as a character string, not a number, so it cannot take an average. The variable has to be converted first.
+3.
+    - `2:58:30` $\to$ $120+58+0.5=178.5$ minutes
+    - `3:42:15` $\to$ $180+42+0.25=222.25$ minutes
+    - `4:05:48` $\to$ $240+5+0.8=245.8$ minutes
+    - `3:15:06` $\to$ $180+15+0.1=195.1$ minutes
+    - `4:51:36` $\to$ $240+51+0.6=291.6$ minutes
+4.
+```{r q1-solution, echo=TRUE}
+marathon %>% select(bib, finish, minutes)
+marathon %>% summarise(mean_minutes = mean(minutes))
+```
+The mean finish time is about $226.65$ minutes, or about $3$ hours $46.6$ minutes.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 2 <span class="topic">Simpson's paradox</span>
+
+Two employment programs help job seekers find work. Each program served $1000$ people. The table shows how many were employed within six months, split by the person's highest level of education. The numbers are illustrative.
+
+| Program | Education | Employed | Served |
+|:--|:--|--:|--:|
+| A | High school only | $60$ | $200$ |
+| A | Post-secondary | $720$ | $800$ |
+| B | High school only | $280$ | $800$ |
+| B | Post-secondary | $190$ | $200$ |
+
+1. Calculate the overall employment rate for each program. Which program looks better?
+2. Calculate the employment rate for each program **within each education level**. Which program is better for people with high school only? For people with post-secondary education?
+3. Explain why the two answers disagree. What is the lurking variable?
+4. A person with a high-school education asks which program to join. Which comparison should you use, and what would you recommend?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Program A: $$\frac{60+720}{1000}=\frac{780}{1000}=0.78$$ Program B: $$\frac{280+190}{1000}=\frac{470}{1000}=0.47$$ Overall, Program A looks much better.
+2. High school only: A: $60/200=0.30$; B: $280/800=0.35$. B is better.
+   Post-secondary: A: $720/800=0.90$; B: $190/200=0.95$. B is better.
+3. **Education level** is the lurking variable. People with post-secondary education find work far more often in both programs. Program A served mostly post-secondary graduates ($800$ of $1000$), while Program B served mostly people with high school only ($800$ of $1000$). Program A's high overall rate reflects *who* it served, not how well it worked. This reversal is **Simpson's paradox**.
+4. Use the comparison within the person's own group (high school only). Program B has the higher employment rate ($0.35$ vs $0.30$), so Program B is the better choice based on these data.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 3 <span class="topic">Simpson's paradox with numbers</span>
+
+A tutor records weekly study hours and final exam scores for $60$ students in two courses: an introductory course and an advanced course. The illustrative data are plotted below, first ignoring the course and then coloured by course.
+
+```{r q3-simpson, fig.width=10, fig.height=4.2, out.width="100%"}
+set.seed(31)
+intro <- tibble(course = "Introductory", hours = runif(30, 1, 6))
+intro <- intro %>% mutate(score = 70 + 3 * hours + rnorm(30, 0, 4))
+adv <- tibble(course = "Advanced", hours = runif(30, 7, 13))
+adv <- adv %>% mutate(score = 33 + 3 * hours + rnorm(30, 0, 4))
+study <- bind_rows(intro, adv)
+
+study_both <- bind_rows(
+  study %>% mutate(view = "A: All students", group = "All"),
+  study %>% mutate(view = "B: Coloured by course", group = course)
+)
+
+ggplot(study_both, aes(hours, score, colour = group)) +
+  geom_point(size = 2.3, alpha = 0.85) +
+  geom_smooth(data = filter(study_both, view == "A: All students"),
+              method = "lm", se = FALSE, colour = grey, linewidth = 1) +
+  geom_smooth(data = filter(study_both, view != "A: All students"),
+              method = "lm", se = FALSE, linewidth = 1) +
+  facet_wrap(~ view) +
+  scale_colour_manual(values = c(All = navy, Introductory = accent,
+                                 Advanced = gold), breaks = c("Introductory", "Advanced")) +
+  labs(x = "Weekly study hours", y = "Final exam score", colour = NULL) +
+  theme(legend.position = "bottom",
+        strip.text = element_text(face = "bold", colour = navy))
+```
+
+1. Describe the relationship between study hours and exam score in panel A.
+2. Describe the relationship **within each course** in panel B.
+3. Explain how the two panels can show opposite directions.
+4. Which panel gives the better advice to a student deciding whether to study more? Why?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Ignoring the course, the association is **negative**: students who study more tend to score lower.
+2. Within each course, the association is **positive**: in both courses, students who study more tend to score higher.
+3. The course is a lurking variable. Students in the advanced course study many more hours *and* the advanced exam is harder, so their scores are lower. Combining the courses puts a high-hours, low-score group next to a low-hours, high-score group, which creates a downward trend that does not exist inside either course.
+4. Panel B. A student is in one course, and within any one course more study is associated with higher scores. Panel A mixes two different groups and is misleading.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 4 <span class="topic">Weighted averages</span>
+
+A city reports average one-way commute times for two years. The numbers are illustrative.
+
+| Year | Share who drive | Average drive (min) | Share who take transit | Average transit (min) |
+|:--|--:|--:|--:|--:|
+| 2020 | $70\%$ | $20$ | $30\%$ | $40$ |
+| 2025 | $50\%$ | $19$ | $50\%$ | $38$ |
+
+1. Did the average commute get faster or slower for drivers? For transit riders?
+2. Calculate the overall average commute time for each year.
+3. A councillor says, "Commutes got worse for everyone." Explain why this claim is wrong.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Both got **faster**: drivers from $20$ to $19$ minutes and transit riders from $40$ to $38$ minutes.
+2. The overall mean is a weighted average of the two group means.
+   $$2020:\ 0.70(20)+0.30(40)=14+12=26 \text{ minutes}$$
+   $$2025:\ 0.50(19)+0.50(38)=9.5+19=28.5 \text{ minutes}$$
+3. The overall average went **up** even though both groups got faster. The reason is that many more people now take transit, which is the slower mode. The change in the mix of commuters, not slower trips, raised the overall average. This is another form of Simpson's paradox.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5 <span class="topic">R: getting to know a dataset</span>
+
+The `starbucks` data in the `openintro` package lists nutrition facts for food items sold at Starbucks.
+
+```{r q5-glimpse, echo=TRUE}
+glimpse(starbucks)
+```
+
+1. How many cases and variables are there? What is a case?
+2. Classify each variable.
+3. Run `count(starbucks, type)`. Which type of item is most common, and what proportion of all items is it?
+4. Run `summary(starbucks$calories)` and describe the typical number of calories.
+5. **R.** Use `group_by()` and `summarise()` to find the mean calories for each type. A classmate says salads are the lowest-calorie type. What should you check before agreeing?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. There are $77$ cases and $7$ variables. Each case is one food item.
+2. `item`: the item's name (an identifier). `type`: categorical, nominal. `calories`, `carb`, `fiber` and `protein` are recorded as whole numbers but measure amounts, so they are numerical (treated as continuous). `fat` is numerical, continuous.
+3.
+```{r q5-count, echo=TRUE}
+count(starbucks, type)
+```
+Bakery items are most common: $41/77\approx0.532$, so about $53\%$ of the items.
+4.
+```{r q5-summary, echo=TRUE}
+summary(starbucks$calories)
+```
+The median is $350$ calories and the mean is about $339$; half the items are between $300$ and $420$ calories.
+5.
+```{r q5-group, echo=TRUE}
+starbucks %>%
+  group_by(type) %>%
+  summarise(mean_calories = mean(calories), n = n())
+```
+The salad type has the lowest mean ($80$ calories), but it contains only **one** item. One item is not a reliable basis for comparing a whole type. Petite items ($9$ items, mean about $178$ calories) give a more trustworthy low-calorie comparison.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 6 <span class="topic">Lurking variables</span>
+
+For each claim, suggest a lurking variable that could explain the pattern.
+
+1. Hospitals with more doctors per patient have higher death rates.
+2. Towns that sell more sunscreen have more drowning incidents.
+3. Among university students, those who own a car have higher grades than those who do not.
+4. Firefighters who arrive in larger numbers at a fire are associated with more damage.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. **Severity of patients' illness.** Hospitals that treat the sickest patients (trauma centres, cancer hospitals) need more doctors and also have higher death rates.
+2. **Hot weather / summer.** On hot days, people buy more sunscreen and also swim more.
+3. **Year of study or age.** Older students are more likely to own a car and may also have better study habits; family income is another possibility.
+4. **Size of the fire.** Bigger fires bring more firefighters and cause more damage.
+
+</div>
+</details>
+:::

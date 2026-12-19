@@ -1,0 +1,617 @@
+---
+title: "STAT 1910: Chapter 5 Homework"
+subtitle: "Exploring Numerical Data<br>Introduction to Modern Statistics (2e)"
+author: "Instructor: Ali Raisolsadat"
+date: "Practice questions with solutions"
+output:
+  html_document:
+    self_contained: true
+    toc: false
+    number_sections: false
+    theme: flatly
+    highlight: tango
+---
+
+<style>
+/* ============================================================
+   STAT 1910 HOMEWORK — same palette as the lecture notes
+   ============================================================ */
+
+:root {
+  --ink: #23364a;
+  --muted: #5f7184;
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --page: #eef2f6;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.main-container {
+  max-width: 1000px !important;
+  width: calc(100% - 40px) !important;
+  margin: 28px auto 48px !important;
+  padding: 10px 52px 52px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ---------- Title banner ---------- */
+
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2em 2em 1.6em;
+  margin: 1.6em 0 2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.05em;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  font-weight: 500;
+  margin: 0 0 0.9em;
+}
+
+#header h4.author,
+#header h4.date {
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+  margin: 0.15em 0;
+}
+
+/* ---------- Instructions box ---------- */
+
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+  padding: 0.7em 1em;
+  margin: 1.2em 0 1.6em;
+}
+
+/* ---------- Question cards ---------- */
+
+.question-card {
+  margin: 1.8em 0 2.2em;
+  padding: 0 1.4em 1.1em;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(35, 54, 74, 0.07);
+  overflow: hidden;
+}
+
+.question-card h3 {
+  margin: 0 -1.4em 1em;
+  padding: 0.6em 1.1em;
+  background: #eef3f8;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 8px 0 0;
+  font-size: 1.2em;
+}
+
+.question-card h3 .topic {
+  float: right;
+  color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 0.2em;
+}
+
+/* ---------- Solutions (collapsed) ---------- */
+
+details.solution {
+  margin-top: 1.2em;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+  border-radius: 7px;
+  background: #f4faf6;
+  overflow: hidden;
+}
+
+details.solution summary {
+  padding: 0.65em 0.95em;
+  color: var(--solution);
+  background: #e6f2ea;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+details.solution summary:hover { background: #d9ecdf; }
+
+.solution-body { padding: 0.9em 1.1em 0.6em; }
+.solution-body li { margin-bottom: 0.6em; }
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  margin: 1.2em auto;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: #ffffff;
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.65em 0.85em !important;
+  background: var(--navy);
+  color: #ffffff;
+  border: 0 !important;
+  font-weight: 700;
+}
+
+table tbody td {
+  padding: 0.55em 0.85em !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+}
+
+table tbody tr:nth-child(even) td { background: #f7f9fb; }
+table tbody tr:last-child td { border-bottom: 0 !important; }
+
+/* ---------- Figures, code and maths ---------- */
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2em auto;
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+pre {
+  border: 1px solid #dfe6ee;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.math.display { overflow-x: auto; }
+
+@media (max-width: 768px) {
+  .main-container {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6px 18px 36px;
+    border-radius: 0;
+  }
+}
+
+@media print {
+  body { background: #ffffff; font-size: 11pt; }
+  .main-container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .question-card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.retina = 2,
+  out.width = "85%"
+)
+
+library(tidyverse)
+library(openintro)
+
+navy   <- "#1F3A5F"
+accent <- "#2A6FA8"
+green  <- "#2E7D5B"
+gold   <- "#B7862A"
+red    <- "#B03A2E"
+grey   <- "#A7B3BF"
+
+options(pillar.sigfig = 5)
+
+theme_set(
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold", colour = navy),
+      panel.grid.minor = element_blank()
+    )
+)
+```
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("details.solution").forEach(function (item) {
+    item.removeAttribute("open");
+  });
+});
+</script>
+
+> **How to use this homework.** Try every part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the packages used are `tidyverse` and `openintro`.
+
+::: {.question-card}
+### Question 1 <span class="topic">Mean and median</span>
+
+The daily rainfall (in mm) recorded in Charlottetown over nine days in October was (illustrative):
+
+$$0,\ 2,\ 0,\ 5,\ 12,\ 0,\ 3,\ 8,\ 1$$
+
+1. Calculate the mean and the median daily rainfall.
+2. A tropical storm brings $48$ mm of rain on the tenth day. Recalculate the mean and the median for all ten days.
+3. Which measure changed more? Explain why.
+4. Describe the shape of the ten-day distribution. Which measure of centre would you report, and why?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Sorted: $0,0,0,1,2,3,5,8,12$. $$\bar x=\frac{31}{9}\approx3.44 \text{ mm}$$ With $n=9$ (odd), the median is the 5th value: $2$ mm.
+2. Sorted: $0,0,0,1,2,3,5,8,12,48$. $$\bar x=\frac{31+48}{10}=\frac{79}{10}=7.9 \text{ mm}$$ With $n=10$ (even), the median is the average of the 5th and 6th values: $$\frac{2+3}{2}=2.5 \text{ mm}$$
+3. The mean more than doubled ($3.44\to7.9$) while the median barely moved ($2\to2.5$). The mean uses the actual value of every observation, so one extreme value pulls it strongly. The median depends only on the middle of the ordered data.
+4. The distribution is strongly **right-skewed** (many dry or nearly dry days and one very wet day). The **median** is the better summary of a typical day because it is not pulled by the storm.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 2 <span class="topic">Standard deviation by hand</span>
+
+Five students record their one-way commute times in minutes:
+
+$$12,\ 15,\ 18,\ 20,\ 25$$
+
+1. Calculate the mean.
+2. Calculate each deviation $x_i-\bar x$, and check that the deviations add to $0$.
+3. Calculate the sample variance $$s^2=\frac{\sum (x_i-\bar x)^2}{n-1}$$ and the standard deviation $s$.
+4. Interpret the standard deviation in context.
+5. **R.** Check your answers with `mean()`, `var()` and `sd()`.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $$\bar x=\frac{12+15+18+20+25}{5}=\frac{90}{5}=18 \text{ minutes}$$
+2. Deviations: $-6,\ -3,\ 0,\ 2,\ 7$. Sum: $-6-3+0+2+7=0$. ✓
+3. Squared deviations: $36,\ 9,\ 0,\ 4,\ 49$, which add to $98$.
+   $$s^2=\frac{98}{5-1}=24.5 \text{ minutes}^2 \qquad s=\sqrt{24.5}\approx4.95 \text{ minutes}$$
+4. A typical student's commute time differs from the mean of $18$ minutes by about $5$ minutes.
+5.
+```{r q2-check, echo=TRUE}
+commute <- c(12, 15, 18, 20, 25)
+mean(commute)
+var(commute)
+sd(commute)
+```
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 3 <span class="topic">Box plots and outliers</span>
+
+A walk-in clinic records the waiting times (in minutes) of $15$ patients on one morning (illustrative):
+
+$$24,\ 17,\ 31,\ 8,\ 38,\ 22,\ 72,\ 14,\ 27,\ 20,\ 31,\ 11,\ 25,\ 35,\ 17$$
+
+1. Sort the data and find the five-number summary (minimum, $Q_1$, median, $Q_3$, maximum).
+2. Calculate the IQR.
+3. Use the $1.5\times\text{IQR}$ rule to find the fences. Are there any potential outliers?
+4. Sketch the box plot. How far do the whiskers reach?
+5. **R.** Check your summary with `summary()` and draw the box plot with `ggplot()`.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Sorted: $8,11,14,17,17,20,22,\mathbf{24},25,27,31,31,35,38,72$.
+    - Minimum $=8$, maximum $=72$.
+    - Median $=$ 8th value $=24$.
+    - $Q_1=$ median of the lower $7$ values $(8,\dots,22)=17$.
+    - $Q_3=$ median of the upper $7$ values $(25,\dots,72)=31$.
+2. $\text{IQR}=Q_3-Q_1=31-17=14$ minutes.
+3. $1.5\times14=21$. Lower fence: $17-21=-4$. Upper fence: $31+21=52$. The value $72$ is above $52$, so it is a **potential outlier**. No value is below $-4$.
+4. The box runs from $17$ to $31$ with a line at $24$. The lower whisker reaches the minimum, $8$. The upper whisker reaches $38$, the largest value inside the fence, and $72$ is drawn as a separate point.
+5.
+```{r q3-check, echo=TRUE, fig.width=7, fig.height=2.8}
+wait <- c(24, 17, 31, 8, 38, 22, 72, 14, 27, 20, 31, 11, 25, 35, 17)
+summary(wait)
+
+ggplot(tibble(wait), aes(x = wait)) +
+  geom_boxplot(fill = accent, alpha = 0.6, width = 0.5) +
+  labs(x = "Waiting time (minutes)", y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+R uses a slightly different rule for quartiles than the hand method; for these data both give $Q_1=17$ and $Q_3=31$.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 4 <span class="topic">Shapes of distributions</span>
+
+Match each histogram to the variable it most likely shows, and describe each shape (symmetric, right-skewed, left-skewed, unimodal or bimodal).
+
+- (i) Annual incomes of households in a large city.
+- (ii) Scores on a very easy quiz, out of $100$.
+- (iii) Heights of adult women.
+- (iv) Ages of everyone at a children's birthday party.
+
+```{r q4-shapes, fig.width=10, fig.height=6, out.width="100%"}
+set.seed(55)
+shapes <- bind_rows(
+  tibble(panel = "A", x = 100 - rexp(300, 1 / 9)),
+  tibble(panel = "B", x = c(rnorm(170, 7, 1.6), rnorm(130, 37, 5))),
+  tibble(panel = "C", x = rnorm(300, 163, 6.5)),
+  tibble(panel = "D", x = rlnorm(300, log(70), 0.55))
+)
+
+ggplot(shapes, aes(x)) +
+  geom_histogram(bins = 22, fill = accent, colour = "white") +
+  facet_wrap(~ panel, scales = "free", ncol = 2) +
+  labs(x = NULL, y = "Count") +
+  theme(strip.text = element_text(face = "bold", colour = navy, size = 15),
+        axis.text.x = element_blank())
+```
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+- **A**: (ii) easy quiz. **Left-skewed**, unimodal. Most scores are near $100$ with a long tail toward lower scores.
+- **B**: (iv) birthday party. **Bimodal**. One peak for the children and one for the adults.
+- **C**: (iii) heights of adult women. **Symmetric**, unimodal (bell-shaped).
+- **D**: (i) household incomes. **Right-skewed**, unimodal. Most incomes are moderate with a long tail of high incomes.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5 <span class="topic">Robust statistics</span>
+
+A real-estate agent lists the selling prices (in thousands of dollars) of seven homes sold in a neighbourhood last month. An eighth sale, a waterfront estate, is then added.
+
+```{r q5-robust, echo=TRUE}
+homes <- c(280, 310, 325, 340, 355, 370, 395)
+homes_plus <- c(homes, 2400)
+
+summarise_prices <- function(x) {
+  c(mean = mean(x), median = median(x), sd = sd(x), IQR = IQR(x))
+}
+round(summarise_prices(homes), 1)
+round(summarise_prices(homes_plus), 1)
+```
+
+1. Which two statistics changed a lot when the estate was added? Which two barely changed?
+2. Explain why, using the idea of a **robust** statistic.
+3. The agent wants to advertise the "typical" price in the neighbourhood. Which measure of centre and which measure of spread should she report?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The **mean** jumped from about $339$ to about $597$ thousand dollars and the **SD** from about $38$ to about $729$. The **median** ($340\to347.5$) and **IQR** ($45\to55$) barely changed.
+2. The median and IQR depend only on values in the middle of the ordered data, so one extreme value cannot move them much; they are **robust**. The mean and SD use the size of every value, so a single very large price has a big effect.
+3. The **median** and the **IQR**, because the distribution is strongly right-skewed with an extreme value. The mean of $597$ thousand is larger than seven of the eight prices and does not describe a typical home.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 6 <span class="topic">Mean, median and skew</span>
+
+1. In a survey of a town, the mean household income is \$$92{,}000$ and the median is \$$71{,}000$. What does this suggest about the shape of the distribution?
+2. On a final exam, the mean score is $64$ and the median is $72$. What shape do you expect, and what might explain it?
+3. For a distribution of heights of adult men, the mean is $176.1$ cm and the median is $176.0$ cm. What shape do you expect?
+4. A news report says, "The average Canadian has more than the average number of legs." Explain how this can be true.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The mean is much larger than the median, which suggests the distribution is **right-skewed**: a smaller number of high-income households pulls the mean up.
+2. The mean is below the median, so the distribution is likely **left-skewed**. Most students did well, but a few very low scores (for example, students who missed much of the exam) pull the mean down.
+3. The mean and median are almost equal, which suggests a roughly **symmetric** distribution.
+4. Almost everyone has two legs, but a few people have fewer. The **mean** number of legs is therefore slightly below $2$ (left skew), so a typical person with two legs has more than the mean. The median ($2$) is the better summary here.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 7 <span class="topic">R: scatterplots</span>
+
+The `bdims` data in `openintro` contains body measurements of $507$ physically active adults. Height (`hgt`) is in centimetres, weight (`wgt`) in kilograms, and `sex` is coded $1$ for male and $0$ for female.
+
+```{r q7-scatter, echo=TRUE, fig.width=8, fig.height=5}
+body <- bdims %>%
+  mutate(sex = if_else(sex == 1, "Male", "Female"))
+
+ggplot(body, aes(x = hgt, y = wgt, colour = sex)) +
+  geom_point(alpha = 0.6, size = 2) +
+  scale_colour_manual(values = c(Female = gold, Male = accent)) +
+  labs(x = "Height (cm)", y = "Weight (kg)", colour = NULL)
+```
+
+1. Describe the relationship between height and weight: direction, form and strength.
+2. Are there any unusual observations?
+3. How do the male and female points differ?
+4. **R.** Use `group_by()` and `summarise()` to find the mean, median, SD and IQR of **weight** for each sex. Which group is more variable?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. **Positive** (taller people tend to weigh more), roughly **linear**, and **moderately strong**, with quite a bit of scatter at every height.
+2. A few people are much heavier than others of the same height (points near the top, above $100$ kg). They are not extreme enough to change the overall pattern.
+3. Male points are shifted up and to the right (taller and heavier on average), but the two groups overlap a lot, and the positive trend appears within each sex.
+4.
+```{r q7-summary, echo=TRUE}
+body %>%
+  group_by(sex) %>%
+  summarise(mean = mean(wgt), median = median(wgt),
+            sd = sd(wgt), IQR = IQR(wgt))
+```
+Males weigh more on average (mean about $78.1$ kg vs $60.6$ kg). Males are also more variable: their SD ($10.5$ kg) and IQR ($14.6$ kg) are both larger than the females' ($9.6$ kg and $11.1$ kg).
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 8 <span class="topic">Transformations</span>
+
+A marketing team collects the number of followers for $300$ small business social media accounts (illustrative data). The histograms show the raw counts and the $\log_{10}$ of the counts.
+
+```{r q8-log, fig.width=10, fig.height=4, out.width="100%"}
+set.seed(8)
+followers <- tibble(followers = round(10^rnorm(300, 3, 0.55)))
+
+p_raw <- ggplot(followers, aes(followers)) +
+  geom_histogram(bins = 30, fill = accent, colour = "white") +
+  labs(title = "A: Followers", x = "Number of followers", y = "Count")
+p_log <- ggplot(followers, aes(log10(followers))) +
+  geom_histogram(bins = 30, fill = green, colour = "white") +
+  labs(title = "B: log10(Followers)", x = "log10(number of followers)", y = "Count")
+gridExtra::grid.arrange(p_raw, p_log, ncol = 2)
+```
+
+1. Describe the shape of histogram A. Why is it hard to see what is happening for most accounts?
+2. Describe the shape of histogram B.
+3. On the log scale, the centre is near $3$. How many followers does that correspond to? What does a value of $4$ correspond to?
+4. Give one advantage and one disadvantage of using the log scale.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. A is strongly **right-skewed**. A few accounts with very many followers stretch the axis, so most accounts are squeezed into the first few bars.
+2. B is roughly **symmetric** and unimodal.
+3. $\log_{10}(x)=3$ means $x=10^3=1000$ followers. A value of $4$ means $10^4=10{,}000$ followers. Each step of $1$ on the log scale multiplies the number of followers by $10$.
+4. Advantage: the structure of the data is easier to see and the extreme accounts no longer dominate. Disadvantage: the numbers are harder to interpret for most readers, so results usually need to be converted back to the original scale.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 9 <span class="topic">Understanding spread</span>
+
+The three dot plots below show datasets that all have a mean of $50$.
+
+```{r q9-spread, fig.width=9, fig.height=4.2}
+spread <- tibble(
+  set = rep(c("X", "Y", "Z"), each = 10),
+  value = c(48, 49, 49, 50, 50, 50, 50, 51, 51, 52,
+            30, 35, 40, 45, 50, 50, 55, 60, 65, 70,
+            20, 20, 20, 20, 20, 80, 80, 80, 80, 80)
+)
+
+spread %>%
+  mutate(row = as.numeric(factor(set))) %>%
+  group_by(set, value) %>%
+  mutate(level = row + (row_number() - 1) * 0.15) %>%
+  ungroup() %>%
+  ggplot(aes(x = value, y = level)) +
+  geom_point(colour = accent, size = 3.6) +
+  scale_y_continuous(breaks = 1:3, labels = c("X", "Y", "Z"),
+                     limits = c(0.8, 3.8)) +
+  labs(x = "Value", y = "Dataset") +
+  theme(panel.grid.major.y = element_blank())
+```
+
+1. Without calculating, rank the datasets from smallest to largest standard deviation.
+2. **R.** Check your ranking with `group_by(set)` and `summarise(sd = sd(value))`.
+3. What would the SD be if all ten values were $50$?
+4. If we add $10$ to every value in dataset Y, what happens to its mean and SD? What if we multiply every value by $2$?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. X (values tightly clustered around $50$) < Y (spread evenly from $30$ to $70$) < Z (every value is $30$ away from the mean).
+2.
+```{r q9-check, echo=TRUE}
+spread %>%
+  group_by(set) %>%
+  summarise(mean = mean(value), sd = sd(value))
+```
+
+3. $0$. There is no variability, because every deviation from the mean is $0$.
+4. Adding $10$ shifts the whole distribution: the mean increases by $10$ (to $60$) but the SD **does not change**, because the distances from the mean stay the same. Multiplying by $2$ doubles the mean (to $100$) **and** doubles the SD.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 10 <span class="topic">Putting it together</span>
+
+A coffee shop owner records the number of drinks sold each day for $60$ days. She reports: mean $=212$, median $=205$, SD $=41$, $Q_1=184$, $Q_3=233$, minimum $=131$, maximum $=402$.
+
+1. Calculate the IQR and the outlier fences. Is the maximum a potential outlier?
+2. What does the comparison of the mean and median suggest about the shape?
+3. On the day with $402$ drinks, a festival was held next door. Should she delete that day from her data? Explain.
+4. If she wants a single number to plan for a typical day's staffing, which centre would you recommend?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $\text{IQR}=233-184=49$, and $1.5\times49=73.5$. Lower fence: $184-73.5=110.5$. Upper fence: $233+73.5=306.5$. The maximum of $402$ is above $306.5$, so it is a potential outlier. The minimum of $131$ is above the lower fence, so it is not.
+2. The mean ($212$) is larger than the median ($205$), suggesting some **right skew**, partly due to the festival day.
+3. No, not just because it is large. It is a real observation with a known explanation. She should keep it, note the reason, and perhaps report results both with and without it. For planning ordinary days, it makes sense to treat festival days separately.
+4. The **median**, $205$ drinks, because it is not affected by unusual days like the festival.
+
+</div>
+</details>
+:::

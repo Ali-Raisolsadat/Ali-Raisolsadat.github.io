@@ -1,0 +1,518 @@
+---
+title: "STAT 1910: Chapter 6 Homework"
+subtitle: "Applications: Explore (Case Study: The Titanic)<br>Introduction to Modern Statistics (2e)"
+author: "Instructor: Ali Raisolsadat"
+date: "Practice questions with solutions"
+output:
+  html_document:
+    self_contained: true
+    toc: false
+    number_sections: false
+    theme: flatly
+    highlight: tango
+---
+
+<style>
+/* ============================================================
+   STAT 1910 HOMEWORK — same palette as the lecture notes
+   ============================================================ */
+
+:root {
+  --ink: #23364a;
+  --muted: #5f7184;
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --page: #eef2f6;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.main-container {
+  max-width: 1000px !important;
+  width: calc(100% - 40px) !important;
+  margin: 28px auto 48px !important;
+  padding: 10px 52px 52px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ---------- Title banner ---------- */
+
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2em 2em 1.6em;
+  margin: 1.6em 0 2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.05em;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  font-weight: 500;
+  margin: 0 0 0.9em;
+}
+
+#header h4.author,
+#header h4.date {
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+  margin: 0.15em 0;
+}
+
+/* ---------- Instructions box ---------- */
+
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+  padding: 0.7em 1em;
+  margin: 1.2em 0 1.6em;
+}
+
+/* ---------- Question cards ---------- */
+
+.question-card {
+  margin: 1.8em 0 2.2em;
+  padding: 0 1.4em 1.1em;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(35, 54, 74, 0.07);
+  overflow: hidden;
+}
+
+.question-card h3 {
+  margin: 0 -1.4em 1em;
+  padding: 0.6em 1.1em;
+  background: #eef3f8;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 8px 0 0;
+  font-size: 1.2em;
+}
+
+.question-card h3 .topic {
+  float: right;
+  color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 0.2em;
+}
+
+/* ---------- Solutions (collapsed) ---------- */
+
+details.solution {
+  margin-top: 1.2em;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+  border-radius: 7px;
+  background: #f4faf6;
+  overflow: hidden;
+}
+
+details.solution summary {
+  padding: 0.65em 0.95em;
+  color: var(--solution);
+  background: #e6f2ea;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+details.solution summary:hover { background: #d9ecdf; }
+
+.solution-body { padding: 0.9em 1.1em 0.6em; }
+.solution-body li { margin-bottom: 0.6em; }
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  margin: 1.2em auto;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: #ffffff;
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.65em 0.85em !important;
+  background: var(--navy);
+  color: #ffffff;
+  border: 0 !important;
+  font-weight: 700;
+}
+
+table tbody td {
+  padding: 0.55em 0.85em !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+}
+
+table tbody tr:nth-child(even) td { background: #f7f9fb; }
+table tbody tr:last-child td { border-bottom: 0 !important; }
+
+/* ---------- Figures, code and maths ---------- */
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2em auto;
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+pre {
+  border: 1px solid #dfe6ee;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.math.display { overflow-x: auto; }
+
+@media (max-width: 768px) {
+  .main-container {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6px 18px 36px;
+    border-radius: 0;
+  }
+}
+
+@media print {
+  body { background: #ffffff; font-size: 11pt; }
+  .main-container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .question-card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.retina = 2,
+  out.width = "85%"
+)
+
+library(tidyverse)
+library(openintro)
+
+navy   <- "#1F3A5F"
+accent <- "#2A6FA8"
+green  <- "#2E7D5B"
+gold   <- "#B7862A"
+red    <- "#B03A2E"
+grey   <- "#A7B3BF"
+
+options(pillar.sigfig = 5)
+
+theme_set(
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold", colour = navy),
+      panel.grid.minor = element_blank()
+    )
+)
+```
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("details.solution").forEach(function (item) {
+    item.removeAttribute("open");
+  });
+});
+</script>
+
+> **How to use this homework.** Try every part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the packages used are `tidyverse` and `openintro`.
+
+> **Case study: the sinking of the Titanic.** On the night of April 14–15, 1912, the RMS *Titanic* struck an iceberg on her first voyage, from Southampton to New York, and sank in less than three hours. Ships sailing from Halifax recovered many of the victims, and more than $100$ of them are buried in Halifax cemeteries. The ship carried lifeboats for only about half of the people on board.
+>
+> R includes a dataset, `Titanic`, that records the class, sex, age group (child or adult) and survival of the $2201$ people on board (passengers and crew). In this homework you will explore the data and practise communicating what you find, as in Chapter 6.
+
+::: {.question-card}
+### Question 1 <span class="topic">R: getting to know the data</span>
+
+`Titanic` is stored as a four-way table. The code below turns it into a data frame.
+
+```{r q1-data, echo=TRUE}
+titanic_counts <- as.data.frame(Titanic)
+head(titanic_counts)
+nrow(titanic_counts)
+```
+
+1. How many rows does `titanic_counts` have? What does one row represent? (Hint: look at the `Freq` column.)
+2. Classify the variables `Class`, `Sex`, `Age` and `Survived`.
+3. The code below uses `uncount()` to make one row per person. How many rows does `titanic` have, and what is a case now?
+
+```{r q1-uncount, echo=TRUE}
+titanic <- titanic_counts %>% uncount(Freq)
+```
+
+4. **R.** What proportion of all people on board survived?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $32$ rows. Each row is one **combination** of class, sex, age and survival ($4\times2\times2\times2=32$). `Freq` gives the number of people with that combination, so a row is not a person.
+2. All four are categorical. `Class` (1st, 2nd, 3rd, Crew) is nominal; you could argue that 1st, 2nd and 3rd are ordered, but Crew does not fit that order. `Sex`, `Age` (Child or Adult) and `Survived` (No or Yes) are nominal.
+3.
+```{r q1-rows, echo=TRUE}
+nrow(titanic)
+```
+There are $2201$ rows, one for each person on board. A case is now one **person**.
+
+4.
+```{r q1-overall, echo=TRUE}
+titanic %>% count(Survived) %>% mutate(proportion = n / sum(n))
+```
+$711$ of $2201$ people survived: $711/2201\approx0.323$, or about $32\%$.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 2 <span class="topic">Critique a graph</span>
+
+A student made the graph below to answer the question *"Which group of people on the Titanic was most likely to survive?"*
+
+```{r q2-bad, fig.width=8, fig.height=4.6}
+titanic_counts <- as.data.frame(Titanic)
+titanic <- titanic_counts %>% uncount(Freq)
+
+titanic %>%
+  filter(Survived == "Yes") %>%
+  ggplot(aes(x = Class, fill = Class)) +
+  geom_bar() +
+  labs(title = "Survivors", x = "Class", y = "count") +
+  theme_grey(base_size = 14)
+```
+
+1. Based on this graph alone, which group appears to have done best? Why is that conclusion misleading?
+2. List at least **three** ways the graph could be improved, using the principles from Chapter 6.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The Crew bar is tallest, so the crew appears to have done best. But the graph shows **counts** of survivors, not **rates**. The crew was by far the largest group ($885$ people), so it had many survivors even though a small proportion of crew members survived. To compare how *likely* survival was, we need the proportion who survived in each class.
+2. Possible improvements:
+    - Plot the **proportion** who survived in each class instead of the number of survivors.
+    - Remove the rainbow fill: colour adds nothing because the classes are already labelled on the axis. Use one colour, or use colour only to **highlight** the main point.
+    - Write a **title that tells the story** (for example, "First-class passengers were the most likely to survive") instead of "Survivors".
+    - Use clear axis labels with units, such as "Proportion who survived".
+    - Remove the grey background and the redundant legend to keep it simple.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 3 <span class="topic">R: survival by class</span>
+
+1. **R.** Use `group_by()` and `summarise()` to calculate the number of people and the proportion who survived in each class.
+2. Rank the classes from most to least likely to survive.
+3. **R.** Make an improved bar plot of the proportion who survived by class. Sort the bars, use one colour, and highlight the class with the highest survival rate.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1.
+```{r q3-class, echo=TRUE}
+class_rates <- titanic %>%
+  group_by(Class) %>%
+  summarise(n = n(), survived = mean(Survived == "Yes"))
+class_rates
+```
+
+2. 1st ($203/325\approx0.625$), 2nd ($118/285\approx0.414$), 3rd ($178/706\approx0.252$), Crew ($212/885\approx0.240$).
+3.
+```{r q3-plot, echo=TRUE, fig.width=8, fig.height=4.6}
+class_rates %>%
+  mutate(highlight = Class == "1st") %>%
+  ggplot(aes(x = fct_reorder(Class, survived, .desc = TRUE),
+             y = survived, fill = highlight)) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = c(`TRUE` = accent, `FALSE` = grey)) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(title = "First-class passengers were the most likely to survive",
+       x = NULL, y = "Survived")
+```
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 4 <span class="topic">Women and children first</span>
+
+The order given that night was "women and children first."
+
+```{r q4-sex, echo=TRUE}
+titanic %>%
+  group_by(Class, Sex) %>%
+  summarise(n = n(), survived = mean(Survived == "Yes"), .groups = "drop")
+```
+
+1. Calculate the survival rate for all women and for all men. Do the data support the claim that women were given priority?
+2. Using the output above, compare women across the classes. Did the priority given to women apply equally in every class?
+3. Compare men in 2nd class with men in 3rd class. What is surprising?
+4. **R.** Calculate the survival rate for children and adults. Do the data support "children first"?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Women: $344/470\approx0.732$. Men: $367/1731\approx0.212$. Women were more than three times as likely to survive as men, which strongly supports the claim.
+2. No. Almost all 1st-class women survived ($141/145\approx0.972$), and about $88\%$ of 2nd-class women and $87\%$ of crew women did, but fewer than half of 3rd-class women ($90/196\approx0.459$) survived. Many 3rd-class passengers were in the lower decks, farther from the lifeboats.
+3. Men in 2nd class had the **lowest** survival rate of any group ($25/179\approx0.140$), lower even than men in 3rd class ($88/510\approx0.173$). This shows how important it is to look at more than one variable at a time; class alone does not tell the whole story.
+4.
+```{r q4-age, echo=TRUE}
+titanic %>%
+  group_by(Age) %>%
+  summarise(n = n(), survived = mean(Survived == "Yes"))
+```
+Children: $57/109\approx0.523$. Adults: $654/2092\approx0.313$. Children were more likely to survive than adults, but about half of the children still died, so the order was far from fully carried out.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5 <span class="topic">Telling the story with a graph</span>
+
+The graph shows survival rate by class and sex.
+
+```{r q5-story, echo=TRUE, fig.width=9, fig.height=5}
+titanic %>%
+  group_by(Class, Sex) %>%
+  summarise(survived = mean(Survived == "Yes"), .groups = "drop") %>%
+  ggplot(aes(x = Class, y = survived, fill = Sex)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c(Male = grey, Female = accent)) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(title = "Women survived at much higher rates than men in every class",
+       x = NULL, y = "Survived", fill = NULL) +
+  theme(legend.position = "top")
+```
+
+1. Identify two choices in this graph that follow the principles of effective graphics from Chapter 6.
+2. Why were blue for women and grey for men a sensible colour choice, given the title?
+3. Write a two- or three-sentence caption for this graph that a newspaper reader could understand.
+4. Suggest a different title that tells a **different** story using the same graph.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Examples: the **title states the main finding**; proportions (not counts) are plotted, so groups of different sizes can be compared; the y-axis starts at $0$ and is shown as a percentage; there is little clutter (no 3-D, no extra colours).
+2. The title is about women, so women are drawn in the strong accent colour and men in a muted grey. The reader's eye goes straight to the group the story is about.
+3. Example: *"On the Titanic, women in every class survived at higher rates than men. Nearly all first-class women survived, but fewer than half of third-class women did. Men in second class fared worst of all: only about one in seven survived."*
+4. Example: *"For women, survival depended strongly on class"* or *"Second-class men had the lowest survival rate on board."*
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 6 <span class="topic">A misleading axis</span>
+
+A website shows the following graph of survival rate by class.
+
+```{r q6-trunc, fig.width=8, fig.height=4.6}
+class_rates %>%
+  ggplot(aes(x = Class, y = survived)) +
+  geom_col(fill = accent) +
+  coord_cartesian(ylim = c(0.22, 0.65)) +
+  labs(title = "Survival by class", x = NULL, y = "Proportion survived")
+```
+
+1. Looking only at the bar heights, roughly how many times taller is the 1st-class bar than the Crew bar?
+2. Using the actual proportions from Question 3, how many times larger is the 1st-class rate than the Crew rate?
+3. Explain what feature of the graph creates the difference, and how to fix it.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The axis starts at $0.22$, so the Crew bar reaches only about $0.02$ above the baseline while the 1st-class bar reaches about $0.40$ above it. The 1st-class bar looks about **$20$ times** taller.
+2. $$\frac{0.625}{0.240}\approx2.6$$ The 1st-class survival rate is about $2.6$ times the crew's rate.
+3. The y-axis does **not start at zero**. The length of a bar should be proportional to the value it represents, so bar plots should always start at $0$. The fix is to remove the truncated axis (use limits from $0$ to $1$, as in Question 3).
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 7 <span class="topic">Lifeboats and reflection</span>
+
+The Titanic's lifeboats could hold about $1178$ people. (The ship met the safety rules of the time, which based the number of lifeboats on a ship's size, not on how many people it carried.)
+
+1. Using the $2201$ people in the dataset, what proportion of people on board could have fit in the lifeboats?
+2. Only $711$ people survived. What proportion of the lifeboat capacity does this represent? What does that suggest about how the evacuation was carried out?
+3. These data describe everyone on board, not a sample. Is the $32\%$ survival rate a parameter or a statistic?
+4. Is the `Titanic` dataset from an observational study or an experiment? Can we say that being in 1st class *caused* a higher chance of survival? Discuss briefly.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $$\frac{1178}{2201}\approx0.535$$ Even if every seat had been filled, only about $54\%$ of the people on board could have been in a lifeboat.
+2. $$\frac{711}{1178}\approx0.60$$ The number of survivors was only about $60\%$ of the lifeboat capacity. (A few survivors were pulled from the water, so the boats held even fewer.) Many lifeboats left the ship partly empty, especially early in the evacuation.
+3. A **parameter**: it describes the whole population of people on board, not a sample.
+4. **Observational**: nobody was randomly assigned to a class. Class went together with other factors such as cabin location (1st-class cabins were on the upper decks, close to the lifeboats), language and the information passengers received. Class was clearly associated with survival, but the data alone cannot separate the effect of class from these related factors.
+
+</div>
+</details>
+:::

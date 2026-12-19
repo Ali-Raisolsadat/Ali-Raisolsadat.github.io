@@ -1,0 +1,527 @@
+---
+title: "STAT 1910: Chapter 2 Homework"
+subtitle: "Study Design<br>Introduction to Modern Statistics (2e)"
+author: "Instructor: Ali Raisolsadat"
+date: "Practice questions with solutions"
+output:
+  html_document:
+    self_contained: true
+    toc: false
+    number_sections: false
+    theme: flatly
+    highlight: tango
+---
+
+<style>
+/* ============================================================
+   STAT 1910 HOMEWORK — same palette as the lecture notes
+   ============================================================ */
+
+:root {
+  --ink: #23364a;
+  --muted: #5f7184;
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --page: #eef2f6;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.main-container {
+  max-width: 1000px !important;
+  width: calc(100% - 40px) !important;
+  margin: 28px auto 48px !important;
+  padding: 10px 52px 52px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ---------- Title banner ---------- */
+
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2em 2em 1.6em;
+  margin: 1.6em 0 2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.05em;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  font-weight: 500;
+  margin: 0 0 0.9em;
+}
+
+#header h4.author,
+#header h4.date {
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+  margin: 0.15em 0;
+}
+
+/* ---------- Instructions box ---------- */
+
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+  padding: 0.7em 1em;
+  margin: 1.2em 0 1.6em;
+}
+
+/* ---------- Question cards ---------- */
+
+.question-card {
+  margin: 1.8em 0 2.2em;
+  padding: 0 1.4em 1.1em;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(35, 54, 74, 0.07);
+  overflow: hidden;
+}
+
+.question-card h3 {
+  margin: 0 -1.4em 1em;
+  padding: 0.6em 1.1em;
+  background: #eef3f8;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 8px 0 0;
+  font-size: 1.2em;
+}
+
+.question-card h3 .topic {
+  float: right;
+  color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 0.2em;
+}
+
+/* ---------- Solutions (collapsed) ---------- */
+
+details.solution {
+  margin-top: 1.2em;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+  border-radius: 7px;
+  background: #f4faf6;
+  overflow: hidden;
+}
+
+details.solution summary {
+  padding: 0.65em 0.95em;
+  color: var(--solution);
+  background: #e6f2ea;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+details.solution summary:hover { background: #d9ecdf; }
+
+.solution-body { padding: 0.9em 1.1em 0.6em; }
+.solution-body li { margin-bottom: 0.6em; }
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  margin: 1.2em auto;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: #ffffff;
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.65em 0.85em !important;
+  background: var(--navy);
+  color: #ffffff;
+  border: 0 !important;
+  font-weight: 700;
+}
+
+table tbody td {
+  padding: 0.55em 0.85em !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+}
+
+table tbody tr:nth-child(even) td { background: #f7f9fb; }
+table tbody tr:last-child td { border-bottom: 0 !important; }
+
+/* ---------- Figures, code and maths ---------- */
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2em auto;
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+pre {
+  border: 1px solid #dfe6ee;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.math.display { overflow-x: auto; }
+
+@media (max-width: 768px) {
+  .main-container {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6px 18px 36px;
+    border-radius: 0;
+  }
+}
+
+@media print {
+  body { background: #ffffff; font-size: 11pt; }
+  .main-container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .question-card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.retina = 2,
+  out.width = "85%"
+)
+
+library(tidyverse)
+library(openintro)
+
+navy   <- "#1F3A5F"
+accent <- "#2A6FA8"
+green  <- "#2E7D5B"
+gold   <- "#B7862A"
+red    <- "#B03A2E"
+grey   <- "#A7B3BF"
+
+options(pillar.sigfig = 5)
+
+theme_set(
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold", colour = navy),
+      panel.grid.minor = element_blank()
+    )
+)
+```
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("details.solution").forEach(function (item) {
+    item.removeAttribute("open");
+  });
+});
+</script>
+
+> **How to use this homework.** Try every part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the packages used are `tidyverse` and `openintro`.
+
+::: {.question-card}
+### Question 1 <span class="topic">Population and sample</span>
+
+The Government of Prince Edward Island wants to know what proportion of island households heat their home mainly with a heat pump. A research firm randomly selects $1500$ households from a list of all residential electricity customers and phones each one. Of the $1500$ households, $1260$ answered, and $693$ of those said a heat pump is their main source of heat.
+
+1. Identify the population of interest and the sample.
+2. What is a case in this study?
+3. Describe the parameter of interest in words. Do we know its value?
+4. Calculate the statistic that estimates the parameter.
+5. What is the response rate? Why might a low response rate be a concern?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Population: all households on Prince Edward Island. Sample: the $1260$ households that answered (from the $1500$ selected).
+2. A case is one household.
+3. The parameter is the proportion of **all** PEI households that heat mainly with a heat pump. Its value is unknown; that is why we take a sample.
+4. $$\hat p=\frac{693}{1260}=0.55$$ so $55\%$ of the responding households heat mainly with a heat pump.
+5. $$\text{response rate}=\frac{1260}{1500}=0.84,$$ or $84\%$. If the households that did not answer differ from those that did (for example, if people who are rarely home are more likely to live in apartments with electric baseboard heat), the estimate could be biased. This is **non-response bias**. An $84\%$ response rate is high, so the concern here is small.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 2 <span class="topic">Parameter or statistic</span>
+
+Decide whether each underlined number is a **parameter** or a **statistic**, and give the usual symbol ($\mu$, $\bar x$, $p$ or $\hat p$).
+
+1. According to the census, the mean age of **all** residents of a small town is **41.3** years.
+2. In a random sample of $80$ UPEI students, **0.35** said they work more than $15$ hours per week.
+3. A quality inspector weighs $25$ bags of flour from a production run and finds a mean weight of **2.03** kg.
+4. Of **all** $412$ employees of a company, **0.62** are enrolled in the pension plan.
+5. In a poll of $1000$ Canadian voters, **48%** support a proposed policy.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Parameter, $\mu=41.3$ (it describes the whole population).
+2. Statistic, $\hat p=0.35$.
+3. Statistic, $\bar x=2.03$.
+4. Parameter, $p=0.62$ (every employee is included).
+5. Statistic, $\hat p=0.48$.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 3 <span class="topic">Sources of bias</span>
+
+Each sampling plan below has a problem. Name the type of bias (**convenience sample**, **voluntary response**, **non-response** or **undercoverage**) and explain how it could make the results misleading.
+
+1. To estimate how much time students spend at the campus library, a researcher interviews students as they leave the library.
+2. A radio station asks listeners to text in whether they support a new bridge toll.
+3. A survey about internet speed is conducted by sending an email to every household that has an internet account.
+4. A city mails a survey about a new bike lane to $2000$ randomly chosen addresses; only $310$ are returned.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. **Convenience sample.** Students leaving the library are exactly the ones who use it, so the average time would be far too high for all students.
+2. **Voluntary response.** People with strong opinions (often strongly against a toll) are the most likely to text in, so the results will not represent all listeners or residents.
+3. **Undercoverage.** Households without an internet account (possibly those with the slowest or most expensive service) cannot be reached at all.
+4. **Non-response.** The response rate is only $310/2000\approx15.5\%$. People who care a lot about the bike lane (for or against) are more likely to respond, so the $310$ replies may not represent the $2000$ addresses.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 4 <span class="topic">Stratified sampling</span>
+
+A university with $5000$ students wants a sample of $400$ students for a survey about study habits. Because study habits may differ by faculty, the sample is stratified by faculty, with each faculty sampled in proportion to its size. The faculty sizes are illustrative.
+
+| Faculty | Students |
+|:--|--:|
+| Arts | $1500$ |
+| Science | $1800$ |
+| Business | $900$ |
+| Nursing | $600$ |
+| Education | $200$ |
+| **Total** | $5000$ |
+
+1. What fraction of the student body will be sampled?
+2. How many students should be selected from each faculty?
+3. Why might a stratified sample be better than a simple random sample of $400$ students here?
+4. **R.** The code below builds a list of all $5000$ students and takes a $8\%$ sample from each faculty. Run it and check that the counts match part 2.
+
+```{r q4-strat, echo=TRUE}
+set.seed(2026)
+students <- tibble(
+  id = 1:5000,
+  faculty = rep(c("Arts", "Science", "Business", "Nursing", "Education"),
+                times = c(1500, 1800, 900, 600, 200))
+)
+
+strat_sample <- students %>%
+  group_by(faculty) %>%
+  slice_sample(prop = 0.08) %>%
+  ungroup()
+```
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $$\frac{400}{5000}=0.08,$$ so $8\%$ of each faculty is sampled.
+2. Arts: $0.08(1500)=120$; Science: $0.08(1800)=144$; Business: $0.08(900)=72$; Nursing: $0.08(600)=48$; Education: $0.08(200)=16$. The total is $400$.
+3. A simple random sample could, by chance, include very few students from a small faculty such as Education. Stratifying guarantees every faculty is represented in proportion to its size, and if study habits really do differ by faculty, the estimate will usually be more precise.
+4.
+```{r q4-strat-check, echo=TRUE}
+strat_sample %>% count(faculty)
+```
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5 <span class="topic">Sampling methods</span>
+
+Name the sampling method in each scenario: **simple random**, **stratified**, **cluster** or **multistage**.
+
+1. A school board randomly selects $6$ of its $30$ schools and surveys **every** teacher at those $6$ schools.
+2. A pollster divides Canada into provinces and takes a random sample of adults within each province.
+3. A health researcher randomly selects $10$ of $50$ rural communities, then randomly selects $20$ households in each chosen community.
+4. A professor uses a random number generator to choose $15$ students from the full class list.
+5. A grocery chain randomly selects $8$ of its stores and then, within each selected store, randomly selects $30$ receipts from last Saturday.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. **Cluster** (schools are clusters; every member of a chosen cluster is included).
+2. **Stratified** (provinces are strata; every stratum is sampled).
+3. **Multistage** (random clusters, then a random sample within each).
+4. **Simple random.**
+5. **Multistage** (random stores, then random receipts within each store).
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 6 <span class="topic">Chance of selection</span>
+
+Fisheries officers want to inspect lobster boats in a region with $40$ harbours. Each harbour has $50$ boats. The officers randomly choose $8$ harbours, and then at each chosen harbour they randomly choose $5$ boats to inspect.
+
+1. What type of sampling is this?
+2. How many boats are inspected in total?
+3. What is the probability that a particular boat is inspected?
+4. Compare your answer with the probability for a simple random sample of the same number of boats from all boats in the region.
+5. Give one practical advantage and one disadvantage of this design compared with a simple random sample.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. **Multistage** sampling (harbours first, then boats within harbours).
+2. $8\times5=40$ boats.
+3. A boat is inspected only if its harbour is chosen **and** then the boat itself is chosen: $$\frac{8}{40}\times\frac{5}{50}=0.2\times0.1=0.02.$$
+4. The region has $40\times50=2000$ boats. A simple random sample of $40$ boats gives each boat a probability of $$\frac{40}{2000}=0.02.$$ The probabilities are the same.
+5. Advantage: officers travel to only $8$ harbours instead of possibly all $40$, which saves time and money. Disadvantage: boats in the same harbour may be similar (same fishing grounds, same buyers), so the sample carries less information than $40$ boats spread across all harbours, and estimates are usually less precise.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 7 <span class="topic">Experimental design</span>
+
+An agricultural researcher wants to know whether a new organic fertilizer increases wild blueberry yield. She has $24$ plots. Half are on a sunny south-facing slope and half are on a shaded north-facing slope.
+
+1. Describe how she should use the principles of **control**, **randomization**, **replication** and **blocking** to design the experiment.
+2. What is the purpose of blocking by slope?
+3. A classmate suggests using just two plots (one with the new fertilizer, one without) and measuring $50$ blueberry plants in each plot. Explain why this is **pseudoreplication** and why it is a problem.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1.
+    - **Control:** compare the new fertilizer with a control group (the standard fertilizer or no fertilizer), and treat all plots the same in every other way (same harvest date, same pruning).
+    - **Blocking:** form two blocks by slope, $12$ sunny plots and $12$ shaded plots.
+    - **Randomization:** within each block, randomly assign $6$ plots to the new fertilizer and $6$ to the control.
+    - **Replication:** each treatment is applied to $12$ separate plots, not just one.
+2. Sunlight likely affects yield. Blocking makes the comparison within plots that have similar sunlight, so the difference due to slope does not hide or mimic the fertilizer effect. It also ensures both treatments appear equally on both slopes.
+3. The fertilizer is applied to whole plots, so the plot is the experimental unit. With only one plot per treatment, any difference could be due to that plot's soil or location rather than the fertilizer. Measuring $50$ plants in the same plot does not create $50$ independent replicates; it only measures one plot more carefully.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 8 <span class="topic">Confounding</span>
+
+A news headline reads: **"Students who use the campus gym earn higher grades."** The story is based on records from $3000$ students, which show that gym users have a higher average GPA than non-users.
+
+1. Is this an observational study or an experiment?
+2. Suggest a possible **confounding variable** and explain how it could be related to both gym use and GPA.
+3. Rewrite the headline so that it accurately describes what the data show.
+4. Describe how you could design an experiment to test whether gym use *causes* higher grades. Would it be practical?
+5. The university now plans to follow $500$ first-year students over four years, recording gym visits and grades each term. Is this study **prospective** or **retrospective**?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Observational; students chose whether to use the gym.
+2. Possible confounders: **time-management skills or motivation** (organized students may make time for both exercise and studying); **hours worked at a paid job** (students who work many hours may have less time for the gym and for studying); living on campus (closer to the gym and to campus resources).
+3. For example: *"Students who use the campus gym tend to have higher grades."* This states an association, not a cause.
+4. Randomly assign students to a group that is required to use the gym (for example, three sessions per week) or a group that is not, and compare GPAs at the end of the term. It would be hard to enforce and some students might not comply, but it would allow a causal conclusion.
+5. **Prospective.** The data will be collected as events happen, going forward in time.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 9 <span class="topic">Blinding and scope</span>
+
+**Part A.** A drug company is testing a new medication for motion sickness on ferry passengers.
+
+1. Explain why the control group should receive a **placebo** rather than nothing at all.
+2. Explain what it means for the study to be **double-blind**, and why that matters when the response is self-reported nausea.
+
+**Part B.** For each study, state whether it used **random sampling**, **random assignment**, both or neither. Then say whether the results can be generalized to the population and whether a causal conclusion is possible.
+
+3. $200$ volunteers from a gym are randomly assigned to two warm-up routines, and injury rates are compared.
+4. A random sample of $1000$ Canadian adults is surveyed about screen time and sleep quality.
+5. A random sample of $300$ Nova Scotia dairy farms is selected, and each farm is randomly assigned one of two feeding plans.
+6. Students in an online forum choose to report their study hours and exam scores.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. People often feel better simply because they believe they are being treated (the **placebo effect**). Giving the control group a placebo pill that looks the same lets researchers separate the real effect of the drug from the effect of receiving a pill.
+2. In a double-blind study, neither the passengers nor the researchers who interact with them or record outcomes know who received the drug. Nausea is subjective, so a passenger's expectations, or a researcher's expectations when asking questions, could change the reported results.
+3. Random assignment only. Causal conclusion: yes. Generalize: only to people like these gym volunteers.
+4. Random sampling only. Generalize: yes, to Canadian adults. Causal conclusion: no (association only).
+5. Both. The results generalize to Nova Scotia dairy farms **and** a causal conclusion about the feeding plans is possible.
+6. Neither. The results apply only to those who chose to respond and show association only.
+
+</div>
+</details>
+:::

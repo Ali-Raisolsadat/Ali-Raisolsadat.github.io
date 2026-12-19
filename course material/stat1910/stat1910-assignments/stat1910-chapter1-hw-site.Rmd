@@ -1,0 +1,529 @@
+---
+title: "STAT 1910: Chapter 1 Homework"
+subtitle: "Introduction to Data<br>Introduction to Modern Statistics (2e)"
+author: "Instructor: Ali Raisolsadat"
+date: "Practice questions with solutions"
+output:
+  html_document:
+    self_contained: true
+    toc: false
+    number_sections: false
+    theme: flatly
+    highlight: tango
+---
+
+<style>
+/* ============================================================
+   STAT 1910 HOMEWORK — same palette as the lecture notes
+   ============================================================ */
+
+:root {
+  --ink: #23364a;
+  --muted: #5f7184;
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --page: #eef2f6;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.main-container {
+  max-width: 1000px !important;
+  width: calc(100% - 40px) !important;
+  margin: 28px auto 48px !important;
+  padding: 10px 52px 52px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* ---------- Title banner ---------- */
+
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2em 2em 1.6em;
+  margin: 1.6em 0 2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.05em;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  font-weight: 500;
+  margin: 0 0 0.9em;
+}
+
+#header h4.author,
+#header h4.date {
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+  margin: 0.15em 0;
+}
+
+/* ---------- Instructions box ---------- */
+
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+  padding: 0.7em 1em;
+  margin: 1.2em 0 1.6em;
+}
+
+/* ---------- Question cards ---------- */
+
+.question-card {
+  margin: 1.8em 0 2.2em;
+  padding: 0 1.4em 1.1em;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(35, 54, 74, 0.07);
+  overflow: hidden;
+}
+
+.question-card h3 {
+  margin: 0 -1.4em 1em;
+  padding: 0.6em 1.1em;
+  background: #eef3f8;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 8px 0 0;
+  font-size: 1.2em;
+}
+
+.question-card h3 .topic {
+  float: right;
+  color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 0.2em;
+}
+
+/* ---------- Solutions (collapsed) ---------- */
+
+details.solution {
+  margin-top: 1.2em;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+  border-radius: 7px;
+  background: #f4faf6;
+  overflow: hidden;
+}
+
+details.solution summary {
+  padding: 0.65em 0.95em;
+  color: var(--solution);
+  background: #e6f2ea;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+details.solution summary:hover { background: #d9ecdf; }
+
+.solution-body { padding: 0.9em 1.1em 0.6em; }
+.solution-body li { margin-bottom: 0.6em; }
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  margin: 1.2em auto;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: #ffffff;
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.65em 0.85em !important;
+  background: var(--navy);
+  color: #ffffff;
+  border: 0 !important;
+  font-weight: 700;
+}
+
+table tbody td {
+  padding: 0.55em 0.85em !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+}
+
+table tbody tr:nth-child(even) td { background: #f7f9fb; }
+table tbody tr:last-child td { border-bottom: 0 !important; }
+
+/* ---------- Figures, code and maths ---------- */
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2em auto;
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+pre {
+  border: 1px solid #dfe6ee;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.math.display { overflow-x: auto; }
+
+@media (max-width: 768px) {
+  .main-container {
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6px 18px 36px;
+    border-radius: 0;
+  }
+}
+
+@media print {
+  body { background: #ffffff; font-size: 11pt; }
+  .main-container {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .question-card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.retina = 2,
+  out.width = "85%"
+)
+
+library(tidyverse)
+library(openintro)
+
+navy   <- "#1F3A5F"
+accent <- "#2A6FA8"
+green  <- "#2E7D5B"
+gold   <- "#B7862A"
+red    <- "#B03A2E"
+grey   <- "#A7B3BF"
+
+options(pillar.sigfig = 5)
+
+theme_set(
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold", colour = navy),
+      panel.grid.minor = element_blank()
+    )
+)
+```
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("details.solution").forEach(function (item) {
+    item.removeAttribute("open");
+  });
+});
+</script>
+
+> **How to use this homework.** Try every part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the packages used are `tidyverse` and `openintro`.
+
+::: {.question-card}
+### Question 1 <span class="topic">Data basics</span>
+
+A crop scientist on Prince Edward Island records information about potato fields at the end of the growing season. Part of the data frame is shown below.
+
+| field_id | variety | soil_type | irrigated | fertilizer (kg/ha) | blight | yield (t/ha) |
+|:--|:--|:--|:--|--:|:--|--:|
+| F01 | Russet Burbank | sandy loam | yes | 150 | none | 38.2 |
+| F02 | Yukon Gold | loam | no | 120 | mild | 31.5 |
+| F03 | Shepody | sandy loam | no | 140 | severe | 24.9 |
+| F04 | Russet Burbank | clay loam | yes | 160 | mild | 35.7 |
+| F05 | Yukon Gold | loam | yes | 130 | none | 36.1 |
+| F06 | Shepody | sandy loam | no | 110 | mild | 29.4 |
+
+1. What does one row (one case) of this data frame represent?
+2. How many observations and how many variables are shown? Should `field_id` be treated as a variable to analyse?
+3. Classify each of the other six variables as numerical (continuous or discrete) or categorical (nominal or ordinal).
+4. Write one question about these fields that the scientist could answer with a **numerical** summary, and one that would need a **categorical** summary.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Each row is one **potato field**. The field is the case (observational unit).
+2. There are $6$ observations and $7$ columns. `field_id` is a label that identifies each field. It is useful for keeping track of the rows but it is not something we would summarize or analyse, so there are $6$ variables of interest.
+3. Classification:
+    - `variety`: categorical, nominal (no natural order).
+    - `soil_type`: categorical, nominal.
+    - `irrigated`: categorical, nominal (two levels, yes and no).
+    - `fertilizer`: numerical, continuous (an amount that can take any value in a range).
+    - `blight`: categorical, **ordinal** (none < mild < severe).
+    - `yield`: numerical, continuous.
+4. Many answers are possible. Numerical: *What is the average yield of irrigated fields?* Categorical: *What proportion of fields had severe blight?*
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 2 <span class="topic">Types of variables</span>
+
+Classify each variable as **numerical** (continuous or discrete) or **categorical** (nominal or ordinal). If a variable is recorded with numbers but is really categorical, say why.
+
+1. The number of siblings a student has.
+2. A customer's rating of a coffee shop on the scale *poor, fair, good, excellent*.
+3. A hockey player's jersey number.
+4. The time, in minutes, a patient waits in an emergency room.
+5. A person's province of residence.
+6. A student's year of study (first, second, third, fourth).
+7. The first three characters of a Canadian postal code (for example, C1A).
+8. The amount of rain, in millimetres, that fell in Charlottetown yesterday.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Numerical, **discrete** (a count: $0, 1, 2, \dots$).
+2. Categorical, **ordinal** (the levels have a natural order).
+3. Categorical, **nominal**. The number is only a label; the average jersey number has no meaning.
+4. Numerical, **continuous**.
+5. Categorical, **nominal**.
+6. Categorical, **ordinal**.
+7. Categorical, **nominal**. It contains digits, but it identifies a region; arithmetic on it makes no sense.
+8. Numerical, **continuous**.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 3 <span class="topic">Summary statistics</span>
+
+In a clinical trial of a new nasal-spray flu vaccine, $1200$ adult volunteers were randomly split into two groups of $600$. One group received the vaccine and the other received a placebo spray. Researchers recorded whether each volunteer caught the flu during the following season.
+
+| Group | Flu | No flu | Total |
+|:--|--:|--:|--:|
+| Vaccine | $18$ | $582$ | $600$ |
+| Placebo | $42$ | $558$ | $600$ |
+| Total | $60$ | $1140$ | $1200$ |
+
+1. What proportion of the vaccine group caught the flu? What proportion of the placebo group?
+2. Calculate the difference between the two proportions and describe it in plain language.
+3. What proportion of all $1200$ volunteers caught the flu?
+4. A friend says, "The vaccine group had fewer cases, so the vaccine definitely works." Write the statistical question that a careful researcher would ask instead.
+5. The volunteers were adults who signed up for the trial. Can the results be applied to children? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Vaccine: $$\hat p_V=\frac{18}{600}=0.03$$ Placebo: $$\hat p_P=\frac{42}{600}=0.07$$
+2. $$\hat p_P-\hat p_V=0.07-0.03=0.04$$ The flu rate in the placebo group was $4$ percentage points higher than in the vaccine group. Equivalently, $3\%$ of vaccinated volunteers caught the flu compared with $7\%$ of those who received the placebo.
+3. $$\frac{60}{1200}=0.05,$$ so $5\%$ of all volunteers caught the flu.
+4. *Is the observed difference of $4$ percentage points large enough to be convincing evidence that the vaccine works, or could a difference this large easily happen by chance alone?* (We will learn how to answer this in the inference chapters.)
+5. Not directly. The volunteers were adults, so the results describe adults like those in the study. Children may respond differently to the vaccine, so a separate study with children would be needed.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 4 <span class="topic">Explanatory and response</span>
+
+For each scenario, identify the **explanatory** variable and the **response** variable. If it is not clear which is which, say so.
+
+1. A researcher wonders whether the number of hours of sleep the night before an exam is related to exam score.
+2. A city planner studies whether the distance a home is from the ocean is associated with its selling price.
+3. A dietitian compares the change in cholesterol for people assigned to a high-fibre diet and people assigned to a regular diet.
+4. A sociologist records the heights of pairs of siblings to see whether the heights are related.
+5. A fishery biologist studies whether water temperature is related to the weight of lobsters caught in a trap.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Explanatory: hours of sleep. Response: exam score.
+2. Explanatory: distance from the ocean. Response: selling price.
+3. Explanatory: diet (high-fibre or regular). Response: change in cholesterol.
+4. There is no clear explanatory variable. Neither sibling's height is thought to *influence* the other; we are only looking for an association.
+5. Explanatory: water temperature. Response: lobster weight.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5 <span class="topic">Study type</span>
+
+Decide whether each study is an **observational study** or an **experiment**. Then say whether it could support a cause-and-effect conclusion.
+
+1. Researchers survey $500$ adults about how many cups of tea they drink per day and measure their blood pressure.
+2. A teacher randomly assigns half of her class to study with flash cards and the other half to study by rereading notes, then compares quiz scores.
+3. Hospital records are used to compare recovery times for patients who chose physiotherapy and those who did not.
+4. A farmer randomly assigns $20$ blueberry plots to receive either a new mulch or the standard mulch and records the harvest from each plot.
+5. A website records whether visitors who saw a green "Buy" button were more likely to make a purchase than visitors who saw a blue button. The colour each visitor saw was chosen at random by the website.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. **Observational.** Nobody assigned the amount of tea. It shows only an association; people who drink more tea may differ in other ways (diet, age, stress).
+2. **Experiment.** The study method was randomly assigned, so a difference in quiz scores could be attributed to the method.
+3. **Observational.** Patients chose their own treatment. Those who chose physiotherapy may be younger, healthier or more motivated, so no causal conclusion.
+4. **Experiment.** Random assignment of mulch type allows a causal conclusion about the mulch.
+5. **Experiment.** The button colour was randomly assigned, so a difference in purchase rates could be attributed to the colour.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 6 <span class="topic">Associations</span>
+
+The three scatterplots below show illustrative data collected at a Charlottetown ice-cream shop on $40$ summer days.
+
+```{r q6-assoc, fig.width=10, fig.height=3.8, out.width="100%"}
+set.seed(1910)
+n <- 40
+temp <- runif(n, 14, 32)
+assoc <- bind_rows(
+  tibble(panel = "A: Temperature vs cones sold",
+         x = temp, y = 40 + 9 * temp + rnorm(n, 0, 25)),
+  tibble(panel = "B: Temperature vs hot drinks sold",
+         x = temp, y = 120 - 3 * temp + rnorm(n, 0, 8)),
+  tibble(panel = "C: Temperature vs staff on shift",
+         x = temp, y = sample(3:6, n, replace = TRUE) + runif(n, -0.15, 0.15))
+)
+
+ggplot(assoc, aes(x, y)) +
+  geom_point(colour = accent, size = 2.2, alpha = 0.85) +
+  facet_wrap(~ panel, scales = "free_y") +
+  labs(x = "Daily high temperature (°C)", y = NULL) +
+  theme(strip.text = element_text(face = "bold", colour = navy))
+```
+
+1. For each panel, say whether the two variables show a **positive association**, a **negative association** or appear **independent**.
+2. In panel A, which variable is the explanatory variable and which is the response?
+3. The owner concludes from panel A that hot weather *causes* people to buy more cones. Is this a reasonable conclusion from these data alone? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Panel A: **positive** association (hotter days, more cones sold). Panel B: **negative** association (hotter days, fewer hot drinks sold). Panel C: no clear pattern, so the variables appear **independent**.
+2. Temperature is the explanatory variable and the number of cones sold is the response.
+3. The conclusion is very plausible, but these are observational data, so they show an association only. Other variables could change along with temperature. For example, hot days often fall on summer weekends or holidays when more tourists are in town. A causal claim needs either an experiment or careful reasoning about possible confounders.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 7 <span class="topic">R: levels and proportions</span>
+
+Twelve students were asked how they usually get to campus. The responses are stored in R as a data frame.
+
+```{r q7-data, echo=TRUE}
+commute <- tibble(
+  student = 1:12,
+  mode = c("Car", "Walk", "Bus", "Car", "Bike", "Car",
+           "Walk", "Bus", "Car", "Walk", "Car", "Bus")
+)
+```
+
+1. How many observations and how many variables does `commute` have? What type of variable is `mode`?
+2. List the levels of `mode`.
+3. Without R, count how many students use each mode and calculate the proportion for each level.
+4. Check your answer to part 3 with `count()` and `mutate()`.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. There are $12$ observations (students) and $2$ variables. `student` is an ID number; `mode` is a categorical (nominal) variable.
+2. The levels are Bike, Bus, Car and Walk.
+3. Car: $5$, Walk: $3$, Bus: $3$, Bike: $1$. Proportions: $$\text{Car}=\tfrac{5}{12}\approx0.417,\quad \text{Walk}=\tfrac{3}{12}=0.25,\quad \text{Bus}=\tfrac{3}{12}=0.25,\quad \text{Bike}=\tfrac{1}{12}\approx0.083.$$ The proportions add to $1$.
+4.
+```{r q7-solution, echo=TRUE}
+commute %>%
+  count(mode) %>%
+  mutate(proportion = n / sum(n))
+```
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 8 <span class="topic">Reading a study</span>
+
+Read the study description and answer the questions.
+
+> A research team wanted to know whether standing desks reduce lower-back pain among office workers. They recruited $180$ volunteers from three large offices in Halifax. Each volunteer was randomly assigned to receive either a standing desk or to keep their usual sitting desk for $12$ weeks. At the start and end of the study, each volunteer rated their back pain on a scale from $0$ (no pain) to $10$ (worst pain). The team also recorded each volunteer's age, sex and the number of hours they worked per week.
+
+1. What are the cases in this study, and how many are there?
+2. List the variables recorded and classify each one.
+3. Identify the explanatory variable and the response variable.
+4. Is this an observational study or an experiment? How do you know?
+5. If the standing-desk group shows a much larger drop in pain, can the team conclude that standing desks *cause* less pain? To whom can the results be generalized?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The cases are the $180$ office workers (volunteers).
+2. Desk type (categorical, nominal: standing or sitting); pain score at the start and end (numerical, discrete, $0$–$10$; it could also be treated as ordinal); age (numerical, continuous); sex (categorical, nominal); hours worked per week (numerical, continuous). The change in pain (end minus start) can be calculated from the two pain scores.
+3. Explanatory: desk type. Response: back pain (best measured as the change in pain score).
+4. An **experiment**, because the researchers randomly assigned the desk type.
+5. Because of random assignment, a large difference could be attributed to the desk type, so a causal conclusion is reasonable. However, the volunteers were not randomly sampled; they came from three offices in Halifax. The results apply most directly to office workers similar to these volunteers.
+
+</div>
+</details>
+:::
