@@ -1,0 +1,1978 @@
+---
+title: "Chapter 4: Exploring Categorical Data"
+subtitle: "Introduction to Modern Statistics (2e)<br>by Mine Çetinkaya-Rundel and Johanna Hardin"
+author: "Instructor: Ali Raisolsadat"
+date: "Part II: Exploratory Data Analysis"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    toc_depth: 4
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+    pandoc_args:
+      - "--number-offset=3"
+---
+
+<style>
+/* ============================================================
+   CHAPTER 3 — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+  --ink: #23364a;
+  --accent: #2c3e50;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --toc-background: #f7f9fb;
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER TITLE FROM THE MAIN CONTENT
+   ============================================================ */
+
+/*
+   Chapter 4 is the visible chapter heading. Pandoc applies a section-number offset of 3 so that its subsections begin at 4.1.
+
+   Hide the visible "Chapter 4" H1 because the document title
+   already says Chapter 4, but KEEP the section itself so that
+   H2 headings are numbered 4.1, 4.2, 4.3, ...
+*/
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER 3 PARENT FROM THE TABLE OF CONTENTS
+   ============================================================ */
+
+
+/*
+   Hide the Chapter 4 parent entry itself so that only the numbered subsections appear in the floating table of contents.
+
+   Its children — 4.1, 4.2, 4.3, ... — remain visible.
+*/
+#TOC li:has(> a[href="#chapter-4-exploring-categorical-data"]) >
+  a[href="#chapter-4-exploring-categorical-data"] {
+  display: none !important;
+}
+
+
+/*
+   tocify may place the Chapter 4 subsections inside the same
+   list item. Remove spacing belonging to the hidden parent.
+*/
+#TOC li:has(> a[href="#chapter-4-exploring-categorical-data"]) {
+  margin-top: 0 !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+:root {
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+}
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+
+```{r generate_all_lecture_figures, include=FALSE, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  error = FALSE
+)
+
+# ggplot2 is used only to create the lecture figures that are saved as PNG files.
+# STAT 1910 students do not use software in lecture; R is covered in the labs.
+# The openintro package supplies the loans and heart transplant data;
+# the usdata package (installed with openintro) supplies the county data.
+for (pkg in c("ggplot2", "openintro", "usdata")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("Install the ", pkg, " package before knitting this chapter.")
+  }
+}
+
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+# A shared theme keeps all lecture figures visually consistent.
+lecture_theme <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10, colour = "#333333"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", colour = NA),
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(8, 10, 8, 10)
+  )
+
+palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974",
+                  "#64B5CD", "#937860")
+
+# Colours used for the same levels in every figure.
+home_colours <- c(rent = palette_main[1], mortgage = palette_main[2], own = palette_main[5])
+app_colours <- c(individual = palette_main[1], joint = palette_main[3])
+
+# This helper saves each figure at a consistent resolution.
+# Figures are saved at 75% of their nominal size (at a higher dpi, so the
+# image keeps its resolution). Text is then relatively larger, which keeps
+# it readable when the PNG is shown on a lecture slide. Box-and-arrow
+# diagrams use a milder scale so their labels still fit inside the boxes.
+figure_scale <- 0.75
+
+save_plot <- function(filename, plot, width, height, scale = figure_scale) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    width = width * scale,
+    height = height * scale,
+    units = "in",
+    dpi = 300 / scale,
+    bg = "white"
+  )
+}
+
+# =============================================================
+# Data: loans (Table 4.1 of the textbook)
+# =============================================================
+
+# The textbook's modified loans data: homeownership by application type.
+# These counts match loans_full_schema in the openintro package.
+home_levels <- c("rent", "mortgage", "own")
+app_levels <- c("joint", "individual")
+
+loans_tab <- matrix(
+  c(362, 950, 183,
+    3496, 3839, 1170),
+  nrow = 2, byrow = TRUE,
+  dimnames = list(app_levels, home_levels)
+)
+
+loans_long <- data.frame(
+  app = factor(rep(app_levels, times = 3), levels = app_levels),
+  home = factor(rep(home_levels, each = 2), levels = home_levels),
+  n = as.vector(loans_tab)
+)
+
+home_totals <- data.frame(
+  home = factor(home_levels, levels = home_levels),
+  n = colSums(loans_tab)
+)
+home_totals$prop <- home_totals$n / sum(home_totals$n)
+
+# =============================================================
+# Figures 1 and 2: Bar plots of homeownership (counts, proportions)
+# =============================================================
+
+p_home_counts <- ggplot(home_totals, aes(x = home, y = n)) +
+  geom_col(fill = palette_main[1], width = 0.65) +
+  geom_text(aes(label = n), vjust = -0.4, size = 3.6) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(title = "Counts of Homeownership", x = "Homeownership", y = "Count") +
+  lecture_theme
+
+save_plot("fig_ch4_home_counts.png", p_home_counts, width = 5, height = 4)
+
+p_home_props <- ggplot(home_totals, aes(x = home, y = prop)) +
+  geom_col(fill = palette_main[2], width = 0.65) +
+  geom_text(aes(label = sprintf("%.3f", prop)), vjust = -0.4, size = 3.6) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(title = "Proportions of Homeownership", x = "Homeownership", y = "Proportion") +
+  lecture_theme
+
+save_plot("fig_ch4_home_props.png", p_home_props, width = 5, height = 4)
+
+# =============================================================
+# Figures 3 to 5: Stacked, standardized and dodged bar plots
+# =============================================================
+
+two_var_base <- ggplot(loans_long, aes(x = home, y = n, fill = app)) +
+  scale_fill_manual(values = app_colours, breaks = c("individual", "joint")) +
+  labs(x = "Homeownership", fill = NULL) +
+  lecture_theme +
+  theme(legend.position = "top")
+
+p_stacked <- two_var_base +
+  geom_col(position = "stack", width = 0.65) +
+  labs(title = "Stacked Bar Plot", y = "Count")
+
+save_plot("fig_ch4_stacked.png", p_stacked, width = 4.3, height = 4.2)
+
+p_standardized <- two_var_base +
+  geom_col(position = "fill", width = 0.65) +
+  labs(title = "Standardized Bar Plot", y = "Proportion")
+
+save_plot("fig_ch4_standardized.png", p_standardized, width = 4.3, height = 4.2)
+
+p_dodged <- two_var_base +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  labs(title = "Dodged Bar Plot", y = "Count")
+
+save_plot("fig_ch4_dodged.png", p_dodged, width = 4.3, height = 4.2)
+
+# =============================================================
+# Figures 6 to 8: Mosaic plots
+# =============================================================
+
+# Builds the rectangles of a mosaic plot from a table of counts.
+# Rows of `tab` are the first split (the columns of the plot);
+# columns of `tab` are the second split (stacked inside each column).
+mosaic_data <- function(tab, gap = 0.015) {
+  col_totals <- rowSums(tab)
+  widths <- col_totals / sum(col_totals)
+  k <- length(widths)
+  usable_x <- 1 - gap * (k - 1)
+  xmin <- cumsum(c(0, head(widths * usable_x, -1))) + gap * (0:(k - 1))
+  xmax <- xmin + widths * usable_x
+
+  pieces <- lapply(seq_len(k), function(i) {
+    p <- tab[i, ] / col_totals[i]
+    m <- length(p)
+    usable_y <- 1 - gap * (m - 1)
+    ymin <- cumsum(c(0, head(p * usable_y, -1))) + gap * (0:(m - 1))
+    data.frame(
+      first = rownames(tab)[i],
+      second = colnames(tab),
+      xmin = xmin[i], xmax = xmax[i],
+      ymin = ymin, ymax = ymin + p * usable_y,
+      n = as.vector(tab[i, ]),
+      row.names = NULL
+    )
+  })
+
+  d <- do.call(rbind, pieces)
+  d$first <- factor(d$first, levels = rownames(tab))
+  d$second <- factor(d$second, levels = colnames(tab))
+  d$xmid <- (d$xmin + d$xmax) / 2
+  d$ymid <- (d$ymin + d$ymax) / 2
+  d
+}
+
+mosaic_plot <- function(d, fill_values, title, x_label, fill_label = NULL) {
+  axis_pos <- unique(d[, c("first", "xmid")])
+  ggplot(d) +
+    geom_rect(aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = second),
+              colour = "white") +
+    geom_text(aes(x = xmid, y = ymid, label = n), size = 3.4, colour = "white",
+              fontface = "bold") +
+    scale_x_continuous(breaks = axis_pos$xmid, labels = axis_pos$first,
+                       expand = c(0, 0)) +
+    scale_y_continuous(breaks = NULL, expand = c(0, 0)) +
+    scale_fill_manual(values = fill_values) +
+    labs(title = title, x = x_label, y = NULL, fill = fill_label) +
+    lecture_theme +
+    theme(panel.grid = element_blank(), legend.position = "top")
+}
+
+# Homeownership alone: one rectangle per level, width proportional to its count.
+one_var_tab <- matrix(home_totals$n, ncol = 1,
+                      dimnames = list(home_levels, "loans"))
+p_mosaic_one <- mosaic_plot(
+  mosaic_data(one_var_tab), fill_values = c(loans = "grey55"),
+  title = "Homeownership", x_label = "Homeownership"
+) + theme(legend.position = "none")
+
+save_plot("fig_ch4_mosaic_one.png", p_mosaic_one, width = 4.5, height = 4.2)
+
+# Homeownership first, then application type.
+p_mosaic_two <- mosaic_plot(
+  mosaic_data(t(loans_tab)), fill_values = app_colours,
+  title = "Homeownership, then Application Type",
+  x_label = "Homeownership", fill_label = "Application type"
+)
+
+save_plot("fig_ch4_mosaic_two.png", p_mosaic_two, width = 4.5, height = 4.2)
+
+# Application type first, then homeownership.
+p_mosaic_app <- mosaic_plot(
+  mosaic_data(loans_tab), fill_values = home_colours,
+  title = "Application Type, then Homeownership",
+  x_label = "Application type", fill_label = "Homeownership"
+)
+
+save_plot("fig_ch4_mosaic_app.png", p_mosaic_app, width = 5, height = 4.2)
+
+# =============================================================
+# Figures 9 to 11: Pie charts compared with bar plots
+# =============================================================
+
+pie_plot <- function(d, fill_values, title) {
+  ggplot(d, aes(x = "", y = n, fill = level)) +
+    geom_col(width = 1, colour = "white") +
+    coord_polar(theta = "y") +
+    scale_fill_manual(values = fill_values) +
+    labs(title = title, fill = NULL) +
+    theme_void(base_size = 11) +
+    theme(
+      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+      plot.background = element_rect(fill = "white", colour = NA),
+      legend.text = element_text(size = 10)
+    )
+}
+
+home_pie_df <- data.frame(level = home_totals$home, n = home_totals$n)
+p_pie_home <- pie_plot(home_pie_df, home_colours, "Homeownership")
+save_plot("fig_ch4_pie_home.png", p_pie_home, width = 4.5, height = 4)
+
+loans_full <- openintro::loans_full_schema
+grade_df <- as.data.frame(table(droplevels(loans_full$grade)))
+names(grade_df) <- c("level", "n")
+grade_colours <- setNames(palette_main[1:7], grade_df$level)
+
+p_pie_grade <- pie_plot(grade_df, grade_colours, "Loan Grade")
+save_plot("fig_ch4_pie_grade.png", p_pie_grade, width = 4.5, height = 4)
+
+p_bar_grade <- ggplot(grade_df, aes(x = level, y = n)) +
+  geom_col(fill = palette_main[1], width = 0.65) +
+  geom_text(aes(label = n), vjust = -0.4, size = 3.4) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(title = "Loan Grade", x = "Grade", y = "Count") +
+  lecture_theme
+
+save_plot("fig_ch4_bar_grade.png", p_bar_grade, width = 4.5, height = 4)
+
+# =============================================================
+# Figures 12 and 13: Waffle charts
+# =============================================================
+
+# Each waffle has 100 squares. Counts are converted to whole squares with
+# the largest-remainder method so the squares always add up to 100.
+waffle_data <- function(counts) {
+  exact <- 100 * counts / sum(counts)
+  squares <- floor(exact)
+  short <- 100 - sum(squares)
+  if (short > 0) {
+    extra <- order(exact - squares, decreasing = TRUE)[seq_len(short)]
+    squares[extra] <- squares[extra] + 1
+  }
+  idx <- 0:99
+  data.frame(
+    x = idx %/% 10 + 1,
+    y = idx %% 10 + 1,
+    level = factor(rep(names(counts), times = squares), levels = names(counts))
+  )
+}
+
+waffle_plot <- function(counts, fill_values, title) {
+  d <- waffle_data(counts)
+  pct <- sprintf("%.1f%%", 100 * counts / sum(counts))
+  ggplot(d, aes(x = x, y = y, fill = level)) +
+    geom_tile(colour = "white", linewidth = 0.9) +
+    coord_equal() +
+    scale_fill_manual(values = fill_values,
+                      labels = paste0(names(counts), " (", pct, ")")) +
+    labs(title = title, fill = NULL) +
+    theme_void(base_size = 11) +
+    theme(
+      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+      plot.background = element_rect(fill = "white", colour = NA),
+      legend.position = "bottom",
+      legend.text = element_text(size = 10)
+    ) +
+    guides(fill = guide_legend(ncol = 2))
+}
+
+home_counts <- setNames(home_totals$n, home_levels)
+p_waffle_home <- waffle_plot(home_counts, home_colours, "Homeownership")
+save_plot("fig_ch4_waffle_home.png", p_waffle_home, width = 4.5, height = 4.5)
+
+status <- as.character(loans_full$loan_status)
+status_counts <- c(
+  "fully paid" = sum(status == "Fully Paid"),
+  "in grace period" = sum(status == "In Grace Period"),
+  "late" = sum(grepl("^Late", status))
+)
+status_colours <- setNames(palette_main[c(2, 5, 3)], names(status_counts))
+p_waffle_status <- waffle_plot(status_counts, status_colours, "Loan Status")
+save_plot("fig_ch4_waffle_status.png", p_waffle_status, width = 4.5, height = 4.5)
+
+# =============================================================
+# Data: US counties (median household income and population change)
+# =============================================================
+
+cty <- as.data.frame(usdata::county)
+cty <- cty[!is.na(cty$pop_change) & !is.na(cty$median_hh_income) & !is.na(cty$metro), ]
+cty$pop_gain <- factor(ifelse(cty$pop_change > 0, "gain", "no gain"),
+                       levels = c("gain", "no gain"))
+cty$metro_lab <- factor(ifelse(cty$metro == "yes", "metro", "not metro"),
+                        levels = c("not metro", "metro"))
+cty$income_k <- cty$median_hh_income / 1000
+
+gain_colours <- c(gain = palette_main[1], "no gain" = palette_main[3])
+income_label <- "Median household income ($1000s)"
+
+# =============================================================
+# Figures 14 and 15: Overlaid histograms and side-by-side box plots
+# =============================================================
+
+p_county_hist <- ggplot(cty, aes(x = income_k, fill = pop_gain, colour = pop_gain)) +
+  geom_histogram(binwidth = 5, boundary = 0, position = "identity", alpha = 0.35) +
+  scale_fill_manual(values = gain_colours) +
+  scale_colour_manual(values = gain_colours) +
+  labs(title = "Histograms", x = income_label, y = "Number of counties",
+       fill = "Population change", colour = "Population change") +
+  lecture_theme +
+  theme(legend.position = "top")
+
+save_plot("fig_ch4_county_hist.png", p_county_hist, width = 5.2, height = 4.2)
+
+p_county_box <- ggplot(cty, aes(x = pop_gain, y = income_k, fill = pop_gain)) +
+  geom_boxplot(width = 0.5, outlier.size = 0.8, outlier.alpha = 0.5) +
+  scale_fill_manual(values = gain_colours) +
+  labs(title = "Side-by-Side Box Plots", x = "Population change", y = income_label) +
+  lecture_theme +
+  theme(legend.position = "none")
+
+save_plot("fig_ch4_county_box.png", p_county_box, width = 5.2, height = 4.2)
+
+# =============================================================
+# Figures 16 and 19: Ridge plots
+# =============================================================
+
+# Builds stacked density curves (a ridge plot) without extra packages.
+# Groups with fewer than `min_n` values are left out.
+ridge_data <- function(values, groups, from, to, height = 0.9, min_n = 10) {
+  lv <- levels(droplevels(groups))
+  lv <- lv[sapply(lv, function(g) sum(groups == g, na.rm = TRUE) >= min_n)]
+  dens <- lapply(lv, function(g) {
+    density(values[groups == g], from = from, to = to, n = 400, na.rm = TRUE)
+  })
+  peak <- max(sapply(dens, function(d) max(d$y)))
+  do.call(rbind, lapply(seq_along(lv), function(i) {
+    data.frame(
+      group = factor(lv[i], levels = lv),
+      x = dens[[i]]$x,
+      base = i,
+      top = i + height * dens[[i]]$y / peak
+    )
+  }))
+}
+
+ridge_gain <- ridge_data(cty$income_k, cty$pop_gain, from = 15, to = 135)
+
+p_county_ridge <- ggplot(ridge_gain) +
+  geom_ribbon(aes(x = x, ymin = base, ymax = top, fill = group),
+              alpha = 0.75, colour = "grey25", linewidth = 0.4) +
+  scale_fill_manual(values = gain_colours) +
+  scale_y_continuous(breaks = 1:2, labels = levels(ridge_gain$group),
+                     expand = expansion(mult = c(0.02, 0.05))) +
+  labs(title = "Ridge Plot", x = income_label, y = "Population change") +
+  lecture_theme +
+  theme(legend.position = "none", panel.grid.major.y = element_blank())
+
+save_plot("fig_ch4_county_ridge.png", p_county_ridge, width = 6, height = 3.6)
+
+# =============================================================
+# Figures 17 and 18: Faceted histograms
+# =============================================================
+
+p_county_facet2 <- ggplot(cty, aes(x = income_k, fill = pop_gain)) +
+  geom_histogram(binwidth = 5, boundary = 0, colour = "white") +
+  facet_wrap(~ pop_gain, ncol = 1) +
+  scale_fill_manual(values = gain_colours) +
+  labs(title = "Faceted by Population Change", x = income_label,
+       y = "Number of counties") +
+  lecture_theme +
+  theme(legend.position = "none", strip.text = element_text(size = 11, face = "bold"))
+
+save_plot("fig_ch4_county_facet2.png", p_county_facet2, width = 5.2, height = 4.4)
+
+p_county_facet4 <- ggplot(cty, aes(x = income_k, fill = pop_gain)) +
+  geom_histogram(binwidth = 5, boundary = 0, colour = "white") +
+  facet_grid(pop_gain ~ metro_lab) +
+  scale_fill_manual(values = gain_colours) +
+  labs(title = "Faceted by Population Change and Metro Area", x = income_label,
+       y = "Number of counties") +
+  lecture_theme +
+  theme(legend.position = "none", strip.text = element_text(size = 11, face = "bold"))
+
+save_plot("fig_ch4_county_facet4.png", p_county_facet4, width = 6, height = 4.4)
+
+# Ridge plots of income by median education, in each of the four panels.
+edu_cty <- cty[cty$median_edu %in% c("hs_diploma", "some_college", "bachelors"), ]
+edu_cty$edu <- factor(as.character(edu_cty$median_edu),
+                      levels = c("hs_diploma", "some_college", "bachelors"),
+                      labels = c("HS diploma", "some college", "bachelors"))
+
+ridge_edu <- do.call(rbind, lapply(split(edu_cty, list(edu_cty$pop_gain, edu_cty$metro_lab)),
+  function(part) {
+    if (nrow(part) == 0) return(NULL)
+    r <- ridge_data(part$income_k, part$edu, from = 15, to = 135, height = 1.6)
+    r$pop_gain <- part$pop_gain[1]
+    r$metro_lab <- part$metro_lab[1]
+    # Keep each education level at the same height in every panel,
+    # even in panels where a level has too few counties to draw.
+    level_row <- match(as.character(r$group), levels(edu_cty$edu))
+    r$top <- r$top - r$base + level_row
+    r$base <- level_row
+    r$group <- factor(as.character(r$group), levels = levels(edu_cty$edu))
+    r
+  }))
+
+edu_colours <- c("HS diploma" = palette_main[6], "some college" = palette_main[5],
+                 "bachelors" = palette_main[3])
+
+p_county_ridge_edu <- ggplot(ridge_edu) +
+  geom_ribbon(aes(x = x, ymin = base, ymax = top, fill = group,
+                  group = interaction(group, pop_gain, metro_lab)),
+              alpha = 0.7, colour = "grey25", linewidth = 0.3) +
+  facet_grid(pop_gain ~ metro_lab) +
+  scale_fill_manual(values = edu_colours) +
+  scale_y_continuous(breaks = 1:3, labels = levels(edu_cty$edu)) +
+  labs(title = "Income by Population, Metro and Education",
+       x = income_label, y = NULL, fill = NULL) +
+  lecture_theme +
+  theme(legend.position = "top", panel.grid.major.y = element_blank(),
+        strip.text = element_text(size = 11, face = "bold"))
+
+save_plot("fig_ch4_county_ridge_edu.png", p_county_ridge_edu, width = 6.5, height = 5)
+
+# =============================================================
+# Figures 20 and 21: Heart transplant study (stacked and standardized)
+# =============================================================
+
+heart <- as.data.frame(table(openintro::heart_transplant$transplant,
+                             openintro::heart_transplant$survived))
+names(heart) <- c("group", "outcome", "n")
+heart_colours <- c(alive = palette_main[2], dead = "grey60")
+
+heart_base <- ggplot(heart, aes(x = group, y = n, fill = outcome)) +
+  scale_fill_manual(values = heart_colours) +
+  labs(x = "Group", fill = "Outcome") +
+  lecture_theme +
+  theme(legend.position = "top")
+
+p_heart_stacked <- heart_base +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = n), position = position_stack(vjust = 0.5), size = 3.6) +
+  labs(title = "Stacked", y = "Number of patients")
+
+save_plot("fig_ch4_heart_stacked.png", p_heart_stacked, width = 4.2, height = 4.2)
+
+p_heart_standardized <- heart_base +
+  geom_col(width = 0.6, position = "fill") +
+  labs(title = "Standardized", y = "Proportion of patients")
+
+save_plot("fig_ch4_heart_standardized.png", p_heart_standardized, width = 4.2, height = 4.2)
+```
+
+# Chapter 4: Exploring Categorical Data {.chapter-root .unlisted}
+
+## From Getting to Know Data to Exploring It
+
+Part II of the course, **Exploratory Data Analysis**, begins here. In Chapter 3 we learned a routine for getting to know a new dataset. Chapters 4 and 5 give us the **summaries and graphs** used to explore it.
+
+This chapter focuses on **categorical variables**. Recall from Chapter 1 that a categorical variable takes values that are **categories** (also called **levels**), such as *rent*, *mortgage* or *own*.
+
+> **In this chapter we will learn to**
+>
+> 1. Summarize one categorical variable with a **frequency table** and a **bar plot**.
+> 2. Summarize two categorical variables with a **contingency table**.
+> 3. Visualize two categorical variables with **stacked, standardized and dodged bar plots** and **mosaic plots**.
+> 4. Compute and interpret **row, column and conditional proportions**.
+> 5. Judge when **pie charts** and **waffle charts** are useful.
+> 6. Compare a **numerical variable across groups** using side-by-side box plots, ridge plots and faceted plots.
+
+The summaries and graphs in this chapter are made with statistical software. You will make them yourself in the R labs; in lecture we focus on **reading and interpreting** them.
+
+### The Loans Data
+
+Most of this chapter uses data on **10,000 loans** made through Lending Club, a peer-to-peer lending company. You met a sample of 50 of these loans (`loan50`) in Chapter 1. We focus on two categorical variables.
+
+| Variable | Levels |
+|:--|:--|
+| `homeownership` | **rent**, **mortgage** (owns the home but still has a mortgage) or **own** |
+| `application_type` | **individual** (one borrower) or **joint** (applied with a partner) |
+
+These loans are for personal use, such as small purchases or paying off debt. They are **not** loans to buy a home. Homeownership is simply a characteristic of the borrower.
+
+---
+
+## Contingency Tables and Bar Plots
+
+### Contingency Tables
+
+> **Contingency table**
+>
+> A **contingency table** summarizes two categorical variables. Each value in the table is the **number of times** a particular combination of levels occurred. **Row totals** add across each row and **column totals** add down each column.
+
+| application_type | rent | mortgage | own | Total |
+|:--|--:|--:|--:|--:|
+| joint | 362 | 950 | 183 | 1495 |
+| individual | 3496 | 3839 | 1170 | 8505 |
+| **Total** | 3858 | 4789 | 1353 | 10000 |
+
+For example, **3496** loans were made to borrowers who **rent** their home and applied **individually**.
+
+#### Example 4.1: Reading a Contingency Table {-}
+
+::: {.question}
+
+
+Use the contingency table above.
+
+1. How many loans were joint applications from borrowers who rent?
+2. How many loans were individual applications?
+3. What proportion of all loans went to borrowers with a mortgage?
+
+:::
+
+::: {.solution}
+
+
+1. **362** (the joint row, rent column).
+2. **8505** (the row total for individual).
+3. $\dfrac{4789}{10000} = 0.479$, so about **47.9%** of the loans.
+
+:::
+
+### Frequency Tables for One Variable
+
+A table for a **single** categorical variable is called a **frequency table**. It lists each level with its **count**, and often its **proportion** (also called the **relative frequency**).
+
+$$
+\text{proportion} = \frac{\text{count in the level}}{\text{total count}}
+$$
+
+| homeownership | Count | Proportion |
+|:--|--:|--:|
+| rent | 3858 | 0.386 |
+| mortgage | 4789 | 0.479 |
+| own | 1353 | 0.135 |
+| **Total** | 10000 | 1.000 |
+
+The proportions always add up to 1 (apart from rounding). The counts in this table are exactly the **column totals** of the contingency table.
+
+### Bar Plots
+
+A **bar plot** is a common way to display a single categorical variable. Each level gets a bar, and the height of the bar is the count (left) or the proportion (right).
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_home_counts.png" alt="Bar plot of homeownership counts: rent 3858, mortgage 4789, own 1353" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_home_props.png" alt="Bar plot of homeownership proportions: rent 0.386, mortgage 0.479, own 0.135" />
+</div>
+</div>
+
+- The two plots have **exactly the same shape**; only the vertical scale changes.
+- The bars are **separated by gaps**, because the levels are separate categories. (A histogram for numerical data, in Chapter 5, has no gaps.)
+- Most borrowers have a **mortgage**; the fewest **own** their home outright.
+
+#### Example 4.2: Building a Frequency Table {-}
+
+::: {.question}
+
+
+Forty UPEI students were asked how they usually get to campus: 18 said **car**, 10 said **bus**, 8 said **walk** and 4 said **bike**.
+
+1. Make a frequency table with counts and proportions.
+2. Describe what a bar plot of these data would look like.
+
+:::
+
+::: {.solution}
+
+
+1. Divide each count by 40.
+
+| Transport | Count | Proportion |
+|:--|--:|--:|
+| car | 18 | 0.45 |
+| bus | 10 | 0.25 |
+| walk | 8 | 0.20 |
+| bike | 4 | 0.10 |
+| **Total** | 40 | 1.00 |
+
+2. Four separated bars. The **car** bar is tallest (45%) and the **bike** bar is shortest (10%). Since the variable is nominal, the bars could be in any order; sorting them from tallest to shortest makes the plot easiest to read.
+
+:::
+
+---
+
+## Visualizing Two Categorical Variables
+
+### Bar Plots with Two Variables
+
+A bar plot can show **two** categorical variables at once. Here are three versions for homeownership and application type.
+
+<div style="display:flex; gap:0.8em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_stacked.png" alt="Stacked bar plot of homeownership with each bar split into individual and joint applications" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_standardized.png" alt="Standardized bar plot in which every homeownership bar has height 1 and is split into individual and joint proportions" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_dodged.png" alt="Dodged bar plot with separate side-by-side bars for individual and joint applications within each homeownership level" />
+</div>
+</div>
+
+| Plot | How it is built | Most useful for | Downside |
+|:--|:--|:--|:--|
+| **Stacked bar plot** | One bar per level of the first variable, split into the levels of the second | Seeing the **size of each group**; a clear explanatory variable (here, homeownership) | Hard to compare the split when bars have very different heights |
+| **Standardized bar plot** (also called **filled bar plot**) | Every bar is stretched to height 1, so each split is a **proportion** | Checking for an **association** | We **lose the counts**: we cannot see how big each group is |
+| **Dodged bar plot** | The bars for the second variable are placed **side by side** | Seeing the count of **every combination** | Needs more space; hard to judge association when groups differ in size |
+
+> **Checking for association**
+>
+> Two categorical variables are **associated** if the proportions of one variable **change** across the levels of the other. In the standardized bar plot, the fraction of joint applications is clearly larger for mortgage than for rent, so **homeownership and application type are associated** in this sample.
+
+### Mosaic Plots
+
+A **mosaic plot** looks like a standardized bar plot, but the **widths** of the columns also show how big each group is. In a mosaic plot, the **area** of each box is proportional to the number of cases in it.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_mosaic_one.png" alt="Mosaic plot of homeownership alone: three columns whose widths are proportional to 3858, 4789 and 1353 loans" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_mosaic_two.png" alt="Mosaic plot of homeownership split into individual (upper) and joint (lower) applications within each column" />
+</div>
+</div>
+
+- **Left:** a square is split into one column per level of homeownership. The **mortgage** column is widest because it has the most loans.
+- **Right:** each column is then split **vertically** by application type. The joint (lower) part of the mortgage column is the tallest, so joint applications are most common among borrowers with a mortgage.
+- The columns are split at **different heights**, which again shows that the variables are **associated**.
+
+We could instead split by **application type first**:
+
+<img src="fig_ch4_mosaic_app.png" alt="Mosaic plot split first into joint and individual application types, and then into rent, mortgage and own within each" />
+
+The **individual** column is much wider than the **joint** column, because 85% of the loans are individual. As with bar plots, it is usual to use the **explanatory variable for the first split** and the response for the second split, when the variables have a natural explanatory-response relationship.
+
+#### Example 4.3: Reading a Mosaic Plot {-}
+
+::: {.question}
+
+
+Use the mosaic plot split first by homeownership.
+
+1. Which homeownership group has the most loans? How can you tell?
+2. Within which homeownership group is a **joint** application most common?
+3. Do the two variables appear to be associated?
+
+:::
+
+::: {.solution}
+
+
+1. **Mortgage**: its column is the widest.
+2. **Mortgage**: its joint (lower) box takes up the largest fraction of its column (about 20%, compared with about 9% for rent and 14% for own).
+3. **Yes**: the columns are divided at different heights, so the proportion of joint applications depends on homeownership.
+
+:::
+
+---
+
+## Row and Column Proportions
+
+How are the proportions in a standardized bar plot or mosaic plot found? We **divide each count by a total**. Which total we divide by changes the meaning of the result.
+
+### Row Proportions
+
+**Row proportions** divide each count by its **row total**. For example, the 3496 individual renters are divided by the 8505 individual applications:
+
+$$
+\frac{3496}{8505} = 0.411
+$$
+
+So **41.1% of individual applicants rent** their home.
+
+| application_type | rent | mortgage | own | Total |
+|:--|--:|--:|--:|--:|
+| joint | 0.242 | 0.635 | 0.122 | 1.000 |
+| individual | 0.411 | 0.451 | 0.138 | 1.000 |
+
+Each **row** adds up to 1.
+
+### Column Proportions
+
+**Column proportions** divide each count by its **column total**. For example, $3496 / 3858 = 0.906$: **90.6% of renters applied individually**.
+
+| application_type | rent | mortgage | own |
+|:--|--:|--:|--:|
+| joint | 0.094 | 0.198 | 0.135 |
+| individual | 0.906 | 0.802 | 0.865 |
+| **Total** | 1.000 | 1.000 | 1.000 |
+
+Each **column** adds up to 1. The rate of individual applications is 90.6% for renters, 80.2% for borrowers with a mortgage and 86.5% for owners. **Because these rates differ, the variables appear to be associated.** These are exactly the heights in the standardized bar plot.
+
+> **Conditional proportions**
+>
+> Row and column proportions are also called **conditional proportions**: they give the proportion of cases in one level of a variable, **given** (conditional on) a level of the other variable.
+>
+> - **Row proportion:** count $\div$ **row total**. "Of the cases in this **row**, what fraction are in this column?"
+> - **Column proportion:** count $\div$ **column total**. "Of the cases in this **column**, what fraction are in this row?"
+
+A helpful habit is to read the proportion as a sentence that starts with **"Of the ..."**: the group after "Of the" is the total you divide by.
+
+#### Example 4.4: Interpreting Conditional Proportions {-}
+
+::: {.question}
+
+
+1. What does 0.451 represent in the row proportions table? What does 0.802 represent in the column proportions table?
+2. What does 0.122 represent in the row proportions table? What does 0.135 (joint, own) represent in the column proportions table?
+
+:::
+
+::: {.solution}
+
+
+1. **0.451:** of the **individual** applicants, 45.1% have a mortgage ($3839/8505$). **0.802:** of the borrowers **with a mortgage**, 80.2% applied individually ($3839/4789$).
+2. **0.122:** of the **joint** applicants, 12.2% own their home ($183/1495$). **0.135:** of the **home-owning** borrowers, 13.5% applied jointly ($183/1353$).
+
+Notice that the same count (3839, or 183) gives different proportions depending on which total is used.
+
+:::
+
+#### Example 4.5: Building a Spam Filter {-}
+
+::: {.question}
+
+
+Data scientists use email characteristics to build spam filters. One characteristic is the **format** of an email: plain text or HTML (which allows formatting such as bold text). The table summarizes 3921 emails.
+
+| spam | HTML | text | Total |
+|:--|--:|--:|--:|
+| not spam | 2568 | 986 | 3554 |
+| spam | 158 | 209 | 367 |
+| **Total** | 2726 | 1195 | 3921 |
+
+1. Which is more useful for classifying an email as spam: row proportions or column proportions?
+2. Compute the proportion of spam for each format.
+
+:::
+
+::: {.solution}
+
+
+1. **Column proportions.** The format is the possible **explanatory** variable, so we want the proportion of spam **within each format**.
+2. Text: $\dfrac{209}{1195} = 0.175$, so 17.5% of plain text emails are spam. HTML: $\dfrac{158}{2726} = 0.058$, so 5.8% of HTML emails are spam.
+
+Plain text emails are about three times as likely to be spam. This alone is not enough to classify an email (over 80% of plain text emails are **not** spam), but combined with many other characteristics it helps. Row and column proportions are **not** the same thing, so think about which one answers your question before computing.
+
+:::
+
+#### Example 4.6: Which Proportions for the Loans? {-}
+
+::: {.question}
+
+
+For the loans data, is it clear whether row proportions or column proportions are more useful?
+
+:::
+
+::: {.solution}
+
+
+**Not really.** Neither homeownership nor application type is an obvious explanatory variable for the other. Usually it is most useful to **condition on the explanatory variable** (as with email format), but when there is no clear explanatory variable, either table can be reasonable.
+
+:::
+
+---
+
+## Pie Charts
+
+A **pie chart** shows how a whole is split into parts. Below, a pie chart and a bar plot show the same homeownership data.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_pie_home.png" alt="Pie chart of homeownership with slices for rent, mortgage and own" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_home_counts.png" alt="Bar plot of homeownership counts" />
+</div>
+</div>
+
+Pie charts give a quick overview, but details are hard to read: it is not immediately obvious from the pie that there are **more mortgages than rentals**, while this is very clear from the bar plot. Our eyes compare **lengths** much better than **angles**.
+
+Pie charts get harder to read as the number of levels grows. Here are the **loan grades** (A to G).
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_pie_grade.png" alt="Pie chart of loan grades A to G with several slices of similar size and some very thin slices" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_bar_grade.png" alt="Bar plot of loan grades: A 2459, B 3037, C 2653, D 1446, E 335, F 58, G 12" />
+</div>
+</div>
+
+It is hard to tell from the pie whether grade A or C is more common, and grades F and G almost vanish. The bar plot answers both questions at a glance.
+
+> **When are pie charts reasonable?**
+>
+> When there are **very few levels**, and especially when the parts are simple fractions such as one-half or one-quarter.
+
+---
+
+## Waffle Charts
+
+A **waffle chart** shows the proportion in each level using a grid of **100 squares**, so each square is **1%** of the data. Like pie charts, they work best with only a few levels, but they make it easier to compare proportions that are not simple fractions.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_waffle_home.png" alt="Waffle chart of homeownership: 39 squares rent, 48 squares mortgage, 13 squares own" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_waffle_status.png" alt="Waffle chart of loan status: 72 squares fully paid, 11 squares in grace period, 17 squares late" />
+</div>
+</div>
+
+The loan status chart uses only the loans that were fully paid, in their grace period or late (618 loans). You can count squares: about 72% fully paid, 11% in the grace period and 17% late.
+
+#### Example 4.7: Choosing a Display {-}
+
+::: {.question}
+
+
+Which display would you choose in each situation?
+
+1. The proportion of PEI voters who voted yes or no in a referendum.
+2. The number of UPEI students in each of 25 majors.
+3. Whether the proportion of students who drink coffee differs between first-year and upper-year students.
+
+:::
+
+::: {.solution}
+
+
+1. Only **two levels**: a pie chart, waffle chart or bar plot all work well.
+2. **Many levels**: a **bar plot**, ideally sorted from largest to smallest. A pie chart with 25 slices would be unreadable.
+3. **Two categorical variables**, checking an association: a **standardized bar plot** or a **mosaic plot**, based on the **conditional proportions** of coffee drinkers within each year.
+
+:::
+
+---
+
+## Comparing Numerical Data Across Groups
+
+Many interesting questions compare a **numerical** variable across the groups of a **categorical** variable. This section previews plots studied in more detail in Chapter 5.
+
+### The County Data
+
+The `county` dataset describes the **3142 counties** of the United States. We compare the **median household income** of counties whose population **gained** from 2010 to 2017 with counties that had **no gain**. Of the 3136 counties with complete data, 1539 gained population and 1597 did not.
+
+Here is a random sample of four counties from each group.
+
+| State | County | Population change (%) | Gain / no gain | Median household income ($) |
+|:--|:--|--:|:--|--:|
+| Arkansas | Izard County | 2.13 | gain | 39,135 |
+| Georgia | Jackson County | 10.17 | gain | 57,999 |
+| Oregon | Hood River County | 3.41 | gain | 57,269 |
+| Texas | Montague County | 0.75 | gain | 46,592 |
+| Kentucky | Ballard County | -2.62 | no gain | 42,988 |
+| Kentucky | Letcher County | -5.13 | no gain | 30,293 |
+| Texas | Jim Hogg County | -1.12 | no gain | 31,403 |
+| Virginia | Richmond County | -0.19 | no gain | 47,341 |
+
+These are **observational data**, so we cannot conclude that population growth **causes** higher income (Chapter 2).
+
+### Histograms and Side-by-Side Box Plots
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_county_hist.png" alt="Overlaid histograms of median household income for counties with and without population gain; the gain histogram sits further right" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_county_box.png" alt="Side-by-side box plots of median household income; the gain group has a higher median and a taller box" />
+</div>
+</div>
+
+- **Histograms** (Chapter 5) group the values into intervals and draw a bar for each. Here, **colour** splits the histogram by group.
+- A **side-by-side box plot** draws one box plot per group on the same scale. The line in the box is the **median** (the middle value), and the box holds the **middle 50%** of the data (Chapter 5).
+
+#### Example 4.8: Comparing the Two Groups {-}
+
+::: {.question}
+
+
+Use the two plots to compare the incomes of counties with and without population gain.
+
+1. What do you notice about the **center** of each group?
+2. What do you notice about the **variability**?
+3. Is the **shape** similar? How many prominent **modes** (peaks) does each group have?
+4. Which plot is more useful for which comparison?
+
+:::
+
+::: {.solution}
+
+
+1. Counties with a population gain tend to have **higher** incomes: a median of about **\$52,000**, compared with about **\$45,000** for counties with no gain.
+2. The gain group is **more variable**: its box is about 25% taller.
+3. Both distributions are **unimodal** and **right skewed**: a long tail of high-income counties. The box plots show many points far above the median in each group, which is normal for a dataset with thousands of observations.
+4. The **box plots** are best for comparing **centers and spreads**; the **histograms** are better for seeing **shape**, skew and modes.
+
+:::
+
+### Ridge Plots
+
+A **ridge plot** draws a smooth curve (a **density plot**, Chapter 5) for each group, stacked on the same scale. The peaks show where the values are most concentrated.
+
+<img src="fig_ch4_county_ridge.png" alt="Ridge plot with smooth density curves of median household income for gain and no gain counties" />
+
+Compared with the histograms and box plots, the ridge plot gives a clearer sense of the **shape** and especially the **modality** of each group.
+
+### Faceted Plots
+
+**Faceting** splits a plot into several panels, one per group, all on the **same scale**.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_county_facet2.png" alt="Two histograms of median household income stacked vertically, one for gain and one for no gain counties" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_county_facet4.png" alt="Four histograms of median household income arranged in a grid by population change and by metropolitan area" />
+</div>
+</div>
+
+The big advantage of faceting is that it extends to **two** categorical variables. On the right, the counties are split into four groups by population change (rows) and whether the county is in a **metropolitan area** (columns), so the plot shows the relationship between **three variables**.
+
+We can add a fourth variable, the **median education level** in the county, using colour.
+
+<img src="fig_ch4_county_ridge_edu.png" alt="Ridge plots of median household income by median education, in four panels defined by population change and metropolitan area" />
+
+In every panel, income tends to **increase** from counties where the median education is a **high school diploma**, to **some college**, to a **bachelor's degree**. (Very few counties have a bachelor's degree as their median education level; a curve is drawn only where there are at least 10 such counties.)
+
+---
+
+## More Examples
+
+#### Example 4.9: Views on Immigration {-}
+
+::: {.question}
+
+
+910 randomly sampled registered voters in Tampa, Florida were asked what should happen to workers who entered the US illegally. The results by political ideology are below.
+
+| Response | Conservative | Liberal | Moderate | Total |
+|:--|--:|--:|--:|--:|
+| Apply for citizenship | 57 | 101 | 120 | 278 |
+| Guest worker | 121 | 28 | 113 | 262 |
+| Leave the country | 179 | 45 | 126 | 350 |
+| Not sure | 15 | 1 | 4 | 20 |
+| **Total** | 372 | 175 | 363 | 910 |
+
+1. What percent of these voters identify as conservative?
+2. What percent are in favour of the citizenship option?
+3. What percent identify as conservative **and** are in favour of the citizenship option?
+4. What percent of conservatives are in favour of the citizenship option? Of moderates? Of liberals?
+5. Do political ideology and views on immigration appear to be associated?
+
+:::
+
+::: {.solution}
+
+
+1. $372/910 = 0.409$, about **40.9%**.
+2. $278/910 = 0.305$, about **30.5%**.
+3. $57/910 = 0.063$, about **6.3%**. (Both conditions: divide the cell by the **grand total**.)
+4. These are **column proportions**: conservatives $57/372 = 15.3\%$; moderates $120/363 = 33.1\%$; liberals $101/175 = 57.7\%$.
+5. **Yes.** Support for the citizenship option changes a lot across ideologies (15.3%, 33.1%, 57.7%).
+
+Parts 3 and 4 look similar but are very different: part 3 is a fraction of **all** voters, while part 4 is a fraction of **conservatives** only.
+
+:::
+
+#### Example 4.10: The Heart Transplant Study {-}
+
+::: {.question}
+
+
+The Stanford University Heart Transplant Study randomly assigned patients to a **treatment** group (received a heart transplant) or a **control** group (did not). The plots show the outcome at the end of the study.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_heart_stacked.png" alt="Stacked bar plot: control 4 alive and 30 dead; treatment 24 alive and 45 dead" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_heart_standardized.png" alt="Standardized bar plot: a larger proportion of the treatment group is alive" />
+</div>
+</div>
+
+1. What is easier to see in the stacked bar plot?
+2. What is easier to see in the standardized bar plot?
+3. Which plot is the better display for this study?
+
+:::
+
+::: {.solution}
+
+
+1. The **group sizes**: the treatment group (69 patients) is about twice as large as the control group (34 patients).
+2. The **proportion alive** in each group: $24/69 \approx 0.35$ for treatment versus $4/34 \approx 0.12$ for control.
+3. The **standardized** bar plot. The study asks whether a transplant improves survival, so we need to compare **proportions**. Because the groups have different sizes, comparing raw counts would be misleading.
+
+:::
+
+#### Example 4.11: On-Time Arrivals {-}
+
+::: {.question}
+
+
+Flights from New York City in 2013 to three destinations on two airlines, JetBlue and United:
+
+| | BQN (Puerto Rico) | LAX (Los Angeles) | SFO (San Francisco) |
+|:--|:--:|:--:|:--:|
+| JetBlue: delayed / total | 271 / 593 | 670 / 1669 | 405 / 1020 |
+| United: delayed / total | 144 / 295 | 2368 / 5770 | 2694 / 6728 |
+
+1. What percent of all JetBlue flights were delayed? All United flights?
+2. For each destination, find the percent of delayed flights for each airline.
+3. Explain the result.
+
+:::
+
+::: {.solution}
+
+
+1. JetBlue: $\dfrac{271 + 670 + 405}{593 + 1669 + 1020} = \dfrac{1346}{3282} = 41.0\%$. United: $\dfrac{144 + 2368 + 2694}{295 + 5770 + 6728} = \dfrac{5206}{12793} = 40.7\%$. **JetBlue** looks worse overall.
+2. By destination:
+
+| | BQN | LAX | SFO |
+|:--|:--:|:--:|:--:|
+| JetBlue | 45.7% | 40.1% | 39.7% |
+| United | 48.8% | 41.0% | 40.0% |
+
+**United** has the higher delay rate at **every** destination.
+
+3. **Simpson's paradox** (Chapter 3). BQN has the most delays, and 18% of JetBlue's flights ($593/3282$) go there, compared with only 2% of United's ($295/12793$). The **destination** is the third variable.
+
+:::
+
+#### Example 4.12: From Raw Data to a Contingency Table {-}
+
+::: {.question}
+
+
+Twelve students recorded their **year** (first or upper) and whether they **drink coffee** (yes or no).
+
+| Student | Year | Coffee | | Student | Year | Coffee |
+|:--:|:--|:--|:--|:--:|:--|:--|
+| 1 | first | no | | 7 | first | no |
+| 2 | upper | yes | | 8 | upper | yes |
+| 3 | first | no | | 9 | first | yes |
+| 4 | first | yes | | 10 | upper | yes |
+| 5 | upper | yes | | 11 | first | no |
+| 6 | upper | no | | 12 | upper | yes |
+
+1. Make a contingency table with year as the rows.
+2. Which proportions should be computed, and what are they?
+3. Do year and coffee drinking appear to be associated?
+
+:::
+
+::: {.solution}
+
+
+1. Tally each combination:
+
+| Year | yes | no | Total |
+|:--|--:|--:|--:|
+| first | 2 | 4 | 6 |
+| upper | 5 | 1 | 6 |
+| **Total** | 7 | 5 | 12 |
+
+2. Year is the explanatory variable, so we condition on year: **row proportions**. First-year: $2/6 \approx 0.33$ drink coffee. Upper-year: $5/6 \approx 0.83$ drink coffee.
+3. **Yes**, in this small sample: upper-year students are much more likely to drink coffee. (Twelve students is a very small sample, so we should be careful about generalizing.)
+
+:::
+
+---
+
+## Key Terminology Review
+
+| Term | Meaning |
+|:--|:--|
+| Frequency table | A table of the counts (and often proportions) of each level of one categorical variable |
+| Contingency table | A table of counts for every combination of the levels of two categorical variables |
+| Row totals / column totals | Sums across each row / down each column of a contingency table |
+| Bar plot | One bar per level; the height is the count or proportion |
+| Stacked bar plot | Bars for one variable, each split into the levels of a second variable |
+| Standardized (filled) bar plot | A stacked bar plot in which every bar has height 1, showing proportions |
+| Dodged bar plot | Bars for the second variable placed side by side within each level of the first |
+| Mosaic plot | Like a standardized bar plot, but column widths show group sizes; box area is proportional to the count |
+| Row proportions | Each count divided by its row total |
+| Column proportions | Each count divided by its column total |
+| Conditional proportions | Proportions within one level of another variable (row or column proportions) |
+| Pie chart / waffle chart | Displays of parts of a whole; best with only a few levels |
+| Side-by-side box plot | Box plots of a numerical variable for several groups, on the same scale |
+| Ridge plot | Density curves for several groups, stacked on the same scale |
+| Faceted plot | A plot split into panels, one per group, on the same scale |
+
+---
+
+## Chapter Summary
+
+1. A **frequency table** and **bar plot** summarize one categorical variable; proportions are counts divided by the total.
+2. A **contingency table** summarizes two categorical variables, with **row and column totals**.
+3. **Stacked**, **standardized** and **dodged** bar plots and **mosaic plots** display two categorical variables. Each shows some features more clearly than others.
+4. **Row proportions** divide by row totals; **column proportions** divide by column totals. Both are **conditional proportions**. It is usually most useful to condition on the **explanatory** variable.
+5. Two categorical variables are **associated** when the conditional proportions **change** across groups.
+6. **Pie charts** and **waffle charts** work only with a few levels; a **bar plot** is usually easier to read.
+7. To compare a **numerical variable across groups**, use colour-split histograms, **side-by-side box plots**, **ridge plots** or **faceted plots**.
+
+### Looking Ahead to Chapter 5
+
+Chapter 5, **Exploring numerical data**, studies the tools previewed at the end of this chapter: scatterplots, dot plots, the **mean**, **histograms** and shape, **variance and standard deviation**, and **box plots**, quartiles and the median.

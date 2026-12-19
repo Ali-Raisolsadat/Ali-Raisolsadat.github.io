@@ -1,0 +1,2087 @@
+---
+title: "Chapter 2: Study Design"
+subtitle: "Introduction to Modern Statistics (2e)<br>by Mine Çetinkaya-Rundel and Johanna Hardin"
+author: "Instructor: Ali Raisolsadat"
+date: "Part I: Introduction to Data"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    toc_depth: 4
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+    pandoc_args:
+      - "--number-offset=1"
+---
+
+<style>
+/* ============================================================
+   CHAPTER 2 — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+  --ink: #23364a;
+  --accent: #2c3e50;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --toc-background: #f7f9fb;
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER TITLE FROM THE MAIN CONTENT
+   ============================================================ */
+
+/*
+   Chapter 2 is the visible chapter heading. Pandoc applies a section-number offset of 1 so that its subsections begin at 2.1.
+
+   Hide the visible "Chapter 2" H1 because the document title
+   already says Chapter 2, but KEEP the section itself so that
+   H2 headings are numbered 2.1, 2.2, 2.3, ...
+*/
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER 2 PARENT FROM THE TABLE OF CONTENTS
+   ============================================================ */
+
+
+/*
+   Hide the Chapter 2 parent entry itself so that only the numbered subsections appear in the floating table of contents.
+
+   Its children — 2.1, 2.2, 2.3, ... — remain visible.
+*/
+#TOC li:has(> a[href="#chapter-2-study-design"]) >
+  a[href="#chapter-2-study-design"] {
+  display: none !important;
+}
+
+
+/*
+   tocify may place the Chapter 2 subsections inside the same
+   list item. Remove spacing belonging to the hidden parent.
+*/
+#TOC li:has(> a[href="#chapter-2-study-design"]) {
+  margin-top: 0 !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+:root {
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+}
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+```{r generate_all_lecture_figures, include=FALSE, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  error = FALSE
+)
+
+# ggplot2 is used only to create the lecture figures that are saved as PNG files.
+# STAT 1910 students do not use software in lecture; R is covered in the labs.
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  stop("Install the ggplot2 package before knitting this chapter.")
+}
+
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+set.seed(2026)
+
+# A shared theme keeps all lecture figures visually consistent.
+lecture_theme <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10, colour = "#333333"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", colour = NA),
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(8, 10, 8, 10)
+  )
+
+palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
+
+# This helper saves each figure at a consistent resolution.
+# Figures are saved at 75% of their nominal size (at a higher dpi, so the
+# image keeps its resolution). Text is then relatively larger, which keeps
+# it readable when the PNG is shown on a lecture slide. Box-and-arrow
+# diagrams use a milder scale so their labels still fit inside the boxes.
+figure_scale <- 0.75
+
+save_plot <- function(filename, plot, width, height, scale = figure_scale) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    width = width * scale,
+    height = height * scale,
+    units = "in",
+    dpi = 300 / scale,
+    bg = "white"
+  )
+}
+
+# A clean theme for point-grid "population" pictures.
+void_theme <- theme_void(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, margin = margin(b = 4)),
+    plot.subtitle = element_text(hjust = 0.5, size = 10.5, margin = margin(b = 6)),
+    strip.text = element_text(face = "bold", size = 11.5, margin = margin(b = 4)),
+    legend.position = "bottom",
+    plot.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(10, 12, 10, 12)
+  )
+
+# This helper draws simple box-and-arrow diagrams.
+diagram_plot <- function(nodes, edges, title = NULL, xlim = c(0, 1), ylim = c(0, 1),
+                         label_size = 3.6) {
+  ggplot() +
+    geom_segment(
+      data = edges,
+      aes(x = x, y = y, xend = xend, yend = yend),
+      arrow = arrow(length = grid::unit(0.22, "cm"), type = "closed"),
+      linewidth = 0.7,
+      colour = "#333333"
+    ) +
+    geom_label(
+      data = nodes,
+      aes(x = x, y = y, label = label, fill = fill),
+      size = label_size,
+      lineheight = 0.95,
+      label.padding = grid::unit(0.45, "lines"),
+      colour = "#1f2d3a"
+    ) +
+    scale_fill_identity() +
+    coord_cartesian(xlim = xlim, ylim = ylim, clip = "off") +
+    labs(title = title) +
+    theme_void(base_size = 12) +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5, margin = margin(b = 8)),
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.margin = margin(10, 14, 10, 14)
+    )
+}
+
+# =============================================================
+# Figure 1: A simple random sample from a population
+# =============================================================
+
+pop_grid <- expand.grid(x = 1:10, y = 1:10)
+pop_grid$selected <- FALSE
+pop_grid$selected[sample(nrow(pop_grid), 10)] <- TRUE
+
+p_srs <- ggplot(pop_grid, aes(x = x, y = y)) +
+  geom_point(
+    aes(fill = selected, size = selected),
+    shape = 21, colour = "#333333"
+  ) +
+  scale_fill_manual(values = c(`FALSE` = "#d9dee4", `TRUE` = palette_main[3]),
+                    labels = c("Not selected", "In the sample"), name = NULL) +
+  scale_size_manual(values = c(`FALSE` = 3.2, `TRUE` = 4.6), guide = "none") +
+  coord_equal() +
+  labs(
+    title = "A Simple Random Sample",
+    subtitle = "10 of 100 cases drawn at random, like names from a hat"
+  ) +
+  void_theme
+
+save_plot("fig_ch2_population_sample.png", p_srs, width = 6.5, height = 5.2, scale = 0.75)
+
+# =============================================================
+# Figure 2: Random sample vs hand-picked (biased) sample
+# =============================================================
+
+fields <- c("Health sciences", "Science", "Business", "Arts")
+grads <- expand.grid(x = 1:12, y = 1:8)
+grads$field <- factor(rep(fields, each = 24), levels = fields)
+
+# Random sample: 12 cases chosen without regard to field.
+random_idx <- sample(nrow(grads), 12)
+
+# Hand-picked sample: a nutrition student mostly chooses health-science graduates.
+health_idx <- which(grads$field == "Health sciences")
+other_idx <- which(grads$field != "Health sciences")
+hand_idx <- c(sample(health_idx, 10), sample(other_idx, 2))
+
+grads_two <- rbind(
+  transform(grads, panel = "Random sample", selected = seq_len(nrow(grads)) %in% random_idx),
+  transform(grads, panel = "Hand-picked sample", selected = seq_len(nrow(grads)) %in% hand_idx)
+)
+grads_two$panel <- factor(grads_two$panel, levels = c("Random sample", "Hand-picked sample"))
+
+p_biased <- ggplot(grads_two, aes(x = x, y = y)) +
+  geom_point(
+    data = subset(grads_two, !selected),
+    aes(colour = field), size = 2.6, alpha = 0.35
+  ) +
+  geom_point(
+    data = subset(grads_two, selected),
+    aes(fill = field), size = 4.4, shape = 21, colour = "black", stroke = 1.1
+  ) +
+  facet_wrap(~ panel) +
+  scale_colour_manual(values = palette_main[c(3, 1, 2, 4)], name = NULL) +
+  scale_fill_manual(values = palette_main[c(3, 1, 2, 4)], guide = "none") +
+  coord_equal() +
+  labs(
+    title = "Who Ends Up in the Sample?",
+    subtitle = "Large outlined points are selected. A hand-picked sample over-represents the picker's interests."
+  ) +
+  void_theme +
+  guides(colour = guide_legend(override.aes = list(size = 4, alpha = 1)))
+
+save_plot("fig_ch2_biased_sample.png", p_biased, width = 8.5, height = 4.3, scale = 0.75)
+
+# =============================================================
+# Figure 3: Four random sampling methods
+# =============================================================
+
+# Population: 6 groups arranged in 2 rows x 3 columns, 12 cases per group.
+make_group <- function(g, gx, gy) {
+  data.frame(
+    group = g,
+    x = gx + rep(0:3, times = 3) * 0.8,
+    y = gy + rep(0:2, each = 4) * 0.8
+  )
+}
+
+group_pos <- data.frame(g = 1:6, gx = c(0, 4, 8, 0, 4, 8), gy = c(4, 4, 4, 0, 0, 0))
+pop6 <- do.call(rbind, Map(make_group, group_pos$g, group_pos$gx, group_pos$gy))
+pop6$id <- seq_len(nrow(pop6))
+
+group_boxes <- data.frame(
+  group = 1:6,
+  xmin = group_pos$gx - 0.5, xmax = group_pos$gx + 2.9,
+  ymin = group_pos$gy - 0.5, ymax = group_pos$gy + 2.1
+)
+
+methods <- c(
+  "Simple random sample",
+  "Stratified sample (groups = strata)",
+  "Cluster sample (groups = clusters)",
+  "Multistage sample (groups = clusters)"
+)
+
+# Simple random: 12 cases from anywhere.
+sel_srs <- sample(pop6$id, 12)
+
+# Stratified: 2 cases from EVERY group.
+sel_strat <- unlist(lapply(1:6, function(g) sample(pop6$id[pop6$group == g], 2)))
+
+# Cluster: choose 2 whole groups and take everyone in them (24 cases).
+clusters_chosen <- c(2, 4)
+sel_cluster <- pop6$id[pop6$group %in% clusters_chosen]
+
+# Multistage: choose 3 groups, then 4 random cases within each.
+multi_chosen <- c(1, 5, 6)
+sel_multi <- unlist(lapply(multi_chosen, function(g) sample(pop6$id[pop6$group == g], 4)))
+
+build_panel <- function(method, selected_ids, chosen_groups) {
+  pts <- transform(pop6, method = method, selected = id %in% selected_ids)
+  boxes <- transform(group_boxes, method = method, chosen = group %in% chosen_groups)
+  list(pts = pts, boxes = boxes)
+}
+
+panels <- list(
+  build_panel(methods[1], sel_srs, integer(0)),
+  build_panel(methods[2], sel_strat, 1:6),
+  build_panel(methods[3], sel_cluster, clusters_chosen),
+  build_panel(methods[4], sel_multi, multi_chosen)
+)
+
+pts_all <- do.call(rbind, lapply(panels, `[[`, "pts"))
+boxes_all <- do.call(rbind, lapply(panels, `[[`, "boxes"))
+pts_all$method <- factor(pts_all$method, levels = methods)
+boxes_all$method <- factor(boxes_all$method, levels = methods)
+
+# The simple random sample ignores groups, so its group boxes are drawn faintly.
+boxes_all$box_col <- ifelse(boxes_all$method == methods[1], "#e3e7ec",
+                            ifelse(boxes_all$chosen, palette_main[1], "#b8c2cc"))
+boxes_all$box_lw <- ifelse(boxes_all$chosen & boxes_all$method != methods[1], 1.3, 0.5)
+
+p_methods <- ggplot() +
+  geom_rect(
+    data = boxes_all,
+    aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax,
+        colour = box_col, linewidth = box_lw),
+    fill = NA
+  ) +
+  geom_point(
+    data = subset(pts_all, !selected),
+    aes(x = x, y = y), size = 1.8, colour = "#b9c0c8"
+  ) +
+  geom_point(
+    data = subset(pts_all, selected),
+    aes(x = x, y = y), size = 2.8, shape = 21, fill = palette_main[3], colour = "black"
+  ) +
+  scale_colour_identity() +
+  scale_linewidth_identity() +
+  facet_wrap(~ method, ncol = 2) +
+  coord_equal() +
+  labs(
+    title = "Four Random Sampling Methods",
+    subtitle = "Red points are in the sample; blue boxes are the groups that were selected"
+  ) +
+  void_theme
+
+save_plot("fig_ch2_sampling_methods.png", p_methods, width = 8.5, height = 6.2, scale = 0.75)
+
+# =============================================================
+# Figure 4: A randomized experiment (stent study)
+# =============================================================
+
+re_nodes <- data.frame(
+  x = c(0.5, 0.5, 0.22, 0.78, 0.5),
+  y = c(0.92, 0.68, 0.42, 0.42, 0.12),
+  label = c(
+    "451 volunteer patients",
+    "Random assignment",
+    "Treatment group (224)\nstent + medical management",
+    "Control group (227)\nmedical management only",
+    "Compare the proportion of\npatients who had a stroke"
+  ),
+  fill = c("#eef3f7", "#e3f1e6", "#f6dada", "#d6e4f5", "#eef3f7")
+)
+
+re_edges <- data.frame(
+  x = c(0.5, 0.44, 0.56, 0.24, 0.76),
+  y = c(0.86, 0.62, 0.62, 0.33, 0.33),
+  xend = c(0.5, 0.28, 0.72, 0.42, 0.58),
+  yend = c(0.75, 0.51, 0.51, 0.20, 0.20)
+)
+
+p_experiment <- diagram_plot(re_nodes, re_edges,
+                             title = "Structure of a Randomized Experiment",
+                             xlim = c(0, 1), ylim = c(0.03, 0.98))
+
+save_plot("fig_ch2_randomized_experiment.png", p_experiment, width = 7.5, height = 4.6, scale = 0.75)
+
+# =============================================================
+# Figure 5: Blocking on patient risk
+# =============================================================
+
+bl_nodes <- data.frame(
+  x = c(0.5, 0.25, 0.75, 0.12, 0.38, 0.62, 0.88),
+  y = c(0.9, 0.58, 0.58, 0.18, 0.18, 0.18, 0.18),
+  label = c(
+    "80 patients",
+    "Low-risk block\n(50 patients)",
+    "High-risk block\n(30 patients)",
+    "Treatment\n25 low-risk",
+    "Control\n25 low-risk",
+    "Treatment\n15 high-risk",
+    "Control\n15 high-risk"
+  ),
+  fill = c("#eef3f7", "#e3f1e6", "#f6dada", "#f3f8f4", "#f3f8f4", "#fbeeee", "#fbeeee")
+)
+
+bl_edges <- data.frame(
+  x = c(0.45, 0.55, 0.22, 0.28, 0.72, 0.78),
+  y = c(0.84, 0.84, 0.48, 0.48, 0.48, 0.48),
+  xend = c(0.30, 0.70, 0.14, 0.36, 0.64, 0.86),
+  yend = c(0.68, 0.68, 0.29, 0.29, 0.29, 0.29)
+)
+
+p_blocking <- diagram_plot(bl_nodes, bl_edges,
+                           title = "Blocking: Randomize Separately Within Each Block",
+                           xlim = c(0.02, 0.98), ylim = c(0.05, 0.98)) +
+  annotate("text", x = 0.25, y = 0.385, label = "randomize", fontface = "italic", size = 3.3) +
+  annotate("text", x = 0.75, y = 0.385, label = "randomize", fontface = "italic", size = 3.3)
+
+save_plot("fig_ch2_blocking.png", p_blocking, width = 8, height = 4.4, scale = 0.75)
+
+# =============================================================
+# Figure 6: A confounding variable (sun exposure)
+# =============================================================
+
+cf_nodes <- data.frame(
+  x = c(0.5, 0.18, 0.82),
+  y = c(0.85, 0.2, 0.2),
+  label = c(
+    "Sun exposure\n(confounding variable)",
+    "Sunscreen use\n(explanatory)",
+    "Skin cancer\n(response)"
+  ),
+  fill = c("#fbf3d6", "#d6e4f5", "#f6dada")
+)
+
+cf_edges <- data.frame(
+  x = c(0.42, 0.58),
+  y = c(0.74, 0.74),
+  xend = c(0.24, 0.76),
+  yend = c(0.32, 0.32)
+)
+
+p_confound <- diagram_plot(cf_nodes, cf_edges,
+                           title = "A Confounding Variable",
+                           xlim = c(0, 1), ylim = c(0.05, 0.98)) +
+  annotate("segment", x = 0.34, xend = 0.66, y = 0.2, yend = 0.2,
+           linetype = "dashed", linewidth = 0.7, colour = palette_main[3]) +
+  annotate("text", x = 0.5, y = 0.26, label = "observed association\n(not causation!)",
+           colour = palette_main[3], fontface = "bold", size = 3.4, lineheight = 0.95) +
+  annotate("text", x = 0.22, y = 0.55, label = "more sun →\nmore sunscreen",
+           size = 3.2, fontface = "italic", colour = "#555555", lineheight = 0.95) +
+  annotate("text", x = 0.78, y = 0.55, label = "more sun →\nmore skin cancer",
+           size = 3.2, fontface = "italic", colour = "#555555", lineheight = 0.95)
+
+save_plot("fig_ch2_confounding.png", p_confound, width = 7, height = 4.2, scale = 0.75)
+
+# =============================================================
+# Figure 7: Scope of inference
+# =============================================================
+
+scope <- data.frame(
+  col = c(1, 2, 1, 2),
+  row = c(2, 2, 1, 1),
+  label = c(
+    "Causal conclusion,\ngeneralize to\nthe population",
+    "No causal conclusion;\ncorrelation statement\ngeneralizes to\nthe population",
+    "Causal conclusion,\nonly for the sample",
+    "No causal conclusion,\ncorrelation statement\nonly for the sample"
+  ),
+  fill = c("#cfe5d4", "#d6e4f5", "#d6e4f5", "#f6dada")
+)
+
+p_scope <- ggplot(scope, aes(x = col, y = row)) +
+  geom_tile(aes(fill = fill), colour = "white", linewidth = 2, width = 0.98, height = 0.96) +
+  geom_text(aes(label = label), size = 3.7, lineheight = 0.95, colour = "#1f2d3a") +
+  scale_fill_identity() +
+  annotate("text", x = 1, y = 2.66, label = "Random assignment", fontface = "bold", size = 4) +
+  annotate("text", x = 2, y = 2.66, label = "No random assignment", fontface = "bold", size = 4) +
+  annotate("text", x = 0.38, y = 2, label = "Random\nsampling", fontface = "bold", size = 4,
+           lineheight = 0.95) +
+  annotate("text", x = 0.38, y = 1, label = "No random\nsampling", fontface = "bold", size = 4,
+           lineheight = 0.95) +
+  annotate("text", x = 1, y = 0.38, label = "(most experiments)", fontface = "italic",
+           size = 3.4, colour = "#555555") +
+  annotate("text", x = 2, y = 0.38, label = "(most observational studies)", fontface = "italic",
+           size = 3.4, colour = "#555555") +
+  coord_cartesian(xlim = c(0.1, 2.5), ylim = c(0.3, 2.8), clip = "off") +
+  labs(title = "Scope of Inference: What Can We Conclude?") +
+  void_theme
+
+save_plot("fig_ch2_scope_inference.png", p_scope, width = 7.5, height = 4.8, scale = 0.75)
+```
+
+# Chapter 2: Study Design {.chapter-root .unlisted}
+
+## How Were the Data Collected?
+
+Chapter 1 described **what** data are. Chapter 2 asks **how data come to be**.
+
+Two features of a study decide how far its conclusions can reach.
+
+1. **How the cases were selected.** If the cases were sampled at random from a larger population, the results can be **generalized** to that population.
+2. **How the explanatory variable was determined.** If researchers assigned treatments at random, a **causal** conclusion is possible. Otherwise, the study can only show an association.
+
+> **A good habit**
+>
+> Before working with any dataset, ask: **How were these observations collected?** You will learn a lot about the data by understanding their source.
+
+---
+
+## Populations and Samples
+
+A study begins with a clear **research question**. Consider three examples.
+
+1. What is the average mercury content in swordfish in the Atlantic Ocean?
+2. Over the last five years, what is the average time to complete a degree for UPEI undergraduates?
+3. Does a new drug reduce the number of deaths in patients with severe heart disease?
+
+Each question refers to a **target population**, the entire group we want to learn about. In the first question, the population is **all swordfish in the Atlantic Ocean**, and each fish is a **case**.
+
+### Census and Sample
+
+Collecting data on every case in the population is called a **census**. A census is usually impractical. It can be too expensive, too slow, or impossible because the whole population cannot even be identified.
+
+Instead, we take a **sample**, a subset of the population. For example, 60 swordfish might be selected and their mercury content measured. The sample is then used to **estimate** what is true for the whole population.
+
+> **Population:** the entire group we want to learn about.
+>
+> **Sample:** the subset of the population that we actually collect data on.
+
+#### Example 2.1: Identifying the Population and the Case {-}
+
+::: {.question}
+
+
+For research questions 2 and 3 above, identify the target population and what represents an individual case.
+
+:::
+
+::: {.explanation}
+
+
+The population must match the question exactly. The question about time to complete a degree can only include students who **finished** a degree.
+
+:::
+
+::: {.solution}
+
+
+| Question | Target population | Case |
+|:--|:--|:--|
+| 2: Time to complete a degree | UPEI undergraduates who graduated in the last five years | One graduate |
+| 3: New heart-disease drug | All people with severe heart disease | One patient |
+
+:::
+
+---
+
+## Parameters and Statistics
+
+Most research questions come down to a **numerical summary**, such as an average or a proportion. The same summary can describe either the population or the sample.
+
+- A **population parameter** is a number that describes the **population**. It is usually unknown.
+- A **sample statistic** is a number calculated from the **sample**. It is used to estimate the parameter.
+
+> **Memory aid:** **P**arameter goes with **P**opulation. **S**tatistic goes with **S**ample.
+
+Different symbols keep the two apart.
+
+| Summary | Sample statistic | Population parameter |
+|:--|:--:|:--:|
+| Mean | $\bar{x}$ | $\mu$ (mu) |
+| Proportion | $\hat{p}$ (p-hat) | $p$ |
+| Standard deviation | $s$ | $\sigma$ (sigma) |
+
+These symbols are used throughout the rest of the course.
+
+#### Example 2.2: Parameter or Statistic? {-}
+
+::: {.question}
+
+
+A researcher wants to know the proportion of all UPEI students who live on campus. She randomly selects 120 students and finds that 36 of them live on campus.
+
+1. What is the population, and what is the parameter of interest?
+2. Calculate the sample statistic.
+
+:::
+
+::: {.explanation}
+
+
+The parameter describes **all** UPEI students and is unknown. The statistic is calculated from the 120 students actually surveyed.
+
+:::
+
+::: {.solution}
+
+
+1. The population is **all UPEI students**. The parameter is $p$, the **proportion of all UPEI students who live on campus**.
+2. The sample statistic is
+
+$$
+\hat{p}
+=
+\frac{36}{120}
+=
+0.30
+$$
+
+We estimate that about **30%** of all UPEI students live on campus.
+
+:::
+
+#### Example 2.3: Which Numbers Are Parameters? {-}
+
+::: {.question}
+
+
+Decide whether each underlined number is a parameter or a statistic, and give its symbol.
+
+1. A company's payroll records show that the mean commute of **all 120 employees** is 22 minutes.
+2. A poll of **1,000 randomly selected Canadians** finds that 58% support a new policy.
+3. A teacher records the mean exam score of **every student in her class**, 74%, because the class is the only group she cares about.
+
+:::
+
+::: {.explanation}
+
+
+Ask whether the number describes the **whole population of interest** or only a **sample** from it.
+
+:::
+
+::: {.solution}
+
+
+1. **Parameter**, $\mu = 22$ minutes. Every employee was measured (a census).
+2. **Statistic**, $\hat{p} = 0.58$. Only a sample of Canadians was polled.
+3. **Parameter**, $\mu = 74\%$. The class is the entire population of interest.
+
+:::
+
+---
+
+## Anecdotal Evidence
+
+Consider these possible answers to the three research questions.
+
+1. A man on the news got mercury poisoning from eating swordfish, so the average mercury level in swordfish must be dangerously high.
+2. I met two students who took more than seven years to graduate, so it must take longer to graduate at UPEI than at other universities.
+3. My friend's dad died after taking a new heart-disease drug, so the drug must not work.
+
+Each conclusion is based on data, but there are two problems.
+
+- The data represent only **one or two cases**.
+- It is unclear whether those cases are **representative** of the population.
+
+Data collected in this haphazard way are called **anecdotal evidence**.
+
+> **Be careful of anecdotal evidence.**
+>
+> Anecdotes may be true, but they often describe unusual cases that we remember **because** they are striking. We remember the two people who took seven years to graduate, not the six who graduated in four.
+
+Instead of relying on the most memorable cases, we should examine a **sample of many cases** that represents the population.
+
+---
+
+## Sampling from a Population
+
+### Simple Random Sampling
+
+To estimate the time to graduation, we could write every graduate's name on a raffle ticket and draw 10 tickets. The selected names form a **random sample** of 10 graduates.
+
+The most basic random sample is called a **simple random sample (SRS)**. It is equivalent to drawing names from a hat:
+
+- every case in the population has an **equal chance** of being selected; and
+- knowing that one case was selected tells us **nothing** about which other cases were selected.
+
+<img src="fig_ch2_population_sample.png" alt="Grid of 100 points representing a population with 10 randomly selected points highlighted as the sample" />
+
+### Bias: When a Sample Is Not Representative
+
+Suppose we ask a student majoring in nutrition to **hand-pick** several graduates for the study. That student might choose a disproportionate number of graduates from health-related programs, even without meaning to.
+
+<img src="fig_ch2_biased_sample.png" alt="Two panels comparing a random sample spread across four fields with a hand-picked sample concentrated in health sciences" />
+
+A sample that systematically over-represents or under-represents part of the population is **biased**. **Random sampling** removes the influence of personal choice and helps prevent this problem.
+
+### Non-Response Bias
+
+Bias can appear even when people are chosen at random. If only a small fraction of the people selected for a survey actually respond, the results may not represent the population. People who choose to respond may differ from those who do not.
+
+The **non-response rate** is the proportion of selected people who do not respond. A high non-response rate creates a risk of **non-response bias**.
+
+#### Example 2.4: Response Rate {-}
+
+::: {.question}
+
+
+A city mails a satisfaction survey to 2,000 randomly selected households. Only 560 surveys are returned. What are the response rate and the non-response rate? Should we be concerned?
+
+:::
+
+::: {.solution}
+
+
+$$
+\text{Response rate}
+=
+\frac{560}{2000}
+=
+0.28
+=
+28\%
+$$
+
+$$
+\text{Non-response rate}
+=
+1 - 0.28
+=
+0.72
+=
+72\%
+$$
+
+Almost three-quarters of the selected households did not respond. Households with strong opinions, either very satisfied or very unhappy, may be more likely to reply, so the results may be **biased** even though the original sample was random.
+
+:::
+
+### Convenience Samples
+
+A **convenience sample** includes the individuals who are easiest to reach. For example, a political survey done by stopping people on one busy street will not represent the whole city.
+
+#### Example 2.5: The First 100 Students Through the Door {-}
+
+::: {.question}
+
+
+A researcher wants to learn about all students attending in-person classes at UPEI. She surveys **the first 100 students who walk into this lecture room**. Why is this a poor sample?
+
+:::
+
+::: {.explanation}
+
+
+Ask whether every student in the population had a fair chance to be selected.
+
+:::
+
+::: {.solution}
+
+
+This is a **convenience sample**. The students are all in one course, likely in similar programs and years, and the earliest arrivals may differ from other students (for example, in how much they commute or how organized they are). Students who never take classes in this building had **no chance** of being selected. The sample is unlikely to represent all in-person UPEI students.
+
+:::
+
+#### Example 2.6: Online Reviews {-}
+
+::: {.question}
+
+
+Online product ratings come only from people who choose to leave a review. If 50% of the reviews of a product are negative, does that mean 50% of buyers are unhappy?
+
+:::
+
+::: {.solution}
+
+
+Not necessarily. Reviewers are a **self-selected** group, not a random sample of buyers. People who had a bad experience may be more motivated to write a review, so the reviews may over-represent unhappy customers. The percentage of negative reviews is likely a **biased** estimate of the percentage of unhappy buyers.
+
+:::
+
+#### Example 2.7: Name the Problem {-}
+
+::: {.question}
+
+
+Each survey below is likely to be biased. Name the problem.
+
+1. A radio station asks listeners to call in and say whether they support a new highway.
+2. To estimate how often Canadians exercise, a researcher surveys people leaving a gym.
+3. A researcher randomly selects 500 residents for a phone survey, but only 90 answer. What is the response rate?
+
+:::
+
+::: {.solution}
+
+
+1. **Self-selected (voluntary response) sample.** Only listeners with strong opinions are likely to call.
+2. **Convenience sample.** Gym-goers exercise more than the average Canadian, so the estimate will be too high.
+3. **Non-response.** The response rate is
+
+$$
+\frac{90}{500}
+=
+0.18
+=
+18\%,
+$$
+
+so 82% did not respond, and the people who answered may differ from those who did not.
+
+:::
+
+---
+
+## Four Random Sampling Methods
+
+Almost all statistical methods assume the data were collected using **randomness**. Four common random sampling methods are shown below.
+
+<img src="fig_ch2_sampling_methods.png" alt="Four panels showing a simple random sample, a stratified sample with two points from every group, a cluster sample with two whole groups, and a multistage sample with a few points from three chosen groups" />
+
+### Simple Random Sampling
+
+Every case has an equal chance of selection, as in drawing names from a hat. For example, to sample 120 professional baseball players, we could put every player's name in a bucket, mix well and draw 120 names.
+
+### Stratified Sampling
+
+The population is first divided into groups called **strata**, where the cases **within** each stratum are **similar** to each other. A simple random sample is then taken **within every stratum**.
+
+In the baseball example, each of the 30 teams could be a stratum, because some teams pay much higher salaries than others. We could randomly select 4 players from each team, for $30 \times 4 = 120$ players in total.
+
+Stratified sampling is useful when the cases within each stratum are similar with respect to the outcome. Each stratum is then estimated precisely, which makes the overall estimate more precise.
+
+### Cluster Sampling
+
+The population is divided into groups called **clusters**. A random sample of **clusters** is chosen, and **every case** in the chosen clusters is included.
+
+### Multistage Sampling
+
+Multistage sampling is like cluster sampling, except that a **random sample of cases is taken within each chosen cluster** rather than including everyone.
+
+Cluster and multistage sampling are often **cheaper** to carry out. They work best when each cluster is **diverse** (varied inside) but the clusters look **similar to each other**. This is the opposite of what we want for strata.
+
+> **Strata vs. clusters**
+>
+> **Strata:** similar cases inside, and we sample **from every stratum**.
+>
+> **Clusters:** varied cases inside, each one like a small version of the population, and we sample **only some clusters**.
+
+| Method | How cases are chosen | Main advantage |
+|:--|:--|:--|
+| Simple random | Randomly from the whole population | Simplest; easy to analyze |
+| Stratified | Random sample within every stratum | More precise estimates when strata are internally similar |
+| Cluster | Randomly choose clusters; take everyone in them | Cheaper when cases are spread out |
+| Multistage | Randomly choose clusters; randomly sample within them | Cheaper; does not require measuring every case in a cluster |
+
+#### Example 2.8: A Proportional Stratified Sample {-}
+
+::: {.question}
+
+
+A university has 6,000 students: 2,400 in Science, 1,500 in Business, 1,200 in Arts and 900 in Nursing. A researcher wants a stratified sample of 200 students in which each faculty is represented in proportion to its size. How many students should be sampled from each faculty?
+
+:::
+
+::: {.explanation}
+
+
+Each faculty is a stratum. First find the fraction of the population in each faculty, then multiply that fraction by the sample size of 200.
+
+:::
+
+::: {.solution}
+
+
+| Faculty | Students | Fraction of population | Students to sample |
+|:--|--:|--:|--:|
+| Science | 2,400 | $2400/6000 = 0.40$ | $0.40 \times 200 = 80$ |
+| Business | 1,500 | $1500/6000 = 0.25$ | $0.25 \times 200 = 50$ |
+| Arts | 1,200 | $1200/6000 = 0.20$ | $0.20 \times 200 = 40$ |
+| Nursing | 900 | $900/6000 = 0.15$ | $0.15 \times 200 = 30$ |
+| **Total** | **6,000** | **1.00** | **200** |
+
+Within each faculty, the students are then chosen by **simple random sampling**.
+
+:::
+
+#### Example 2.9: Testing for Malaria in Remote Villages {-}
+
+::: {.question}
+
+
+Researchers want to estimate the malaria rate in a remote region with 30 villages. The villages are similar to each other but far apart. They plan to test 150 people. Which sampling method should they use?
+
+:::
+
+::: {.explanation}
+
+
+A simple random sample would likely include people from all 30 villages, which would make travel very expensive. It is not clear how to form strata of similar people.
+
+:::
+
+::: {.solution}
+
+
+**Cluster or multistage sampling** is a good choice, with each village as a cluster. For example, the researchers could randomly select **15 villages** and then randomly select **10 people** in each:
+
+$$
+15 \times 10
+=
+150
+\text{ people}
+$$
+
+This is a **multistage sample**. It greatly reduces travel costs while still using randomness.
+
+:::
+
+#### Example 2.10: Name the Sampling Method {-}
+
+::: {.question}
+
+
+Identify the sampling method in each scenario.
+
+1. A school board randomly selects 5 of its 40 schools and surveys every teacher in those 5 schools.
+2. A pollster divides a province into urban and rural regions and randomly selects 300 adults from each.
+3. A student uses a random-number generator to select 50 names from the full class list of 600.
+4. A grocery chain randomly selects 8 of its 50 stores, then randomly selects 20 shoppers at each chosen store.
+
+:::
+
+::: {.solution}
+
+
+1. **Cluster sample.** Schools are clusters, and everyone in the chosen clusters is surveyed.
+2. **Stratified sample.** Urban and rural regions are strata, and a random sample is taken from every stratum.
+3. **Simple random sample.**
+4. **Multistage sample.** Stores are clusters, and a random sample is taken within each chosen cluster.
+
+:::
+
+#### Example 2.11: Chance of Being Selected {-}
+
+::: {.question}
+
+
+A program has 600 students: 200 first-year students and 400 upper-year students.
+
+1. In a simple random sample of 50 students, what is the chance that a particular student is selected?
+2. In a stratified sample of 20 first-year students and 30 upper-year students, what is the chance of selection for a first-year student and for an upper-year student?
+
+:::
+
+::: {.explanation}
+
+
+The chance of selection is the number sampled divided by the number available to be sampled.
+
+:::
+
+::: {.solution}
+
+
+1. $50/600 \approx 0.083$. Every student has the same chance, about 8.3%.
+2. First-year: $20/200 = 0.10$. Upper-year: $30/400 = 0.075$.
+
+In this stratified sample, first-year students have a slightly higher chance of selection. Stratified samples do not always give every case the same chance, which is one reason their analysis is more complex.
+
+:::
+
+---
+
+## Experiments
+
+Studies where the researchers **assign treatments** to the cases are called **experiments**. When the treatments are assigned at random, the study is a **randomized experiment**. Randomized experiments are fundamental for showing a **causal** connection between two variables.
+
+<img src="fig_ch2_randomized_experiment.png" alt="Flowchart of the stent study: 451 volunteers are randomly assigned to a treatment group of 224 and a control group of 227, and the proportion with a stroke is compared" />
+
+### Principles of Experimental Design
+
+A well-designed experiment follows four principles.
+
+**1. Control.** Researchers assign the treatments and do their best to **control other differences** between the groups. For example, if a drug is taken as a pill, every patient might be told to take it with a 12-ounce glass of water, so that water intake cannot explain any difference.
+
+**2. Randomize.** Researchers **randomly assign** cases to the treatment groups. This evens out variables that **cannot be controlled**, such as differences in diet or genetics.
+
+**3. Replicate.** The more cases researchers observe, the more accurately they can estimate the effect of the treatment. Replication means using **enough cases** in each group. Replicating an entire study is also a way to check an earlier finding.
+
+**4. Block.** If researchers know that another variable strongly affects the response, they can first group the cases into **blocks** based on that variable, then randomize **within each block**.
+
+The first three principles should be part of every experiment. Blocking is a more advanced technique.
+
+### Confounding Variables
+
+> **Confounding variable**
+>
+> A **confounding variable** is a variable that is associated with **both** the explanatory variable and the response variable. Because of it, we cannot conclude that the explanatory variable **caused** the change in the response.
+
+A classic example is the association between ice-cream sales and boating accidents. Both increase on hot days, so **outside temperature** is a confounding variable. Ice-cream sales do not cause boating accidents.
+
+Confounding variables are also called **lurking variables** or **confounders**. Random assignment balances the treatment groups on confounding variables, whether or not those variables are measured.
+
+### Replication and Pseudoreplication
+
+**Pseudoreplication** happens when observations are counted as if they were independent cases even though they are not.
+
+#### Example 2.12: Pseudoreplication {-}
+
+::: {.question}
+
+
+A study has 50 participants. Each participant's blood pressure is measured at 10 time points during the study. A report states that the study has 500 independent observations. What is wrong with this statement?
+
+:::
+
+::: {.solution}
+
+
+$$
+50 \times 10
+=
+500
+\text{ measurements}
+$$
+
+The 10 measurements from the same person are **not independent** of each other, because a person with high blood pressure at one time point tends to have high blood pressure at the others. The study has **50 independent participants**, not 500. Reporting 500 is **pseudoreplication**, and it exaggerates the sample size.
+
+:::
+
+### Blocking
+
+<img src="fig_ch2_blocking.png" alt="Diagram of 80 patients split into a low-risk block of 50 and a high-risk block of 30, each randomized evenly into treatment and control groups" />
+
+#### Example 2.13: Blocking on Patient Risk {-}
+
+::: {.question}
+
+
+A study of a new heart-attack drug has 80 patients: 50 are low-risk and 30 are high-risk. Explain how the researchers could use blocking, and give the number of patients of each type in each treatment group.
+
+:::
+
+::: {.explanation}
+
+
+Risk level strongly affects the chance of a heart attack, so it is used to form the blocks. Within each block, half the patients are randomly assigned to each group.
+
+:::
+
+::: {.solution}
+
+
+- **Low-risk block:** randomly assign $50 \div 2 = 25$ patients to treatment and 25 to control.
+- **High-risk block:** randomly assign $30 \div 2 = 15$ patients to treatment and 15 to control.
+
+Each group then contains **25 low-risk and 15 high-risk patients**, for 40 patients per group. Blocking guarantees that risk level is **perfectly balanced**, so it cannot explain any difference between the groups.
+
+:::
+
+#### Example 2.14: Identify the Principles of Design {-}
+
+::: {.question}
+
+
+A gardener has 60 tomato plants and wants to compare three fertilizers. She randomly assigns 20 plants to each fertilizer. Every plant is in the same type of pot and soil, receives the same amount of water and sits in the same greenhouse. After six weeks she measures each plant's height.
+
+1. Identify the explanatory and response variables.
+2. Explain how the design uses control, randomization and replication.
+
+:::
+
+::: {.solution}
+
+
+1. Explanatory: **type of fertilizer** (categorical). Response: **plant height** (numerical, continuous).
+2. **Control:** pot, soil, water and greenhouse are the same for every plant. **Randomization:** plants are randomly assigned to fertilizers. **Replication:** each fertilizer is used on $60 \div 3 = 20$ plants, not just one.
+
+:::
+
+---
+
+## Reducing Bias in Human Experiments
+
+Randomized experiments are the gold standard for collecting data, but human studies can still be biased.
+
+Imagine you are in a drug study. If you are in the treatment group, you receive a new drug that you expect to help you. If you are in the control group, you receive nothing and know it. The study now has **two effects**: the effect of the drug and the **psychological effect** of knowing whether you were treated.
+
+### Blinding and Placebos
+
+- A study is **blind** when the patients **do not know** which group they are in.
+- A **placebo** is a fake treatment made to look like the real one, such as a sugar pill. An effective placebo is the key to making a study truly blind.
+- The **placebo effect** is a slight but real improvement that patients often show after receiving a placebo.
+
+Offering a placebo is not always ethical. In many medical studies, the control group must receive the **current standard of care** instead of a fake treatment.
+
+### Double-Blind Studies
+
+Doctors and researchers can also bias a study, for example by giving more attention to patients they know received the real treatment. In a **double-blind** study, **both** the patients **and** the researchers who interact with them do not know who received which treatment.
+
+#### Example 2.15: Was the Stent Study Blind? {-}
+
+::: {.question}
+
+
+Recall the stent study from Chapter 1. Was it an experiment? Was it blind? Was it double-blind? Could the researchers have used a placebo?
+
+:::
+
+::: {.solution}
+
+
+- It was an **experiment**, because the researchers assigned the treatments at random.
+- It was **not blind**. Receiving a stent requires a surgical procedure, so patients knew which group they were in.
+- Because it was not blind, it could **not** be double-blind.
+- A placebo would have required a **sham surgery**, in which the patient undergoes a procedure without receiving the stent. Sham surgeries raise ethical concerns, because surgery creates real risk for the patient.
+
+:::
+
+---
+
+## Observational Studies
+
+In an **observational study**, no treatment is assigned or withheld by the researchers. The researchers only observe.
+
+Causal conclusions from experiments are often reasonable because the treatments are randomly assigned. Causal conclusions from observational data are risky and **not recommended**. Observational studies are generally used to show **associations** or to suggest ideas that can later be tested with experiments.
+
+### Confounding in an Observational Study
+
+Suppose an observational study finds that people who use **more sunscreen** are **more likely to have skin cancer**. Does sunscreen cause skin cancer?
+
+**No.** Other research shows that sunscreen reduces skin cancer risk. A missing piece of information is **sun exposure**. People who spend a lot of time in the sun are more likely to use sunscreen **and** more likely to develop skin cancer.
+
+<img src="fig_ch2_confounding.png" alt="Diagram showing sun exposure as a confounding variable that increases both sunscreen use and skin cancer, creating an observed association between them" />
+
+Sun exposure is a **confounding variable**. Confounding variables are what prevent observational studies from supporting causal claims. Researchers can try to measure every possible confounder, but there is no guarantee that all of them have been found.
+
+#### Example 2.16: Find the Confounder {-}
+
+::: {.question}
+
+
+Each statement describes an observed association. Suggest a confounding variable.
+
+1. Fires that have more firefighters at the scene tend to cause more damage.
+2. Among elementary-school children, those with larger shoe sizes tend to have higher reading scores.
+
+:::
+
+::: {.explanation}
+
+
+Look for a variable that is associated with **both** variables in the statement.
+
+:::
+
+::: {.solution}
+
+
+1. **Size of the fire.** Bigger fires bring more firefighters **and** cause more damage.
+2. **Age.** Older children have bigger feet **and** read better.
+
+:::
+
+### Prospective and Retrospective Studies
+
+Observational studies come in two forms.
+
+- A **prospective study** identifies individuals and collects information **as events unfold**. For example, the Nurses' Health Study has followed more than 275,000 nurses since 1976 using regular questionnaires.
+- A **retrospective study** collects data **after events have already happened**, for example by reviewing past medical records.
+
+Some studies collect both kinds of data, such as information about a participant's life before the study began and new information gathered during the study.
+
+#### Example 2.17: Prospective or Retrospective? {-}
+
+::: {.question}
+
+
+Classify each observational study.
+
+1. Researchers review 20 years of hospital records to compare outcomes for smokers and non-smokers.
+2. Researchers recruit 3,000 first-year students and survey their sleep and grades every term for four years.
+
+:::
+
+::: {.solution}
+
+
+1. **Retrospective.** The events had already happened when the data were collected.
+2. **Prospective.** The data are collected as events unfold.
+
+:::
+
+---
+
+## Scope of Inference
+
+How the data were collected decides **what kind of conclusion** we can draw and **to whom** it applies.
+
+<img src="fig_ch2_scope_inference.png" alt="Two-by-two grid: random assignment allows causal conclusions; random sampling allows generalization to the population; with neither, only correlation statements about the sample are possible" />
+
+- **Random sampling** allows us to **generalize** from the sample to the population.
+- **Random assignment** allows us to make **causal** conclusions.
+
+Very few studies fall in the top-left box. Ethics usually require that treatments are only given to **volunteers**, so most experiments do not use random sampling.
+
+#### Example 2.18: Applying the Scope of Inference {-}
+
+::: {.question}
+
+
+Use the scope-of-inference grid to describe what can be concluded from each study.
+
+1. The stent study: 451 **volunteers** were **randomly assigned** to stent or control.
+2. A survey of 1,000 **randomly selected** Canadian adults finds that people who exercise more tend to report less stress.
+
+:::
+
+::: {.solution}
+
+
+1. Random assignment but no random sampling. The stents **caused** the higher stroke rate **for these patients**, but the result cannot automatically be generalized to all patients at risk of stroke.
+2. Random sampling but no random assignment. The **association** between exercise and stress can be generalized to **all Canadian adults**, but we cannot conclude that exercise **causes** lower stress.
+
+:::
+
+---
+
+## More Examples
+
+#### Example 2.19: Coffee Shop Purchases {-}
+
+::: {.question}
+
+
+A coffee shop owner wants to know the average amount spent by all customers. She records the purchases of 40 randomly selected customers and finds an average of \$7.25.
+
+1. Identify the population and the sample.
+2. Is \$7.25 a parameter or a statistic? Which symbol represents it?
+
+:::
+
+::: {.solution}
+
+
+1. Population: **all customers** of the coffee shop. Sample: the **40 randomly selected customers**.
+2. \$7.25 is a **statistic**, $\bar{x} = 7.25$. The unknown average for all customers is the parameter $\mu$.
+
+:::
+
+#### Example 2.20: Designing a Stratified Sample {-}
+
+::: {.question}
+
+
+A company has 400 employees: 240 in production, 100 in sales and 60 in management. The company wants a stratified sample of 50 employees, with each department represented in proportion to its size.
+
+1. How many employees should be sampled from each department?
+2. Why might stratifying by department be better than a simple random sample?
+
+:::
+
+::: {.solution}
+
+
+1. Production: $240/400 = 0.60$, and $0.60 \times 50 = 30$. Sales: $100/400 = 0.25$, and $0.25 \times 50 = 12.5 \approx 12$ or $13$. Management: $60/400 = 0.15$, and $0.15 \times 50 = 7.5 \approx 7$ or $8$. Round so that the total is 50, for example 30, 13 and 7.
+2. Employees within a department are likely to have similar views and working conditions. Stratifying guarantees that **every department is represented**, which a simple random sample does not, and gives more precise estimates.
+
+:::
+
+#### Example 2.21: Does Music Improve Test Scores? {-}
+
+::: {.question}
+
+
+A researcher wants to know whether listening to music while studying improves test scores. She asks students in her class whether they listen to music while studying and compares their test scores. Students who listen to music have higher average scores.
+
+1. Is this an observational study or an experiment?
+2. Suggest a possible confounding variable.
+3. Describe how to redesign the study as a randomized experiment.
+4. Using the scope of inference, what can the original study conclude?
+
+:::
+
+::: {.solution}
+
+
+1. **Observational study.** The students chose whether to listen to music.
+2. For example, **study habits** or **program of study**: students who study in a quiet, organized way may be both more likely to use music and more likely to score well. Many other answers are possible.
+3. Recruit volunteers and **randomly assign** them to study the same material **with music** or **in silence** (control), keep everything else the same (time, material, room), use enough students in each group (replicate), then compare test scores.
+4. No random assignment and no random sampling (only her own class), so she can only state an **association** for **the students in her class**.
+
+:::
+
+#### Example 2.22: A Blinded Pain-Relief Trial {-}
+
+::: {.question}
+
+
+A pharmaceutical company recruits 300 adults with chronic back pain. It randomly assigns 150 to a new pain reliever and 150 to an identical-looking sugar pill. Neither the patients nor the nurses who record pain scores know who received which pill. After four weeks, 90 patients on the new drug and 60 patients on the sugar pill report less pain.
+
+1. Identify the placebo and explain whether the study is blind or double-blind.
+2. Calculate the proportion reporting less pain in each group and the difference.
+3. Why do some patients on the sugar pill report less pain?
+4. What does the scope of inference allow us to conclude?
+
+:::
+
+::: {.solution}
+
+
+1. The **sugar pill** is the placebo. The study is **double-blind**, because neither the patients nor the nurses who record outcomes know the assignments.
+2. New drug: $90/150 = 0.60$. Sugar pill: $60/150 = 0.40$. Difference: $0.60 - 0.40 = 0.20$.
+3. The **placebo effect**: receiving any treatment can produce a real improvement.
+4. Random assignment, so a **causal** conclusion is reasonable, but the patients were **volunteers**, so it applies to these patients and cannot automatically be generalized to all adults with back pain.
+
+:::
+
+---
+
+## Key Terminology Review
+
+| Term | Meaning |
+|:--|:--|
+| Population | The entire group we want to learn about |
+| Sample | The subset of the population on which data are collected |
+| Census | Data collected on every case in the population |
+| Parameter | A number describing the population ($\mu$, $p$, $\sigma$) |
+| Statistic | A number calculated from a sample ($\bar{x}$, $\hat{p}$, $s$) |
+| Anecdotal evidence | Data from a few haphazardly chosen, often unusual cases |
+| Bias | A systematic tendency for a sample to misrepresent the population |
+| Simple random sample | Every case has an equal chance of selection |
+| Non-response bias | Bias caused when many selected individuals do not respond |
+| Convenience sample | Individuals who are easiest to reach |
+| Stratified sample | Random sample from every stratum of similar cases |
+| Cluster sample | All cases from randomly chosen clusters |
+| Multistage sample | Random sample of cases from randomly chosen clusters |
+| Experiment / randomized experiment | Researchers assign treatments, at random in a randomized experiment |
+| Control, randomize, replicate, block | The four principles of experimental design |
+| Confounding variable | A variable associated with both the explanatory and response variables |
+| Pseudoreplication | Counting dependent measurements as independent cases |
+| Placebo / placebo effect | A fake treatment / the real improvement it can cause |
+| Blind / double-blind | Patients do not know their group / patients and researchers do not know |
+| Prospective / retrospective study | Data collected as events unfold / after events happened |
+
+---
+
+## Chapter Summary
+
+1. **Ask how the data were collected** before analyzing them.
+2. **Samples estimate populations.** A sample statistic ($\bar{x}$, $\hat{p}$) estimates an unknown population parameter ($\mu$, $p$).
+3. **Avoid anecdotal evidence and bias.** Hand-picked, convenience and self-selected samples, as well as high non-response, can all misrepresent the population.
+4. **Use random sampling.** Simple random, stratified, cluster and multistage samples each use randomness in a different way.
+5. **Design experiments well.** Control, randomize, replicate and, when helpful, block.
+6. **Reduce bias in human studies** with placebos, blinding and double-blinding.
+7. **Watch for confounding variables.** They are the reason observational studies cannot establish causation.
+8. **Scope of inference:** random sampling allows generalization; random assignment allows causal conclusions.
+
+### Looking Ahead to Chapter 3
+
+Chapter 3 applies the ideas from Chapters 1 and 2 to real case studies. It also introduces **Simpson's paradox**, a striking example of how a confounding variable can reverse the direction of an association when data are combined across groups.

@@ -1,0 +1,1947 @@
+---
+title: "Chapter 1: Hello Data"
+subtitle: "Introduction to Modern Statistics (2e)<br>by Mine Çetinkaya-Rundel and Johanna Hardin"
+author: "Instructor: Ali Raisolsadat"
+date: "Part I: Introduction to Data"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    toc_depth: 4
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+---
+
+<style>
+/* ============================================================
+   CHAPTER 1 — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+  --ink: #23364a;
+  --accent: #2c3e50;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --toc-background: #f7f9fb;
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER TITLE FROM THE MAIN CONTENT
+   ============================================================ */
+
+/*
+   Chapter 1 is the visible chapter heading. The H1 is numbered 1, so its subsections begin at 1.1.
+
+   Hide the visible "Chapter 1" H1 because the document title
+   already says Chapter 1, but KEEP the section itself so that
+   H2 headings are numbered 1.1, 1.2, 1.3, ...
+*/
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER 1 PARENT FROM THE TABLE OF CONTENTS
+   ============================================================ */
+
+
+/*
+   Hide the Chapter 1 parent entry itself so that only the numbered subsections appear in the floating table of contents.
+
+   Its children — 1.1, 1.2, 1.3, ... — remain visible.
+*/
+#TOC li:has(> a[href="#chapter-1-hello-data"]) >
+  a[href="#chapter-1-hello-data"] {
+  display: none !important;
+}
+
+
+/*
+   tocify may place the Chapter 1 subsections inside the same
+   list item. Remove spacing belonging to the hidden parent.
+*/
+#TOC li:has(> a[href="#chapter-1-hello-data"]) {
+  margin-top: 0 !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+:root {
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+}
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+```{r generate_all_lecture_figures, include=FALSE, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  error = FALSE
+)
+
+# ggplot2 is used only to create the lecture figures that are saved as PNG files.
+# STAT 1910 students do not use software in lecture; R is covered in the labs.
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  stop("Install the ggplot2 package before knitting this chapter.")
+}
+
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+set.seed(1910)
+
+# A shared theme keeps all lecture figures visually consistent.
+lecture_theme <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10, colour = "#333333"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", colour = NA),
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(8, 10, 8, 10)
+  )
+
+palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
+
+# This helper saves each figure at a consistent resolution.
+# Figures are saved at 75% of their nominal size (at a higher dpi, so the
+# image keeps its resolution). Text is then relatively larger, which keeps
+# it readable when the PNG is shown on a lecture slide. Box-and-arrow
+# diagrams use a milder scale so their labels still fit inside the boxes.
+figure_scale <- 0.75
+
+save_plot <- function(filename, plot, width, height, scale = figure_scale) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    width = width * scale,
+    height = height * scale,
+    units = "in",
+    dpi = 300 / scale,
+    bg = "white"
+  )
+}
+
+# This helper draws simple box-and-arrow diagrams.
+# nodes: data frame with x, y, label, fill
+# edges: data frame with x, y, xend, yend (arrow coordinates)
+diagram_plot <- function(nodes, edges, title = NULL, xlim = c(0, 1), ylim = c(0, 1),
+                         label_size = 3.6) {
+  ggplot() +
+    geom_segment(
+      data = edges,
+      aes(x = x, y = y, xend = xend, yend = yend),
+      arrow = arrow(length = grid::unit(0.22, "cm"), type = "closed"),
+      linewidth = 0.7,
+      colour = "#333333"
+    ) +
+    geom_label(
+      data = nodes,
+      aes(x = x, y = y, label = label, fill = fill),
+      size = label_size,
+      lineheight = 0.95,
+      label.padding = grid::unit(0.45, "lines"),
+      colour = "#1f2d3a"
+    ) +
+    scale_fill_identity() +
+    coord_cartesian(xlim = xlim, ylim = ylim, clip = "off") +
+    labs(title = title) +
+    theme_void(base_size = 12) +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5, margin = margin(b = 8)),
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.margin = margin(10, 14, 10, 14)
+    )
+}
+
+# =============================================================
+# Figure 1: Stent study - proportion of patients with a stroke
+# =============================================================
+
+stent_df <- data.frame(
+  time = factor(
+    rep(c("Within 30 days", "Within 365 days"), each = 2),
+    levels = c("Within 30 days", "Within 365 days")
+  ),
+  group = factor(
+    rep(c("Treatment (stent)", "Control"), times = 2),
+    levels = c("Treatment (stent)", "Control")
+  ),
+  strokes = c(33, 13, 45, 28),
+  n = c(224, 227, 224, 227)
+)
+
+stent_df$prop <- stent_df$strokes / stent_df$n
+
+p_stent <- ggplot(stent_df, aes(x = time, y = prop, fill = group)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(
+    aes(label = paste0(strokes, "/", n, " = ", sprintf("%.2f", prop))),
+    position = position_dodge(width = 0.75),
+    vjust = -0.5,
+    size = 3.3
+  ) +
+  scale_fill_manual(values = c(palette_main[3], palette_main[1])) +
+  scale_y_continuous(
+    limits = c(0, 0.25),
+    labels = function(x) paste0(round(100 * x), "%"),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(
+    title = "Stent Study: Proportion of Patients Who Had a Stroke",
+    subtitle = "The stent group had MORE strokes at both time points",
+    x = NULL,
+    y = "Proportion with a stroke",
+    fill = NULL
+  ) +
+  lecture_theme +
+  theme(legend.position = "top")
+
+save_plot("fig_ch1_stent_proportions.png", p_stent, width = 7, height = 4.2)
+
+# =============================================================
+# Figure 2: Anatomy of a data frame (class survey)
+# =============================================================
+
+survey_show <- data.frame(
+  Student = c("S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08"),
+  Program = c("Science", "Business", "Arts", "Science", "Nursing", "Science", "Business", "Nursing"),
+  Year = c("1st", "1st", "2nd", "1st", "3rd", "2nd", "1st", "1st"),
+  Siblings = c("2", "0", "1", "3", "1", "2", "4", "1"),
+  Height = c("172.4", "165.1", "180.3", "158.7", "168.0", "175.6", "162.2", "170.9")
+)
+
+header <- c("Student", "Program", "Year", "Siblings", "Height")
+n_row <- nrow(survey_show)
+n_col <- ncol(survey_show)
+
+cells <- expand.grid(r = 0:n_row, c = 1:n_col)
+cells$label <- mapply(function(r, c) {
+  if (r == 0) header[c] else survey_show[r, c]
+}, cells$r, cells$c)
+
+highlight_row <- 3
+highlight_col <- 4
+
+cells$fill <- ifelse(
+  cells$r == 0, "#2c3e50",
+  ifelse(cells$r == highlight_row & cells$c == highlight_col, "#b9a7e0",
+    ifelse(cells$r == highlight_row, "#f3c6c7",
+      ifelse(cells$c == highlight_col, "#c9daf3", "white")
+    )
+  )
+)
+cells$text_col <- ifelse(cells$r == 0, "white", "#1f2d3a")
+cells$y <- -cells$r
+
+p_frame <- ggplot(cells, aes(x = c, y = y)) +
+  geom_tile(aes(fill = fill), colour = "#c7d0d9", width = 0.98, height = 0.92) +
+  geom_text(aes(label = label, colour = text_col), size = 3.5,
+            fontface = ifelse(cells$r == 0, "bold", "plain")) +
+  scale_fill_identity() +
+  scale_colour_identity() +
+  annotate("segment", x = n_col + 0.95, xend = n_col + 0.55,
+           y = -highlight_row, yend = -highlight_row,
+           arrow = arrow(length = grid::unit(0.2, "cm"), type = "closed"),
+           colour = palette_main[3], linewidth = 0.8) +
+  annotate("text", x = n_col + 1.0, y = -highlight_row,
+           label = "One ROW =\none case\n(observation)",
+           hjust = 0, colour = palette_main[3], fontface = "bold", size = 3.6) +
+  annotate("segment", x = highlight_col, xend = highlight_col,
+           y = -n_row - 1.15, yend = -n_row - 0.6,
+           arrow = arrow(length = grid::unit(0.2, "cm"), type = "closed"),
+           colour = palette_main[1], linewidth = 0.8) +
+  annotate("text", x = highlight_col, y = -n_row - 1.45,
+           label = "One COLUMN = one variable",
+           colour = palette_main[1], fontface = "bold", size = 3.6) +
+  coord_cartesian(xlim = c(0.5, n_col + 2.2), ylim = c(-n_row - 1.7, 0.5), clip = "off") +
+  labs(title = "Anatomy of a Tidy Data Frame") +
+  theme_void(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, margin = margin(b = 6)),
+    plot.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(10, 10, 10, 10)
+  )
+
+save_plot("fig_ch1_data_frame_anatomy.png", p_frame, width = 7.5, height = 4.6, scale = 0.75)
+
+# =============================================================
+# Figure 3: Types of variables (tree)
+# =============================================================
+
+type_nodes <- data.frame(
+  x = c(0.5, 0.25, 0.75, 0.12, 0.38, 0.62, 0.88),
+  y = c(3, 2, 2, 1, 1, 1, 1),
+  label = c(
+    "All variables",
+    "Numerical\n(arithmetic makes sense)",
+    "Categorical\n(groups / labels)",
+    "Discrete\ne.g., number of siblings",
+    "Continuous\ne.g., height in cm",
+    "Nominal\ne.g., blood type",
+    "Ordinal\ne.g., year of study"
+  ),
+  fill = c("#eef3f7", "#d6e4f5", "#f6dada", "#eaf1fb", "#eaf1fb", "#fbeeee", "#fbeeee")
+)
+
+type_edges <- data.frame(
+  x = c(0.45, 0.55, 0.22, 0.28, 0.72, 0.78),
+  y = c(2.82, 2.82, 1.75, 1.75, 1.75, 1.75),
+  xend = c(0.30, 0.70, 0.14, 0.36, 0.64, 0.86),
+  yend = c(2.25, 2.25, 1.25, 1.25, 1.25, 1.25)
+)
+
+p_types <- diagram_plot(
+  type_nodes, type_edges,
+  title = "Breakdown of Variables into Their Types",
+  xlim = c(0.02, 0.98), ylim = c(0.7, 3.2),
+  label_size = 3.4
+)
+
+save_plot("fig_ch1_variable_types.png", p_types, width = 8, height = 4.2, scale = 0.75)
+
+# =============================================================
+# Figure 4: Associations - positive, negative and none
+# =============================================================
+
+n_pts <- 30
+
+hours <- round(runif(n_pts, 0, 10), 1)
+score <- round(pmin(100, 52 + 4 * hours + rnorm(n_pts, 0, 6)))
+df_pos <- data.frame(x = hours, y = score)
+
+screen <- round(runif(n_pts, 1, 8), 1)
+sleep <- round(9.2 - 0.45 * screen + rnorm(n_pts, 0, 0.45), 1)
+df_neg <- data.frame(x = screen, y = sleep)
+
+shoe <- round(runif(n_pts, 5, 12) * 2) / 2
+score2 <- round(pmin(100, rnorm(n_pts, 72, 10)))
+df_none <- data.frame(x = shoe, y = score2)
+
+scatter_fig <- function(df, colour, title, subtitle, xlab, ylab) {
+  ggplot(df, aes(x = x, y = y)) +
+    geom_point(size = 2.6, shape = 21, fill = colour, colour = "black", alpha = 0.85) +
+    labs(title = title, subtitle = subtitle, x = xlab, y = ylab) +
+    lecture_theme
+}
+
+p_pos <- scatter_fig(df_pos, palette_main[2], "Positive Association",
+                     "As one goes up, the other tends to go up",
+                     "Hours studied", "Exam score (%)")
+p_neg <- scatter_fig(df_neg, palette_main[3], "Negative Association",
+                     "As one goes up, the other tends to go down",
+                     "Daily screen time (hours)", "Sleep (hours)")
+p_none <- scatter_fig(df_none, palette_main[1], "No Association (Independent)",
+                      "No clear pattern between the variables",
+                      "Shoe size", "Exam score (%)")
+
+save_plot("fig_ch1_assoc_positive.png", p_pos, width = 5, height = 3.8)
+save_plot("fig_ch1_assoc_negative.png", p_neg, width = 5, height = 3.8)
+save_plot("fig_ch1_assoc_none.png", p_none, width = 5, height = 3.8)
+
+# =============================================================
+# Figure 5: Explanatory and response variables
+# =============================================================
+
+er_nodes <- data.frame(
+  x = c(0.18, 0.82, 0.18, 0.82),
+  y = c(0.72, 0.72, 0.25, 0.25),
+  label = c(
+    "Explanatory variable\n(the suspected cause or predictor)",
+    "Response variable\n(the outcome)",
+    "Hours of sleep the\nnight before an exam",
+    "Exam score (%)"
+  ),
+  fill = c("#d6e4f5", "#f6dada", "#eef3f7", "#eef3f7")
+)
+
+er_edges <- data.frame(
+  x = c(0.40, 0.36),
+  y = c(0.72, 0.25),
+  xend = c(0.63, 0.67),
+  yend = c(0.72, 0.25)
+)
+
+p_er <- diagram_plot(er_nodes, er_edges,
+                     title = "Explanatory and Response Variables",
+                     xlim = c(0, 1), ylim = c(0.05, 0.9)) +
+  annotate("text", x = 0.515, y = 0.80, label = "might affect", fontface = "italic", size = 3.6) +
+  annotate("text", x = 0.515, y = 0.33, label = "might affect", fontface = "italic", size = 3.6) +
+  annotate("text", x = 0.5, y = 0.47, label = "Example", fontface = "bold", size = 3.8,
+           colour = "#555555")
+
+save_plot("fig_ch1_explanatory_response.png", p_er, width = 7.5, height = 3.6, scale = 0.75)
+
+# =============================================================
+# Figure 6: Observational study vs randomized experiment
+# =============================================================
+
+ox_nodes <- data.frame(
+  x = c(0.22, 0.22, 0.22, 0.78, 0.78, 0.62, 0.94, 0.78),
+  y = c(0.88, 0.55, 0.20, 0.88, 0.62, 0.38, 0.38, 0.10),
+  label = c(
+    "OBSERVATIONAL STUDY\nResearchers only observe",
+    "People CHOOSE their own\n\"treatment\" (e.g., energy drink or not)",
+    "Can show ASSOCIATION\nnot causation",
+    "RANDOMIZED EXPERIMENT\nResearchers assign treatments",
+    "Random assignment\n(e.g., coin flip)",
+    "Energy\ndrink",
+    "Placebo\ndrink",
+    "Compare race times:\ncan show CAUSATION"
+  ),
+  fill = c("#f6dada", "#fbeeee", "#fbeeee", "#d6e4f5", "#eaf1fb", "#eaf1fb", "#eaf1fb", "#e3f1e6")
+)
+
+ox_edges <- data.frame(
+  x = c(0.22, 0.22, 0.78, 0.74, 0.82, 0.64, 0.92),
+  y = c(0.79, 0.45, 0.80, 0.55, 0.55, 0.30, 0.30),
+  xend = c(0.22, 0.22, 0.78, 0.65, 0.91, 0.74, 0.82),
+  yend = c(0.65, 0.29, 0.70, 0.45, 0.45, 0.16, 0.16)
+)
+
+p_obs_exp <- diagram_plot(ox_nodes, ox_edges,
+                          title = "Two Ways to Collect Data",
+                          xlim = c(0, 1.02), ylim = c(0.02, 0.95),
+                          label_size = 3.3)
+
+save_plot("fig_ch1_obs_vs_experiment.png", p_obs_exp, width = 8, height = 4.6, scale = 0.75)
+```
+
+# Chapter 1: Hello Data {.chapter-root .unlisted}
+
+## The Course Roadmap
+
+STAT 1910 follows *Introduction to Modern Statistics* (2e), which is free and open source online. The course covers **Chapters 1–9**, organized into three parts.
+
+| **Part** | **Chapters** | **Main idea** |
+|:---|:---|:---|
+| **I: Introduction to Data** | Ch 1: Hello data; Ch 2: Study design; Ch 3: Applications | What data are, and how the way data are collected limits our conclusions |
+| **II: Exploratory Data Analysis** | Ch 4: Exploring categorical data; Ch 5: Exploring numerical data; Ch 6: Applications | Tables, graphs and numerical summaries such as the mean, median and standard deviation |
+| **III: Regression Modelling** | Ch 7: Linear regression with a single predictor; Ch 8: Multiple predictors; Ch 9: Logistic regression | Describing and predicting the relationship between variables |
+
+Chapters 1–6 introduce a lot of **terminology**, and some of it will be familiar from high school. Chapter 7 (linear regression) is new for most students, so it receives more class time and many worked examples.
+
+> **Lectures and labs**
+>
+> In lecture, every calculation can be done with a **calculator**. All software and coding work is done in the **lab** section.
+
+---
+
+## What Is Statistics?
+
+Scientists answer questions using careful observations. These observations, which may come from field notes, surveys or experiments, are called **data**.
+
+> **Statistics is the study of how best to collect, analyze and draw conclusions from data.**
+
+A statistical investigation usually follows the same general process.
+
+1. **Ask a question** that data can answer.
+2. **Collect data** that are relevant to the question.
+3. **Analyze the data** using tables, graphs and numerical summaries.
+4. **Draw a conclusion** and state how far that conclusion can be trusted.
+
+This chapter focuses on the properties of data. Chapter 2 focuses on how data are collected.
+
+### Statistics Is Everywhere
+
+Consider a few ordinary questions.
+
+- **Health:** Does a new medication lower blood pressure more than the current medication?
+- **Education:** Do students who attend more lectures tend to score higher on the final exam?
+- **Business:** Do customers spend more when a store offers free shipping?
+- **Environment:** Are the summers in Prince Edward Island getting warmer over time?
+- **Sport:** Does a high-calorie energy drink improve race times?
+
+These questions come from different fields, but each one requires the same steps: collect relevant data, summarize the data appropriately and decide what conclusions the data can reasonably support.
+
+---
+
+## Case Study: Using Stents to Prevent Strokes
+
+This first case study shows the role statistics plays in a real medical question. Several terms appear here informally and are defined carefully later in the chapter.
+
+A **stent** is a small mesh tube placed inside a narrow or weak artery. Stents help patients recover after cardiac events and reduce the risk of another heart attack. Doctors hoped stents would provide a similar benefit for patients at risk of a stroke.
+
+> **Research question**
+>
+> Does the use of stents reduce the risk of stroke?
+
+### How the Study Was Designed
+
+Researchers ran an experiment with **451 at-risk patients** (Chimowitz et al., 2011). Each volunteer was **randomly assigned** to one of two groups.
+
+- **Treatment group (224 patients):** received a stent **and** medical management (medication, management of risk factors and help with lifestyle changes).
+- **Control group (227 patients):** received the **same medical management** but **no stent**.
+
+The control group provides a **reference point**. Any difference between the groups can be compared against it to measure the effect of the stent.
+
+The researchers recorded whether each patient had a **stroke** or **no event** within 30 days and within 365 days of joining the study.
+
+### From Individual Records to a Summary Table
+
+The raw data contain one row for each patient. The first five patients look like this.
+
+| Patient | Group | 30 days | 365 days |
+|:--:|:--|:--|:--|
+| 1 | treatment | no event | no event |
+| 2 | treatment | stroke | stroke |
+| 3 | treatment | no event | no event |
+| 4 | treatment | no event | no event |
+| 5 | control | no event | no event |
+
+Reading 451 rows one at a time would not answer the research question. A **summary table** organizes all the patients at once.
+
+| Group | 30 days: Stroke | 30 days: No event | 365 days: Stroke | 365 days: No event |
+|:--|--:|--:|--:|--:|
+| Control | 13 | 214 | 28 | 199 |
+| Treatment | 33 | 191 | 45 | 179 |
+| **Total** | **46** | **405** | **73** | **378** |
+
+For example, **33** treatment patients had a stroke within 30 days, and **199** control patients had no event within 365 days.
+
+#### Example 1.1: Summary Statistics for the Stent Study {-}
+
+::: {.question}
+
+
+Of the 224 patients in the treatment group, 45 had a stroke by the end of the first year. Of the 227 patients in the control group, 28 had a stroke by the end of the first year. What proportion of each group had a stroke, and how large is the difference?
+
+:::
+
+::: {.explanation}
+
+
+A **proportion** is the number of cases with the outcome of interest divided by the total number of cases in the group. Because the groups have different sizes, we compare proportions rather than raw counts.
+
+A **summary statistic** is a single number that summarizes data from a sample. Each proportion below is a summary statistic.
+
+:::
+
+::: {.solution}
+
+
+$$
+\text{Treatment: } \frac{45}{224} \approx 0.20 = 20\%
+$$
+
+$$
+\text{Control: } \frac{28}{227} \approx 0.12 = 12\%
+$$
+
+$$
+\text{Difference: } 0.20 - 0.12 = 0.08
+$$
+
+About **8 percentage points more** patients in the stent group had a stroke within one year.
+
+<img src="fig_ch1_stent_proportions.png" alt="Bar chart comparing the proportion of stent and control patients who had a stroke at 30 and 365 days; the stent group is higher at both time points" />
+
+:::
+
+#### Example 1.2: Strokes Within 30 Days {-}
+
+::: {.question}
+
+
+Use the summary table to compare the two groups **30 days** after enrollment. What proportion of each group had a stroke, and what proportion of **all 451 patients** had a stroke?
+
+:::
+
+::: {.explanation}
+
+
+Use the 30-day columns. Each group's proportion uses that group's size as the denominator. The overall proportion uses the total of 451 patients.
+
+:::
+
+::: {.solution}
+
+
+$$
+\text{Treatment: } \frac{33}{224} \approx 0.147
+\qquad
+\text{Control: } \frac{13}{227} \approx 0.057
+$$
+
+$$
+\text{Difference: } 0.147 - 0.057 = 0.090
+$$
+
+$$
+\text{All patients: } \frac{46}{451} \approx 0.102
+$$
+
+Within 30 days, about **9 percentage points more** stent patients had a stroke. Overall, about 10% of all patients had a stroke in the first 30 days.
+
+:::
+
+### A Surprise and a Statistical Question
+
+The result is the **opposite** of what doctors expected. The stents appear to have **increased** the rate of strokes.
+
+This raises a statistical question: **is the 8% difference "real", or could it be due to chance?**
+
+Consider flipping a fair coin 100 times. The chance of heads on each flip is 50%, but we would not be surprised to see 46 or 53 heads instead of exactly 50. Natural **variation** is part of almost every data-generating process.
+
+The question we really want to answer is
+
+> If stents had **no effect**, how likely would we be to see a difference as large as 8%?
+
+The tools to answer this question come later in the course. For now, we can report the published conclusion: the study found **compelling evidence that the stents were harmful** for these patients.
+
+### Be Careful When Generalizing
+
+The study does **not** show that all stents are harmful for all patients.
+
+- The patients were **volunteers** with very specific medical characteristics, so they may not represent all stroke patients.
+- Only **one type of stent** (a self-expanding stent) was studied.
+
+The lasting lesson is to **keep an open mind and expect surprises** when the data are analyzed.
+
+---
+
+## Data Basics: Observations, Variables and Data Frames
+
+### Anatomy of a Data Frame
+
+Data are most often organized in a **data frame**, which is a table with a simple structure.
+
+- Each **row** represents one **case**, also called an **observation** or **unit of observation**.
+- Each **column** represents one **variable**, which is a characteristic recorded for every case.
+- Each **cell** contains a single value.
+
+A data frame organized this way is called **tidy data**.
+
+Consider an illustrative survey of eight students in an introductory statistics course.
+
+| Student | Program | Year | Siblings | Height (cm) | Commute (min) | Taken stats before? |
+|:--:|:--|:--:|--:|--:|--:|:--:|
+| S01 | Science | 1st | 2 | 172.4 | 15 | Yes |
+| S02 | Business | 1st | 0 | 165.1 | 30 | No |
+| S03 | Arts | 2nd | 1 | 180.3 | 5 | No |
+| S04 | Science | 1st | 3 | 158.7 | 20 | Yes |
+| S05 | Nursing | 3rd | 1 | 168.0 | 45 | Yes |
+| S06 | Science | 2nd | 2 | 175.6 | 10 | No |
+| S07 | Business | 1st | 4 | 162.2 | 25 | No |
+| S08 | Nursing | 1st | 1 | 170.9 | 35 | Yes |
+
+<img src="fig_ch1_data_frame_anatomy.png" alt="Annotated data frame of a student survey with one row highlighted as a case and one column highlighted as a variable" />
+
+> **First question to ask about any dataset:** What does one row represent?
+
+### Why Tidy Data?
+
+The tidy structure makes the data easy to work with.
+
+- A new case is added as a **new row**.
+- A new variable is added as a **new column**.
+- Software and spreadsheets can summarize, graph and analyze tidy data directly.
+
+It is also important to know exactly **what each variable means and its units**. For example, is height measured in centimetres or inches? Is commute time one way or round trip?
+
+#### Example 1.3: Reading the Student Survey {-}
+
+::: {.question}
+
+
+Use the student survey above.
+
+1. How many cases and how many variables are recorded? (Treat the student label as an identifier rather than a variable.)
+2. Describe student S03 in words.
+3. What proportion of the students have taken a statistics course before?
+
+:::
+
+::: {.explanation}
+
+
+Each row is a student, so the number of rows is the number of cases. The six columns after the student label are the variables. A proportion is a count divided by the total.
+
+:::
+
+::: {.solution}
+
+
+1. There are **8 cases** and **6 variables**: program, year, siblings, height, commute time and whether the student has taken statistics before.
+2. Student S03 is a **2nd-year Arts** student with **1 sibling**, a height of **180.3 cm**, a **5-minute** commute, who has **not** taken statistics before.
+3. Four of the eight students answered "Yes".
+
+$$
+\frac{4}{8} = 0.50 = 50\%
+$$
+
+:::
+
+#### Example 1.4: Levels and Proportions in the Student Survey {-}
+
+::: {.question}
+
+
+In the student survey, `Program` is a categorical variable.
+
+1. What are its levels?
+2. What proportion of the students are in each program?
+
+:::
+
+::: {.explanation}
+
+
+The levels are the distinct categories that appear. Count the students in each level and divide by the total of 8.
+
+:::
+
+::: {.solution}
+
+
+1. The levels are **Science, Business, Arts and Nursing**.
+2. The proportions are shown below.
+
+| Program | Count | Proportion |
+|:--|--:|--:|
+| Science | 3 | $3/8 = 0.375$ |
+| Business | 2 | $2/8 = 0.250$ |
+| Arts | 1 | $1/8 = 0.125$ |
+| Nursing | 2 | $2/8 = 0.250$ |
+| **Total** | **8** | **1.000** |
+
+The proportions of all the levels of a categorical variable always add to 1.
+
+:::
+
+#### Example 1.5: Organizing a Gradebook {-}
+
+::: {.question}
+
+
+An instructor records the grades for assignments, quizzes and exams in a course. How could these data be organized as a data frame?
+
+:::
+
+::: {.solution}
+
+
+One common structure uses **one row per student**. The columns include the student's name or ID, followed by **one column for each assignment, quiz and exam**. A single row then shows the complete grade history of one student.
+
+:::
+
+---
+
+## Types of Variables
+
+The type of a variable determines which graphs and summaries make sense. Variables fall into two main types, each with two subtypes.
+
+<img src="fig_ch1_variable_types.png" alt="Tree diagram splitting all variables into numerical (discrete and continuous) and categorical (nominal and ordinal)" />
+
+### Numerical Variables
+
+A **numerical variable** takes numerical values for which arithmetic such as adding, subtracting and averaging **makes sense**.
+
+- A **discrete** numerical variable can only take values with jumps between them, usually **counts** such as 0, 1, 2, 3, … Examples are the number of siblings or the number of emergency-room visits in a year.
+- A **continuous** numerical variable can take any value within a range, usually **measurements**. Examples are height in centimetres, commute time or an unemployment rate.
+
+> **A quick test:** If you **count** it, it is usually discrete. If you **measure** it, it is usually continuous.
+
+### Categorical Variables
+
+A **categorical variable** places each case into a group or category. The possible values are called the variable's **levels**.
+
+- A **nominal** variable has levels with **no natural order**. Examples are program of study, blood type and province of residence.
+- An **ordinal** variable has levels with a **natural order**. Examples are year of study (1st, 2nd, 3rd, 4th), a satisfaction rating (poor, fair, good, excellent) and highest level of education.
+
+### Numbers That Are Really Categories
+
+Some variables are recorded with digits even though arithmetic on them is meaningless. Telephone area codes, postal codes, student ID numbers and jersey numbers are examples.
+
+The average of the area codes 902 and 416 is 659, but that number has no meaning. These variables are **categorical**, even though they look numerical.
+
+> **Ask:** Would the average of this variable mean anything? If not, the variable is categorical.
+
+#### Example 1.6: Classifying Variables {-}
+
+::: {.question}
+
+
+Three variables were recorded for each student in a statistics course: the **number of siblings**, the student's **height** and **whether the student had previously taken a statistics course**. Classify each variable as continuous numerical, discrete numerical or categorical.
+
+:::
+
+::: {.explanation}
+
+
+Decide first whether arithmetic makes sense. If it does, decide whether the variable is a count (discrete) or a measurement (continuous).
+
+:::
+
+::: {.solution}
+
+
+| Variable | Type | Reason |
+|:--|:--|:--|
+| Number of siblings | Discrete numerical | It is a count: 0, 1, 2, … |
+| Height | Continuous numerical | It is a measurement that can take any value in a range |
+| Taken statistics before? | Categorical | It places each student in one of two groups: yes or no |
+
+:::
+
+#### Example 1.7: A Migraine Experiment {-}
+
+::: {.question}
+
+
+An experiment evaluates a new drug for treating migraines. The variable `group` records whether each patient is in the treatment or control group. The variable `num_migraines` records the number of migraines the patient had during a three-month period. Classify each variable.
+
+:::
+
+::: {.solution}
+
+
+- `group` takes one of two group names, so it is **categorical** (nominal).
+- `num_migraines` is a count for which arithmetic makes sense, so it is **discrete numerical**.
+
+:::
+
+#### Example 1.8: Classifying the Student Survey Variables {-}
+
+::: {.question}
+
+
+Classify each variable in the student survey: program, year, siblings, height, commute time and taken statistics before.
+
+:::
+
+::: {.solution}
+
+
+| Variable | Type |
+|:--|:--|
+| Program | Categorical, nominal |
+| Year | Categorical, ordinal |
+| Siblings | Numerical, discrete |
+| Height (cm) | Numerical, continuous |
+| Commute (min) | Numerical, continuous |
+| Taken stats before? | Categorical, nominal |
+
+Commute time is recorded to the nearest minute here, but time is measured on a continuous scale, so the variable is treated as continuous.
+
+:::
+
+#### Example 1.9: Nominal or Ordinal? {-}
+
+::: {.question}
+
+
+Classify each categorical variable as nominal or ordinal.
+
+1. T-shirt size (S, M, L, XL)
+2. Eye colour
+3. Letter grade (A, B, C, D, F)
+4. Favourite sport
+5. Response to "I enjoy statistics" (strongly disagree, disagree, neutral, agree, strongly agree)
+
+:::
+
+::: {.explanation}
+
+
+Ask whether the levels have a natural order.
+
+:::
+
+::: {.solution}
+
+
+| Variable | Type | Reason |
+|:--|:--|:--|
+| T-shirt size | Ordinal | S < M < L < XL |
+| Eye colour | Nominal | No natural order |
+| Letter grade | Ordinal | A is above B, B is above C, ... |
+| Favourite sport | Nominal | No natural order |
+| Level of agreement | Ordinal | Ordered from strongly disagree to strongly agree |
+
+:::
+
+---
+
+## Relationships Between Variables
+
+Many studies are motivated by a question about whether **two variables are related**.
+
+- Do students who study more hours tend to score higher on exams?
+- Do people with more screen time tend to sleep less?
+- Is a county's median household income related to its population growth?
+
+### Scatterplots
+
+A **scatterplot** displays the relationship between **two numerical variables**. Each point represents **one case**. Its horizontal position shows the value of one variable and its vertical position shows the value of the other. A case must have values for both variables to be plotted.
+
+### Associated or Independent
+
+Two variables are **associated** when the scatterplot shows a discernible pattern.
+
+- In a **positive association**, larger values of one variable tend to occur with **larger** values of the other.
+- In a **negative association**, larger values of one variable tend to occur with **smaller** values of the other.
+
+If there is no evident relationship, the variables are called **independent**.
+
+<div style="display:flex; gap:1.0em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch1_assoc_positive.png" alt="Scatterplot showing a positive association between hours studied and exam score" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch1_assoc_negative.png" alt="Scatterplot showing a negative association between daily screen time and hours of sleep" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch1_assoc_none.png" alt="Scatterplot showing no association between shoe size and exam score" />
+</div>
+</div>
+
+> **Associated or independent, not both.**
+>
+> A pair of variables is either related in some way (associated) or not (independent).
+
+An association describes a **tendency**, not a rule for every case. In the positive-association plot, some students who studied many hours still scored lower than some who studied less. The overall trend is what matters.
+
+#### Example 1.10: Describing an Association {-}
+
+::: {.question}
+
+
+The figures above use illustrative data. Describe the relationship in each scatterplot.
+
+:::
+
+::: {.solution}
+
+
+- **Hours studied and exam score:** a positive association. Students who studied more tended to score higher.
+- **Screen time and sleep:** a negative association. Students with more daily screen time tended to sleep fewer hours.
+- **Shoe size and exam score:** no evident pattern, so the variables appear to be independent.
+
+:::
+
+#### Example 1.11: Positive, Negative or Independent? {-}
+
+::: {.question}
+
+
+For each pair of variables, predict whether the association would be positive, negative or whether the variables would be independent.
+
+1. Outdoor winter temperature and a home's monthly heating bill
+2. A person's height and arm span
+3. The age of a car and its resale value
+4. The last digit of a student's phone number and the student's exam score
+
+:::
+
+::: {.explanation}
+
+
+Ask what tends to happen to the second variable as the first one increases.
+
+:::
+
+::: {.solution}
+
+
+1. **Negative.** Warmer months tend to have lower heating bills.
+2. **Positive.** Taller people tend to have longer arm spans.
+3. **Negative.** Older cars tend to be worth less.
+4. **Independent.** There is no reason to expect any relationship.
+
+:::
+
+---
+
+## Explanatory and Response Variables
+
+Sometimes we suspect that a change in one variable **causes** or **predicts** a change in another.
+
+- The **explanatory variable** is the variable we suspect might affect the other.
+- The **response variable** is the outcome we measure.
+
+<img src="fig_ch1_explanatory_response.png" alt="Diagram showing an explanatory variable with an arrow labelled might affect pointing to a response variable, with the example hours of sleep and exam score" />
+
+> **Labels do not prove causation.**
+>
+> Calling one variable "explanatory" states what we **suspect**. It does not show that a causal relationship exists. Checking for causation requires an **experiment**.
+
+Some fields call these the **independent** and **dependent** variables. That language is avoided in this course because "independent" also means "not associated", which can cause confusion.
+
+For many pairs of variables there is no suspected direction, and neither label applies.
+
+#### Example 1.12: Identifying Explanatory and Response Variables {-}
+
+::: {.question}
+
+
+For each question, identify the explanatory and response variables.
+
+1. Does the dose of a pain reliever affect how long it takes for a headache to go away?
+2. If a county's median household income increases, does its population tend to grow?
+3. Do students who sleep more the night before an exam score higher?
+
+:::
+
+::: {.solution}
+
+
+| Question | Explanatory variable | Response variable |
+|:--|:--|:--|
+| 1 | Dose of pain reliever | Time until the headache goes away |
+| 2 | Median household income | Population change |
+| 3 | Hours of sleep | Exam score |
+
+:::
+
+---
+
+## Observational Studies and Experiments
+
+Data are collected in two main ways.
+
+### Experiments
+
+In an **experiment**, researchers **assign a treatment** to the cases and then observe the response.
+
+When the treatments are assigned **at random**, for example by flipping a coin, the study is a **randomized experiment**. Random assignment creates groups that are roughly **equal in every other way**, such as fitness, age or prior health. Any large difference in the response can then be credited to the treatment.
+
+Sometimes the comparison group receives a **placebo**, a fake treatment that looks like the real one. In a study of energy drinks, the placebo group might receive a no-calorie drink that looks and tastes similar.
+
+The stent study is a randomized experiment. It did not use a placebo, because the control group received no surgery.
+
+### Observational Studies
+
+In an **observational study**, researchers collect data **without interfering** with how the data arise. Examples are surveys, reviews of medical or company records, and following a group of people over time. A group followed over time is called a **cohort**.
+
+Observational studies can reveal **associations**, but on their own they cannot show that one variable **causes** a change in another.
+
+<img src="fig_ch1_obs_vs_experiment.png" alt="Diagram contrasting an observational study, where people choose their own treatment and only association can be shown, with a randomized experiment, where treatments are assigned at random and causation can be shown" />
+
+> **Association does not imply causation.**
+>
+> In an observational study, some other variable may explain the association. A randomized experiment controls for these other variables, which is why experiments are the main tool for establishing cause and effect. Chapter 2 returns to this idea with **confounding variables**.
+
+#### Example 1.13: Observational Study or Experiment? {-}
+
+::: {.question}
+
+
+Classify each study as an observational study or an experiment.
+
+1. Researchers survey 500 adults about how much coffee they drink and whether they have high blood pressure.
+2. Runners are randomly assigned to drink either an energy drink or a placebo drink before a race, and their race times are recorded.
+3. A hospital reviews ten years of patient records to compare recovery times for patients who did and did not receive physiotherapy.
+
+:::
+
+::: {.explanation}
+
+
+The key question is: **did the researchers assign the treatment?**
+
+:::
+
+::: {.solution}
+
+
+1. **Observational study.** The adults chose their own coffee intake.
+2. **Randomized experiment.** The researchers assigned the drinks at random.
+3. **Observational study.** The researchers only reviewed records; they did not decide who received physiotherapy.
+
+:::
+
+---
+
+## More Examples
+
+#### Example 1.14: Cases and Variables in a Vet Clinic {-}
+
+::: {.question}
+
+
+A veterinary clinic records the following for each dog it treats: the dog's **breed**, **weight in kg**, **number of visits this year** and **size category** (small, medium or large).
+
+1. What is a case in this dataset?
+2. Classify each variable.
+
+:::
+
+::: {.solution}
+
+
+1. Each **dog** is a case.
+2. Breed is **categorical (nominal)**. Weight is **numerical (continuous)**. Number of visits is **numerical (discrete)**. Size category is **categorical (ordinal)**.
+
+:::
+
+#### Example 1.15: Comparing Proportions in a Vaccine Trial {-}
+
+::: {.question}
+
+
+In a study of a new flu vaccine, 400 volunteers were randomly assigned to two groups. Of the 200 people who received the vaccine, 12 caught the flu. Of the 200 people who received a placebo injection, 30 caught the flu.
+
+1. Is this an observational study or an experiment?
+2. Calculate the proportion of each group that caught the flu.
+3. What is the difference in proportions?
+
+:::
+
+::: {.solution}
+
+
+1. A **randomized experiment**, because the researchers assigned the injections at random.
+2. Vaccine group: $12/200 = 0.06 = 6\%$. Placebo group: $30/200 = 0.15 = 15\%$.
+3. The difference is $0.15 - 0.06 = 0.09$. The vaccine group had **9 percentage points fewer** flu cases. Whether that difference is larger than chance alone would produce is a question for later in the course.
+
+:::
+
+#### Example 1.16: Does Coffee Cause Lower Grades? {-}
+
+::: {.question}
+
+
+A survey of 1,000 university students finds that students who drink more coffee tend to have **lower** grade point averages.
+
+1. Identify the explanatory and response variables.
+2. Is the association positive or negative?
+3. Can we conclude that coffee **causes** lower grades? Explain, and suggest another variable that might explain the pattern.
+
+:::
+
+::: {.solution}
+
+
+1. Explanatory: **coffee consumption**. Response: **grade point average**.
+2. **Negative**: more coffee tends to occur with a lower GPA.
+3. **No.** This is an **observational study**, so it can only show an association. For example, students who sleep less or work part-time jobs may drink more coffee **and** have less time to study. Showing causation would require a randomized experiment.
+
+:::
+
+#### Example 1.17: Reading a Study Description {-}
+
+::: {.question}
+
+
+Researchers randomly assign 60 volunteers to one of two groups. One group walks for 30 minutes every day for eight weeks and the other group keeps its usual routine. At the end, the researchers record each volunteer's resting heart rate (beats per minute) and whether the volunteer reports sleeping better (yes or no).
+
+1. What are the cases?
+2. Identify the explanatory variable and the two response variables, and classify each one.
+3. Is this an observational study or an experiment? Can it support a causal conclusion?
+
+:::
+
+::: {.solution}
+
+
+1. Each of the **60 volunteers** is a case.
+2. Explanatory: **group** (walking or usual routine), categorical (nominal). Responses: **resting heart rate**, numerical (it is a count of beats per minute, so discrete, although it is often treated as continuous), and **sleeps better**, categorical (nominal).
+3. A **randomized experiment**, because the researchers assigned the groups at random. A large difference between the groups could be credited to the walking.
+
+:::
+
+---
+
+## Key Terminology Review
+
+| Term | Meaning |
+|:--|:--|
+| Data | Observations collected to answer a question |
+| Statistics | The study of how best to collect, analyze and draw conclusions from data |
+| Case (observation, unit of observation) | One individual in a dataset, shown as one row |
+| Variable | A characteristic recorded for each case, shown as one column |
+| Data frame / tidy data | A table where each row is a case, each column is a variable and each cell is one value |
+| Summary statistic | A single number summarizing data from a sample, such as a proportion |
+| Numerical variable | Takes numbers for which arithmetic makes sense; discrete (counts) or continuous (measurements) |
+| Categorical variable | Places each case into a group; nominal (no order) or ordinal (natural order) |
+| Level | One of the possible values of a categorical variable |
+| Associated | Two variables that show a pattern together; positive or negative |
+| Independent | Two variables with no evident relationship |
+| Explanatory variable | The variable suspected to affect or predict another |
+| Response variable | The outcome variable |
+| Observational study | Data are collected without assigning treatments |
+| Experiment | Researchers assign treatments; randomized if assignment is random |
+| Treatment group / control group | Cases that receive the treatment / cases used as a reference |
+| Placebo | A fake treatment that looks like the real one |
+| Cohort | A group of similar individuals followed over time |
+
+---
+
+## Chapter Summary
+
+1. **Statistics is about learning from data.** A study begins with a question, collects data, analyzes them and draws a careful conclusion.
+2. **Data are organized in tidy data frames.** Each row is a case and each column is a variable.
+3. **Variable type matters.** Numerical variables are discrete or continuous. Categorical variables are nominal or ordinal. Digits do not automatically make a variable numerical.
+4. **Variables can be associated or independent.** Scatterplots display the relationship between two numerical variables.
+5. **Explanatory variables might affect response variables**, but the labels alone do not prove causation.
+6. **Experiments assign treatments; observational studies do not.** Only a randomized experiment can establish cause and effect.
+7. **Expect surprises.** The stent study showed the opposite of what doctors expected.
+
+### Looking Ahead to Chapter 2
+
+Chapter 1 asked **what** data are. Chapter 2 asks **how** data come to be.
+
+- How do we choose a **sample** that represents a **population**?
+- What makes a sample **biased**?
+- How should an **experiment** be designed so that its conclusions can be trusted?
+
+The answers decide how far the conclusions of any study can reach.

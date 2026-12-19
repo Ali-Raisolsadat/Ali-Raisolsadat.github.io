@@ -1,0 +1,1736 @@
+---
+title: "Chapter 3: Applications: Data"
+subtitle: "Introduction to Modern Statistics (2e)<br>by Mine Çetinkaya-Rundel and Johanna Hardin"
+author: "Instructor: Ali Raisolsadat"
+date: "Part I: Introduction to Data"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    toc_depth: 4
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+    pandoc_args:
+      - "--number-offset=2"
+---
+
+<style>
+/* ============================================================
+   CHAPTER 3 — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+  --ink: #23364a;
+  --accent: #2c3e50;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --toc-background: #f7f9fb;
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER TITLE FROM THE MAIN CONTENT
+   ============================================================ */
+
+/*
+   Chapter 3 is the visible chapter heading. Pandoc applies a section-number offset of 2 so that its subsections begin at 3.1.
+
+   Hide the visible "Chapter 3" H1 because the document title
+   already says Chapter 3, but KEEP the section itself so that
+   H2 headings are numbered 3.1, 3.2, 3.3, ...
+*/
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER 3 PARENT FROM THE TABLE OF CONTENTS
+   ============================================================ */
+
+
+/*
+   Hide the Chapter 3 parent entry itself so that only the numbered subsections appear in the floating table of contents.
+
+   Its children — 3.1, 3.2, 3.3, ... — remain visible.
+*/
+#TOC li:has(> a[href="#chapter-3-applications-data"]) >
+  a[href="#chapter-3-applications-data"] {
+  display: none !important;
+}
+
+
+/*
+   tocify may place the Chapter 3 subsections inside the same
+   list item. Remove spacing belonging to the hidden parent.
+*/
+#TOC li:has(> a[href="#chapter-3-applications-data"]) {
+  margin-top: 0 !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+:root {
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+}
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+```{r generate_all_lecture_figures, include=FALSE, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  error = FALSE
+)
+
+# ggplot2 is used only to create the lecture figures that are saved as PNG files.
+# STAT 1910 students do not use software in lecture; R is covered in the labs.
+if (!requireNamespace("ggplot2", quietly = TRUE)) {
+  stop("Install the ggplot2 package before knitting this chapter.")
+}
+
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+# A shared theme keeps all lecture figures visually consistent.
+lecture_theme <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10, colour = "#333333"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", colour = NA),
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(8, 10, 8, 10)
+  )
+
+palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
+
+# This helper saves each figure at a consistent resolution.
+# Figures are saved at 75% of their nominal size (at a higher dpi, so the
+# image keeps its resolution). Text is then relatively larger, which keeps
+# it readable when the PNG is shown on a lecture slide. Box-and-arrow
+# diagrams use a milder scale so their labels still fit inside the boxes.
+figure_scale <- 0.75
+
+save_plot <- function(filename, plot, width, height, scale = figure_scale) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    width = width * scale,
+    height = height * scale,
+    units = "in",
+    dpi = 300 / scale,
+    bg = "white"
+  )
+}
+
+# =============================================================
+# Data: Olympic and Paralympic 1500m gold medal times
+# =============================================================
+
+# Source: the paralympic_1500 dataset from the openintro R package
+# (github.com/OpenIntroStat/openintro). Times are in decimal minutes.
+# The data are embedded so the notes knit without extra packages.
+races <- read.csv(text = '
+year,country_of_games,division,type,country_of_athlete,time_min
+1896,"Greece",Men,Olympic,"Australia",4.553
+1900,"France",Men,Olympic,"Great Britain",4.103
+1904,"USA",Men,Olympic,"USA",4.090
+1908,"United Kingdom",Men,Olympic,"USA",4.057
+1912,"Sweden",Men,Olympic,"Great Britain",3.947
+1920,"Belgium",Men,Olympic,"Great Britain",4.030
+1924,"France",Men,Olympic,"Finland",3.893
+1928,"Netherlands",Men,Olympic,"Finland",3.887
+1932,"USA",Men,Olympic,"Italy",3.853
+1936,"Germany",Men,Olympic,"New Zealand",3.797
+1948,"United Kingdom",Men,Olympic,"Sweden",3.830
+1952,"Finland",Men,Olympic,"Luxembourg",3.753
+1956,"Australia",Men,Olympic,"Ireland",3.687
+1960,"Italy",Men,Olympic,"Australia",3.593
+1964,"Japan",Men,Olympic,"New Zealand",3.635
+1968,"Mexico",Men,Olympic,"Kenya",3.582
+1972,"Germany",Men,Olympic,"Finland",3.605
+1972,"Germany",Women,Olympic,"Soviet Union",4.023
+1976,"Canada",Men,Olympic,"New Zealand",3.653
+1976,"Canada",Women,Olympic,"Soviet Union",4.091
+1980,"Soviet Union",Men,Olympic,"Great Britain",3.640
+1980,"Soviet Union",Women,Olympic,"Soviet Union",3.943
+1984,"USA",Men,Olympic,"Great Britain",3.542
+1984,"USA",Men,T11,"Great Britain",4.312
+1984,"USA",Men,T12,"Sweden",4.255
+1984,"USA",Men,T13,"Great Britain",4.242
+1984,"USA",Women,Olympic,"Italy",4.054
+1984,"USA",Women,T11,"Austria",5.627
+1984,"USA",Women,T12,"Canada",5.569
+1984,"USA",Women,T13,"Poland",5.239
+1988,"S.Korea",Men,Olympic,"Kenya",3.599
+1988,"S.Korea",Men,T11,"Great Britain",4.162
+1988,"S.Korea",Men,T12,"Spain",4.092
+1988,"S.Korea",Men,T13,"Great Britain",4.186
+1988,"S.Korea",Women,Olympic,"Romania",3.899
+1988,"S.Korea",Women,T11,"Unified Team",5.242
+1992,"Spain",Men,Olympic,"Spain",3.669
+1992,"Spain",Men,T11,"Portugal",4.297
+1992,"Spain",Men,T12,"Great Britain",3.939
+1992,"Spain",Men,T13,"France",4.037
+1992,"Spain",Women,Olympic,"Algeria",3.922
+1992,"Spain",Women,T11,"Czechoslovakia",5.134
+1992,"Spain",Women,T12,"Unified Team",4.798
+1996,"USA",Men,Olympic,"Algeria",3.596
+1996,"USA",Men,T11,"Portugal",4.142
+1996,"USA",Men,T12,"Spain",4.020
+1996,"USA",Men,T13,"Panama",3.959
+1996,"USA",Women,Olympic,"Russian Federation",4.014
+1996,"USA",Women,T12,"Russian Federation",4.853
+2000,"Australia",Men,Olympic,"Kenya",3.534
+2000,"Australia",Men,T11,"Portugal",4.169
+2000,"Australia",Men,T12,"Spain",4.227
+2000,"Australia",Men,T13,"Tunisia",3.950
+2000,"Australia",Women,Olympic,"Algeria",4.085
+2000,"Australia",Women,T12,"Russian Federation",4.827
+2004,"Greece",Men,Olympic,"Morocco",3.570
+2004,"Greece",Men,T11,"Morocco",4.143
+2004,"Greece",Men,T13,"Tunisia",3.852
+2004,"Greece",Women,Olympic,"Great Britain",3.965
+2004,"Greece",Women,T12,"Russian Federation",4.605
+2008,"China",Men,Olympic,"Kenya",3.552
+2008,"China",Men,T11,"China",4.168
+2008,"China",Men,T13,"Kenya",4.102
+2008,"China",Women,Olympic,"Kenya",4.000
+2008,"China",Women,T13,"Tunisia",4.233
+2012,"United Kingdom",Men,Olympic,"Algeria",3.568
+2012,"United Kingdom",Men,T11,"Kenya",3.973
+2012,"United Kingdom",Men,T13,"Tunisia",3.805
+2012,"United Kingdom",Women,Olympic,"Bahrain",4.179
+2012,"United Kingdom",Women,T12,"Russian Federation",4.628
+2016,"Brazil",Men,Olympic,"USA",3.833
+2016,"Brazil",Men,T11,"Kenya",4.054
+2016,"Brazil",Men,T13,"Algeria",3.805
+2016,"Brazil",Women,Olympic,"Kenya",4.149
+2016,"Brazil",Women,T11,"China",4.649
+2016,"Brazil",Women,T13,"Tunisia",4.357
+2020,"Japan",Men,Olympic,"Norway",3.472
+2020,"Japan",Men,T11,"Brazil",3.960
+2020,"Japan",Men,T13,"Russian Paralympic Committee",3.901
+2020,"Japan",Women,Olympic,"Kenya",3.885
+2020,"Japan",Women,T11,"Mexico",4.623
+2020,"Japan",Women,T13,"Ethiopia",4.387
+', strip.white = TRUE)
+
+races$type <- factor(races$type, levels = c("Olympic", "T11", "T12", "T13"))
+
+# =============================================================
+# Figure 1: Country of the athlete (gold medal count)
+# =============================================================
+
+athlete_counts <- as.data.frame(table(races$country_of_athlete))
+names(athlete_counts) <- c("country", "n")
+athlete_counts <- athlete_counts[order(-athlete_counts$n), ]
+athlete_top <- head(athlete_counts, 10)
+athlete_top$country <- factor(athlete_top$country, levels = rev(athlete_top$country))
+
+p_athlete <- ggplot(athlete_top, aes(x = n, y = country)) +
+  geom_col(fill = palette_main[1], width = 0.7) +
+  geom_text(aes(label = n), hjust = -0.3, size = 3.4) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(
+    title = "Gold Medals by Country",
+    subtitle = "Top ten countries, men's 1500m (1896-2020)",
+    x = "Number of gold medals",
+    y = NULL
+  ) +
+  lecture_theme
+
+save_plot("fig_ch3_athlete_country.png", p_athlete, width = 6, height = 4)
+
+# =============================================================
+# Figure 2: Country where the Games took place
+# =============================================================
+
+games <- races[!duplicated(races$year), ]
+games_counts <- as.data.frame(table(games$country_of_games))
+names(games_counts) <- c("country", "n")
+games_counts <- games_counts[order(-games_counts$n), ]
+games_top <- head(games_counts, 10)
+games_top$country <- factor(games_top$country, levels = rev(games_top$country))
+
+p_games <- ggplot(games_top, aes(x = n, y = country)) +
+  geom_col(fill = palette_main[2], width = 0.7) +
+  geom_text(aes(label = n), hjust = -0.3, size = 3.4) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12)), breaks = 0:5) +
+  labs(
+    title = "Number of Games Hosted by Country",
+    subtitle = "Ten most frequent host countries (1896-2020)",
+    x = "Number of Games hosted",
+    y = NULL
+  ) +
+  lecture_theme
+
+save_plot("fig_ch3_games_country.png", p_games, width = 6, height = 4)
+
+# =============================================================
+# Figure 3: Men's race times by type, with the Rio 2016 Games marked
+# =============================================================
+
+men <- subset(races, division == "Men")
+
+p_men <- ggplot(men, aes(x = year, y = time_min, colour = type, shape = type)) +
+  geom_vline(xintercept = 2016, linetype = "dashed", colour = "grey55") +
+  geom_point(size = 2.6) +
+  annotate("text", x = 2014, y = 4.5, label = "Rio 2016", hjust = 1,
+           colour = "grey35", size = 3.4) +
+  scale_colour_manual(values = palette_main[1:4]) +
+  labs(
+    title = "Men's 1500m Gold Medal Times",
+    subtitle = "In Rio 2016 the T13 winner was faster than the Olympic winner",
+    x = "Year",
+    y = "Time (minutes)",
+    colour = "Type",
+    shape = "Type"
+  ) +
+  lecture_theme +
+  theme(legend.position = "right")
+
+save_plot("fig_ch3_men_by_type.png", p_men, width = 7, height = 4)
+
+# =============================================================
+# Figures 4 and 5: Simpson's paradox in the race times
+# =============================================================
+
+# Men's Olympic and T11 races from 1952 onward (the post-war Games).
+simpson_df <- subset(
+  races,
+  division == "Men" & type %in% c("Olympic", "T11") & year >= 1952
+)
+simpson_df$type <- droplevels(simpson_df$type)
+
+p_simpson_all <- ggplot(simpson_df, aes(x = year, y = time_min)) +
+  geom_point(size = 2.6, colour = "grey35") +
+  geom_smooth(method = "lm", se = FALSE, colour = palette_main[3], linewidth = 1.2,
+              formula = y ~ x) +
+  labs(
+    title = "All Races Together",
+    subtitle = "One line for everyone: times seem to get SLOWER",
+    x = "Year",
+    y = "Time (minutes)"
+  ) +
+  lecture_theme
+
+save_plot("fig_ch3_simpson_overall.png", p_simpson_all, width = 6, height = 4)
+
+p_simpson_sep <- ggplot(simpson_df, aes(x = year, y = time_min, colour = type, shape = type)) +
+  geom_point(size = 2.6) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 1.2, formula = y ~ x) +
+  scale_colour_manual(values = palette_main[c(1, 3)]) +
+  labs(
+    title = "Separated by Type of Race",
+    subtitle = "Within each type, times get FASTER over time",
+    x = "Year",
+    y = "Time (minutes)",
+    colour = "Type",
+    shape = "Type"
+  ) +
+  lecture_theme +
+  theme(legend.position = "top")
+
+save_plot("fig_ch3_simpson_separate.png", p_simpson_sep, width = 6, height = 4)
+
+# =============================================================
+# Figure 6: Simpson's paradox with categorical data (kidney stones)
+# =============================================================
+
+stones <- data.frame(
+  group = factor(rep(c("Small stones", "Large stones", "All patients"), each = 2),
+                 levels = c("Small stones", "Large stones", "All patients")),
+  treatment = factor(rep(c("Treatment A", "Treatment B"), times = 3)),
+  success = c(81, 234, 192, 55, 273, 289),
+  total = c(87, 270, 263, 80, 350, 350)
+)
+stones$rate <- stones$success / stones$total
+
+p_stones <- ggplot(stones, aes(x = group, y = rate, fill = treatment)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(
+    aes(label = paste0(success, "/", total, "\n= ", sprintf("%.2f", rate))),
+    position = position_dodge(width = 0.75),
+    vjust = -0.25, size = 3, lineheight = 0.9
+  ) +
+  scale_fill_manual(values = palette_main[c(1, 5)]) +
+  scale_y_continuous(limits = c(0, 1.12), breaks = seq(0, 1, 0.25),
+                     labels = function(x) paste0(round(100 * x), "%")) +
+  labs(
+    title = "Kidney Stone Treatments: Success Rates",
+    subtitle = "A wins in BOTH groups, but B wins when the groups are combined",
+    x = NULL,
+    y = "Success rate",
+    fill = NULL
+  ) +
+  lecture_theme +
+  theme(legend.position = "top")
+
+save_plot("fig_ch3_kidney_stones.png", p_stones, width = 7, height = 4.3)
+
+# =============================================================
+# Figure 7: Simpson's paradox with two hospitals (illustrative)
+# =============================================================
+
+hosp <- data.frame(
+  group = factor(rep(c("Good condition", "Poor condition", "All patients"), each = 2),
+                 levels = c("Good condition", "Poor condition", "All patients")),
+  hospital = factor(rep(c("Hospital A", "Hospital B"), times = 3)),
+  survived = c(590, 870, 210, 30, 800, 900),
+  total = c(600, 900, 400, 100, 1000, 1000)
+)
+hosp$rate <- hosp$survived / hosp$total
+
+p_hosp <- ggplot(hosp, aes(x = group, y = rate, fill = hospital)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(
+    aes(label = paste0(survived, "/", total, "\n= ", sprintf("%.2f", rate))),
+    position = position_dodge(width = 0.75),
+    vjust = -0.25, size = 3, lineheight = 0.9
+  ) +
+  scale_fill_manual(values = palette_main[c(2, 4)]) +
+  scale_y_continuous(limits = c(0, 1.15), breaks = seq(0, 1, 0.25),
+                     labels = function(x) paste0(round(100 * x), "%")) +
+  labs(
+    title = "Survival Rates at Two Hospitals (Illustrative)",
+    subtitle = "Hospital A does better for BOTH types of patient, but worse overall",
+    x = NULL,
+    y = "Survival rate",
+    fill = NULL
+  ) +
+  lecture_theme +
+  theme(legend.position = "top")
+
+save_plot("fig_ch3_hospitals.png", p_hosp, width = 7, height = 4.3)
+```
+
+# Chapter 3: Applications: Data {.chapter-root .unlisted}
+
+## Putting Chapters 1 and 2 to Work
+
+Chapters 1 and 2 introduced the language of data and the ideas of study design. Chapter 3 applies those ideas to a real dataset.
+
+The goal is to walk through what a data analyst does when they **first get hold of a new dataset**. The chapter also introduces **Simpson's paradox**, an important warning about what can happen when a third variable is ignored.
+
+> **First steps with any new dataset**
+>
+> 1. Look at the **first and last few rows**.
+> 2. Ask **how the data were collected**: observational study or experiment?
+> 3. Decide what **one row** and **one column** represent.
+> 4. Read the **data dictionary** so that every variable and its units are understood.
+> 5. **Classify each variable** as numerical (discrete or continuous) or categorical (nominal or ordinal).
+> 6. Get to know each variable: the **levels** of categorical variables and the **typical values** of numerical variables.
+
+---
+
+## Case Study: Olympic and Paralympic 1500m
+
+### Background
+
+The **Paralympic Games** began as a way to help soldiers wounded in World War II with their rehabilitation. The first Paralympic Games were held in Rome in 1960. Since 1988, the Paralympic Games have been held a few weeks after the Olympic Games, in the same city.
+
+This case study uses a dataset of **gold medal times in the 1500m race** (the Olympic "mile", a little shorter than a full mile). It includes both the Men's and Women's divisions and several **race types**.
+
+| Race type | Description |
+|:--|:--|
+| T11 | Almost complete visual impairment. Runners wear a black-out blindfold and may run with a guide-runner. |
+| T12 | Some visual impairment |
+| T13 | Some visual impairment (less than T12) |
+| Olympic | Visual acuity is not determined |
+
+### The First and Last Rows
+
+When you meet a new dataset, looking at the **last few rows** should be instinctive. The five most recent races are shown below.
+
+| Year | City | Division | Type | Country of athlete | Time (m:s) | Time (min) |
+|:--:|:--|:--|:--|:--|:--:|--:|
+| 2020 | Tokyo | Men | T11 | Brazil | 3:57.6 | 3.96 |
+| 2020 | Tokyo | Men | T13 | Russian Paralympic Committee | 3:54.04 | 3.90 |
+| 2020 | Tokyo | Women | Olympic | Kenya | 3:53.11 | 3.88 |
+| 2020 | Tokyo | Women | T11 | Mexico | 4:37.4 | 4.62 |
+| 2020 | Tokyo | Women | T13 | Ethiopia | 4:23.24 | 4.39 |
+
+The **first few rows** can reveal other features. The first five races were all Men's Olympic races, so early Games had **no Women's division and no Paralympic races**.
+
+| Year | City | Division | Type | Country of athlete | Time (m:s) | Time (min) |
+|:--:|:--|:--|:--|:--|:--:|--:|
+| 1896 | Athens | Men | Olympic | Australia | 4:33.2 | 4.55 |
+| 1900 | Paris | Men | Olympic | Great Britain | 4:06.2 | 4.10 |
+| 1904 | St Louis | Men | Olympic | USA | 4:05.4 | 4.09 |
+| 1908 | London | Men | Olympic | USA | 4:03.4 | 4.06 |
+| 1912 | Stockholm | Men | Olympic | Great Britain | 3:56.8 | 3.95 |
+
+#### Example 3.1: How Were the Data Collected? {-}
+
+::: {.question}
+
+
+The full dataset has **82 rows** and **9 columns**.
+
+1. Do these data come from an observational study or an experiment?
+2. What does each row represent? What does each column represent?
+
+:::
+
+::: {.solution}
+
+
+1. An **observational study**. The researchers collected records of past gold medal races; nobody assigned any treatment.
+2. Each **row** is one **1500m gold medal race**. Each **column** is a **variable** that records information about that race.
+
+:::
+
+### The Data Dictionary
+
+The **data dictionary** describes every variable in the dataset.
+
+| Variable | Description |
+|:--|:--|
+| `year` | Year the Games took place |
+| `city` | City of the Games |
+| `country_of_games` | Country of the Games |
+| `division` | Men or Women |
+| `type` | Olympic, T11, T12 or T13 |
+| `name` | Name of the athlete |
+| `country_of_athlete` | Country of the athlete |
+| `time` | Time of the gold medal race, in minutes:seconds (m:s) |
+| `time_min` | Time of the gold medal race, in decimal minutes (min + sec/60) |
+
+#### Example 3.2: Classifying the Variables {-}
+
+::: {.question}
+
+
+Classify each variable as numerical or categorical. For numerical variables, decide whether they are discrete or continuous. For categorical variables, decide whether they are ordinal.
+
+:::
+
+::: {.explanation}
+
+
+Ask whether arithmetic makes sense, then whether the variable counts or measures, or whether its levels have a natural order.
+
+:::
+
+::: {.solution}
+
+
+| Variable | Type |
+|:--|:--|
+| `year` | Numerical, discrete |
+| `time_min` | Numerical, continuous |
+| `city`, `country_of_games`, `division`, `type`, `name`, `country_of_athlete` | Categorical, nominal |
+| `time` | Categorical as stored (see below) |
+
+The `time` variable is tricky. It measures a time, so it seems numerical. However, it is stored as text such as "3:54.04", with a colon separating minutes from seconds, so a computer treats it as **categorical**. This is why the dataset also includes `time_min`, which stores the same information as a number.
+
+> **Lesson**
+>
+> Sometimes the data dictionary is not enough. You may need to go back to the data source to understand how a variable was recorded before you can analyze it.
+
+:::
+
+#### Example 3.3: Converting Race Times to Decimal Minutes {-}
+
+::: {.question}
+
+
+Convert each race time from minutes:seconds to decimal minutes.
+
+1. 3:54.04
+2. 4:37.4
+3. 3:28.32 (the 2020 Men's Olympic gold medal time)
+
+:::
+
+::: {.explanation}
+
+
+There are 60 seconds in a minute, so divide the seconds by 60 and add the result to the minutes.
+
+:::
+
+::: {.solution}
+
+
+1. $3 + \dfrac{54.04}{60} = 3 + 0.901 \approx 3.90$ minutes
+2. $4 + \dfrac{37.4}{60} = 4 + 0.623 \approx 4.62$ minutes
+3. $3 + \dfrac{28.32}{60} = 3 + 0.472 = 3.472$ minutes
+
+:::
+
+### Getting to Know the Categorical Variables
+
+For a categorical variable, we want to know its **levels** and **how often each level occurs**.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch3_athlete_country.png" alt="Bar chart of the ten countries whose athletes won the most 1500m gold medals, led by Great Britain and Kenya" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch3_games_country.png" alt="Bar chart of the ten countries that hosted the most Games, led by the USA" />
+</div>
+</div>
+
+- Runners from **Great Britain** and **Kenya** have won the 1500m most often.
+- The **USA** has hosted the Games most often.
+- Many countries have exactly one gold medal winner, and many have hosted the Games only once.
+- The name used for athletes from one region has changed over time (Russian Federation, Unified Team, Russian Paralympic Committee). Changes like this are common in real data and must be handled carefully.
+
+These displays are **bar plots**, which are studied in Chapter 4.
+
+### Getting to Know the Numerical Variables
+
+The race times are mostly between about 3.5 and 4.5 minutes. The table below breaks the times down by **division** and **race type**.
+
+| Division | Type | Mean | Minimum | Maximum |
+|:--|:--|--:|--:|--:|
+| Men | Olympic | 3.76 | 3.47 | 4.55 |
+| Men | T11 | 4.14 | 3.96 | 4.31 |
+| Men | T12 | 4.11 | 3.94 | 4.26 |
+| Men | T13 | 3.98 | 3.81 | 4.24 |
+| Women | Olympic | 4.02 | 3.88 | 4.18 |
+| Women | T11 | 5.06 | 4.62 | 5.63 |
+| Women | T12 | 4.88 | 4.61 | 5.57 |
+| Women | T13 | 4.55 | 4.23 | 5.24 |
+
+All times are in decimal minutes. The **mean** is the ordinary average, studied in Chapter 5.
+
+Context matters when reading this table. The Men's Olympic race has been held since 1896, but the Paralympic races only since 1984 in this dataset. The slow maximum of 4.55 minutes for Men's Olympic comes from **1896**, long before modern training.
+
+#### Example 3.4: Reading the Summary Table {-}
+
+::: {.question}
+
+
+1. How much slower, on average, are the Men's T11 gold medal times than the Men's Olympic times? Give the answer in minutes and in seconds.
+2. Within the Women's division, which race type has the fastest average time, and which has the slowest?
+
+:::
+
+::: {.solution}
+
+
+1. $4.14 - 3.76 = 0.38$ minutes, and $0.38 \times 60 \approx 23$ seconds slower on average.
+2. **Olympic** is fastest (4.02 minutes) and **T11** is slowest (5.06 minutes). The order Olympic, T13, T12, T11 matches the increasing level of visual impairment.
+
+:::
+
+### A Fun Fact Hidden in the Data
+
+Exploring a dataset can uncover surprises. In almost every year, the Men's Olympic winner is clearly faster than the Paralympic winners. There is **one exception**.
+
+<img src="fig_ch3_men_by_type.png" alt="Scatterplot of men's 1500m gold medal times by year, coloured by race type, with a dashed line at Rio 2016 where the T13 time is below the Olympic time" />
+
+#### Example 3.5: The Rio 2016 Games {-}
+
+::: {.question}
+
+
+In Rio de Janeiro in 2016, the Men's T13 gold medal time was 3:48.29 and the Men's Olympic gold medal time was 3:50.00. Which runner was faster, and by how much?
+
+:::
+
+::: {.solution}
+
+
+$$
+3{:}50.00 - 3{:}48.29 = 1.71 \text{ seconds}
+$$
+
+The **T13 Paralympic champion was 1.71 seconds faster** than the Olympic champion. In fact, the top four T13 finishers all ran faster than 3:50.00. (The Olympic final was a slow, tactical race that year.)
+
+:::
+
+---
+
+## Simpson's Paradox
+
+### Do Race Times Get Slower Over Time?
+
+Consider the Men's **Olympic** and **T11** gold medal times from the 1952 Games onward. The figure below puts all the races together and adds a **line of best fit**, a straight line that summarizes the trend (Chapter 7 shows how it is found).
+
+<img src="fig_ch3_simpson_overall.png" alt="Scatterplot of men's Olympic and T11 race times since 1952 with a single line of best fit that slopes upward" />
+
+The single line slopes **upward**: it suggests that gold medal times are getting **slower** over time. That seems strange.
+
+### Separating the Two Types of Race
+
+Your eye and your intuition probably say that it makes no sense to put Olympic and T11 runners together. When a separate line is drawn for **each type of race**, the picture changes.
+
+<img src="fig_ch3_simpson_separate.png" alt="The same scatterplot with separate lines for Olympic and T11 races, both sloping downward" />
+
+Within **each** type of race, times are getting **faster** over time. The direction of the relationship has **reversed**.
+
+> **Simpson's paradox**
+>
+> **Simpson's paradox** happens when an association between two variables in one direction (for example, positive) **reverses** (for example, becomes negative) when a **third variable** is taken into account.
+
+Here, the two variables are **year** and **race time**, and the third variable is **race type**.
+
+### Why Did It Happen?
+
+Simpson's paradox usually happens because the third variable is **imbalanced** across the data.
+
+- The T11 races are **slower** than the Olympic races.
+- The T11 races all happened in **recent years** (1984 onward), while the Olympic races go back to 1952.
+
+When the groups are combined, the recent years contain a mix of fast Olympic and slower T11 times, while the early years contain only fast Olympic times. That mix pulls the overall line **upward**, even though each group is getting faster.
+
+> **Which trend should be reported?**
+>
+> For the race times, it is most sensible to report the trends **separately** for Olympic and T11 athletes. In other situations the combined trend is the one that answers the question. Always think about which third variables might matter.
+
+Simpson's paradox is closely related to the **confounding variables** of Chapter 2. A third variable that is associated with both of the other variables can hide or even reverse their true relationship.
+
+#### Example 3.6: Identifying the Variables in the Paradox {-}
+
+::: {.question}
+
+
+For the race-time example, identify:
+
+1. the two variables whose relationship is studied;
+2. the direction of the relationship when all races are combined;
+3. the third variable, and the direction of the relationship within each of its groups.
+
+:::
+
+::: {.solution}
+
+
+1. **Year** (explanatory) and **gold medal race time** (response).
+2. **Positive**: times appear to increase (get slower) over the years.
+3. **Race type** (Olympic or T11). Within each type the relationship is **negative**: times decrease (get faster) over the years.
+
+:::
+
+---
+
+## Simpson's Paradox with Categorical Data
+
+Simpson's paradox also occurs with **counts and proportions**, and these examples can be worked out with a calculator.
+
+#### Example 3.7: Treatments for Kidney Stones {-}
+
+::: {.question}
+
+
+A classic medical study (Charig et al., 1986) compared two treatments for kidney stones. The results are shown below, broken down by the size of the stone.
+
+| | Treatment A | Treatment B |
+|:--|:--:|:--:|
+| Small stones | 81 successes out of 87 | 234 successes out of 270 |
+| Large stones | 192 successes out of 263 | 55 successes out of 80 |
+
+1. Calculate the success rate of each treatment for small stones and for large stones.
+2. Calculate the overall success rate of each treatment.
+3. Which treatment is better?
+
+:::
+
+::: {.explanation}
+
+
+A success rate is the number of successes divided by the number of patients. For the overall rate, add the successes and the patients across both stone sizes first.
+
+:::
+
+::: {.solution}
+
+
+1. Success rates by stone size:
+
+| | Treatment A | Treatment B | Better |
+|:--|:--:|:--:|:--:|
+| Small stones | $81/87 \approx 0.93$ | $234/270 \approx 0.87$ | **A** |
+| Large stones | $192/263 \approx 0.73$ | $55/80 \approx 0.69$ | **A** |
+
+2. Overall success rates:
+
+$$
+\text{A: } \frac{81 + 192}{87 + 263} = \frac{273}{350} = 0.78
+\qquad
+\text{B: } \frac{234 + 55}{270 + 80} = \frac{289}{350} \approx 0.83
+$$
+
+3. **Treatment A is better for both small and large stones**, yet **Treatment B looks better overall**. This is Simpson's paradox.
+
+<img src="fig_ch3_kidney_stones.png" alt="Grouped bar chart showing treatment A with higher success rates for small and large stones but a lower overall success rate than treatment B" />
+
+The reason is that **stone size** is imbalanced. Large stones are harder to treat, and doctors used Treatment A mostly for large stones (263 of its 350 patients). Treatment B was used mostly for the easier small stones. Stone size is a **confounding variable**, so the fair comparison is the one made **within** each stone size. Treatment A is the better treatment.
+
+:::
+
+#### Example 3.8: Comparing Two Hospitals {-}
+
+::: {.question}
+
+
+The following illustrative data show the number of patients who survived surgery at two hospitals, broken down by the patient's condition before surgery.
+
+| | Hospital A | Hospital B |
+|:--|:--:|:--:|
+| Good condition | 590 survived out of 600 | 870 survived out of 900 |
+| Poor condition | 210 survived out of 400 | 30 survived out of 100 |
+
+1. Which hospital has the higher survival rate overall?
+2. Which hospital has the higher survival rate for patients in good condition? In poor condition?
+3. Which hospital would you choose, and why?
+
+:::
+
+::: {.solution}
+
+
+1. Overall:
+
+$$
+\text{A: } \frac{590 + 210}{600 + 400} = \frac{800}{1000} = 0.80
+\qquad
+\text{B: } \frac{870 + 30}{900 + 100} = \frac{900}{1000} = 0.90
+$$
+
+Hospital B looks better overall.
+
+2. By condition:
+
+| | Hospital A | Hospital B | Better |
+|:--|:--:|:--:|:--:|
+| Good condition | $590/600 \approx 0.98$ | $870/900 \approx 0.97$ | **A** |
+| Poor condition | $210/400 \approx 0.53$ | $30/100 = 0.30$ | **A** |
+
+3. **Hospital A** is better for **both** types of patient. It looks worse overall only because it treats many more patients in poor condition (400 of 1,000, compared with 100 of 1,000 at Hospital B), and those patients are less likely to survive anywhere.
+
+<img src="fig_ch3_hospitals.png" alt="Grouped bar chart showing hospital A with higher survival for both good-condition and poor-condition patients but lower overall survival" />
+
+:::
+
+---
+
+## More Examples
+
+#### Example 3.9: Two Baseball Players {-}
+
+::: {.question}
+
+
+A batting average is the number of hits divided by the number of times at bat. The hits and at-bats of two baseball players, Derek Jeter and David Justice, in 1995 and 1996 are shown below.
+
+| | 1995 | 1996 |
+|:--|:--:|:--:|
+| Jeter | 12 hits in 48 at-bats | 183 hits in 582 at-bats |
+| Justice | 104 hits in 411 at-bats | 45 hits in 140 at-bats |
+
+1. Who had the higher batting average in each year?
+2. Who had the higher batting average over the two years combined?
+
+:::
+
+::: {.solution}
+
+
+1. Each year:
+
+| | 1995 | 1996 |
+|:--|:--:|:--:|
+| Jeter | $12/48 = 0.250$ | $183/582 \approx 0.314$ |
+| Justice | $104/411 \approx 0.253$ | $45/140 \approx 0.321$ |
+
+**Justice** had the higher average in **both** years.
+
+2. Combined:
+
+$$
+\text{Jeter: } \frac{12 + 183}{48 + 582} = \frac{195}{630} \approx 0.310
+\qquad
+\text{Justice: } \frac{104 + 45}{411 + 140} = \frac{149}{551} \approx 0.270
+$$
+
+**Jeter** had the higher combined average. Jeter had most of his at-bats in 1996, his good year, while Justice had most of his in 1995, his weaker year. The third variable is the **year**.
+
+:::
+
+#### Example 3.10: Admissions to Two Programs {-}
+
+::: {.question}
+
+
+The following illustrative data show applications and admissions to two university programs.
+
+| | Engineering | Nursing |
+|:--|:--:|:--:|
+| Men | 80 admitted out of 100 | 5 admitted out of 20 |
+| Women | 18 admitted out of 20 | 30 admitted out of 100 |
+
+1. Calculate the overall admission rate for men and for women.
+2. Calculate the admission rate for men and for women in each program.
+3. Does the university appear to favour men? Explain.
+
+:::
+
+::: {.solution}
+
+
+1. Overall:
+
+$$
+\text{Men: } \frac{80 + 5}{100 + 20} = \frac{85}{120} \approx 0.71
+\qquad
+\text{Women: } \frac{18 + 30}{20 + 100} = \frac{48}{120} = 0.40
+$$
+
+2. By program:
+
+| | Engineering | Nursing |
+|:--|:--:|:--:|
+| Men | $80/100 = 0.80$ | $5/20 = 0.25$ |
+| Women | $18/20 = 0.90$ | $30/100 = 0.30$ |
+
+3. **No.** Women have a **higher** admission rate in **both** programs. Their overall rate is lower because most women applied to Nursing, the more competitive program in this example. The **program applied to** is the third variable that reverses the comparison.
+
+:::
+
+#### Example 3.11: Getting to Know a New Dataset {-}
+
+::: {.question}
+
+
+You receive a dataset with one row for each of 120 farms in Prince Edward Island. Its data dictionary lists: `farm_id`, `county` (Kings, Queens or Prince), `main_crop`, `acres`, `num_employees`, `organic` (yes or no) and `size_class` (small, medium or large).
+
+1. What does one row represent?
+2. Classify each variable.
+3. Were these data most likely collected in an observational study or an experiment?
+4. Name two things you would check before analyzing the data.
+
+:::
+
+::: {.solution}
+
+
+1. One **farm**.
+2. `farm_id`: identifier (categorical). `county`: categorical, nominal. `main_crop`: categorical, nominal. `acres`: numerical, continuous. `num_employees`: numerical, discrete. `organic`: categorical, nominal. `size_class`: categorical, ordinal.
+3. **Observational study.** The farms were recorded as they are; no treatment was assigned.
+4. For example: look at the first and last rows; check the units of `acres`; check how `size_class` was defined; check how the 120 farms were selected (all farms, a random sample or a convenience sample), because that decides whether the results generalize to all PEI farms.
+
+:::
+
+#### Example 3.12: Should the Groups Be Combined? {-}
+
+::: {.question}
+
+
+A running coach records, for each of her athletes, the **hours of training per week** and the athlete's **race time** in their own event. Some of her athletes race the **1500m** and the rest race the **5000m**. The 5000m runners train more hours per week, and their race times are naturally much longer.
+
+1. If the coach puts all the athletes on one scatterplot, what relationship between training hours and race time will she probably see?
+2. Within each event, she finds that athletes who train more tend to run faster. What is going on?
+3. How should she report the relationship?
+
+:::
+
+::: {.solution}
+
+
+1. A **positive** association: athletes who train more hours tend to have **longer** (slower) race times, because those athletes are mostly 5000m runners.
+2. This is **Simpson's paradox**. The third variable is the **event** (1500m or 5000m). It is associated with both training hours and race time, so combining the events reverses the true direction of the relationship.
+3. She should report the relationship **separately for each event**: within each event, more training goes with faster times. This is the same situation as the Olympic and T11 race times earlier in the chapter.
+
+:::
+
+---
+
+## Questions to Explore
+
+The textbook ends the case study with questions to think about. Can they be answered with this dataset, and if so, how?
+
+1. Has there ever been a year when a visually impaired Paralympic gold medal athlete beat the Olympic gold medal athlete? *(Yes: see Example 3.5.)*
+2. When comparing Paralympic and Olympic 1500m gold medal athletes, does Simpson's paradox also appear in the Women's division?
+3. Is there a biological limit, a time under which no human could run 1500m? *(This dataset alone cannot answer it.)*
+
+It is fine if your answer is "I'm not sure". These questions prepare you for the exploratory tools in the next chapters.
+
+---
+
+## Key Terminology Review
+
+| Term | Meaning |
+|:--|:--|
+| Data dictionary | A description of every variable in a dataset, including its meaning and units |
+| Levels | The possible values of a categorical variable |
+| Line of best fit | A straight line that summarizes the trend in a scatterplot (Chapter 7) |
+| Simpson's paradox | An association between two variables reverses when a third variable is taken into account |
+| Imbalance | The groups of the third variable differ in size, timing or composition, which can create Simpson's paradox |
+| Confounding variable | A variable associated with both the explanatory and response variables (Chapter 2) |
+
+---
+
+## Chapter Summary
+
+1. **Follow a routine with every new dataset.** Look at the first and last rows, ask how the data were collected, identify rows and columns, read the data dictionary and classify the variables.
+2. **Check how variables are stored.** A time such as "3:54.04" is stored as text and must be converted (here, to decimal minutes) before arithmetic is possible.
+3. **Explore each variable.** Find the levels and frequencies of categorical variables and the typical values of numerical variables, and read them in context.
+4. **Simpson's paradox:** an association can reverse when a third variable is considered. It happened with race times (race type), kidney stones (stone size), hospitals (patient condition), batting averages (year) and admissions (program).
+5. **Simpson's paradox is usually caused by imbalance** in the third variable, which acts like a confounding variable.
+6. **Decide carefully whether to combine groups.** Often the fair comparison is made within each group.
+
+### Looking Ahead to Chapter 4
+
+Part II of the course, **Exploratory Data Analysis**, begins with Chapter 4: **Exploring categorical data**. It introduces contingency tables, bar plots and row and column proportions: the tools behind the categorical examples in this chapter.
