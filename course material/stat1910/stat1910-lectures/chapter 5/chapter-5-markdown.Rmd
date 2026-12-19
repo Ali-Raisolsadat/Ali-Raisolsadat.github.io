@@ -1,0 +1,2196 @@
+---
+title: "Chapter 5: Exploring Numerical Data"
+subtitle: "Introduction to Modern Statistics (2e)<br>by Mine Çetinkaya-Rundel and Johanna Hardin"
+author: "Instructor: Ali Raisolsadat"
+date: "Part II: Exploratory Data Analysis"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    toc_depth: 4
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+    pandoc_args:
+      - "--number-offset=4"
+---
+
+<style>
+/* ============================================================
+   CHAPTER 3 — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+  --ink: #23364a;
+  --accent: #2c3e50;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --toc-background: #f7f9fb;
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER TITLE FROM THE MAIN CONTENT
+   ============================================================ */
+
+/*
+   Chapter 5 is the visible chapter heading. Pandoc applies a section-number offset of 4 so that its subsections begin at 5.1.
+
+   Hide the visible "Chapter 5" H1 because the document title
+   already says Chapter 5, but KEEP the section itself so that
+   H2 headings are numbered 4.1, 4.2, 4.3, ...
+*/
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER 3 PARENT FROM THE TABLE OF CONTENTS
+   ============================================================ */
+
+
+/*
+   Hide the Chapter 5 parent entry itself so that only the numbered subsections appear in the floating table of contents.
+
+   Its children — 4.1, 4.2, 4.3, ... — remain visible.
+*/
+#TOC li:has(> a[href="#chapter-5-exploring-numerical-data"]) >
+  a[href="#chapter-5-exploring-numerical-data"] {
+  display: none !important;
+}
+
+
+/*
+   tocify may place the Chapter 5 subsections inside the same
+   list item. Remove spacing belonging to the hidden parent.
+*/
+#TOC li:has(> a[href="#chapter-5-exploring-numerical-data"]) {
+  margin-top: 0 !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+:root {
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+}
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+
+```{r generate_all_lecture_figures, include=FALSE, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  error = FALSE
+)
+
+# ggplot2 is used only to create the lecture figures that are saved as PNG files.
+# STAT 1910 students do not use software in lecture; R is covered in the labs.
+# The openintro package supplies the loan50 and mammals data; the usdata
+# package supplies the county data; the maps package supplies county outlines.
+for (pkg in c("ggplot2", "openintro", "usdata", "maps")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("Install the ", pkg, " package before knitting this chapter.")
+  }
+}
+
+suppressPackageStartupMessages({
+  library(ggplot2)
+})
+
+# A shared theme keeps all lecture figures visually consistent.
+lecture_theme <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10, colour = "#333333"),
+    strip.text = element_text(size = 11.5, face = "bold"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", colour = NA),
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(8, 10, 8, 10)
+  )
+
+palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974",
+                  "#64B5CD", "#937860")
+
+# This helper saves each figure at a consistent resolution.
+# Figures are saved at 75% of their nominal size (at a higher dpi, so the
+# image keeps its resolution). Text is then relatively larger, which keeps
+# it readable when the PNG is shown on a lecture slide.
+figure_scale <- 0.75
+
+save_plot <- function(filename, plot, width, height, scale = figure_scale) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    width = width * scale,
+    height = height * scale,
+    units = "in",
+    dpi = 300 / scale,
+    bg = "white"
+  )
+}
+
+# Quartiles by hand: the median of the lower half and of the upper half.
+# When n is odd, the median itself belongs to neither half.
+# (Software uses a slightly different rule, so its answers can differ a little.)
+hand_quartiles <- function(x) {
+  x <- sort(x)
+  n <- length(x)
+  h <- floor(n / 2)
+  c(Q1 = median(x[1:h]), median = median(x), Q3 = median(x[(n - h + 1):n]))
+}
+
+# All the pieces of a box plot drawn by hand: quartiles, fences,
+# whisker ends and outliers.
+box_parts <- function(x) {
+  q <- hand_quartiles(x)
+  iqr <- unname(q["Q3"] - q["Q1"])
+  lower_fence <- unname(q["Q1"] - 1.5 * iqr)
+  upper_fence <- unname(q["Q3"] + 1.5 * iqr)
+  inside <- x[x >= lower_fence & x <= upper_fence]
+  list(
+    Q1 = unname(q["Q1"]), median = unname(q["median"]), Q3 = unname(q["Q3"]),
+    IQR = iqr, lower_fence = lower_fence, upper_fence = upper_fence,
+    whisker_low = min(inside), whisker_high = max(inside),
+    outliers = x[x < lower_fence | x > upper_fence]
+  )
+}
+
+# Draws a horizontal box plot from box_parts(), optionally with the fences.
+hand_box_plot <- function(x, title, xlab, show_fences = FALSE, label_values = TRUE,
+                          fill = "#c9daf3", digits = 2) {
+  b <- box_parts(x)
+  fmt <- function(v) formatC(v, format = "f", digits = digits, drop0trailing = TRUE)
+  p <- ggplot() +
+    geom_segment(aes(x = b$whisker_low, xend = b$Q1, y = 0, yend = 0), linewidth = 0.8) +
+    geom_segment(aes(x = b$Q3, xend = b$whisker_high, y = 0, yend = 0), linewidth = 0.8) +
+    geom_segment(aes(x = c(b$whisker_low, b$whisker_high), xend = c(b$whisker_low, b$whisker_high),
+                     y = -0.12, yend = 0.12), linewidth = 0.8) +
+    geom_rect(aes(xmin = b$Q1, xmax = b$Q3, ymin = -0.3, ymax = 0.3),
+              fill = fill, colour = "#1f2d3a", linewidth = 0.8) +
+    geom_segment(aes(x = b$median, xend = b$median, y = -0.3, yend = 0.3),
+                 linewidth = 1.6, colour = "#1f2d3a")
+  if (length(b$outliers) > 0) {
+    p <- p + geom_point(aes(x = b$outliers, y = 0), size = 3, shape = 21,
+                        fill = palette_main[3], colour = "black")
+  }
+  if (show_fences) {
+    p <- p +
+      geom_vline(xintercept = c(b$lower_fence, b$upper_fence), linetype = "dashed",
+                 colour = palette_main[3], linewidth = 0.6) +
+      annotate("text", x = b$lower_fence, y = 0.7, label = paste0(" lower fence = ", fmt(b$lower_fence)),
+               colour = palette_main[3], size = 3.4, hjust = 0) +
+      annotate("text", x = b$upper_fence, y = 0.7, label = paste0("upper fence = ", fmt(b$upper_fence), " "),
+               colour = palette_main[3], size = 3.4, hjust = 1)
+  }
+  if (label_values) {
+    p <- p +
+      annotate("text", x = b$median, y = 0.42, label = paste0("median = ", fmt(b$median)),
+               size = 3.4, vjust = 0, fontface = "bold") +
+      annotate("text", x = b$Q1, y = -0.42, label = paste0("Q1 = ", fmt(b$Q1)),
+               size = 3.4, vjust = 1, hjust = 1) +
+      annotate("text", x = b$Q3, y = -0.42, label = paste0("Q3 = ", fmt(b$Q3)),
+               size = 3.4, vjust = 1, hjust = 0)
+  }
+  x_range <- range(c(x, if (show_fences) c(b$lower_fence, b$upper_fence)))
+  pad <- 0.04 * diff(x_range)
+  p +
+    scale_y_continuous(limits = c(-0.85, 0.85), breaks = NULL) +
+    scale_x_continuous(limits = c(x_range[1] - pad, x_range[2] + pad)) +
+    labs(title = title, x = xlab, y = NULL) +
+    lecture_theme +
+    theme(panel.grid.major.y = element_blank())
+}
+
+# Stacked dot plot data: one dot per case, stacked within each (rounded) value.
+stack_dots <- function(x) {
+  x <- sort(x)
+  data.frame(x = x, y = ave(x, x, FUN = seq_along))
+}
+
+# =============================================================
+# Data
+# =============================================================
+
+loans <- openintro::loan50
+rate <- loans$interest_rate
+
+cty <- as.data.frame(usdata::county)
+
+# Two small datasets used in hand calculations (from earlier STAT 1910 quizzes).
+heights <- c(107, 132, 153, 165, 166, 168, 176, 181, 188, 194)
+exam <- c(23, 26, 47, 49, 56, 64, 66, 71, 72, 74, 75, 81, 82, 82, 82,
+          86, 88, 89, 90, 95, 98, 100, 100, 100, 100)
+
+# =============================================================
+# Figures 1 to 3: Scatterplots
+# =============================================================
+
+p_loan_scatter <- ggplot(loans, aes(x = total_income / 1000, y = loan_amount / 1000)) +
+  geom_point(size = 2.6, shape = 21, fill = palette_main[1], colour = "black", alpha = 0.8) +
+  labs(title = "Loan Amount vs Total Income", subtitle = "50 loans (loan50)",
+       x = "Total income ($1000s)", y = "Loan amount ($1000s)") +
+  lecture_theme
+
+save_plot("fig_ch5_loan_scatter.png", p_loan_scatter, width = 6.2, height = 4.4)
+
+cty_pov <- cty[!is.na(cty$poverty) & !is.na(cty$median_hh_income), ]
+p_county_poverty <- ggplot(cty_pov, aes(x = poverty, y = median_hh_income / 1000)) +
+  geom_point(size = 0.9, alpha = 0.3, colour = palette_main[1]) +
+  geom_smooth(method = "loess", se = FALSE, colour = palette_main[3],
+              linetype = "dashed", linewidth = 1.2) +
+  labs(title = "Median Household Income vs Poverty Rate",
+       subtitle = "3142 US counties, 2017",
+       x = "Poverty rate (%)", y = "Median household income ($1000s)") +
+  lecture_theme
+
+save_plot("fig_ch5_county_poverty.png", p_county_poverty, width = 6.2, height = 4.4)
+
+mam <- openintro::mammals
+mam <- mam[!is.na(mam$life_span) & !is.na(mam$gestation), ]
+p_mammals <- ggplot(mam, aes(x = gestation, y = life_span)) +
+  geom_point(size = 2.6, shape = 21, fill = palette_main[2], colour = "black", alpha = 0.85) +
+  labs(title = "Life Span vs Gestation for Mammals",
+       x = "Gestation (days)", y = "Life span (years)") +
+  lecture_theme
+
+save_plot("fig_ch5_mammals.png", p_mammals, width = 6.2, height = 4.4)
+
+# =============================================================
+# Figure 4: Dot plot of interest rate with the mean
+# =============================================================
+
+dots <- stack_dots(round(rate))
+p_dot_interest <- ggplot(dots, aes(x = x, y = y)) +
+  geom_point(size = 3.4, shape = 21, fill = palette_main[1], colour = "black") +
+  annotate("point", x = mean(rate), y = -0.4, shape = 24, size = 5,
+           fill = palette_main[3], colour = "black") +
+  annotate("text", x = mean(rate), y = -1.3,
+           label = sprintf("mean = %.2f", mean(rate)), colour = palette_main[3], size = 3.8) +
+  scale_y_continuous(limits = c(-1.8, max(dots$y) + 0.6), breaks = NULL) +
+  scale_x_continuous(breaks = seq(5, 26, by = 3)) +
+  labs(title = "Dot Plot of Interest Rate", subtitle = "Rounded to the nearest percent",
+       x = "Interest rate (%)", y = NULL) +
+  lecture_theme +
+  theme(panel.grid.major.y = element_blank())
+
+save_plot("fig_ch5_dot_interest.png", p_dot_interest, width = 7, height = 3.6)
+
+# =============================================================
+# Figures 5 and 6: Histogram and density plot of interest rate
+# =============================================================
+
+rate_breaks <- seq(5, 27.5, by = 2.5)
+p_hist_interest <- ggplot(data.frame(rate = rate), aes(x = rate)) +
+  geom_histogram(breaks = rate_breaks, closed = "right",
+                 fill = palette_main[1], colour = "white", linewidth = 0.6) +
+  scale_x_continuous(breaks = seq(5, 27.5, by = 5)) +
+  labs(title = "Histogram of Interest Rate", x = "Interest rate (%)", y = "Count") +
+  lecture_theme
+
+save_plot("fig_ch5_hist_interest.png", p_hist_interest, width = 5.4, height = 4.2)
+
+p_density_interest <- ggplot(data.frame(rate = rate), aes(x = rate)) +
+  geom_density(fill = palette_main[1], alpha = 0.55, colour = "#1f2d3a", linewidth = 0.7) +
+  scale_x_continuous(breaks = seq(5, 27.5, by = 5)) +
+  labs(title = "Density Plot of Interest Rate", x = "Interest rate (%)", y = "Density") +
+  lecture_theme
+
+save_plot("fig_ch5_density_interest.png", p_density_interest, width = 5.4, height = 4.2)
+
+# =============================================================
+# Figures 7 and 8: Shape (skew) and modality, using simulated data
+# =============================================================
+
+set.seed(1910)
+n_sim <- 600
+right <- rgamma(n_sim, shape = 2, rate = 0.5)
+shape_df <- rbind(
+  data.frame(panel = "Right skewed", x = right),
+  data.frame(panel = "Symmetric", x = rnorm(n_sim, 10, 2.5)),
+  data.frame(panel = "Left skewed", x = 20 - right)
+)
+shape_df$panel <- factor(shape_df$panel, levels = c("Left skewed", "Symmetric", "Right skewed"))
+
+p_shapes <- ggplot(shape_df, aes(x = x)) +
+  geom_histogram(bins = 18, fill = palette_main[1], colour = "white") +
+  facet_wrap(~panel, nrow = 1, scales = "free_x") +
+  labs(title = "Three Shapes", x = NULL, y = "Count") +
+  lecture_theme +
+  theme(axis.text.x = element_blank())
+
+save_plot("fig_ch5_shapes.png", p_shapes, width = 8, height = 3.6)
+
+modal_df <- rbind(
+  data.frame(panel = "Unimodal", x = rnorm(n_sim, 10, 2.2)),
+  data.frame(panel = "Bimodal", x = c(rnorm(n_sim / 2, 6, 1.5), rnorm(n_sim / 2, 14, 1.5))),
+  data.frame(panel = "Multimodal", x = c(rnorm(n_sim / 3, 4, 1), rnorm(n_sim / 3, 10, 1),
+                                         rnorm(n_sim / 3, 16, 1)))
+)
+modal_df$panel <- factor(modal_df$panel, levels = c("Unimodal", "Bimodal", "Multimodal"))
+
+p_modality <- ggplot(modal_df, aes(x = x)) +
+  geom_histogram(bins = 22, fill = palette_main[2], colour = "white") +
+  facet_wrap(~panel, nrow = 1, scales = "free_x") +
+  labs(title = "Counting Prominent Peaks", x = NULL, y = "Count") +
+  lecture_theme +
+  theme(axis.text.x = element_blank())
+
+save_plot("fig_ch5_modality.png", p_modality, width = 8, height = 3.6)
+
+# =============================================================
+# Figure 9: Histogram of the exam grades (built by hand in an example)
+# =============================================================
+
+exam_bins <- data.frame(
+  bin = c("20-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80-89", "90-100"),
+  count = c(2, 0, 2, 1, 2, 4, 7, 7)
+)
+exam_bins$bin <- factor(exam_bins$bin, levels = exam_bins$bin)
+stopifnot(sum(exam_bins$count) == length(exam))
+
+p_exam_hist <- ggplot(exam_bins, aes(x = bin, y = count)) +
+  geom_col(width = 1, fill = palette_main[1], colour = "white", linewidth = 0.8) +
+  geom_text(aes(label = count), vjust = -0.4, size = 4) +
+  scale_y_continuous(limits = c(0, 8), breaks = 0:8) +
+  labs(title = "Exam Grades (25 students)", x = "Grade", y = "Count") +
+  lecture_theme
+
+save_plot("fig_ch5_exam_hist.png", p_exam_hist, width = 6.4, height = 4.2)
+
+# =============================================================
+# Figure 10: Interest rate within 1 and 2 standard deviations of the mean
+# =============================================================
+
+m <- mean(rate)
+s <- sd(rate)
+dots_raw <- stack_dots(round(rate, 0))
+p_sd_bands <- ggplot(dots_raw, aes(x = x, y = y)) +
+  annotate("rect", xmin = m - 2 * s, xmax = m + 2 * s, ymin = -Inf, ymax = Inf,
+           fill = palette_main[1], alpha = 0.10) +
+  annotate("rect", xmin = m - s, xmax = m + s, ymin = -Inf, ymax = Inf,
+           fill = palette_main[1], alpha = 0.22) +
+  geom_point(size = 3.2, shape = 21, fill = palette_main[1], colour = "black") +
+  annotate("text", x = m, y = max(dots_raw$y) + 1.2, label = "mean \u00b1 1 SD: 34 of 50 (68%)",
+           size = 3.6) +
+  annotate("text", x = m, y = max(dots_raw$y) + 2.3, label = "mean \u00b1 2 SD: 48 of 50 (96%)",
+           size = 3.6) +
+  scale_y_continuous(breaks = NULL, limits = c(0.5, max(dots_raw$y) + 2.8)) +
+  scale_x_continuous(breaks = round(m + s * (-2:2), 1)) +
+  labs(title = "Interest Rate: 1 and 2 SDs from the Mean",
+       x = "Interest rate (%)  [mean 11.57, SD 5.05]", y = NULL) +
+  lecture_theme +
+  theme(panel.grid.major.y = element_blank())
+
+stopifnot(sum(abs(rate - m) <= s) == 34, sum(abs(rate - m) <= 2 * s) == 48)
+save_plot("fig_ch5_sd_bands.png", p_sd_bands, width = 7.4, height = 4)
+
+# =============================================================
+# Figure 11: Same mean and SD, different shapes
+# =============================================================
+
+grid_x <- seq(-4, 4, length.out = 600)
+bimodal_d <- 0.5 * dnorm(grid_x, -0.9, sqrt(1 - 0.81)) + 0.5 * dnorm(grid_x, 0.9, sqrt(1 - 0.81))
+skew_d <- {
+  k <- 3; theta <- 1 / sqrt(k)            # gamma with sd 1, shifted to mean 0
+  dgamma(grid_x + k * theta, shape = k, scale = theta)
+}
+same_df <- rbind(
+  data.frame(panel = "Bimodal", x = grid_x, d = bimodal_d),
+  data.frame(panel = "Symmetric, unimodal", x = grid_x, d = dnorm(grid_x)),
+  data.frame(panel = "Right skewed", x = grid_x, d = skew_d)
+)
+same_df$panel <- factor(same_df$panel, levels = unique(same_df$panel))
+
+p_same_sd <- ggplot(same_df, aes(x = x, y = d)) +
+  geom_area(fill = palette_main[4], alpha = 0.55, colour = "#1f2d3a", linewidth = 0.6) +
+  facet_wrap(~panel, nrow = 1) +
+  scale_x_continuous(breaks = -3:3) +
+  labs(title = "All Three Have Mean 0 and SD 1", x = NULL, y = NULL) +
+  lecture_theme +
+  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
+
+save_plot("fig_ch5_same_sd.png", p_same_sd, width = 8, height = 3.6)
+
+# =============================================================
+# Figures 12 to 14: Box plots built by hand
+# =============================================================
+
+p_box_anatomy <- hand_box_plot(rate, "Box Plot of Interest Rate", "Interest rate (%)") +
+  annotate("text", x = 5.31, y = 0.36, label = "whisker", size = 3.4, hjust = 0) +
+  annotate("text", x = 21.45, y = 0.36, label = "whisker", size = 3.4, hjust = 1) +
+  annotate("text", x = 25.6, y = 0.36, label = "outliers", size = 3.4, colour = palette_main[3]) +
+  annotate("segment", x = 7.96, xend = 14.08, y = -0.7, yend = -0.7,
+           arrow = arrow(ends = "both", length = unit(0.18, "cm"))) +
+  annotate("text", x = 16.5, y = -0.7, label = "IQR = 6.12 (middle 50%)", size = 3.5, hjust = 0)
+
+save_plot("fig_ch5_box_anatomy.png", p_box_anatomy, width = 7.6, height = 3.6)
+
+p_heights_box <- hand_box_plot(heights, "Heights of 10 People in PEI", "Height (cm)",
+                               show_fences = TRUE, digits = 1)
+save_plot("fig_ch5_heights_box.png", p_heights_box, width = 7.6, height = 3.6)
+
+p_exam_box <- hand_box_plot(exam, "Exam Grades (25 students)", "Grade",
+                            show_fences = TRUE, digits = 2)
+save_plot("fig_ch5_exam_box.png", p_exam_box, width = 7.6, height = 3.6)
+
+# =============================================================
+# Figure 15: Robust statistics (moving the largest interest rate)
+# =============================================================
+
+scen <- list(
+  "Original data" = rate,
+  "Move 26.3% to 15%" = replace(rate, which.max(rate), 15),
+  "Move 26.3% to 35%" = replace(rate, which.max(rate), 35)
+)
+robust_df <- do.call(rbind, lapply(names(scen), function(nm) {
+  d <- stack_dots(round(scen[[nm]]))
+  d$panel <- nm
+  d$moved <- FALSE
+  d$moved[d$x == round(c(26.3, 15, 35)[match(nm, names(scen))]) &
+            d$y == max(d$y[d$x == round(c(26.3, 15, 35)[match(nm, names(scen))])])] <- TRUE
+  d
+}))
+robust_df$panel <- factor(robust_df$panel, levels = names(scen))
+
+p_robust <- ggplot(robust_df, aes(x = x, y = y, fill = moved)) +
+  geom_point(size = 3.4, shape = 21, colour = "black") +
+  scale_fill_manual(values = c(`FALSE` = palette_main[1], `TRUE` = palette_main[3]), guide = "none") +
+  facet_wrap(~panel, ncol = 1) +
+  scale_y_continuous(breaks = NULL) +
+  labs(title = "Moving the Most Extreme Interest Rate", x = "Interest rate (%)", y = NULL) +
+  lecture_theme +
+  theme(panel.grid.major.y = element_blank())
+
+save_plot("fig_ch5_robust.png", p_robust, width = 7, height = 4.4)
+
+robust_table <- t(sapply(scen, function(v) {
+  q <- hand_quartiles(v)
+  c(median = unname(q["median"]), IQR = unname(q["Q3"] - q["Q1"]), mean = mean(v), sd = sd(v))
+}))
+
+# =============================================================
+# Figures 16 to 19: Transforming data (county population)
+# =============================================================
+
+pop_df <- cty[!is.na(cty$pop2017), ]
+p_pop_hist <- ggplot(pop_df, aes(x = pop2017 / 1e6)) +
+  geom_histogram(bins = 30, fill = palette_main[1], colour = "white") +
+  labs(title = "County Population", x = "Population (millions)", y = "Number of counties") +
+  lecture_theme
+save_plot("fig_ch5_pop_hist.png", p_pop_hist, width = 5.4, height = 4.2)
+
+p_logpop_hist <- ggplot(pop_df, aes(x = log10(pop2017))) +
+  geom_histogram(bins = 30, fill = palette_main[2], colour = "white") +
+  scale_x_continuous(breaks = 2:7) +
+  labs(title = "log10 of County Population", x = "log10(population)", y = "Number of counties") +
+  lecture_theme
+save_plot("fig_ch5_logpop_hist.png", p_logpop_hist, width = 5.4, height = 4.2)
+
+chg_df <- cty[!is.na(cty$pop2010) & !is.na(cty$pop_change), ]
+p_popchange <- ggplot(chg_df, aes(x = pop2010 / 1e6, y = pop_change)) +
+  geom_point(size = 1, alpha = 0.35, colour = palette_main[1]) +
+  labs(title = "Population Change vs Population",
+       x = "Population in 2010 (millions)", y = "Population change (%)") +
+  lecture_theme
+save_plot("fig_ch5_popchange.png", p_popchange, width = 5.4, height = 4.2)
+
+p_popchange_log <- ggplot(chg_df, aes(x = log10(pop2010), y = pop_change)) +
+  geom_point(size = 1, alpha = 0.35, colour = palette_main[2]) +
+  scale_x_continuous(breaks = 2:7) +
+  labs(title = "Using log10 of Population",
+       x = "log10(population in 2010)", y = "Population change (%)") +
+  lecture_theme
+save_plot("fig_ch5_popchange_log.png", p_popchange_log, width = 5.4, height = 4.2)
+
+# =============================================================
+# Figures 20 and 21: Intensity maps
+# =============================================================
+
+map_key <- function(state, county) {
+  county <- tolower(county)
+  county <- sub(" (county|parish|borough|census area|municipality|city and borough)$", "", county)
+  county <- gsub("[.']", "", county)
+  paste(tolower(state), county)
+}
+cty$key <- map_key(cty$state, cty$name)
+cty$income_k <- cty$median_hh_income / 1000
+outline <- ggplot2::map_data("county")
+outline$key <- paste(outline$region, gsub("[.']", "", outline$subregion))
+
+intensity_map <- function(var, title, legend, palette) {
+  d <- outline
+  d$value <- cty[[var]][match(d$key, cty$key)]
+  ggplot(d, aes(x = long, y = lat, group = group, fill = value)) +
+    geom_polygon(colour = NA) +
+    coord_quickmap() +
+    scale_fill_distiller(palette = palette, direction = 1, name = legend, na.value = "grey85") +
+    labs(title = title) +
+    theme_void(base_size = 11) +
+    theme(
+      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+      legend.position = "bottom",
+      legend.key.width = unit(1.4, "cm"),
+      plot.background = element_rect(fill = "white", colour = NA)
+    )
+}
+
+p_map_poverty <- intensity_map("poverty", "Poverty Rate by County", "Poverty (%)", "Reds")
+save_plot("fig_ch5_map_poverty.png", p_map_poverty, width = 6.6, height = 4.8)
+
+p_map_income <- intensity_map("income_k", "Median Household Income by County",
+                              "Income ($1000s)", "Blues")
+save_plot("fig_ch5_map_income.png", p_map_income, width = 6.6, height = 4.8)
+```
+
+# Chapter 5: Exploring Numerical Data {.chapter-root .unlisted}
+
+## From Categories to Numbers
+
+Chapter 4 explored **categorical** variables. This chapter explores **numerical** variables: variables whose values are numbers on which arithmetic makes sense, such as an interest rate, a height or a population.
+
+> **In this chapter we will learn to**
+>
+> 1. Read **scatterplots** of two numerical variables, including nonlinear relationships.
+> 2. Draw **dot plots** and compute the **mean** and the **weighted mean**.
+> 3. Build **histograms** and describe the **shape** of a distribution: skew and modality.
+> 4. Compute the **variance** and **standard deviation** by hand.
+> 5. Find the **median**, **quartiles** and **IQR**, identify **outliers**, and draw a **box plot** by hand.
+> 6. Explain which statistics are **robust**, and when to use the mean or the median.
+> 7. Recognize when a **transformation** helps, and read an **intensity map**.
+
+Every calculation in this chapter can be done by hand with a **calculator**, and you should practise doing so. The larger plots are made with statistical software, which you will use in the R labs.
+
+### The Data
+
+| Dataset | What it contains |
+|:--|:--|
+| `loan50` | **50 loans** from Lending Club (Chapter 1), including `interest_rate`, `loan_amount` and `total_income` |
+| `county` | **3142 US counties**, including population, poverty rate and median household income |
+
+The variable `loan_amount` is numerical because the difference between two loan sizes is meaningful. Area codes and postal codes are **not** numerical, even though they are written with digits: they are categorical labels.
+
+---
+
+## Scatterplots for Paired Data
+
+A **scatterplot** shows two numerical variables measured on the same cases. Each point is **one case**. With 50 loans there are 50 points.
+
+<img src="fig_ch5_loan_scatter.png" alt="Scatterplot of loan amount against total income for 50 loans" />
+
+Most borrowers have an income below \$100,000, while a handful have an income above \$250,000. Scatterplots make it easy to spot associations between variables, whether they are simple trends or more complex relationships.
+
+### Nonlinear Relationships
+
+Not every relationship follows a straight line. The scatterplot below shows the median household income against the poverty rate for 3142 US counties.
+
+<img src="fig_ch5_county_poverty.png" alt="Scatterplot of median household income against poverty rate for US counties, with a curved dashed trend line" />
+
+Counties with higher poverty rates tend to have lower median incomes, but the relationship is **curved** (nonlinear): income falls quickly at first and then levels off. The dashed line is a statistical model fit to the data; we will fit models in Chapter 7.
+
+#### Example 5.1: Mammal Life Spans {-}
+
+::: {.question}
+
+Data were collected on the life span (years) and gestation length (days) of 62 mammals.
+
+<img src="fig_ch5_mammals.png" alt="Scatterplot of life span against gestation length for mammals" />
+
+1. What type of association is shown?
+2. What type of association would you expect if the axes were reversed?
+3. Are life span and gestation length independent?
+
+:::
+
+::: {.solution}
+
+1. A **positive** association: mammals with a longer gestation tend to live longer.
+2. Still **positive**. Swapping the axes does not change the direction of an association.
+3. **No.** The variables are associated, so they are not independent.
+
+:::
+
+#### Example 5.2: Sketching a Relationship {-}
+
+::: {.question}
+
+Describe the shape you would expect in each scatterplot.
+
+1. Health (vertical axis) against daily water intake (horizontal axis).
+2. Office productivity against stress level.
+3. Number of bacteria in a petri dish against time, when the dish has room for at most one million cells.
+
+:::
+
+::: {.solution}
+
+1. A **horseshoe** shape ($\cap$). We need some water to survive, but far too much is toxic.
+2. Also a **horseshoe**. With no stress productivity is low, and with too much stress it is low again.
+3. An **S-shape**. Growth is slow at first, then very fast, and then levels off as the dish approaches one million cells.
+
+:::
+
+---
+
+## Dot Plots and the Mean
+
+A **dot plot** is a one-variable scatterplot: each case is a dot on a number line. Here are the interest rates of the 50 loans, rounded to the nearest percent.
+
+<img src="fig_ch5_dot_interest.png" alt="Stacked dot plot of interest rates of 50 loans, with the mean 11.57 marked by a red triangle" />
+
+### The Mean
+
+The **mean**, or average, describes the **center** of a distribution. It is the **balancing point** of the dot plot (the red triangle).
+
+> **Sample mean**
+>
+> $$\bar{x} = \frac{x_1 + x_2 + \cdots + x_n}{n} = \frac{\text{sum of the values}}{\text{number of values}}$$
+
+- $x_1$ is the value for the first case, $x_2$ for the second, and in general $x_i$ is the value for the $i$th case.
+- $n$ is the **sample size**. For the loans, $n = 50$.
+- $\bar{x}$ ("x-bar") is the **sample mean**. For the 50 loans, $\bar{x} = 11.57\%$.
+- The mean of the whole **population** is written $\mu$ ("mu"). It is usually unknown, so we use $\bar{x}$ as a **point estimate** of $\mu$. Larger samples tend to give more accurate estimates.
+
+#### Example 5.3: Mean Height in PEI {-}
+
+::: {.question}
+
+A random sample of 10 people in PEI had these heights (cm):
+
+$$107,\ 132,\ 153,\ 165,\ 166,\ 168,\ 176,\ 181,\ 188,\ 194$$
+
+1. What is $n$?
+2. Find the sample mean.
+3. What population quantity does the sample mean estimate, and what is its symbol?
+
+:::
+
+::: {.solution}
+
+1. $n = 10$.
+2. The sum is $107 + 132 + \cdots + 194 = 1630$, so $\bar{x} = \dfrac{1630}{10} = \mathbf{163}$ **cm**.
+3. The mean height $\mu$ of **all people in PEI**. The sample mean $\bar{x} = 163$ is our point estimate of $\mu$.
+
+:::
+
+### Using the Mean to Compare Groups
+
+A mean puts results on a common scale, which makes comparisons fair when groups have different sizes.
+
+#### Example 5.4: Comparing Two Asthma Drugs {-}
+
+::: {.question}
+
+A trial of 1500 adults with asthma gave these results.
+
+| | New drug | Standard drug |
+|:--|--:|--:|
+| Number of patients | 500 | 1000 |
+| Total asthma attacks | 200 | 300 |
+
+The new drug group had fewer attacks (200 against 300). Is the new drug better?
+
+:::
+
+::: {.solution}
+
+**No.** The groups have different sizes, so we compare the **mean number of attacks per patient**:
+
+- New drug: $200 / 500 = 0.4$ attacks per patient.
+- Standard drug: $300 / 1000 = 0.3$ attacks per patient.
+
+The **standard drug** has fewer attacks per patient. The raw counts were misleading because the standard drug group was twice as large.
+
+:::
+
+#### Example 5.5: Is the Food Truck Worth It? {-}
+
+::: {.question}
+
+Emilio opened a food truck. Over the last 3 months he made \$11,000 and worked 625 hours. How can he compare this with other jobs he might take?
+
+:::
+
+::: {.solution}
+
+Compute his mean hourly earnings:
+
+$$\frac{\$11{,}000}{625 \text{ hours}} = \$17.60 \text{ per hour}$$
+
+The mean puts his earnings in a **standard unit**, dollars per hour, which is easy to compare with the wage of any other job.
+
+:::
+
+### The Weighted Mean
+
+Each case in the `county` data is a county, and each county represents many people: some have 5,000 residents, others 5,000,000.
+
+- The simple mean of the per-capita incomes of the 3142 counties is **\$26,093**.
+- The actual per-capita income of the US is **\$30,861**.
+
+The simple mean treats a small county exactly the same as a huge one. The correct approach adds up the total income of all counties and divides by the total number of people:
+
+$$\text{weighted mean} = \frac{\text{total income of all counties}}{\text{total number of people in all counties}}$$
+
+This is a **weighted mean**: each county counts in proportion to its size. Use a weighted mean whenever the cases represent groups of **different sizes**.
+
+#### Example 5.6: Combining Two Sections {-}
+
+::: {.question}
+
+Section A has 30 students with a mean grade of 72. Section B has 10 students with a mean grade of 88. What is the mean grade of all 40 students?
+
+:::
+
+::: {.solution}
+
+It is **not** $(72 + 88)/2 = 80$, because the sections have different sizes. Weight each mean by its section size:
+
+$$\bar{x} = \frac{30 \times 72 + 10 \times 88}{30 + 10} = \frac{2160 + 880}{40} = \frac{3040}{40} = \mathbf{76}$$
+
+The larger section pulls the overall mean towards its own mean of 72.
+
+:::
+
+---
+
+## Histograms and Shape
+
+Dot plots show every value, which is useful for small datasets but hard to read for large ones. A **histogram** instead groups the values into **bins** and draws a bar for the count in each bin.
+
+| Interest rate | Count |
+|:--|--:|
+| (5%, 7.5%] | 11 |
+| (7.5%, 10%] | 15 |
+| (10%, 12.5%] | 8 |
+| (12.5%, 15%] | 4 |
+| (15%, 17.5%] | 5 |
+| (17.5%, 20%] | 4 |
+| (20%, 22.5%] | 1 |
+| (22.5%, 25%] | 1 |
+| (25%, 27.5%] | 1 |
+
+A value that falls exactly on a boundary, such as 10%, is placed in the **lower** bin.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch5_hist_interest.png" alt="Histogram of interest rate with bins of width 2.5 percent, strongly right skewed" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch5_density_interest.png" alt="Density plot of interest rate, a smooth version of the histogram" />
+</div>
+</div>
+
+- Higher bars show where the data are **more common**: the histogram shows the **data density**.
+- Unlike a bar plot, the bars **touch**, because the bins cover a continuous number line.
+- A **density plot** (right) is a smoothed-out histogram. It shows the same shape.
+- A dot plot shows each exact value; a histogram does not.
+
+### Shape: Skew
+
+<img src="fig_ch5_shapes.png" alt="Three histograms: left skewed, symmetric and right skewed" />
+
+The **tail** of a distribution is where the data trail off thinly.
+
+- **Right skewed**: a long tail to the **right**, towards large values. Examples: incomes, interest rates, house prices.
+- **Left skewed**: a long tail to the **left**, towards small values. Examples: grades on an easy test, age at death.
+- **Symmetric**: the data trail off about equally in both directions. Example: adult heights.
+
+The skew is named after the side of the **long tail**, not the side where the peak is. The interest rates are right skewed.
+
+### Shape: Modality
+
+<img src="fig_ch5_modality.png" alt="Three histograms with one, two and three prominent peaks" />
+
+A **mode** is a **prominent peak** in the distribution.
+
+- **Unimodal**: one prominent peak (uni = 1, think unicycle).
+- **Bimodal**: two prominent peaks (bi = 2, think bicycle).
+- **Multimodal**: more than two prominent peaks.
+
+Small bumps that differ from neighbouring bins by only a few cases do not count. Two or more modes often mean that **different groups** are mixed together in the data.
+
+In some math classes, the mode is defined as the value that occurs most often. In real data, often no two values are exactly equal, so we use the idea of a prominent peak instead.
+
+#### Example 5.7: Building a Histogram by Hand {-}
+
+::: {.question}
+
+The grades of 25 students on a statistics exam are:
+
+23, 26, 47, 49, 56, 64, 66, 71, 72, 74, 75, 81, 82, 82, 82, 86, 88, 89, 90, 95, 98, 100, 100, 100, 100
+
+1. Make a frequency table using the bins 20--29, 30--39, ..., 80--89 and 90--100.
+2. Draw the histogram and describe its shape.
+
+:::
+
+::: {.solution}
+
+1. Count the grades that fall in each bin:
+
+| Bin | 20--29 | 30--39 | 40--49 | 50--59 | 60--69 | 70--79 | 80--89 | 90--100 | Total |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Count | 2 | 0 | 2 | 1 | 2 | 4 | 7 | 7 | 25 |
+
+2. The histogram:
+
+<img src="fig_ch5_exam_hist.png" alt="Histogram of 25 exam grades: counts 2, 0, 2, 1, 2, 4, 7 and 7 in bins from 20 to 100" />
+
+Most grades are high (80 and above), and there is a long tail of low grades down to 23. The distribution is **left skewed** and **unimodal**.
+
+:::
+
+#### Example 5.8: Predicting the Shape {-}
+
+::: {.question}
+
+Predict the shape of each distribution.
+
+1. Heights of the students and teachers at an elementary school.
+2. Number of pets per household.
+3. Age at death.
+4. Heights of adult males.
+
+:::
+
+::: {.solution}
+
+| Variable | Shape | Why |
+|:--|:--|:--|
+| School heights | Bimodal | One peak for the children and one for the adults |
+| Pets per household | Right skewed | Most households have 0, 1 or 2 pets; a few have many |
+| Age at death | Left skewed | Most people die at an old age; a tail of early deaths |
+| Adult male heights | Symmetric | Unimodal, trailing off evenly in both directions |
+
+:::
+
+---
+
+## Variance and Standard Deviation
+
+The mean describes the center of a distribution. We also need to describe its **variability**: how spread out the data are.
+
+### Deviations
+
+The **deviation** of an observation is its distance from the mean, $x_i - \bar{x}$. For the interest rates, with $\bar{x} = 11.57$:
+
+$$x_1 - \bar{x} = 10.90 - 11.57 = -0.67 \qquad x_2 - \bar{x} = 9.92 - 11.57 = -1.65 \qquad x_3 - \bar{x} = 26.30 - 11.57 = 14.73$$
+
+A negative deviation means the value is below the mean; a positive deviation means it is above. The deviations always add up to **zero**, so we cannot simply average them. Instead, we **square** them first.
+
+### The Formulas
+
+> **Sample variance and standard deviation**
+>
+> $$s^2 = \frac{\sum_{i=1}^{n} (x_i - \bar{x})^2}{n - 1} \qquad\qquad s = \sqrt{s^2}$$
+
+- The **variance** $s^2$ is (almost) the average squared deviation. Squaring removes the negative signs and makes large deviations count more.
+- We divide by $n - 1$ rather than $n$. This makes the sample variance a slightly better estimate of the population variance.
+- The **standard deviation** $s$ is the square root of the variance. It is in the **same units** as the data and describes roughly how far a **typical** observation is from the mean.
+- For a population, the symbols are $\sigma^2$ and $\sigma$ ("sigma").
+
+For the interest rates, $s^2 = 25.52$ and $s = \sqrt{25.52} = 5.05$ percentage points.
+
+#### Example 5.9: Standard Deviation by Hand {-}
+
+::: {.question}
+
+Five students' commute times (minutes) are 10, 15, 20, 25 and 30. Find the variance and the standard deviation.
+
+:::
+
+::: {.solution}
+
+First, $\bar{x} = (10 + 15 + 20 + 25 + 30)/5 = 100/5 = 20$. Then build a table of deviations and squared deviations.
+
+| $x$ | $x - \bar{x}$ | $(x - \bar{x})^2$ |
+|--:|--:|--:|
+| 10 | $-10$ | 100 |
+| 15 | $-5$ | 25 |
+| 20 | 0 | 0 |
+| 25 | 5 | 25 |
+| 30 | 10 | 100 |
+| **Sum** | **0** | **250** |
+
+$$s^2 = \frac{250}{5 - 1} = 62.5 \text{ minutes}^2 \qquad s = \sqrt{62.5} \approx \mathbf{7.91} \text{ minutes}$$
+
+Notice that the deviations add up to 0, as they always do.
+
+:::
+
+### How Much Data Lie Within 1 and 2 Standard Deviations?
+
+<img src="fig_ch5_sd_bands.png" alt="Dot plot of interest rates with shaded bands showing one and two standard deviations from the mean" />
+
+For many distributions, about **68%** of the data lie within **1 SD** of the mean and about **95%** lie within **2 SDs**. For the interest rates, 34 of the 50 loans (68%) are within 1 SD and 48 of the 50 (96%) are within 2 SDs. These percentages are rough guides, not strict rules; they work best for unimodal, symmetric distributions.
+
+### The Mean and SD Do Not Tell the Whole Story
+
+<img src="fig_ch5_same_sd.png" alt="Three distributions, bimodal, symmetric and right skewed, all with mean 0 and standard deviation 1" />
+
+All three distributions have mean 0 and standard deviation 1, yet they look completely different. A full description of a distribution should include:
+
+1. its **center** (mean or median);
+2. its **variability** (standard deviation or IQR);
+3. its **shape** (modality, and whether it is symmetric or skewed);
+4. any **unusual cases** (outliers);
+
+always **in context**, naming the variable and its units.
+
+#### Example 5.10: Describing a Distribution {-}
+
+::: {.question}
+
+Describe the distribution of the 50 interest rates, using the histogram above, $\bar{x} = 11.57\%$ and $s = 5.05\%$.
+
+:::
+
+::: {.solution}
+
+The distribution of interest rates is **unimodal** and **right skewed**. Many of the rates fall near the mean of **11.57%**, and most are within one standard deviation (**5.05%**) of the mean. A few loans have unusually high interest rates, **above 20%**.
+
+:::
+
+#### Example 5.11: Heights Within 1 and 3 SDs {-}
+
+::: {.question}
+
+The PEI heights from Example 5.3 have $\bar{x} = 163$ cm and $s = 26.49$ cm.
+
+1. How many of the 10 heights are within 1 SD of the mean?
+2. Is any height more than 3 SDs from the mean?
+
+:::
+
+::: {.solution}
+
+1. Within 1 SD means between $163 - 26.49 = 136.51$ and $163 + 26.49 = 189.49$. Only 107, 132 and 194 are outside, so **7 of the 10** heights (70%) are within 1 SD.
+2. Within 3 SDs means between $163 - 3(26.49) = 83.53$ and $163 + 3(26.49) = 242.47$. Every height is inside this range, so **no** height is more than 3 SDs from the mean.
+
+(A calculator's "population" SD button divides by $n$ instead of $n - 1$ and gives 25.13. In this course we divide by $n - 1$.)
+
+:::
+
+#### Example 5.12: A Make-Up Exam {-}
+
+::: {.question}
+
+In a class of 25 students, 24 wrote an exam in class: the mean was 74 points and the standard deviation was 8.9 points. The last student wrote a make-up exam the next day and scored 64.
+
+1. Does this score raise or lower the mean? What is the new mean?
+2. Does it raise or lower the standard deviation?
+
+:::
+
+::: {.solution}
+
+1. The new score is below the mean, so the mean **decreases**. The total of the first 24 scores is $24 \times 74 = 1776$, so
+$$\bar{x} = \frac{1776 + 64}{25} = \frac{1840}{25} = \mathbf{73.6}.$$
+2. The new score is about 10 points from the mean, which is **more** than a typical deviation (8.9 points), so the standard deviation **increases** slightly (to about 8.94).
+
+:::
+
+#### Example 5.13: Comparing Means and SDs {-}
+
+::: {.question}
+
+Without calculating, compare the means and the standard deviations of distributions A and B.
+
+1. A: 3, 5, 5, 5, 8, 11, 11, 11, 13 and B: 3, 5, 5, 5, 8, 11, 11, 11, 20
+2. A: 0, 2, 4, 6, 8, 10 and B: 20, 22, 24, 26, 28, 30
+3. A: 100, 200, 300, 400, 500 and B: 0, 50, 300, 550, 600
+
+:::
+
+::: {.solution}
+
+1. B has a **larger mean** and a **larger standard deviation**. The only difference is that B's largest value (20) is bigger and farther from the rest than A's (13).
+2. B's mean is **20 higher**, but the standard deviations are **equal**. Adding 20 to every value shifts the data without changing the spread.
+3. Both means are **300**, but B has the **larger standard deviation**, because its values are farther from 300.
+
+:::
+
+---
+
+## Box Plots, Quartiles and the Median
+
+### The Median
+
+> **Median**
+>
+> Order the data from smallest to largest. The **median** is the value in the **middle**: 50% of the data are below it and 50% are above it.
+
+- If $n$ is **odd**, the median is the single middle value, in position $(n + 1)/2$.
+- If $n$ is **even**, the median is the **average of the two middle values**.
+
+For the PEI heights ($n = 10$), the 5th and 6th values are 166 and 168, so the median is $(166 + 168)/2 = 167$ cm. For the interest rates ($n = 50$), the 25th and 26th values are both 9.93, so the median is **9.93%**.
+
+### Quartiles and the Interquartile Range
+
+- The **first quartile** $Q_1$ is the 25th **percentile**: 25% of the data fall below it.
+- The **third quartile** $Q_3$ is the 75th percentile: 75% of the data fall below it.
+- The **interquartile range** is $\text{IQR} = Q_3 - Q_1$. It measures the spread of the **middle 50%** of the data. Like the standard deviation, it is a measure of variability.
+
+In general, the $p$th percentile is the value with $p\%$ of the observations below it.
+
+> **Finding the quartiles by hand**
+>
+> 1. Order the data and find the median.
+> 2. $Q_1$ is the median of the **lower half** of the data, and $Q_3$ is the median of the **upper half**.
+> 3. If $n$ is odd, leave the median itself out of both halves.
+
+Statistical software uses a slightly different rule, so its quartiles can differ a little from hand calculations. Both are acceptable; in this course, use the method above.
+
+### Outliers and the 1.5 × IQR Rule
+
+An **outlier** is an observation that is extreme compared with the rest of the data. A common rule flags as a potential outlier any value beyond 1.5 IQRs from the box:
+
+$$\text{lower fence} = Q_1 - 1.5 \times \text{IQR} \qquad\qquad \text{upper fence} = Q_3 + 1.5 \times \text{IQR}$$
+
+Examining outliers is useful for:
+
+- identifying strong **skew** in the distribution;
+- finding data collection or data entry **errors**;
+- discovering **interesting** properties of the data.
+
+Some datasets are naturally skewed, and an outlier is not necessarily a mistake.
+
+### The Box Plot
+
+A **box plot** summarizes a dataset with five numbers and flags the outliers.
+
+<img src="fig_ch5_box_anatomy.png" alt="Box plot of interest rates showing Q1 7.96, median 9.93, Q3 14.08, whiskers and two outliers" />
+
+To draw a box plot by hand:
+
+1. Draw a number line and mark $Q_1$, the median and $Q_3$.
+2. Draw a **box** from $Q_1$ to $Q_3$, with a thick line at the **median**.
+3. Compute the fences $Q_1 - 1.5 \times \text{IQR}$ and $Q_3 + 1.5 \times \text{IQR}$.
+4. Draw each **whisker** out to the most extreme value that is still **inside** the fences.
+5. Mark every value outside the fences with a **dot**: these are the outliers.
+
+For the interest rates, $Q_1 = 7.96$, $Q_3 = 14.08$ and $\text{IQR} = 6.12$. The upper fence is $14.08 + 1.5 \times 6.12 = 23.26$, so the rates 24.85 and 26.30 are outliers and the upper whisker stops at 21.45.
+
+#### Example 5.14: Box Plot of the PEI Heights {-}
+
+::: {.question}
+
+The heights (cm) of 10 people in PEI are 107, 132, 153, 165, 166, 168, 176, 181, 188, 194.
+
+Find $Q_1$, the median, $Q_3$, the IQR and the fences. Are there any outliers? Draw the box plot.
+
+:::
+
+::: {.solution}
+
+- The median is $(166 + 168)/2 = \mathbf{167}$.
+- Lower half: 107, 132, **153**, 165, 166, so $Q_1 = \mathbf{153}$. Upper half: 168, 176, **181**, 188, 194, so $Q_3 = \mathbf{181}$.
+- $\text{IQR} = 181 - 153 = 28$, and $1.5 \times 28 = 42$.
+- Lower fence: $153 - 42 = \mathbf{111}$. Upper fence: $181 + 42 = \mathbf{223}$.
+- 107 is below 111, so it is an **outlier**. The lower whisker stops at 132 and the upper whisker at 194.
+
+<img src="fig_ch5_heights_box.png" alt="Box plot of 10 heights with Q1 153, median 167, Q3 181, fences at 111 and 223, and an outlier at 107" />
+
+:::
+
+#### Example 5.15: Box Plot of the Exam Grades {-}
+
+::: {.question}
+
+Draw the box plot of the 25 exam grades from Example 5.7:
+
+23, 26, 47, 49, 56, 64, 66, 71, 72, 74, 75, 81, 82, 82, 82, 86, 88, 89, 90, 95, 98, 100, 100, 100, 100
+
+:::
+
+::: {.solution}
+
+- $n = 25$ is odd, so the median is the 13th value: **82**.
+- Lower half (the 12 values below the median): 23, 26, 47, 49, 56, **64, 66**, 71, 72, 74, 75, 81, so $Q_1 = (64 + 66)/2 = \mathbf{65}$.
+- Upper half (the 12 values above the median): 82, 82, 86, 88, 89, **90, 95**, 98, 100, 100, 100, 100, so $Q_3 = (90 + 95)/2 = \mathbf{92.5}$.
+- $\text{IQR} = 92.5 - 65 = 27.5$, and $1.5 \times 27.5 = 41.25$. The fences are $65 - 41.25 = \mathbf{23.75}$ and $92.5 + 41.25 = \mathbf{133.75}$.
+- 23 is below 23.75, so it is an **outlier**. The whiskers run from 26 to 100.
+
+<img src="fig_ch5_exam_box.png" alt="Box plot of 25 exam grades with Q1 65, median 82, Q3 92.5, and an outlier at 23" />
+
+The long lower whisker and the outlier show the **left skew** we saw in the histogram.
+
+:::
+
+#### Example 5.16: Who Gets an A? {-}
+
+::: {.question}
+
+The final exam scores of twenty students, in order, are:
+
+57, 66, 69, 71, 72, 73, 74, 77, 78, 78, 79, 79, 81, 81, 82, 83, 83, 88, 89, 94
+
+Students who score above the 75th percentile get an A. How many students get an A?
+
+:::
+
+::: {.solution}
+
+The 75th percentile is $Q_3$, the median of the upper half (the 11th to 20th values):
+
+$$79,\ 79,\ 81,\ 81,\ \mathbf{82},\ \mathbf{83},\ 83,\ 88,\ 89,\ 94 \quad\Rightarrow\quad Q_3 = \frac{82 + 83}{2} = 82.5$$
+
+The scores above 82.5 are 83, 83, 88, 89 and 94, so **five students** get an A.
+
+:::
+
+#### Example 5.17: Comparing Medians and IQRs {-}
+
+::: {.question}
+
+Without calculating, compare the medians and the IQRs of distributions A and B.
+
+1. A: 1, 2, 3, 4, 5 and B: 6, 7, 8, 9, 10
+2. A: 0, 10, 50, 60, 100 and B: 0, 100, 500, 600, 1000
+
+:::
+
+::: {.solution}
+
+1. B is A with 5 added to every value. B's median is **5 higher**, and the IQRs are **equal**.
+2. B is A with every value multiplied by 10. B's median is **10 times larger** (500 against 50), and so is its IQR.
+
+:::
+
+### Histogram or Box Plot?
+
+| | Histogram | Box plot |
+|:--|:--|:--|
+| Shape and skew | Clear | Visible from the box and whiskers |
+| Modality | **Clear** | **Hidden**: one box for any number of peaks |
+| Median and quartiles | Must be estimated | **Marked exactly** |
+| Outliers | A gap or an isolated bar | **Flagged** as dots |
+| Comparing many groups | Hard | Easy side by side (Chapter 4) |
+
+The two displays complement each other and work best together.
+
+---
+
+## Robust Statistics
+
+How are the summary statistics of the interest rates affected by the most extreme value, 26.3%? Suppose that loan's rate had been 15% instead, or 35%.
+
+<img src="fig_ch5_robust.png" alt="Three dot plots of interest rates: the original data, with 26.3 moved to 15, and with 26.3 moved to 35" />
+
+| Scenario | Median | IQR | Mean | SD |
+|:--|--:|--:|--:|--:|
+| Original data | 9.93 | 6.12 | 11.57 | 5.05 |
+| Move 26.3% to 15% | 9.93 | 6.12 | 11.34 | 4.61 |
+| Move 26.3% to 35% | 9.93 | 6.12 | 11.74 | 5.68 |
+
+- The **median** and **IQR** depend only on the values near $Q_1$, the median and $Q_3$. Moving an extreme value does not change them.
+- The **mean** and **standard deviation** use every value, so they change when an extreme value changes.
+
+Statistics that are barely affected by extreme observations are called **robust statistics**. The median and IQR are robust; the mean and standard deviation are not.
+
+### Mean or Median?
+
+Which is better depends on the question.
+
+- **Profit per customer.** If we care about the company's overall profit, the **mean** is better: a company can have a positive median profit per customer and still lose money. If we want to know about a typical customer, the **median** is more informative.
+- **Time for an app to open.** The **mean** tells us the total time wasted across all users; the **median** describes the typical user's experience. But if half the users wait 5 milliseconds and 10% wait more than 10 seconds, neither is enough, and an upper percentile such as the 95th may matter most.
+- For **skewed data or data with outliers**, the median and IQR usually describe a **typical** case better.
+- For **symmetric data without outliers**, the mean and standard deviation work well.
+
+Whichever we choose, a single number is never the full story: also report a measure of variability, and look at a plot.
+
+#### Example 5.18: Income at the Coffee Shop {-}
+
+::: {.question}
+
+The yearly incomes of 40 customers at a college coffee shop were recorded. Then two more people walked in, earning \$225,000 and \$250,000.
+
+| | $n$ | Min | $Q_1$ | Median | Mean | Max | SD |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Before | 40 | \$60,679 | \$60,818 | \$65,238 | \$65,089 | \$69,885 | \$2,122 |
+| After | 42 | \$60,679 | \$60,838 | \$65,352 | \$73,299 | \$250,000 | \$37,321 |
+
+1. Would the mean or the median best represent a typical income of the 42 customers?
+2. Would the standard deviation or the IQR best represent the variability?
+
+:::
+
+::: {.solution}
+
+1. The **median**. It barely moved (\$65,238 to \$65,352), while the mean jumped by more than \$8,000 because of just two people. No one in the original group earns as much as \$73,299, so the mean no longer describes a typical customer.
+2. The **IQR**. The standard deviation grew from \$2,122 to \$37,321, about 18 times larger, because of the two new incomes, while the quartiles barely changed.
+
+The median and IQR are **robust**; the mean and SD are **not**.
+
+:::
+
+#### Example 5.19: Facebook Friends {-}
+
+::: {.question}
+
+Facebook data indicate that 50% of Facebook users have 100 or more friends, and that the average friend count is 190. What does this suggest about the shape of the distribution of the number of friends?
+
+:::
+
+::: {.solution}
+
+The median is about 100, but the mean is 190: the **mean is much larger than the median**. A relatively small number of users with a very large number of friends pull the mean up. The distribution is **right skewed**.
+
+> **Rule of thumb**
+>
+> Right skewed: mean > median. Left skewed: mean < median. Symmetric: mean ≈ median.
+
+:::
+
+#### Example 5.20: Choosing Summaries {-}
+
+::: {.question}
+
+For each variable, predict the shape of the distribution. Then decide whether the mean or the median better describes a typical value, and whether the SD or the IQR better describes the variability.
+
+1. Distance from home to work.
+2. Heights of adult males.
+3. Grades on an easy test.
+4. Annual salaries at a company where a few executives earn much more than everyone else.
+5. Number of alcoholic drinks per week of college students, when most do not drink and a few drink heavily.
+
+:::
+
+::: {.solution}
+
+| Variable | Shape | Center | Spread |
+|:--|:--|:--|:--|
+| Distance to work | Right skewed | Median | IQR |
+| Adult male heights | Symmetric | Mean | SD |
+| Easy test grades | Left skewed | Median | IQR |
+| Salaries with a few executives | Right skewed | Median | IQR |
+| Weekly drinks | Right skewed | Median | IQR |
+
+For **skewed** data, the robust median and IQR are better. For **symmetric** data, the mean and SD work well.
+
+:::
+
+#### Example 5.21: Shape from the Mean and SD {-}
+
+::: {.question}
+
+1. Students in a statistics class watch TV for an average of 8.28 hours a week, with a standard deviation of 7.18 hours. Is the distribution symmetric?
+2. A history exam is scored out of 100. The mean is 85 and the standard deviation is 15. Is the distribution symmetric?
+
+:::
+
+::: {.solution}
+
+1. Hours cannot be negative, yet $8.28 - 2(7.18) = -6.08$. A symmetric distribution with this mean and SD would put many students below 0 hours. The data are squeezed against 0 with a long tail of heavy watchers: the distribution is **right skewed**.
+2. Scores cannot exceed 100, yet $85 + 15 = 100$ already. The scores are squeezed against 100 with a tail of low scores: the distribution is **left skewed**.
+
+:::
+
+#### Example 5.22: Days Off at a Mining Plant {-}
+
+::: {.question}
+
+Workers at a mine receive an average of 35 days of paid vacation, which is below the national average. A union wants more paid time off. The manager does not want to give anyone more days, so he decides to fire 10 employees in a way that raises the reported average. Should he fire the employees with the most days off, the fewest days off, or about the average number?
+
+:::
+
+::: {.solution}
+
+The employees with the **fewest** days off. Removing the smallest values raises the mean, even though no remaining worker gets a single extra day. This is a reminder that one summary statistic can be **misleading**, and that we should always ask how the data were produced.
+
+:::
+
+---
+
+## Transforming Data
+
+When data are very strongly skewed, we sometimes **transform** them so they are easier to see and to model.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch5_pop_hist.png" alt="Histogram of county population: nearly all counties fall in the first bin" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch5_logpop_hist.png" alt="Histogram of log10 of county population: roughly symmetric" />
+</div>
+</div>
+
+- County populations are **extremely right skewed**. Nearly all counties fall in the left-most bin, which hides the details among the smaller counties.
+- A **transformation** rescales the data with a function. Here we use the base-10 logarithm, $\log_{10}$.
+- On the log scale, each step of 1 multiplies the population by 10: a value of 3 means $10^3 = 1{,}000$ people and a value of 5 means $10^5 = 100{,}000$ people.
+- The transformed data are roughly **symmetric**, and the potential outliers look much less extreme.
+
+Other common transformations include the square root, $\sqrt{x}$, and the inverse, $1/x$.
+
+### Transforming a Variable in a Scatterplot
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch5_popchange.png" alt="Scatterplot of population change against 2010 population: points piled up at the left" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch5_popchange_log.png" alt="Scatterplot of population change against log10 of 2010 population: a positive association" />
+</div>
+</div>
+
+On the left, population is so skewed that nearly all the points are piled up against the vertical axis and no pattern is visible. On the right, after a $\log_{10}$ transformation of population, a **positive association** appears: larger counties tended to grow more.
+
+Common goals of a transformation are to see the structure of the data differently, to reduce skew, to help with modelling, or to straighten a curved relationship in a scatterplot (Chapter 7).
+
+#### Example 5.23: Working on the Log Scale {-}
+
+::: {.question}
+
+1. Find $\log_{10}$ of the populations 1,000, 50,000 and 2,000,000.
+2. A county has $\log_{10}(\text{population}) = 4$. What is its population?
+3. Why do the largest counties look less extreme on the log scale?
+
+:::
+
+::: {.solution}
+
+1. $\log_{10}(1{,}000) = 3$, $\log_{10}(50{,}000) \approx 4.70$ and $\log_{10}(2{,}000{,}000) \approx 6.30$.
+2. $10^4 = \mathbf{10{,}000}$ people.
+3. Each step of 1 on the log scale **multiplies** the population by 10. Going from 1,000 to 2,000,000 people is a difference of almost two million on the original scale, but only about 3.3 on the log scale, so the very large values are pulled in towards the rest.
+
+:::
+
+---
+
+## Mapping Data
+
+When data are **geographic**, dot plots and histograms miss an important feature: where the cases are. An **intensity map** colours each region by the value of a variable.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch5_map_poverty.png" alt="Intensity map of US counties coloured by poverty rate" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch5_map_income.png" alt="Intensity map of US counties coloured by median household income" />
+</div>
+</div>
+
+- The colour key shows which colours correspond to high and low values.
+- Intensity maps are **not** good for reading a precise value for one county.
+- They are very good for seeing **geographic trends** and for generating new research questions.
+
+#### Example 5.24: Reading the Maps {-}
+
+::: {.question}
+
+What interesting features are evident in the poverty rate and median household income maps?
+
+:::
+
+::: {.solution}
+
+- Poverty rates are higher in the **Deep South**, in much of **Arizona and New Mexico**, in the **Mississippi** flood plains north of New Orleans, and in a large part of **Kentucky**.
+- High-income counties appear as **dark spots**, often around large **metropolitan areas**, such as near Washington, DC, and San Francisco.
+- The two maps roughly mirror each other: regions with high poverty rates tend to have low median household incomes.
+
+:::
+
+---
+
+## Key Terminology Review
+
+| Term | Meaning |
+|:--|:--|
+| Scatterplot | A plot of two numerical variables; each point is one case |
+| Nonlinear | A relationship that follows a curve rather than a straight line |
+| Dot plot | A one-variable scatterplot: one dot per case on a number line |
+| Mean ($\bar{x}$, $\mu$) | The sum of the values divided by the number of values; the balancing point |
+| Point estimate | A sample statistic used to estimate a population parameter, such as $\bar{x}$ for $\mu$ |
+| Weighted mean | A mean in which each case counts in proportion to its size |
+| Histogram | Bars showing the counts of values in bins; the bars touch |
+| Density plot | A smoothed-out histogram |
+| Right / left skewed | A long tail to the right / left |
+| Symmetric | Trailing off equally in both directions |
+| Unimodal, bimodal, multimodal | One, two, or more than two prominent peaks |
+| Deviation | The distance of an observation from the mean, $x_i - \bar{x}$ |
+| Variance ($s^2$, $\sigma^2$) | The average squared deviation, dividing by $n - 1$ for a sample |
+| Standard deviation ($s$, $\sigma$) | The square root of the variance; the typical distance from the mean |
+| Median | The middle value of the ordered data |
+| Percentile | The value with a given percentage of the data below it |
+| First / third quartile ($Q_1$, $Q_3$) | The 25th / 75th percentile |
+| Interquartile range (IQR) | $Q_3 - Q_1$, the spread of the middle 50% |
+| Outlier | An observation that is extreme compared with the rest of the data |
+| Box plot | A plot of $Q_1$, the median and $Q_3$ (the box), whiskers, and outliers as dots |
+| Whiskers | The lines from the box out to the most extreme values inside the fences |
+| Robust statistic | A statistic barely affected by extreme values, such as the median and IQR |
+| Transformation | A rescaling of the data with a function, such as $\log_{10}$ |
+| Intensity map | A map that colours each region by the value of a variable |
+
+---
+
+## Chapter Summary
+
+1. A **scatterplot** shows two numerical variables; relationships can be linear or **nonlinear**.
+2. The **mean** $\bar{x}$ is the balancing point of the data and a point estimate of $\mu$. When cases represent groups of different sizes, use a **weighted mean**.
+3. A **histogram** shows the **shape** of a distribution: symmetric or **skewed** (named after the long tail), and **unimodal**, **bimodal** or **multimodal**.
+4. The **standard deviation** measures the typical distance from the mean: $s^2 = \sum (x_i - \bar{x})^2 / (n - 1)$ and $s = \sqrt{s^2}$. Often about 68% of the data are within 1 SD and 95% within 2 SDs.
+5. The **median** splits the data in half; $Q_1$ and $Q_3$ are the medians of the lower and upper halves; $\text{IQR} = Q_3 - Q_1$.
+6. A **box plot** shows the quartiles and median, whiskers to the most extreme values inside the fences $Q_1 - 1.5 \times \text{IQR}$ and $Q_3 + 1.5 \times \text{IQR}$, and **outliers** as dots.
+7. The median and IQR are **robust**; the mean and SD are not. For skewed data, prefer the median and IQR. In right-skewed data, the mean is larger than the median.
+8. A **log transformation** can make strongly skewed data easier to see and to model. **Intensity maps** show geographic patterns.
+
+### Looking Ahead to Chapter 6
+
+Chapter 6, **Applications: Explore**, looks at how to communicate exploratory results effectively: how to choose and design graphs that present data accurately, and how to avoid misleading ones.

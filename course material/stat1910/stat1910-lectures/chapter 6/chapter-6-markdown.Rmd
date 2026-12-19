@@ -1,0 +1,1423 @@
+---
+title: "Chapter 6: Applications: Explore"
+subtitle: "Introduction to Modern Statistics (2e)<br>by Mine Çetinkaya-Rundel and Johanna Hardin"
+author: "Instructor: Ali Raisolsadat"
+date: "Part II: Exploratory Data Analysis"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    toc_depth: 4
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+    pandoc_args:
+      - "--number-offset=5"
+---
+
+<style>
+/* ============================================================
+   CHAPTER 3 — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+  --ink: #23364a;
+  --accent: #2c3e50;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --toc-background: #f7f9fb;
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER TITLE FROM THE MAIN CONTENT
+   ============================================================ */
+
+/*
+   Chapter 6 is the visible chapter heading. Pandoc applies a section-number offset of 5 so that its subsections begin at 6.1.
+
+   Hide the visible "Chapter 6" H1 because the document title
+   already says Chapter 6, but KEEP the section itself so that
+   H2 headings are numbered 4.1, 4.2, 4.3, ...
+*/
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER 3 PARENT FROM THE TABLE OF CONTENTS
+   ============================================================ */
+
+
+/*
+   Hide the Chapter 6 parent entry itself so that only the numbered subsections appear in the floating table of contents.
+
+   Its children — 4.1, 4.2, 4.3, ... — remain visible.
+*/
+#TOC li:has(> a[href="#chapter-6-applications-explore"]) >
+  a[href="#chapter-6-applications-explore"] {
+  display: none !important;
+}
+
+
+/*
+   tocify may place the Chapter 6 subsections inside the same
+   list item. Remove spacing belonging to the hidden parent.
+*/
+#TOC li:has(> a[href="#chapter-6-applications-explore"]) {
+  margin-top: 0 !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+:root {
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+}
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+
+```{r generate_all_lecture_figures, include=FALSE, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  error = FALSE
+)
+
+# The figures in this chapter are drawn with the SAME code that is shown on
+# the slides and in the notes, so students can reproduce every plot in the lab.
+# The only extra step here is saving each plot as a PNG file.
+for (pkg in c("ggplot2", "dplyr", "openintro")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("Install the ", pkg, " package before knitting this chapter.")
+  }
+}
+
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(dplyr)
+  library(openintro)
+})
+
+# Figures are saved at 75% of their nominal size (at a higher dpi, so the
+# image keeps its resolution). Text is then relatively larger, which keeps
+# it readable when the PNG is shown on a lecture slide.
+figure_scale <- 0.75
+
+save_plot <- function(filename, plot, width, height, scale = figure_scale) {
+  ggsave(
+    filename = filename,
+    plot = plot,
+    width = width * scale,
+    height = height * scale,
+    units = "in",
+    dpi = 300 / scale,
+    bg = "white"
+  )
+}
+
+# ---------------------------------------------------------------
+# Part 1: Principles, illustrated with the loan50 data (Chapter 1)
+# ---------------------------------------------------------------
+
+purposes <- loan50 %>%
+  count(loan_purpose) %>%
+  filter(n > 0)
+
+# A pie chart with default colours: hard to compare the slices.
+p_pie <- ggplot(purposes, aes(x = "", y = n, fill = loan_purpose)) +
+  geom_col(width = 1) +
+  coord_polar(theta = "y") +
+  labs(title = "Loan purpose (pie chart)", fill = NULL) +
+  theme_void(base_size = 14)
+save_plot("fig_ch6_pie.png", p_pie, 7, 5)
+
+# The same counts as a sorted, horizontal bar chart in one colour.
+p_bar <- ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
+  geom_col(fill = "#4C72B0") +
+  labs(title = "Loan purpose (bar chart)",
+       x = "Number of loans", y = NULL) +
+  theme_minimal(base_size = 14)
+save_plot("fig_ch6_bar_sorted.png", p_bar, 7, 5)
+
+# Default colours: every bar a different colour, for no reason.
+p_default <- ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
+                                  fill = loan_purpose)) +
+  geom_col(show.legend = FALSE) +
+  labs(title = "Default colours", x = "Number of loans", y = NULL) +
+  theme_minimal(base_size = 14)
+save_plot("fig_ch6_default_colors.png", p_default, 7, 5)
+
+# One colour draws attention to the bar we want to talk about.
+purposes <- purposes %>%
+  mutate(highlight = loan_purpose == "credit_card")
+
+p_highlight <- ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
+                                    fill = highlight)) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = c("grey75", "#C44E52")) +
+  labs(title = "Credit cards: 13 of 50 loans",
+       x = "Number of loans", y = NULL) +
+  theme_minimal(base_size = 14)
+save_plot("fig_ch6_highlight.png", p_highlight, 7, 5)
+
+# ---------------------------------------------------------------
+# Part 2: Case study, the Challenger disaster (orings data)
+# ---------------------------------------------------------------
+
+orings <- orings %>%
+  mutate(
+    any_damage = ifelse(damaged > 0, "Yes", "No"),
+    temp_group = ifelse(temperature < 65, "Below 65°F", "65°F or warmer")
+  )
+
+# Graph 1: only the flights that had O-ring damage.
+damaged_only <- orings %>%
+  filter(damaged > 0)
+
+p_damaged <- ggplot(damaged_only, aes(x = temperature, y = damaged)) +
+  geom_point(size = 3, colour = "#4C72B0",
+             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
+  scale_y_continuous(limits = c(0, 6), breaks = 0:6) +
+  labs(title = "Only the flights with O-ring damage",
+       x = "Temperature at launch (°F)", y = "Damaged O-rings") +
+  theme_minimal(base_size = 14)
+save_plot("fig_ch6_damaged_only.png", p_damaged, 7, 5)
+
+# Graph 2: all 23 flights. Jitter moves overlapping points up or down a little.
+p_all <- ggplot(orings, aes(x = temperature, y = damaged)) +
+  geom_point(size = 3, colour = "#4C72B0",
+             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
+  scale_y_continuous(limits = c(-0.3, 6), breaks = 0:6) +
+  labs(title = "All 23 flights",
+       x = "Temperature at launch (°F)", y = "Damaged O-rings") +
+  theme_minimal(base_size = 14)
+save_plot("fig_ch6_all_flights.png", p_all, 7, 5)
+
+# Graph 3: the same data, telling the story.
+p_story <- ggplot(orings, aes(x = temperature, y = damaged)) +
+  annotate("rect", xmin = 53, xmax = 81, ymin = -Inf, ymax = Inf,
+           fill = "grey92") +
+  geom_vline(xintercept = 36, colour = "#C44E52", linewidth = 1.2,
+             linetype = "dashed") +
+  annotate("text", x = 37, y = 5.6, hjust = 0, colour = "#C44E52",
+           label = "Challenger launch\n36°F (2°C)") +
+  annotate("text", x = 67, y = 5.6, colour = "grey40",
+           label = "Range of the 23 earlier launches") +
+  geom_point(aes(colour = any_damage), size = 3,
+             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
+  scale_colour_manual(values = c(No = "grey55", Yes = "#C44E52")) +
+  scale_x_continuous(limits = c(30, 85), breaks = seq(30, 85, by = 5)) +
+  scale_y_continuous(limits = c(-0.3, 6.3), breaks = 0:6) +
+  labs(title = "Every launch below 65°F had O-ring damage",
+       subtitle = "Damaged O-rings (out of 6) on the 23 earlier shuttle flights",
+       x = "Temperature at launch (°F)", y = "Damaged O-rings",
+       colour = "Any damage?",
+       caption = "Source: openintro::orings (UCI Machine Learning Repository)") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "bottom")
+save_plot("fig_ch6_story.png", p_story, 9.5, 5.2)
+
+# Graph 4: percent of flights with any damage, cold and warm launches.
+group_summary <- orings %>%
+  group_by(temp_group) %>%
+  summarise(flights = n(),
+            with_damage = sum(damaged > 0),
+            percent = 100 * with_damage / flights)
+
+p_groups <- ggplot(group_summary,
+                   aes(x = temp_group, y = percent, fill = temp_group)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_text(aes(label = paste0(with_damage, " of ", flights)),
+            vjust = -0.4, size = 5) +
+  scale_fill_manual(values = c("grey70", "#C44E52")) +
+  scale_y_continuous(limits = c(0, 110), breaks = seq(0, 100, by = 25)) +
+  labs(title = "Flights with O-ring damage",
+       x = NULL, y = "Percent of flights") +
+  theme_minimal(base_size = 14)
+save_plot("fig_ch6_groups.png", p_groups, 7, 5)
+
+# Graph 5: launch temperature, flights with and without damage.
+p_box <- ggplot(orings, aes(x = temperature, y = any_damage)) +
+  geom_boxplot(fill = "#DCE6F2", width = 0.5) +
+  geom_point(size = 2.5, colour = "#4C72B0",
+             position = position_jitter(width = 0, height = 0.08, seed = 2)) +
+  labs(title = "Launch temperature by O-ring damage",
+       x = "Temperature at launch (°F)", y = "Any damage?") +
+  theme_minimal(base_size = 14)
+save_plot("fig_ch6_box.png", p_box, 7, 5)
+```
+
+# Chapter 6: Applications: Explore {.chapter-root .unlisted}
+
+## Communicating Exploratory Results
+
+Graphs communicate ideas directly and quickly: "a picture is worth 1000 words." But a graph can also send a message that is **inaccurate or misleading**, or it can hide the one thing that matters.
+
+> **In this chapter we will**
+>
+> 1. Learn **seven principles** of effective graphics, illustrated with the `loan50` data.
+> 2. Work through a **case study**: the **Space Shuttle Challenger disaster** of 1986, where the right graph of data that already existed was never drawn.
+> 3. See the **R code** for every plot, so you can make each one yourself in the lab.
+
+> **The fundamental principle**
+>
+> A graph should give the reader as much information as possible, **succinctly and clearly**.
+
+---
+
+## Principles of Effective Graphics
+
+| | Principle | In practice |
+|:--|:--|:--|
+| 1 | Keep it simple | No 3-D, no decoration; prefer bars to pies |
+| 2 | Use colour to draw attention | Colour only what you want the reader to see |
+| 3 | Tell a story | Add context: annotations, reference lines, events |
+| 4 | Order matters | Order by size or by a natural order, not alphabetically |
+| 5 | Make labels easy to read | Horizontal bars leave room for long labels |
+| 6 | Pick a purpose | Counts or percentages? Stacked or side by side? |
+| 7 | Select meaningful colours | Colour-blind-safe palettes, such as viridis and cividis |
+
+Always include a **title**, clear **axis labels** with units, and the **source** of the data.
+
+### Keep It Simple
+
+The two graphs below show the same information: the purposes of the 50 loans in `loan50`.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch6_pie.png" alt="Pie chart of loan purpose with eight coloured slices" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch6_bar_sorted.png" alt="Horizontal bar chart of loan purpose, sorted from most to least common" />
+</div>
+</div>
+
+Can you tell from the pie which is larger, `home_improvement` or `other`? The eye compares **lengths** much better than **angles**, so a bar chart is usually easier to read than a pie chart, especially when there are more than a few categories. The colours in the pie carry no meaning, and a 3-D effect would only make the slices harder to compare. The bar chart is also **sorted** (order matters) and **horizontal** (readable labels).
+
+```{r bar-sorted-code, echo=TRUE, eval=FALSE}
+library(tidyverse)
+library(openintro)
+
+# Count the loans for each purpose and drop the empty purposes
+purposes <- loan50 %>%
+  count(loan_purpose) %>%
+  filter(n > 0)
+
+# x = the count, y = the purpose sorted by its count
+ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
+  geom_col(fill = "#4C72B0") +
+  labs(title = "Loan purpose (bar chart)",
+       x = "Number of loans", y = NULL) +
+  theme_minimal(base_size = 14)
+```
+
+- `reorder(loan_purpose, n)` orders the bars by their size.
+- Putting the categories on the `y` axis makes the bars horizontal, which leaves room for long labels.
+
+### Use Colour to Draw Attention
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch6_default_colors.png" alt="Bar chart of loan purpose with a different default colour for every bar" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch6_highlight.png" alt="Bar chart of loan purpose with grey bars and the credit card bar in red" />
+</div>
+</div>
+
+On the left, eight colours mean nothing, and the reader wonders whether they do: is there something similar about the pink and purple bars? On the right, a single colour points to the bar that the **title** talks about. Not everyone sees colour in the same way, so it helps to say the message in words too (here, in the title).
+
+```{r highlight-code, echo=TRUE, eval=FALSE}
+# A new TRUE/FALSE variable: is this the bar we want to highlight?
+purposes <- purposes %>%
+  mutate(highlight = loan_purpose == "credit_card")
+
+ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
+                     fill = highlight)) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = c("grey75", "#C44E52")) +
+  labs(title = "Credit cards: 13 of 50 loans",
+       x = "Number of loans", y = NULL) +
+  theme_minimal(base_size = 14)
+```
+
+### Tell a Story, Pick a Purpose, Choose Colours Well
+
+- **Tell a story.** Add information that is **not in the dataset**: a reference line, the date of an event, a note on the plot. Context turns a plot into a message.
+- **Pick a purpose.** Every choice should have a reason. If the comparison that matters is about proportions across groups, use percentages; if group sizes matter too, use counts.
+- **Select meaningful colours.** Default and rainbow palettes can be hard to read for colour-blind readers. Palettes such as **viridis** and **cividis** were designed to be clear for everyone, and they work well for ordered categories.
+- **Make labels easy to read.** Clear titles and axis labels with **units**, horizontal text, and the **source** of the data.
+
+#### Example 6.1: Critique a Graph {-}
+
+::: {.question}
+
+A news website shows the populations of Canada's 13 provinces and territories as a **3-D pie chart** with a rainbow of colours and a legend in **alphabetical** order. Suggest three improvements.
+
+:::
+
+::: {.solution}
+
+1. Use a **bar chart** instead of a 3-D pie. Thirteen slices, several of them tiny (the three territories), are impossible to compare by angle.
+2. **Sort** the bars by population and make them **horizontal**, so that long names such as "Newfoundland and Labrador" fit.
+3. Use **one colour**, or highlight one province (for example PEI) if the story is about it. Add a **title**, the units (number of people) and the **source** (Statistics Canada).
+
+:::
+
+---
+
+## Case Study: The Challenger Disaster
+
+### January 28, 1986
+
+The Space Shuttle **Challenger** broke apart **73 seconds** after launch from Florida. All **seven** crew members died, including Christa McAuliffe, the first teacher selected to fly in space. Millions of people, many of them schoolchildren, were watching live.
+
+The cause was the failure of an **O-ring**, a rubber seal in a joint of the right solid rocket booster. Hot gas escaped through the joint. Rubber becomes **stiff in the cold**, and a stiff O-ring seals slowly. The temperature at launch was about **36°F (2°C)**, much colder than any earlier shuttle launch.
+
+> **The statistical question**
+>
+> Was there evidence, **before the launch**, that cold temperatures damage O-rings?
+
+### The Night Before
+
+On the evening of January 27, engineers at **Morton Thiokol**, the company that built the boosters, held a teleconference with NASA. They were worried about the cold forecast and recommended **not launching below 53°F**, the coldest launch temperature so far. They presented their evidence in hand-made charts, but the charts did **not** show O-ring damage against temperature for **all** the earlier flights. NASA questioned the evidence, Thiokol's managers reversed the recommendation, and the launch was approved.
+
+The decision was not only about statistics. But a clear graph of data that already existed would have made the danger hard to ignore. Let's draw it.
+
+### The Data
+
+The `orings` dataset in the `openintro` R package has one row for each of the **23 shuttle flights** before Challenger.
+
+| Variable | Description |
+|:--|:--|
+| `mission` | Flight number (ordered by temperature) |
+| `temperature` | Temperature at launch (°F) |
+| `damaged` | Number of the **6** O-rings that were damaged |
+| `undamaged` | Number of the 6 O-rings that were not damaged |
+
+| Temperature (°F) | 53 | 57 | 58 | 63 | 66 | 67 | 67 | 67 | 68 | 69 | 70 | 70 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| **Damaged** | 5 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
+
+| Temperature (°F) | 70 | 70 | 72 | 73 | 75 | 75 | 76 | 76 | 78 | 79 | 81 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| **Damaged** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+
+First we load the data and create two new variables that we will use in the plots.
+
+```{r load-code, echo=TRUE, eval=FALSE}
+library(tidyverse)
+library(openintro)
+
+glimpse(orings)    # 23 rows: mission, temperature, damaged, undamaged
+
+orings <- orings %>%
+  mutate(
+    any_damage = ifelse(damaged > 0, "Yes", "No"),
+    temp_group = ifelse(temperature < 65, "Below 65°F", "65°F or warmer")
+  )
+
+damaged_only <- orings %>%
+  filter(damaged > 0)
+```
+
+`mutate()` adds new variables, and `filter()` keeps only the rows that meet a condition: here, the 7 flights that had some damage.
+
+### Graph 1: Only the Flights With Damage
+
+<img src="fig_ch6_damaged_only.png" alt="Scatterplot of damaged O-rings against temperature for the 7 flights with damage only, showing no clear trend" />
+
+This is the kind of view that was discussed before the launch: only the **7 flights** that had O-ring damage. Damage happened at **cold and warm** temperatures alike: at 53°F, but also at 70°F and 75°F. The conclusion drawn was that temperature did not seem to matter.
+
+### Graph 2: All 23 Flights
+
+<img src="fig_ch6_all_flights.png" alt="Scatterplot of damaged O-rings against temperature for all 23 flights; all flights with no damage launched at 66 degrees F or warmer" />
+
+Now add the **16 flights with no damage** (the points at 0). Every one of them launched at **66°F or warmer**, and every flight **below 65°F** had damage. The pattern is now obvious.
+
+```{r graph2-code, echo=TRUE, eval=FALSE}
+ggplot(orings, aes(x = temperature, y = damaged)) +
+  geom_point(size = 3, colour = "#4C72B0",
+             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
+  scale_y_continuous(limits = c(-0.3, 6), breaks = 0:6) +
+  labs(title = "All 23 flights",
+       x = "Temperature at launch (°F)", y = "Damaged O-rings") +
+  theme_minimal(base_size = 14)
+```
+
+- **Graph 1 is the same code** with `damaged_only` in place of `orings`, a new title, and `limits = c(0, 6)`. Same code, different data, opposite conclusion.
+- Several flights share the same temperature and damage count, so their points would sit on top of each other. `position_jitter(width = 0, height = 0.1)` moves each point a little **up or down** (never left or right, so the temperatures stay exact). `seed = 1` gives the same jitter every time the code runs.
+
+#### Example 6.2: What Went Wrong With Graph 1? {-}
+
+::: {.question}
+
+Graph 1 and Graph 2 are drawn from the same dataset with the same code. Why do they lead to opposite conclusions? Which flights were left out of Graph 1, and why did they matter?
+
+:::
+
+::: {.solution}
+
+Graph 1 left out the **16 flights with zero damage**. Those flights are the evidence: they all launched in **warm** weather. Without them, we only see that damage happened at many temperatures, and we cannot compare cold launches with warm ones.
+
+Leaving out cases because "nothing happened" is a form of **selection bias** (Chapter 2): the cases that were examined were not representative of all the flights.
+
+:::
+
+#### Example 6.3: Cold and Warm Launches {-}
+
+::: {.question}
+
+Using the data table, count for launches **below 65°F** and for launches at **65°F or warmer**: the number of flights, the number of flights with damage, and the total number of damaged O-rings. Then compare the two groups.
+
+:::
+
+::: {.solution}
+
+| Launch temperature | Flights | Flights with damage | Damaged O-rings | Mean per flight |
+|:--|--:|--:|--:|--:|
+| Below 65°F | 4 | 4 (**100%**) | 5 + 1 + 1 + 1 = 8 | 8 / 4 = **2.0** |
+| 65°F or warmer | 19 | 3 (**16%**) | 1 + 1 + 1 = 3 | 3 / 19 = **0.16** |
+
+Cold launches had damage **every time**; warm launches had damage only 16% of the time. Cold launches also averaged about **12 times** as many damaged O-rings per flight ($2.0 / 0.16 \approx 12.7$).
+
+:::
+
+### Graph 3: Telling the Story
+
+<img src="fig_ch6_story.png" alt="Scatterplot of damaged O-rings against temperature with the range of earlier launches shaded and the Challenger launch temperature of 36 degrees F marked far to the left" />
+
+This graph uses the principles from the first half of the chapter:
+
+- The **title states the message**: every launch below 65°F had O-ring damage.
+- **Colour draws attention**: red for flights with damage, grey for flights without.
+- It **tells a story** with information that is not in the dataset: the shaded band shows the range of temperatures where we **have data**, and the dashed line shows where Challenger **launched**, far outside it.
+- It gives the **source** of the data.
+
+```{r graph3-code, echo=TRUE, eval=FALSE}
+ggplot(orings, aes(x = temperature, y = damaged)) +
+  annotate("rect", xmin = 53, xmax = 81, ymin = -Inf, ymax = Inf,
+           fill = "grey92") +                        # range of the data
+  geom_vline(xintercept = 36, colour = "#C44E52", linewidth = 1.2,
+             linetype = "dashed") +                  # the launch
+  annotate("text", x = 37, y = 5.6, hjust = 0, colour = "#C44E52",
+           label = "Challenger launch\n36°F (2°C)") +
+  annotate("text", x = 67, y = 5.6, colour = "grey40",
+           label = "Range of the 23 earlier launches") +
+  geom_point(aes(colour = any_damage), size = 3,
+             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
+  scale_colour_manual(values = c(No = "grey55", Yes = "#C44E52")) +
+  scale_x_continuous(limits = c(30, 85), breaks = seq(30, 85, by = 5)) +
+  scale_y_continuous(limits = c(-0.3, 6.3), breaks = 0:6) +
+  labs(title = "Every launch below 65°F had O-ring damage",
+       subtitle = "Damaged O-rings (out of 6) on the 23 earlier shuttle flights",
+       x = "Temperature at launch (°F)", y = "Damaged O-rings",
+       colour = "Any damage?",
+       caption = "Source: openintro::orings (UCI Machine Learning Repository)") +
+  theme_minimal(base_size = 14) + theme(legend.position = "bottom")
+```
+
+- `annotate("rect", ...)` draws the shaded band, and `annotate("text", ...)` adds a note. The `\n` in a label starts a new line.
+- `geom_vline()` draws a vertical line at the launch temperature.
+- The layers are drawn in order, so the band comes first and the points are drawn on top of it.
+
+### Two More Views of the Same Data
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch6_groups.png" alt="Bar chart: 3 of 19 warm launches had damage, 4 of 4 cold launches had damage" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch6_box.png" alt="Side-by-side box plots of launch temperature for flights with and without O-ring damage" />
+</div>
+</div>
+
+On the left, a bar chart shows the **percent** of flights with damage in each temperature group (Example 6.3), with the counts written on the bars; colour draws attention to the cold launches. On the right, side-by-side box plots (Chapter 4) compare the launch temperatures of flights with and without damage: the flights with damage launched at **lower** temperatures.
+
+```{r groups-code, echo=TRUE, eval=FALSE}
+# One row per temperature group: flights, flights with damage, percent
+group_summary <- orings %>%
+  group_by(temp_group) %>%
+  summarise(flights = n(),
+            with_damage = sum(damaged > 0),
+            percent = 100 * with_damage / flights)
+
+ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_text(aes(label = paste0(with_damage, " of ", flights)),
+            vjust = -0.4, size = 5) +
+  scale_fill_manual(values = c("grey70", "#C44E52")) +
+  scale_y_continuous(limits = c(0, 110), breaks = seq(0, 100, by = 25)) +
+  labs(title = "Flights with O-ring damage",
+       x = NULL, y = "Percent of flights") +
+  theme_minimal(base_size = 14)
+
+# Box plots of temperature, one for each value of any_damage
+ggplot(orings, aes(x = temperature, y = any_damage)) +
+  geom_boxplot(fill = "#DCE6F2", width = 0.5) +
+  geom_point(size = 2.5, colour = "#4C72B0",
+             position = position_jitter(width = 0, height = 0.08, seed = 2)) +
+  labs(title = "Launch temperature by O-ring damage",
+       x = "Temperature at launch (°F)", y = "Any damage?") +
+  theme_minimal(base_size = 14)
+```
+
+#### Example 6.4: Outside the Data {-}
+
+::: {.question}
+
+The coldest launch in the data was at 53°F. Challenger launched at about 36°F.
+
+1. How far outside the data was the Challenger launch?
+2. Can the data tell us how much damage to expect at 36°F?
+
+:::
+
+::: {.solution}
+
+1. $53 - 36 = \mathbf{17}$°F colder than any flight in the data.
+2. **Not precisely.** Predicting outside the range of the data is called **extrapolation**, and it is risky: we have no flights at those temperatures. But every pattern in the data points the **same way**: the colder the launch, the more damage. The lack of data at 36°F was itself a reason for caution, not a reason to launch.
+
+:::
+
+### What Happened Next
+
+- President Reagan appointed the **Rogers Commission** to investigate. Its report showed the two plots we drew: the flights with damage only, and all the flights.
+- At a televised hearing, the physicist **Richard Feynman** squeezed a piece of O-ring rubber in a clamp, dipped it in a glass of **ice water**, and showed that it did not spring back: a simple demonstration of the problem.
+- The commission concluded that the O-ring failure was caused by the cold, and that the **decision process** was flawed: the engineers' concerns did not reach the people who made the final decision.
+- The boosters were redesigned, and the shuttle did not fly again until September 1988.
+
+The statistician and designer Edward Tufte later used the Challenger charts as a classic example of how the way data are displayed can change a decision.
+
+### Lessons for Communicating Data
+
+| Principle | What the Challenger data teach us |
+|:--|:--|
+| Show all the data | The flights with **zero damage** held the evidence |
+| Pick a purpose | Ask "**does temperature matter?**", then plot damage **against temperature** |
+| Tell a story | Mark the **launch temperature** and the range of the data |
+| Use colour to draw attention | Red for damage, grey for none |
+| Title with the message | "Every launch below 65°F had O-ring damage" |
+| Keep it simple | One clear plot beats many hand-made charts |
+
+> **Takeaway**
+>
+> Before you draw a graph, ask: **what question does it answer**, and is **every relevant case** on it?
+
+#### Example 6.5: Your Turn in R {-}
+
+::: {.question}
+
+Redraw Graph 2 with the temperature in **Celsius**, $C = (F - 32) \times 5/9$, with a title that states the message, and with the points coloured by `any_damage`.
+
+:::
+
+::: {.solution}
+
+```{r celsius-code, echo=TRUE, eval=FALSE}
+orings <- orings %>%
+  mutate(temp_c = (temperature - 32) * 5 / 9)
+
+ggplot(orings, aes(x = temp_c, y = damaged, colour = any_damage)) +
+  geom_point(size = 3) +
+  scale_colour_manual(values = c(No = "grey55", Yes = "#C44E52")) +
+  labs(title = "Every launch below 18°C had O-ring damage",
+       x = "Temperature at launch (°C)", y = "Damaged O-rings",
+       colour = "Any damage?") +
+  theme_minimal(base_size = 14)
+```
+
+65°F is $(65 - 32) \times 5/9 \approx 18.3$°C, and the Challenger launch at 36°F was about 2°C.
+
+:::
+
+---
+
+## Practice
+
+- **R tutorial** (self-paced, in your browser): Tutorial 2, *Exploratory data analysis*, lessons 1--4, at <https://openintrostat.github.io/ims-tutorials/02-explore>.
+- **R lab**: *Intro to data: flight delays*.
+- **Try it**: take any plot from Chapters 4 and 5 and improve it using the seven principles. What is its **message**? Does the title say it? Is every relevant case shown? Would a colour-blind reader understand it?
+
+---
+
+## Key Terminology Review
+
+| Term | Meaning |
+|:--|:--|
+| Data visualization | A graph that communicates information from data |
+| Highlighting | Using colour on one element to draw the reader's attention to it |
+| Annotation | Text, lines or shading added to a plot to give context |
+| Colour-blind-safe palette | Colours chosen to be distinguishable by everyone, such as viridis and cividis |
+| Jitter | Small random shifts of points so that overlapping points become visible |
+| Selection bias | Drawing conclusions from cases that are not representative of all the cases |
+| Extrapolation | Predicting outside the range of the observed data |
+
+---
+
+## Chapter Summary
+
+1. A graph should give as much information as possible, **succinctly and clearly**.
+2. **Keep it simple**: prefer bar charts to pie charts, and avoid 3-D effects and decoration.
+3. Use **colour** to draw attention, not to decorate; choose **colour-blind-safe** palettes.
+4. **Order** categories in a meaningful way, and make **labels** easy to read, for example with horizontal bars.
+5. **Tell a story** with titles that state the message and annotations that give context, and always give the **source**.
+6. In the **Challenger** case, leaving out the flights with no damage hid the effect of temperature. Graphing **all** the flights showed that every launch below 65°F had O-ring damage, and that the launch temperature of 36°F was far outside the data (**extrapolation**).
+
+### Looking Ahead to Chapter 7
+
+Part III, starting with Chapter 7, moves from **describing** data to **modelling** it: we will fit a straight line to the relationship between two numerical variables with **linear regression**.
