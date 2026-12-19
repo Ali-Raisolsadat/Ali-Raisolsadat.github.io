@@ -4,7 +4,7 @@
 % STAT 1910 LECTURE THEME (shared by every chapter)
 % =============================================================
 \usepackage[T1]{fontenc}
-\usepackage[default]{sourcesanspro}
+\IfFileExists{sourcesanspro.sty}{\usepackage[default]{sourcesanspro}}{}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -31,7 +31,7 @@
 \setbeamercolor{alerted text}{fg=warn}
 \setbeamercolor{frametitle}{fg=navy}
 \setbeamercolor{section in head/foot}{fg=accent}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{block title}{size=\normalsize,series=\bfseries}
 
 \setbeamertemplate{navigation symbols}{}
@@ -44,13 +44,13 @@
 
 % Frame title: section name above, title, thin accent rule below.
 \setbeamertemplate{frametitle}{%
-  \vskip0.22cm
+  \vskip0.12cm
   {\scriptsize\color{accent}\textsc{\insertsectionhead}}\par
-  \vskip0.02cm
+  \vskip0.0cm
   {\usebeamerfont{frametitle}\color{navy}\insertframetitle}\par
-  \vskip0.10cm
+  \vskip0.05cm
   {\color{rule}\rule{\textwidth}{0.8pt}}%
-  \vskip-0.05cm
+  \vskip-0.25cm
 }
 
 % Footline: chapter on the left, slide number on the right.
@@ -107,6 +107,17 @@
   }%
 }
 
+% \celllist{start}{First, Second, Third}: a numbered list for a table cell,
+% using the same circle numbers as enumerate. The first item lines up with
+% the other cells in the row. Items are comma-separated (wrap an item in
+% braces if it contains a comma).
+\newcommand{\celllist}[2]{%
+  \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
+    \hbox{\def\insertenumlabel{\cellnum}%
+      {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
+
+
+
 % ---------- Figure layouts ----------
 % \figfull[height]{file}: one figure, as large as the slide allows.
 \newcommand{\figfull}[2][0.69]{%
@@ -141,12 +152,13 @@
   \end{columns}}
 
 \title[Chapter 1: Hello Data]{Chapter 1: Hello Data}
-\subtitle{School of Mathematical and Computational Sciences, University of Prince Edward Island}
-\author{Ali Raisolsadat}
+\subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
+\author{Ali Raisolsadat, Todd Mullen}
 \date{Part I: Introduction to Data}
 
 \begin{document}
 
+% SLIDE 1
 \begin{frame}[plain]
   \titlepage
 \end{frame}
@@ -154,35 +166,40 @@
 % =============================================================
 \section{Introduction}
 % =============================================================
+% SLIDE 2
+\begin{frame}[t]{Course roadmap}
+  \small
+  \textbf{Textbook:} \emph{Introduction to Modern Statistics} (2e) by \c{C}etinkaya-Rundel \& Hardin (free online)
 
-\begin{frame}{The Course Roadmap}
-  \textbf{Textbook:} \emph{Introduction to Modern Statistics} (2e), \c{C}etinkaya-Rundel \& Hardin (free online)
-  \vspace{0.25cm}
-  \begin{center}
-    \begin{tabular}{ll}
-      \toprule
-      \textbf{Part} & \textbf{Chapters} \\
-      \midrule
-      I: Introduction to Data & 1.\ Hello data, 2.\ Study design, 3.\ Applications \\
-      II: Exploratory Data Analysis & 4.\ Categorical data, 5.\ Numerical data, 6.\ Applications \\
-      III: Regression Modelling & 7.\ Linear regression, 8.\ Multiple predictors, 9.\ Logistic \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \vspace{0.25cm}
-  \pause
+  \vspace{0.1cm}
+  {\centering\footnotesize\renewcommand{\arraystretch}{1.0}%
+  \begin{tabular}{l p{6.5cm}}
+    \toprule
+    \textbf{Part} & \textbf{Chapters} \\
+    \midrule
+    I: Introduction to Data &
+      \celllist{1}{Hello Data, Study Design, Applications} \\
+    II: Exploratory Data Analysis &
+      \celllist{4}{Categorical data, Numerical data, Applications} \\
+    III: Regression Modelling &
+      \celllist{7}{Linear regression, Multiple predictors, Logistic regression} \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{0.05cm}
+
   \begin{block}{Lectures and Labs}
-    In lecture, every calculation can be done with a \textbf{calculator}. All software and coding is done in the \textbf{lab}.
+    Every calculation can be done with a \textbf{calculator} throughout the course. All R coding is done in the \textbf{lab}. There will be R code chunks for learning purposes on slides.
   \end{block}
 \end{frame}
 
+% SLIDE 3
 \begin{frame}{What Is Statistics?}
   \begin{block}{Definition}
     \textbf{Statistics} is the study of how best to \textbf{collect}, \textbf{analyze} and \textbf{draw conclusions} from \textbf{data}.
   \end{block}
   \vspace{0.2cm}
   \textbf{The statistical process}
-  \begin{enumerate}[<+->]
+  \begin{enumerate}
     \item Ask a question that data can answer.
     \item Collect data relevant to the question.
     \item Analyze the data with tables, graphs and summaries.
@@ -193,23 +210,21 @@
 % =============================================================
 \section{Case Study: Stents}
 % =============================================================
-
+% SLIDE 4
 \begin{frame}{Case Study: Using Stents to Prevent Strokes}
-  A \textbf{stent} is a small mesh tube placed inside a narrow artery. It helps heart patients; doctors hoped it would also help patients at risk of \textbf{stroke}.
-  \vspace{0.15cm}
-  \begin{block}{Research Question}
-    Does the use of stents \textbf{reduce} the risk of stroke?
-  \end{block}
-  \pause
-  An experiment with \textbf{451 at-risk patients}, each \textbf{randomly assigned}:
-  \begin{itemize}
-    \item \textbf{Treatment group (224):} stent \emph{and} medical management.
-    \item \textbf{Control group (227):} the \emph{same} medical management, \textbf{no stent}.
+  A \textbf{stent} is a small mesh tube placed inside a narrowed artery to keep it open. While stents are effective for heart patients, researchers wanted to test whether they also help patients at risk of \textbf{stroke}.
+ \begin{block}{Research Question}
+  Does the use of stents \textbf{reduce} the risk of stroke?
+ \end{block}
+Researchers studied \textbf{451 at-risk patients}, randomly assigning each to one of two groups:
+\begin{itemize}
+	\item \textbf{Treatment group (224):} received a stent \emph{and} standard medical management (medications, diet, and exercise).
+    	\item \textbf{Control group (227):} \textbf{no stent} \emph{and} received the same medical management
   \end{itemize}
-  \pause
-  The control group is a \textbf{reference point}. Outcome: \textbf{stroke} or \textbf{no event}, within 30 and 365 days.
+Researchers tracked whether each patient experienced a \textbf{stroke} or \textbf{no event} at both \textbf{30 days} and \textbf{365 days}. The control group serves as a \textbf{baseline} for comparison. 
 \end{frame}
 
+% SLIDE 5
 \begin{frame}{From Individual Records to a Summary Table}
   Each patient is \textbf{one row} of raw data (group, outcome at 30 days, outcome at 365 days). Reading 451 rows cannot answer the question, so we \textbf{summarize}:
   \vspace{0.2cm}
@@ -227,63 +242,100 @@
       \bottomrule
     \end{tabular}
   \end{center}
+  The control row serves as our \textbf{baseline}: a standard reference point showing what happens without the stent so we can measure the treatment's effect.
 \end{frame}
 
+% SLIDE 6
+\begin{frame}{Summary Statistics and Proportions}
+\begin{block}{Summary Statistic}
+A \textbf{summary statistic} is a single number that summarizes a large amount of data, such as a count, average or proportion).
+\end{block}
+\vspace{0.2cm}
+\begin{block}{Proportion}
+A \textbf{proportion} is the fraction of observations in a group that fall into a specific category:
+\[
+	 \text{Proportion} = \frac{\text{Number of observations in category}}{\text{Total number of observations in group}}
+\]
+\end{block}
+\vspace{0.15cm}
+Because the treatment (224) and control (227) groups differ in size, we use \textbf{proportions} rather than raw counts to make a fair comparison.
+\end{frame}
+
+% SLIDE 7
 \begin{frame}{Example 1.1: Summary Statistics for the Stent Study}
-  \begin{block}{Question}
-    After one year, 45 of 224 treatment patients and 28 of 227 control patients had a stroke. What proportion of each group had a stroke?
-  \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
-    A \textbf{summary statistic} is a single number that summarizes data. The groups differ in size, so compare \textbf{proportions}, not counts.
-    \[
-      \text{Treatment: } \frac{45}{224} \approx 0.20 \qquad
-      \text{Control: } \frac{28}{227} \approx 0.12 \qquad
-      \text{Difference: } 0.08
-    \]
-    \textbf{About 8 percentage points more} stent patients had a stroke!
-  \end{exampleblock}
+\begin{block}{Question}
+After one year, 45 of 224 treatment patients and 28 of 227 control patients had a stroke. What proportion of each group had a stroke?
+\end{block}
+\vspace{0.15cm}
+\begin{exampleblock}{Solution}
+Calculating the proportion of patients who had a stroke in each group:
+\[
+	\text{Treatment: } \frac{45}{224} \approx 0.20 \qquad \text{Control: } \frac{28}{227} \approx 0.12
+\]
+\[
+	\text{Difference: } 0.20 - 0.12 = 0.08
+\]
+\textbf{About 8 percentage points more} stent patients had a stroke after one year. 
+ \end{exampleblock}
 \end{frame}
 
+% SLIDE 8
 \begin{frame}{Visualizing the Stent Results}
   \figfull{fig_ch1_stent_proportions.png}
 \end{frame}
 
+% SLIDE 9
 \begin{frame}{Example 1.2: Strokes Within 30 Days}
-  \begin{block}{Question}
-    Using the 30-day columns, what proportion of each group had a stroke? What proportion of \textbf{all 451 patients} had a stroke?
-  \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
-    \[
-      \text{Treatment: } \frac{33}{224} \approx 0.147 \qquad
-      \text{Control: } \frac{13}{227} \approx 0.057 \qquad
-      \text{All: } \frac{46}{451} \approx 0.102
-    \]
-    Difference: $0.147 - 0.057 = 0.090$, about \textbf{9 percentage points more} stent patients had a stroke.
-  \end{exampleblock}
+\begin{block}{Question}
+After 30-days, what proportion of each group had a stroke? What proportion of \textbf{all 451 patients} had a stroke?
+\end{block}
+\begin{exampleblock}{Solution}
+\[
+	\text{Treatment: } \frac{33}{224} \approx 0.147 \qquad \text{Control: } \frac{13}{227} \approx 0.057 
+\]
+\[
+	\text{All: } \frac{46}{451} \approx 0.102
+\]
+\textbf{About 9 percentage points more} stent patients had a stroke after 30 days.
+\end{exampleblock}
 \end{frame}
 
+% SLIDE 10
 \begin{frame}{A Surprise, and a Word of Caution}
-  \begin{itemize}[<+->]
-    \item The result is the \textbf{opposite} of what doctors expected.
-    \item \textbf{Is the 8\% difference real, or just chance?} A fair coin flipped 100 times will not give exactly 50 heads: \textbf{variation} is everywhere.
-    \item The real question: if stents had \textbf{no effect}, how likely is a difference this large? (Later in the course.) The published conclusion: stents were \textbf{harmful} for these patients.
-    \item But the patients were \textbf{volunteers}, and only \textbf{one type of stent} was studied: not all stents are harmful for all patients.
+  \begin{itemize}
+    \item The result was the \textbf{opposite} of what doctors expected.
+    \item \textbf{Is the 8\% difference real or just due to chance?} Even a fair coin flipped 100 times rarely lands on exactly 50 heads. 
+	\item \textbf{Variation} is the natural differences that occur in data from one observation or sample to another. Variation is everywhere.
+    \item The key question: if stents had \textbf{no effect}, how likely would we be to see a difference this large? (We will learn how to test this later in the course.) Ultimately, the study concluded that stents were harmful for these patients.
+    \item \textbf{A word of caution:} The patients were \textbf{volunteers} and only \textbf{one type of stent} was studied so we cannot conclude that all stents are harmful for all patients.
   \end{itemize}
-  \vspace{0.1cm}
-  \uncover<5->{%
   \begin{alertblock}{Lesson}
-    Keep an open mind and \textbf{expect surprises} when you analyze data.
-  \end{alertblock}}
+    Keep an open mind and \textbf{expect surprises} when analyzing data.
+  \end{alertblock}
 \end{frame}
 
 % =============================================================
 \section{Data Basics}
 % =============================================================
+% SLIDE 11
+\begin{frame}{Key Terms: Organizing Data}
+  \begin{itemize}
+    \item \textbf{Observation (case):} A single individual unit or record in a dataset (represented as a \textbf{row}).
+    \item \textbf{Variable:} A characteristic or measurement recorded for each observation (represented as a \textbf{column}).
+    \item \textbf{Identifier:} A unique label (e.g., ID, Tag \#) used to track individual rows. It is \emph{not} counted as a variable because it only identifies a case rather than measuring a characteristic.
+  \end{itemize}
+  \uncover{%
+  \begin{block}{Data Frame vs.\ Matrix}
+    \begin{itemize}
+      \item \textbf{Data frame:} A rectangular table of rows and columns where variables can store \textbf{different data types} (numbers, text, categories).
+      \item \textbf{Matrix/Tensor:} A rectangular grid where \textbf{all entries must be the same data type} (typically all numbers).
+    \end{itemize}
+  \end{block}}
+\end{frame}
 
+% SLIDE 12
 \begin{frame}{Anatomy of a Data Frame}
-  \begin{figtext}[0.6]{fig_ch1_data_frame_anatomy.png}
+  \begin{figtext}[0.7]{fig_ch1_data_frame_anatomy.png}
     \begin{itemize}
       \item Each \textbf{row} is a \textbf{case} (observation).
       \item<2-> Each \textbf{column} is a \textbf{variable}.
@@ -293,6 +345,7 @@
   \end{figtext}
 \end{frame}
 
+% SLIDE 13
 \begin{frame}{Example 1.3: Reading the Student Survey}
   \only<1>{%
   \begin{center}
@@ -312,27 +365,58 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  
-  \begin{block}{Question}
-    (1) How many cases and variables? (2) Describe student S03 in words. (3) What proportion have taken statistics before?
+\begin{block}{Question}
+\begin{enumerate}
+	\item What are the variables and how many cases are there?
+	\item Describe student S03 in words.
+	\item What proportion of students have taken statistics before?
+\end{enumerate}
   \end{block}}
   \only<2>{%
   \begin{exampleblock}{Solution}
     \small
     \begin{enumerate}
       \item \textbf{8 cases} and \textbf{6 variables} (the student label is an \emph{identifier}).
-      \item S03 is a \textbf{2nd-year Arts} student with \textbf{1 sibling}, \textbf{180.3 cm} tall, a \textbf{5-minute} commute, who has \textbf{not} taken statistics.
+      \item S03 is a \textbf{2nd year Arts} student with \textbf{1 sibling}, \textbf{180.3 cm} tall, a \textbf{5 minute} commute, who has \textbf{not} taken statistics.
       \item Four of the eight answered ``Yes'': $4/8 = 0.50 = 50\%$.
     \end{enumerate}
   \end{exampleblock}}
 \end{frame}
 
+% =============================================================
+\section{Types of Variables}
+% =============================================================
+% SLIDE 14
+\begin{frame}{The Four Types}
+  The type of a variable decides which graphs and summaries make sense.
+  \vspace{0.3cm}
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Type} & \textbf{Meaning} & \textbf{Examples} \\
+    \midrule
+    Numerical, \textbf{discrete} & Arithmetic makes sense; \textbf{counts} & Siblings, ER visits \\
+    Numerical, \textbf{continuous} & Arithmetic makes sense; \textbf{measurements} & Height, commute time \\
+    Categorical, \textbf{nominal} & Groups (levels) with \textbf{no natural order} & Program, blood type \\
+    Categorical, \textbf{ordinal} & Levels with a \textbf{natural order} & Year of study, rating \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% SLIDE 15
 \begin{frame}{Example 1.4: Levels and Proportions in the Student Survey}
+ \textbf{Levels} are the possible categories (or values) of a categorical variable.
+  \vspace{0.15cm}
   \begin{block}{Question}
-    \texttt{Program} is categorical. What are its levels, and what proportion of students are in each?
+    We saw that \texttt{program} is categorical. What are its levels? What proportion of students are in each level?
   \end{block}
-  \pause
+  \vspace{0.1cm}
   \begin{exampleblock}{Solution}
+    The four \textbf{levels} of \texttt{Program} are Science, Business, Arts and Nursing:
+    \vspace{0.15cm}
+
     \centering
     \begin{tabular}{lrrrr|r}
       \toprule
@@ -349,11 +433,11 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 16
 \begin{frame}{Example 1.5: Organizing a Gradebook}
   \begin{block}{Question}
     An instructor records grades for assignments, quizzes and exams. How could these be organized as a data frame?
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{itemize}
       \item \textbf{One row per student} (each student is a case).
@@ -363,50 +447,27 @@
   \end{exampleblock}
 \end{frame}
 
-% =============================================================
-\section{Types of Variables}
-% =============================================================
-
+% SLIDE 17
 \begin{frame}{Types of Variables}
   \figfull{fig_ch1_variable_types.png}
 \end{frame}
 
-\begin{frame}{The Four Types}
-  The type of a variable decides which graphs and summaries make sense.
-  \vspace{0.3cm}
-  \begin{center}
-  \small
-  \begin{tabular}{lll}
-    \toprule
-    \textbf{Type} & \textbf{Meaning} & \textbf{Examples} \\
-    \midrule
-    \uncover<2->{Numerical, \textbf{discrete}} & \uncover<2->{Arithmetic makes sense; \textbf{counts}} & \uncover<2->{Siblings, ER visits} \\
-    \uncover<3->{Numerical, \textbf{continuous}} & \uncover<3->{Arithmetic makes sense; \textbf{measurements}} & \uncover<3->{Height, commute time} \\
-    \uncover<4->{Categorical, \textbf{nominal}} & \uncover<4->{Groups (levels) with \textbf{no natural order}} & \uncover<4->{Program, blood type} \\
-    \uncover<5->{Categorical, \textbf{ordinal}} & \uncover<5->{Levels with a \textbf{natural order}} & \uncover<5->{Year of study, rating} \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vspace{0.2cm}
-  \uncover<6->{\textbf{Quick test:} if you \emph{count} it, usually discrete; if you \emph{measure} it, usually continuous.}
-\end{frame}
-
+% SLIDE 18
 \begin{frame}{The Coding Trap: Numbers That Are Really Categories}
   Some variables are recorded with digits, but arithmetic on them means nothing: area codes, postal codes, student IDs, jersey numbers.
   \[
     \frac{902 + 416}{2} = 659 \quad \text{(an ``average area code'' is meaningless)}
   \]
-  \pause
   \begin{alertblock}{Ask Yourself}
-    Would the \textbf{average} of this variable mean anything? If not, the variable is \textbf{categorical}.
+    Would the \textbf{average} of this variable mean anything? If not then the variable is \textbf{categorical}.
   \end{alertblock}
 \end{frame}
 
+% SLIDE 19
 \begin{frame}{Example 1.6: Classifying Variables}
   \begin{block}{Question}
     For each student we record: \textbf{number of siblings}, \textbf{height} and \textbf{whether they have taken a statistics course}. Classify each variable.
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \centering
     \begin{tabular}{lll}
@@ -421,22 +482,24 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 20
 \begin{frame}{Example 1.7: A Migraine Experiment}
   \begin{block}{Question}
-    A new migraine drug is tested. \texttt{group} records treatment or control. \texttt{num\_migraines} records the number of migraines in three months. Classify each variable.
+    Researchers test a new migraine drug in an experiment. The variable \texttt{group} records whether a patient is in the treatment or control group, and \texttt{num\_migraines} records the number of migraines each patient experiences over three months. Classify each variable.
   \end{block}
-  \pause
+  \vspace{0.15cm}
   \begin{exampleblock}{Solution}
     \begin{itemize}
-      \item \texttt{group}: one of two group names $\Rightarrow$ \textbf{categorical (nominal)}.
-      \item \texttt{num\_migraines}: a count where arithmetic makes sense $\Rightarrow$ \textbf{discrete numerical}.
+      \item \texttt{group}: places each patient into one of two categories with no natural ordering $\Rightarrow$ \textbf{categorical (nominal)}.
+      \item \texttt{num\_migraines}: a count that only takes whole-number values ($0, 1, 2, \dots$) where arithmetic makes sense $\Rightarrow$ \textbf{discrete numerical}.
     \end{itemize}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 21
 \begin{frame}{Example 1.8: Classify the Student Survey Variables}
   \begin{block}{Question}
-    Classify each variable in the student survey.
+  Consider that UPEI is conducting a survey. Classify each variable in the student survey.
   \end{block}
   \vspace{0.1cm}
   \begin{center}
@@ -455,6 +518,7 @@
   \end{center}
 \end{frame}
 
+% SLIDE 22
 \begin{frame}{Example 1.9: Nominal or Ordinal?}
   \begin{block}{Question}
     Do the levels have a natural order?
@@ -475,6 +539,7 @@
   \end{center}
 \end{frame}
 
+% SLIDE 23
 \begin{frame}{Break Time}
   \begin{center}
     \lectureimage[height=0.68\textheight]{meme_1.jpg}
@@ -484,7 +549,7 @@
 % =============================================================
 \section{Relationships Between Variables}
 % =============================================================
-
+% SLIDE 24
 \begin{frame}{Associated or Independent?}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.52\textwidth}\centering
@@ -497,16 +562,23 @@
       \begin{itemize}
         \item<1-> \textbf{Positive association:} both tend to increase together.
         \item<2-> \textbf{Negative association:} one tends to decrease as the other increases.
-        \item<3-> \textbf{Independent:} no evident relationship.
+        \item<3-> \textbf{Independent:} no clear evident relationship.
       \end{itemize}
-      \uncover<3->{Association is a \textbf{tendency}, not a rule.}
+      \uncover<3->{Association is a \textbf{tendency} and not a rule. Association is not causation.}
     \end{column}
   \end{columns}
 \end{frame}
 
+% SLIDE 25
 \begin{frame}{Example 1.10: Describing an Association}
   \begin{block}{Question}
-    Describe the relationship in each of the three scatterplots: hours studied and exam score; screen time and sleep; shoe size and exam score.
+    Describe the relationship in each of the three scatterplots
+	\begin{enumerate}
+		\item The hours studied and exam score
+		\item The screen time and sleep
+		\item Shoe size and exam score
+		\item (Bonus) Shoe size and possibility of being in a Quentin Tarantino movie
+	\end{enumerate} 
   \end{block}
   \pause
   \begin{exampleblock}{Solution}
@@ -514,10 +586,12 @@
       \item \textbf{Hours studied and exam score:} positive. More study tends to go with higher scores.
       \item \textbf{Screen time and sleep:} negative. More screen time tends to go with less sleep.
       \item \textbf{Shoe size and exam score:} no evident pattern, so \textbf{independent}.
+      \item \textbf{Shoe size and possibility of being in a Quentin Tarantino movie:} Ehhm ...
     \end{itemize}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 26
 \begin{frame}{Example 1.11: Positive, Negative or Independent?}
   \begin{center}
     \begin{tabular}{ll}
@@ -533,17 +607,21 @@
   \end{center}
 \end{frame}
 
+% SLIDE 27
 \begin{frame}{Explanatory and Response Variables}
-  \only<1>{\figfull{fig_ch1_explanatory_response.png}}
-  \only<2->{%
   \begin{itemize}
-    \item<2-> \textbf{Explanatory:} what we suspect might affect the other variable.
-    \item<3-> \textbf{Response:} the outcome.
-    \item<4-> The labels state a \textbf{suspicion}; they do \textbf{not} prove cause and effect.
-    \item<5-> We avoid ``independent/dependent variable'': \emph{independent} also means ``not associated''.
-  \end{itemize}}
+    \item \textbf{Explanatory variable:} The variable we suspect might explain, predict, or influence changes in the other variable.
+    \item \textbf{Response variable:} The outcome variable that we are measuring or trying to explain.
+    \item \textbf{Caution:} Labeling variables as explanatory and response only reflects a \textbf{suspected relationship}; it does \textbf{not} prove cause and effect.
+  \end{itemize}
 \end{frame}
 
+% SLIDE 28
+\begin{frame}{Explanatory and Response Variables}
+  \figfull{fig_ch1_explanatory_response.png}
+\end{frame}
+
+% SLIDE 29
 \begin{frame}{Example 1.12: Identify the Explanatory and Response Variables}
   \begin{center}
     \small
@@ -562,18 +640,22 @@
 % =============================================================
 \section{Observational Studies and Experiments}
 % =============================================================
-
+% SLIDE 30
 \begin{frame}{Two Ways to Collect Data}
-  \only<1>{\figfull{fig_ch1_obs_vs_experiment.png}}
-  \only<2->{%
   \begin{itemize}
-    \item<2-> \textbf{Experiment:} researchers \textbf{assign} treatments; if at random, a \textbf{randomized experiment}.
-    \item<3-> \textbf{Observational study:} data collected \textbf{without interfering} (surveys, records, cohorts).
-    \item<4-> Randomizing makes the groups alike in every other way. A \textbf{placebo} is a fake treatment.
-    \item<5-> \textbf{Association $\neq$ causation:} only a randomized experiment shows \textbf{cause and effect}.
-  \end{itemize}}
+    \item \textbf{Experiment:} Researchers actively \textbf{assign} treatments to subjects. When treatments are assigned at random, it is called a \textbf{randomized experiment}.
+    \item \textbf{Observational study:} Researchers collect data \textbf{without interfering} or assigning treatments (e.g., through surveys, existing records or tracking groups over time).
+    \item \textbf{Why randomize?} Random assignment makes the groups similar in every other way on average. Experiments may also use a \textbf{placebo}, a fake treatment with no active effect, so subjects do not know which group they are in.
+    \item \textbf{Association $\neq$ causation:} Observational studies can reveal patterns, but only a well designed \textbf{randomized experiment} can establish \textbf{cause and effect}.
+  \end{itemize}
 \end{frame}
 
+% SLIDE 31
+\begin{frame}{Two Ways to Collect Data}
+  \figfull{fig_ch1_obs_vs_experiment.png}
+\end{frame}
+
+%SLIDE 32
 \begin{frame}{Example 1.13: Observational Study or Experiment?}
   \textbf{Key question:} did the researchers \textbf{assign} the treatment?
   \vspace{0.2cm}
@@ -594,22 +676,35 @@
 % =============================================================
 \section{More Examples}
 % =============================================================
-
+% SLIDE 33
 \begin{frame}{Example 1.14: Cases and Variables in a Vet Clinic}
   \begin{block}{Question}
     A vet clinic records each dog's \textbf{breed}, \textbf{weight (kg)}, \textbf{number of visits this year} and \textbf{size category} (small, medium, large). What is a case? Classify each variable.
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
-    Each \textbf{dog} is a case. Breed: categorical (nominal). Weight: numerical (continuous). Visits: numerical (discrete). Size: categorical (ordinal).
+\begin{enumerate}
+	\item Each \textbf{dog} is a case.
+	\item Variable types:
+	\begin{itemize}
+		\item Breed: categorical, nominal
+		\item Weight: numerical, continuous
+		\item Visists: numerical, discrete
+		\item Size: categorical, ordinal
+	\end{itemize}
+\end{enumerate}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 34
 \begin{frame}{Example 1.15: Comparing Proportions in a Vaccine Trial}
   \begin{block}{Question}
-    400 volunteers are randomly assigned: 200 get a flu vaccine (12 catch the flu) and 200 get a placebo (30 catch the flu). (1) Observational or experiment? (2) Proportion of each group with flu? (3) Difference?
+    400 volunteers are randomly assigned: 200 get a flu vaccine (12 catch the flu) and 200 get a placebo (30 catch the flu). Answer the following:
+	\begin{enumerate}
+		\item Is this an observational study or an experiment?
+		\item What is the proportion of each group with the flue?
+		\item What is the proportion difference? 
+	\end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
       \item A \textbf{randomized experiment}.
@@ -619,11 +714,16 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 35
 \begin{frame}{Example 1.16: Does Coffee Cause Lower Grades?}
   \begin{block}{Question}
-    A survey of 1,000 students finds that those who drink more coffee tend to have a \textbf{lower} GPA. (1) Explanatory and response? (2) Positive or negative? (3) Does coffee \textbf{cause} lower grades?
+    A survey of 1,000 students finds that those who drink more coffee tend to have a \textbf{lower} GPA. Answer the following questions:
+	\begin{enumerate}
+		\item What are the explanatory and response variables?
+		\item What is the association between the two?
+		\item Does coffee \textbf{cause} lower grades?
+	\end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
       \item Explanatory: coffee consumption. Response: GPA.
@@ -633,18 +733,20 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 36
 \begin{frame}{Example 1.17: Reading a Study Description}
   \begin{block}{Question}
     \small
     60 volunteers are randomly assigned to walk 30 minutes a day for eight weeks or to keep their routine. Researchers record \textbf{resting heart rate} (beats per minute) and whether they \textbf{sleep better} (yes/no).
-    (1) Cases? (2) Explanatory and response variables, classified? (3) Observational or experiment?
+	\begin{enumerate}
+		\item What are the cases? What are the explanatory and response variables?
+		\item Is this an observational study or an experiment? If it's an experiment, is it randomized? 
+	\end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \small
     \begin{enumerate}
-      \item Each of the \textbf{60 volunteers}.
-      \item Explanatory: \textbf{group} (categorical). Responses: \textbf{resting heart rate} (numerical) and \textbf{sleeps better} (categorical).
+      \item Each of the \textbf{60 volunteers} are the cases. The explanatory variable is \textbf{group} (categorical) and the esponses are the \textbf{resting heart rate} (numerical) and \textbf{sleeps better} (categorical).
       \item A \textbf{randomized experiment}: a large difference could be credited to the walking.
     \end{enumerate}
   \end{exampleblock}
