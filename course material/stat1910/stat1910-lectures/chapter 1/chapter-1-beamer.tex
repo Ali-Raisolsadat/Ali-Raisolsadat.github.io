@@ -1,88 +1,100 @@
+% !TEX program = lualatex
 \documentclass[aspectratio=169,11pt]{beamer}
 
 % =============================================================
-% STAT 1910 LECTURE THEME (shared by every chapter)
+% STAT 1910 LECTURE THEME: UPEI green and gold
+% Compile with LuaLaTeX (MiKTeX or TeX Live).
 % =============================================================
-\usepackage[T1]{fontenc}
-\IfFileExists{sourcesanspro.sty}{\usepackage[default]{sourcesanspro}}{}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{xcolor}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{tikz}
+\usepackage{fontspec}            % Lato (ships with MiKTeX's lato package)
+\setsansfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage{amsmath}             % \text in displayed maths
+\usepackage{booktabs}            % \toprule, \midrule, \cmidrule
+\usepackage{array}               % keeps \celllist rows apart in p{} columns
+\usepackage{tikz}                % title page and \celllist
 
-% Colours (the same palette as the HTML notes)
-\definecolor{ink}{HTML}{23364A}
-\definecolor{navy}{HTML}{1F3A5F}
-\definecolor{accent}{HTML}{2A6FA8}
-\definecolor{solution}{HTML}{2E7D5B}
-\definecolor{warn}{HTML}{B03A2E}
-\definecolor{soft}{HTML}{F3F6F9}
-\definecolor{softgreen}{HTML}{EEF6F1}
-\definecolor{softred}{HTML}{FBEFED}
-\definecolor{muted}{HTML}{6B7A8A}
-\definecolor{rule}{HTML}{D8DEE4}
+% Colours
+\definecolor{upeigreen}{HTML}{0B5A3A}   % main green
+\definecolor{deepgreen}{HTML}{07402A}   % title page, text in gold headers
+\definecolor{leafgreen}{HTML}{2E7D4F}   % lighter green
+\definecolor{gold}{HTML}{E8B230}        % accent gold
+\definecolor{ink}{HTML}{1E2B25}         % body text
+\definecolor{softgreen}{HTML}{EDF4EF}   % question block body
+\definecolor{softgold}{HTML}{FCF6E4}    % solution block body
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{soft}{HTML}{F4F7F5}
 
-\usetheme{default}
 \setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{structure}{fg=upeigreen}
 \setbeamercolor{alerted text}{fg=warn}
-\setbeamercolor{frametitle}{fg=navy}
-\setbeamercolor{section in head/foot}{fg=accent}
+\setbeamercolor{frametitle}{fg=white,bg=upeigreen}
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{block title}{size=\normalsize,series=\bfseries}
 
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\color{accent}\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{accent}\textendash}
+\setbeamertemplate{itemize items}{\raisebox{0.18ex}{\color{upeigreen}\rule{0.42em}{0.42em}}}
+\setbeamertemplate{itemize subitem}{\color{leafgreen}\textendash}
 \setbeamertemplate{enumerate items}[circle]
-\setbeamercolor{item projected}{bg=accent,fg=white}
+\setbeamercolor{item projected}{bg=upeigreen,fg=white}
 \setlength{\leftmargini}{1.4em}
 \setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 
-% Frame title: section name above, title, thin accent rule below.
+% Frame title: green band across the page, section name in gold,
+% thin gold line underneath.
 \setbeamertemplate{frametitle}{%
-  \vskip0.12cm
-  {\scriptsize\color{accent}\textsc{\insertsectionhead}}\par
-  \vskip0.0cm
-  {\usebeamerfont{frametitle}\color{navy}\insertframetitle}\par
-  \vskip0.05cm
-  {\color{rule}\rule{\textwidth}{0.8pt}}%
-  \vskip-0.25cm
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    \vskip0.11cm
+    {\scriptsize\bfseries\color{gold}\MakeUppercase{\insertsectionhead}}\par
+    \vskip-0.02cm
+    {\usebeamerfont{frametitle}\insertframetitle\strut}\par
+    \vskip0.02cm
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \hbox to \textwidth{\color{gold}\rule{\paperwidth}{1.6pt}\hss}%
+  \vskip-0.16cm
 }
 
-% Footline: chapter on the left, slide number on the right.
+% Footline: course and chapter on the left, slide number on the right,
+% with a gold bar along the bottom that grows as the lecture goes on.
 \setbeamertemplate{footline}{%
   \leavevmode
   \hbox to \paperwidth{%
-    \hspace*{0.45cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
+    \hspace*{0.5cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
     \hfill
-    {\tiny\color{muted}\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.45cm}}%
-  \vskip0.22cm
+    {\tiny\color{upeigreen}\bfseries\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}%
+  \vskip0.08cm
+  \hbox to \paperwidth{%
+    \color{gold}\rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{2pt}%
+    \color{rule}\leaders\hrule height 2pt\hfill}%
 }
 
-% Title page: navy background with an accent band.
+% Title page: deep green with a gold bar on the left.
 \setbeamertemplate{title page}{%
   \begin{tikzpicture}[remember picture,overlay]
-    \fill[navy] (current page.south west) rectangle (current page.north east);
-    \fill[accent] ([yshift=1.55cm]current page.south west) rectangle ([yshift=1.65cm]current page.south east);
-    \node[anchor=north west, text width=13.8cm, align=left, inner sep=0pt]
-      at ([xshift=1.2cm,yshift=-2.0cm]current page.north west) {%
-        {\small\color{white!70!navy}\insertdate}\\[0.35cm]
-        {\fontsize{24}{29}\selectfont\bfseries\color{white}\inserttitle}\\[0.55cm]
-        {\normalsize\color{white!85!navy}\insertauthor}\\[0.1cm]
-        {\footnotesize\color{white!70!navy}\insertsubtitle}};
+    \fill[deepgreen] (current page.south west) rectangle (current page.north east);
+    \fill[upeigreen] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \fill[gold] ([yshift=1.2cm]current page.south west) rectangle ([yshift=1.26cm]current page.south east);
+    \fill[gold] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=north west, text width=13.2cm, align=left, inner sep=0pt]
+      at ([xshift=1.3cm,yshift=-2.1cm]current page.north west) {%
+        {\small\bfseries\color{gold}\MakeUppercase{\insertdate}}\\[0.35cm]
+        {\fontsize{26}{31}\selectfont\bfseries\color{white}\inserttitle}\\[0.25cm]
+        {\color{gold}\rule{2.2cm}{2pt}}\\[0.45cm]
+        {\normalsize\color{white}\insertauthor}\\[0.15cm]
+        {\footnotesize\color{white!75!upeigreen}\insertsubtitle}};
   \end{tikzpicture}%
 }
 
-% Blocks: Question (blue), Solution (green), Alert (red).
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamercolor{block title}{fg=white,bg=accent}
-\setbeamercolor{block body}{fg=ink,bg=soft}
-\setbeamercolor{block title example}{fg=white,bg=solution}
-\setbeamercolor{block body example}{fg=ink,bg=softgreen}
+% Blocks: Question (green), Solution (gold), Alert (red). Flat corners.
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{fg=white,bg=upeigreen}
+\setbeamercolor{block body}{fg=ink,bg=softgreen}
+\setbeamercolor{block title example}{fg=deepgreen,bg=gold}
+\setbeamercolor{block body example}{fg=ink,bg=softgold}
 \setbeamercolor{block title alerted}{fg=white,bg=warn}
 \setbeamercolor{block body alerted}{fg=ink,bg=softred}
 
@@ -108,35 +120,18 @@
 }
 
 % \celllist{start}{First, Second, Third}: a numbered list for a table cell,
-% using the same circle numbers as enumerate. The first item lines up with
-% the other cells in the row. Items are comma-separated (wrap an item in
-% braces if it contains a comma).
+% using the same circle numbers as enumerate. Items are comma-separated
+% (wrap an item in braces if it contains a comma).
 \newcommand{\celllist}[2]{%
   \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
     \hbox{\def\insertenumlabel{\cellnum}%
       {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
-
-
 
 % ---------- Figure layouts ----------
 % \figfull[height]{file}: one figure, as large as the slide allows.
 \newcommand{\figfull}[2][0.69]{%
   \begin{center}
     \lectureimage[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
-  \end{center}}
-
-% \figpair[height]{left}{right}: two figures side by side, both shown.
-\newcommand{\figpair}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}
-  \end{center}}
-
-% \figpairreveal[height]{left}{right}: the right figure appears on click 2.
-\newcommand{\figpairreveal}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \uncover<2->{\lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}}
   \end{center}}
 
 % figtext environment: figure on the left, text on the right.

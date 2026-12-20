@@ -1181,7 +1181,7 @@ Chapters 1–6 introduce a lot of **terminology**, and some of it will be famili
 
 > **Lectures and labs**
 >
-> In lecture, every calculation can be done with a **calculator**. All software and coding work is done in the **lab** section.
+> Every calculation in the course can be done with a **calculator**. All R coding is done in the **lab** section. Some lecture slides show short R code chunks for learning purposes.
 
 ---
 
@@ -1218,7 +1218,7 @@ These questions come from different fields, but each one requires the same steps
 
 This first case study shows the role statistics plays in a real medical question. Several terms appear here informally and are defined carefully later in the chapter.
 
-A **stent** is a small mesh tube placed inside a narrow or weak artery. Stents help patients recover after cardiac events and reduce the risk of another heart attack. Doctors hoped stents would provide a similar benefit for patients at risk of a stroke.
+A **stent** is a small mesh tube placed inside a narrowed artery to keep it open. Stents are effective for heart patients: they help patients recover after cardiac events and reduce the risk of another heart attack. Researchers wanted to test whether stents also help patients at risk of a **stroke**.
 
 > **Research question**
 >
@@ -1228,12 +1228,12 @@ A **stent** is a small mesh tube placed inside a narrow or weak artery. Stents h
 
 Researchers ran an experiment with **451 at-risk patients** (Chimowitz et al., 2011). Each volunteer was **randomly assigned** to one of two groups.
 
-- **Treatment group (224 patients):** received a stent **and** medical management (medication, management of risk factors and help with lifestyle changes).
-- **Control group (227 patients):** received the **same medical management** but **no stent**.
+- **Treatment group (224 patients):** received a stent **and** standard medical management (medications, diet and exercise).
+- **Control group (227 patients):** received **no stent** and the **same medical management**.
 
-The control group provides a **reference point**. Any difference between the groups can be compared against it to measure the effect of the stent.
+The researchers tracked whether each patient had a **stroke** or **no event** at both **30 days** and **365 days** after joining the study.
 
-The researchers recorded whether each patient had a **stroke** or **no event** within 30 days and within 365 days of joining the study.
+The control group serves as a **baseline**: a standard reference point that shows what happens without the stent, so the effect of the treatment can be measured against it.
 
 ### From Individual Records to a Summary Table
 
@@ -1257,6 +1257,22 @@ Reading 451 rows one at a time would not answer the research question. A **summa
 
 For example, **33** treatment patients had a stroke within 30 days, and **199** control patients had no event within 365 days.
 
+### Summary Statistics and Proportions
+
+> **Summary statistic**
+>
+> A **summary statistic** is a single number that summarizes a large amount of data, such as a count, an average or a proportion.
+
+> **Proportion**
+>
+> A **proportion** is the fraction of observations in a group that fall into a specific category.
+>
+> $$
+> \text{Proportion} = \frac{\text{Number of observations in the category}}{\text{Total number of observations in the group}}
+> $$
+
+The treatment group (224 patients) and the control group (227 patients) differ in size, so we compare **proportions** rather than raw counts to make a fair comparison.
+
 #### Example 1.1: Summary Statistics for the Stent Study {-}
 
 ::: {.question}
@@ -1269,9 +1285,7 @@ Of the 224 patients in the treatment group, 45 had a stroke by the end of the fi
 ::: {.explanation}
 
 
-A **proportion** is the number of cases with the outcome of interest divided by the total number of cases in the group. Because the groups have different sizes, we compare proportions rather than raw counts.
-
-A **summary statistic** is a single number that summarizes data from a sample. Each proportion below is a summary statistic.
+Divide the number of patients who had a stroke by the size of their group. Each proportion is a summary statistic.
 
 :::
 
@@ -1292,9 +1306,11 @@ $$
 
 About **8 percentage points more** patients in the stent group had a stroke within one year.
 
-<img src="fig_ch1_stent_proportions.png" alt="Bar chart comparing the proportion of stent and control patients who had a stroke at 30 and 365 days; the stent group is higher at both time points" />
-
 :::
+
+### Visualizing the Stent Results
+
+<img src="fig_ch1_stent_proportions.png" alt="Bar chart comparing the proportion of stent and control patients who had a stroke at 30 and 365 days; the stent group is higher at both time points" />
 
 #### Example 1.2: Strokes Within 30 Days {-}
 
@@ -1339,13 +1355,15 @@ The result is the **opposite** of what doctors expected. The stents appear to ha
 
 This raises a statistical question: **is the 8% difference "real", or could it be due to chance?**
 
-Consider flipping a fair coin 100 times. The chance of heads on each flip is 50%, but we would not be surprised to see 46 or 53 heads instead of exactly 50. Natural **variation** is part of almost every data-generating process.
+Consider flipping a fair coin 100 times. The chance of heads on each flip is 50%, but the coin rarely lands on exactly 50 heads; 46 or 53 heads would not be surprising.
+
+**Variation** is the natural difference that occurs in data from one observation or sample to another. Variation is everywhere.
 
 The question we really want to answer is
 
 > If stents had **no effect**, how likely would we be to see a difference as large as 8%?
 
-The tools to answer this question come later in the course. For now, we can report the published conclusion: the study found **compelling evidence that the stents were harmful** for these patients.
+The tools to answer this question come later in the course. For now, we can report the published conclusion: the study concluded that the **stents were harmful** for these patients.
 
 ### Be Careful When Generalizing
 
@@ -1359,6 +1377,17 @@ The lasting lesson is to **keep an open mind and expect surprises** when the dat
 ---
 
 ## Data Basics: Observations, Variables and Data Frames
+
+### Key Terms: Organizing Data
+
+- An **observation** (or **case**) is a single individual unit or record in a dataset. It is represented as a **row**.
+- A **variable** is a characteristic or measurement recorded for each observation. It is represented as a **column**.
+- An **identifier** is a unique label, such as an ID or tag number, used to track individual rows. It is **not** counted as a variable, because it only identifies a case rather than measuring a characteristic.
+
+> **Data frame vs. matrix**
+>
+> - A **data frame** is a rectangular table of rows and columns in which different variables can store **different data types** (numbers, text, categories).
+> - A **matrix** (or **tensor**) is a rectangular grid in which **all entries must be the same data type**, typically all numbers.
 
 ### Anatomy of a Data Frame
 
@@ -1430,12 +1459,41 @@ $$
 
 :::
 
+---
+
+## Types of Variables
+
+The type of a variable determines which graphs and summaries make sense. Variables fall into two main types, each with two subtypes.
+
+| Type | Meaning | Examples |
+|:--|:--|:--|
+| Numerical, **discrete** | Arithmetic makes sense; **counts** | Siblings, ER visits |
+| Numerical, **continuous** | Arithmetic makes sense; **measurements** | Height, commute time |
+| Categorical, **nominal** | Groups (levels) with **no natural order** | Program, blood type |
+| Categorical, **ordinal** | Levels with a **natural order** | Year of study, rating |
+
+### Numerical Variables
+
+A **numerical variable** takes numerical values for which arithmetic such as adding, subtracting and averaging **makes sense**.
+
+- A **discrete** numerical variable can only take values with jumps between them, usually **counts** such as 0, 1, 2, 3, … Examples are the number of siblings or the number of emergency-room visits in a year.
+- A **continuous** numerical variable can take any value within a range, usually **measurements**. Examples are height in centimetres, commute time or an unemployment rate.
+
+> **A quick test:** If you **count** it, it is usually discrete. If you **measure** it, it is usually continuous.
+
+### Categorical Variables
+
+A **categorical variable** places each case into a group or category. The possible values are called the variable's **levels**.
+
+- A **nominal** variable has levels with **no natural order**. Examples are program of study, blood type and province of residence.
+- An **ordinal** variable has levels with a **natural order**. Examples are year of study (1st, 2nd, 3rd, 4th), a satisfaction rating (poor, fair, good, excellent) and highest level of education.
+
 #### Example 1.4: Levels and Proportions in the Student Survey {-}
 
 ::: {.question}
 
 
-In the student survey, `Program` is a categorical variable.
+We saw that `Program` in the student survey is a categorical variable.
 
 1. What are its levels?
 2. What proportion of the students are in each program?
@@ -1483,29 +1541,9 @@ One common structure uses **one row per student**. The columns include the stude
 
 :::
 
----
-
-## Types of Variables
-
-The type of a variable determines which graphs and summaries make sense. Variables fall into two main types, each with two subtypes.
+### Summary of Variable Types
 
 <img src="fig_ch1_variable_types.png" alt="Tree diagram splitting all variables into numerical (discrete and continuous) and categorical (nominal and ordinal)" />
-
-### Numerical Variables
-
-A **numerical variable** takes numerical values for which arithmetic such as adding, subtracting and averaging **makes sense**.
-
-- A **discrete** numerical variable can only take values with jumps between them, usually **counts** such as 0, 1, 2, 3, … Examples are the number of siblings or the number of emergency-room visits in a year.
-- A **continuous** numerical variable can take any value within a range, usually **measurements**. Examples are height in centimetres, commute time or an unemployment rate.
-
-> **A quick test:** If you **count** it, it is usually discrete. If you **measure** it, it is usually continuous.
-
-### Categorical Variables
-
-A **categorical variable** places each case into a group or category. The possible values are called the variable's **levels**.
-
-- A **nominal** variable has levels with **no natural order**. Examples are program of study, blood type and province of residence.
-- An **ordinal** variable has levels with a **natural order**. Examples are year of study (1st, 2nd, 3rd, 4th), a satisfaction rating (poor, fair, good, excellent) and highest level of education.
 
 ### Numbers That Are Really Categories
 
@@ -1559,7 +1597,7 @@ An experiment evaluates a new drug for treating migraines. The variable `group` 
 
 :::
 
-#### Example 1.8: Classifying the Student Survey Variables {-}
+#### Example 1.8: Classify the Student Survey Variables {-}
 
 ::: {.question}
 
@@ -1665,16 +1703,22 @@ An association describes a **tendency**, not a rule for every case. In the posit
 ::: {.question}
 
 
-The figures above use illustrative data. Describe the relationship in each scatterplot.
+The figures above use illustrative data. Describe the relationship in each case.
+
+1. The hours studied and exam score
+2. The screen time and sleep
+3. Shoe size and exam score
+4. (Bonus) Shoe size and the chance of being cast in a Quentin Tarantino movie
 
 :::
 
 ::: {.solution}
 
 
-- **Hours studied and exam score:** a positive association. Students who studied more tended to score higher.
-- **Screen time and sleep:** a negative association. Students with more daily screen time tended to sleep fewer hours.
-- **Shoe size and exam score:** no evident pattern, so the variables appear to be independent.
+1. **Hours studied and exam score:** a positive association. Students who studied more tended to score higher.
+2. **Screen time and sleep:** a negative association. Students with more daily screen time tended to sleep fewer hours.
+3. **Shoe size and exam score:** no evident pattern, so the variables appear to be independent.
+4. **Shoe size and being cast in a Tarantino movie:** we leave this one for class discussion.
 
 :::
 
@@ -1728,7 +1772,7 @@ Some fields call these the **independent** and **dependent** variables. That lan
 
 For many pairs of variables there is no suspected direction, and neither label applies.
 
-#### Example 1.12: Identifying Explanatory and Response Variables {-}
+#### Example 1.12: Identify the Explanatory and Response Variables {-}
 
 ::: {.question}
 
@@ -1764,7 +1808,7 @@ In an **experiment**, researchers **assign a treatment** to the cases and then o
 
 When the treatments are assigned **at random**, for example by flipping a coin, the study is a **randomized experiment**. Random assignment creates groups that are roughly **equal in every other way**, such as fitness, age or prior health. Any large difference in the response can then be credited to the treatment.
 
-Sometimes the comparison group receives a **placebo**, a fake treatment that looks like the real one. In a study of energy drinks, the placebo group might receive a no-calorie drink that looks and tastes similar.
+Sometimes the comparison group receives a **placebo**, a fake treatment with no active effect that looks like the real one, so subjects do not know which group they are in. In a study of energy drinks, the placebo group might receive a no-calorie drink that looks and tastes similar.
 
 The stent study is a randomized experiment. It did not use a placebo, because the control group received no surgery.
 
@@ -1884,18 +1928,16 @@ A survey of 1,000 university students finds that students who drink more coffee 
 
 Researchers randomly assign 60 volunteers to one of two groups. One group walks for 30 minutes every day for eight weeks and the other group keeps its usual routine. At the end, the researchers record each volunteer's resting heart rate (beats per minute) and whether the volunteer reports sleeping better (yes or no).
 
-1. What are the cases?
-2. Identify the explanatory variable and the two response variables, and classify each one.
-3. Is this an observational study or an experiment? Can it support a causal conclusion?
+1. What are the cases? What are the explanatory and response variables? Classify each variable.
+2. Is this an observational study or an experiment? If it is an experiment, is it randomized?
 
 :::
 
 ::: {.solution}
 
 
-1. Each of the **60 volunteers** is a case.
-2. Explanatory: **group** (walking or usual routine), categorical (nominal). Responses: **resting heart rate**, numerical (it is a count of beats per minute, so discrete, although it is often treated as continuous), and **sleeps better**, categorical (nominal).
-3. A **randomized experiment**, because the researchers assigned the groups at random. A large difference between the groups could be credited to the walking.
+1. Each of the **60 volunteers** is a case. Explanatory: **group** (walking or usual routine), categorical (nominal). Responses: **resting heart rate**, numerical (it is a count of beats per minute, so discrete, although it is often treated as continuous), and **sleeps better**, categorical (nominal).
+2. A **randomized experiment**, because the researchers assigned the groups at random. A large difference between the groups could be credited to the walking.
 
 :::
 
@@ -1909,8 +1951,12 @@ Researchers randomly assign 60 volunteers to one of two groups. One group walks 
 | Statistics | The study of how best to collect, analyze and draw conclusions from data |
 | Case (observation, unit of observation) | One individual in a dataset, shown as one row |
 | Variable | A characteristic recorded for each case, shown as one column |
+| Identifier | A unique label (such as an ID) that tracks rows; not counted as a variable |
 | Data frame / tidy data | A table where each row is a case, each column is a variable and each cell is one value |
-| Summary statistic | A single number summarizing data from a sample, such as a proportion |
+| Matrix | A rectangular grid where every entry has the same data type |
+| Summary statistic | A single number that summarizes a large amount of data, such as a count, average or proportion |
+| Proportion | The fraction of observations in a group that fall into a specific category |
+| Variation | The natural differences in data from one observation or sample to another |
 | Numerical variable | Takes numbers for which arithmetic makes sense; discrete (counts) or continuous (measurements) |
 | Categorical variable | Places each case into a group; nominal (no order) or ordinal (natural order) |
 | Level | One of the possible values of a categorical variable |
@@ -1920,7 +1966,7 @@ Researchers randomly assign 60 volunteers to one of two groups. One group walks 
 | Response variable | The outcome variable |
 | Observational study | Data are collected without assigning treatments |
 | Experiment | Researchers assign treatments; randomized if assignment is random |
-| Treatment group / control group | Cases that receive the treatment / cases used as a reference |
+| Treatment group / control group | Cases that receive the treatment / cases used as the baseline for comparison |
 | Placebo | A fake treatment that looks like the real one |
 | Cohort | A group of similar individuals followed over time |
 
