@@ -1160,6 +1160,68 @@ p_hosp <- ggplot(hosp, aes(x = group, y = rate, fill = hospital)) +
   theme(legend.position = "top")
 
 save_plot("fig_ch3_hospitals.png", p_hosp, width = 7, height = 4.3)
+
+# =============================================================
+# Figure 8: SimCity (2013) beta sample vs all buyers (illustrative)
+# =============================================================
+
+# Illustrative numbers only: EA has not published who took part in the
+# January and February 2013 closed betas. The figure shows how a
+# sign-up beta can over-represent dedicated fans.
+beta <- data.frame(
+  group = factor(rep(c("Closed beta testers", "All launch buyers"), each = 3),
+                 levels = c("Closed beta testers", "All launch buyers")),
+  type = factor(rep(c("Long-time SimCity fans", "Casual players", "New to the series"), times = 2),
+                levels = c("Long-time SimCity fans", "Casual players", "New to the series")),
+  prop = c(0.70, 0.20, 0.10, 0.35, 0.40, 0.25)
+)
+
+p_beta <- ggplot(beta, aes(x = type, y = prop, fill = group)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(aes(label = paste0(round(100 * prop), "%")),
+            position = position_dodge(width = 0.75), vjust = -0.4, size = 3.4) +
+  scale_fill_manual(values = palette_main[c(1, 5)]) +
+  scale_y_continuous(limits = c(0, 0.8), breaks = seq(0, 0.8, 0.2),
+                     labels = function(x) paste0(round(100 * x), "%")) +
+  labs(
+    title = "Who Was in the Sample? (Illustrative)",
+    subtitle = "A sign-up beta can over-represent dedicated fans",
+    x = NULL,
+    y = "Share of group",
+    fill = NULL
+  ) +
+  lecture_theme +
+  theme(legend.position = "top")
+
+save_plot("fig_ch3_simcity_beta.png", p_beta, width = 7, height = 4.3)
+
+# =============================================================
+# Figure 9: SimCity pre-order page A/B test
+# =============================================================
+
+# Reported result (Optimizely case study, 2013): the page without the
+# "$20 off your next purchase" banner had 43.4% more purchases. Purchases
+# are indexed so that the page with the banner equals 100.
+ab <- data.frame(
+  page = factor(c("Page A: with $20-off banner", "Page B: no offer banner"),
+                levels = c("Page A: with $20-off banner", "Page B: no offer banner")),
+  index = c(100, 143.4)
+)
+
+p_ab <- ggplot(ab, aes(x = page, y = index, fill = page)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = sprintf("%.1f", index)), vjust = -0.4, size = 4) +
+  scale_fill_manual(values = palette_main[c(3, 2)]) +
+  scale_y_continuous(limits = c(0, 165), breaks = seq(0, 150, 50)) +
+  labs(
+    title = "SimCity Pre-Order Page: A/B Test",
+    subtitle = "Visitors randomly shown one of two versions",
+    x = NULL,
+    y = "Purchases (Page A = 100)"
+  ) +
+  lecture_theme
+
+save_plot("fig_ch3_simcity_ab.png", p_ab, width = 7, height = 4.3)
 ```
 
 # Chapter 3: Applications: Data {.chapter-root .unlisted}

@@ -283,17 +283,17 @@ The Government of Prince Edward Island wants to know what proportion of island h
 2. What is a case in this study?
 3. Describe the parameter of interest in words. Do we know its value?
 4. Calculate the statistic that estimates the parameter.
-5. What is the response rate? Why might a low response rate be a concern?
+5. What are the response rate and the non-response rate? Why might a high non-response rate be a concern?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Population: all households on Prince Edward Island. Sample: the $1260$ households that answered (from the $1500$ selected).
+1. Population: all households on Prince Edward Island. Sample: the $1500$ randomly selected households, of which $1260$ answered and provided data.
 2. A case is one household.
 3. The parameter is the proportion of **all** PEI households that heat mainly with a heat pump. Its value is unknown; that is why we take a sample.
 4. $$\hat p=\frac{693}{1260}=0.55$$ so $55\%$ of the responding households heat mainly with a heat pump.
-5. $$\text{response rate}=\frac{1260}{1500}=0.84,$$ or $84\%$. If the households that did not answer differ from those that did (for example, if people who are rarely home are more likely to live in apartments with electric baseboard heat), the estimate could be biased. This is **non-response bias**. An $84\%$ response rate is high, so the concern here is small.
+5. $$\text{response rate}=\frac{1260}{1500}=0.84,$$ or $84\%$, so the non-response rate is $1-0.84=0.16$, or $16\%$. If the households that did not answer differ from those that did (for example, if people who are rarely home are more likely to live in apartments with electric baseboard heat), the estimate could be biased. This is **non-response bias**. An $84\%$ response rate is high, so the concern here is small. (Using a list of electricity customers could also cause **undercoverage** if some households are not on the list, for example tenants whose electricity is included in their rent.)
 
 </div>
 </details>
@@ -302,7 +302,7 @@ The Government of Prince Edward Island wants to know what proportion of island h
 ::: {.question-card}
 ### Question 2 <span class="topic">Parameter or statistic</span>
 
-Decide whether each underlined number is a **parameter** or a **statistic**, and give the usual symbol ($\mu$, $\bar x$, $p$ or $\hat p$).
+Decide whether each number in bold is a **parameter** or a **statistic**, and give the usual symbol ($\mu$, $\bar x$, $p$ or $\hat p$).
 
 1. According to the census, the mean age of **all** residents of a small town is **41.3** years.
 2. In a random sample of $80$ UPEI students, **0.35** said they work more than $15$ hours per week.
@@ -325,23 +325,25 @@ Decide whether each underlined number is a **parameter** or a **statistic**, and
 :::
 
 ::: {.question-card}
-### Question 3 <span class="topic">Sources of bias</span>
+### Question 3 <span class="topic">Sources of sampling bias</span>
 
-Each sampling plan below has a problem. Name the type of bias (**convenience sample**, **voluntary response**, **non-response** or **undercoverage**) and explain how it could make the results misleading.
+Each sampling plan below has a problem. Name the source of **sampling bias** (**convenience sample**, **voluntary response sample**, **non-response bias** or **undercoverage**) and explain how it could make the results misleading.
 
 1. To estimate how much time students spend at the campus library, a researcher interviews students as they leave the library.
 2. A radio station asks listeners to text in whether they support a new bridge toll.
 3. A survey about internet speed is conducted by sending an email to every household that has an internet account.
 4. A city mails a survey about a new bike lane to $2000$ randomly chosen addresses; only $310$ are returned.
+5. The radio station in part 2 receives $20\,000$ texts. The host says, "With this many responses, the result must be accurate." Do you agree?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
 1. **Convenience sample.** Students leaving the library are exactly the ones who use it, so the average time would be far too high for all students.
-2. **Voluntary response.** People with strong opinions (often strongly against a toll) are the most likely to text in, so the results will not represent all listeners or residents.
+2. **Voluntary response sample.** People with strong opinions (often strongly against a toll) are the most likely to text in, so the results will not represent all listeners or residents.
 3. **Undercoverage.** Households without an internet account (possibly those with the slowest or most expensive service) cannot be reached at all.
-4. **Non-response.** The response rate is only $310/2000\approx15.5\%$. People who care a lot about the bike lane (for or against) are more likely to respond, so the $310$ replies may not represent the $2000$ addresses.
+4. **Non-response bias.** The response rate is only $310/2000\approx15.5\%$. People who care a lot about the bike lane (for or against) are more likely to respond, so the $310$ replies may not represent the $2000$ addresses.
+5. No. A larger sample size does **not** fix a biased sampling method; $20\,000$ voluntary responses are still a voluntary response sample, just a larger biased one.
 
 </div>
 </details>
@@ -361,7 +363,7 @@ A university with $5000$ students wants a sample of $400$ students for a survey 
 | Education | $200$ |
 | **Total** | $5000$ |
 
-1. What fraction of the student body will be sampled?
+1. What proportion of the student body will be sampled?
 2. How many students should be selected from each faculty?
 3. Why might a stratified sample be better than a simple random sample of $400$ students here?
 4. **R.** The code below builds a list of all $5000$ students and takes a $8\%$ sample from each faculty. Run it and check that the counts match part 2.
@@ -386,7 +388,7 @@ strat_sample <- students %>%
 
 1. $$\frac{400}{5000}=0.08,$$ so $8\%$ of each faculty is sampled.
 2. Arts: $0.08(1500)=120$; Science: $0.08(1800)=144$; Business: $0.08(900)=72$; Nursing: $0.08(600)=48$; Education: $0.08(200)=16$. The total is $400$.
-3. A simple random sample could, by chance, include very few students from a small faculty such as Education. Stratifying guarantees every faculty is represented in proportion to its size, and if study habits really do differ by faculty, the estimate will usually be more precise.
+3. Students within a faculty are likely to be similar (each faculty is a fairly **homogeneous** stratum). A simple random sample could, by chance, include very few students from a small faculty such as Education. Stratifying guarantees every faculty is represented in proportion to its size, and if study habits really do differ by faculty, the estimate will usually be more precise.
 4.
 ```{r q4-strat-check, echo=TRUE}
 strat_sample %>% count(faculty)
@@ -451,7 +453,7 @@ Fisheries officers want to inspect lobster boats in a region with $40$ harbours.
 
 An agricultural researcher wants to know whether a new organic fertilizer increases wild blueberry yield. She has $24$ plots. Half are on a sunny south-facing slope and half are on a shaded north-facing slope.
 
-1. Describe how she should use the principles of **control**, **randomization**, **replication** and **blocking** to design the experiment.
+1. Describe how she should use the principles of **controlling**, **randomization**, **replication** and **blocking** to design the experiment.
 2. What is the purpose of blocking by slope?
 3. A classmate suggests using just two plots (one with the new fertilizer, one without) and measuring $50$ blueberry plants in each plot. Explain why this is **pseudoreplication** and why it is a problem.
 
@@ -460,11 +462,11 @@ An agricultural researcher wants to know whether a new organic fertilizer increa
 <div class="solution-body">
 
 1.
-    - **Control:** compare the new fertilizer with a control group (the standard fertilizer or no fertilizer), and treat all plots the same in every other way (same harvest date, same pruning).
+    - **Controlling:** compare the new fertilizer with a control group (the standard fertilizer or no fertilizer), and treat all plots the same in every other way (same harvest date, same pruning).
     - **Blocking:** form two blocks by slope, $12$ sunny plots and $12$ shaded plots.
     - **Randomization:** within each block, randomly assign $6$ plots to the new fertilizer and $6$ to the control.
     - **Replication:** each treatment is applied to $12$ separate plots, not just one.
-2. Sunlight likely affects yield. Blocking makes the comparison within plots that have similar sunlight, so the difference due to slope does not hide or mimic the fertilizer effect. It also ensures both treatments appear equally on both slopes.
+2. Sunlight is strongly linked to yield. Blocking is an optional technique that **reduces variation**: it makes the comparison within plots that have similar sunlight, so the difference due to slope does not hide or mimic the fertilizer effect. It also ensures both treatments appear equally on both slopes.
 3. The fertilizer is applied to whole plots, so the plot is the experimental unit. With only one plot per treatment, any difference could be due to that plot's soil or location rather than the fertilizer. Measuring $50$ plants in the same plot does not create $50$ independent replicates; it only measures one plot more carefully.
 
 </div>
@@ -502,7 +504,7 @@ A news headline reads: **"Students who use the campus gym earn higher grades."**
 **Part A.** A drug company is testing a new medication for motion sickness on ferry passengers.
 
 1. Explain why the control group should receive a **placebo** rather than nothing at all.
-2. Explain what it means for the study to be **double-blind**, and why that matters when the response is self-reported nausea.
+2. What is the difference between a **single-blind** and a **double-blind** design? Which one should this study use, and why does it matter when the response is self-reported nausea?
 
 **Part B.** For each study, state whether it used **random sampling**, **random assignment**, both or neither. Then say whether the results can be generalized to the population and whether a causal conclusion is possible.
 
@@ -516,7 +518,7 @@ A news headline reads: **"Students who use the campus gym earn higher grades."**
 <div class="solution-body">
 
 1. People often feel better simply because they believe they are being treated (the **placebo effect**). Giving the control group a placebo pill that looks the same lets researchers separate the real effect of the drug from the effect of receiving a pill.
-2. In a double-blind study, neither the passengers nor the researchers who interact with them or record outcomes know who received the drug. Nausea is subjective, so a passenger's expectations, or a researcher's expectations when asking questions, could change the reported results.
+2. In a **single-blind** study only the passengers do not know their group. In a **double-blind** study, neither the passengers nor the researchers who interact with them or evaluate outcomes know who received the drug. This study should be double-blind. Nausea is subjective, so a passenger's expectations, or a researcher's expectations when asking questions, could change the reported results.
 3. Random assignment only. Causal conclusion: yes. Generalize: only to people like these gym volunteers.
 4. Random sampling only. Generalize: yes, to Canadian adults. Causal conclusion: no (association only).
 5. Both. The results generalize to Nova Scotia dairy farms **and** a causal conclusion about the feeding plans is possible.

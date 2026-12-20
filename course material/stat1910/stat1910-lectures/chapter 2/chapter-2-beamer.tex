@@ -1,88 +1,100 @@
+% !TEX program = lualatex
 \documentclass[aspectratio=169,11pt]{beamer}
 
 % =============================================================
-% STAT 1910 LECTURE THEME (shared by every chapter)
+% STAT 1910 LECTURE THEME: UPEI green and gold
+% Compile with LuaLaTeX (MiKTeX or TeX Live).
 % =============================================================
-\usepackage[T1]{fontenc}
-\usepackage[default]{sourcesanspro}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{xcolor}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{tikz}
+\usepackage{fontspec}            % Lato (ships with MiKTeX's lato package)
+\setsansfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage{amsmath}             % \text in displayed maths
+\usepackage{booktabs}            % \toprule, \midrule, \cmidrule
+\usepackage{array}               % keeps \celllist rows apart in p{} columns
+\usepackage{tikz}                % title page and \celllist
 
-% Colours (the same palette as the HTML notes)
-\definecolor{ink}{HTML}{23364A}
-\definecolor{navy}{HTML}{1F3A5F}
-\definecolor{accent}{HTML}{2A6FA8}
-\definecolor{solution}{HTML}{2E7D5B}
-\definecolor{warn}{HTML}{B03A2E}
-\definecolor{soft}{HTML}{F3F6F9}
-\definecolor{softgreen}{HTML}{EEF6F1}
-\definecolor{softred}{HTML}{FBEFED}
-\definecolor{muted}{HTML}{6B7A8A}
-\definecolor{rule}{HTML}{D8DEE4}
+% Colours
+\definecolor{upeigreen}{HTML}{0B5A3A}   % main green
+\definecolor{deepgreen}{HTML}{07402A}   % title page, text in gold headers
+\definecolor{leafgreen}{HTML}{2E7D4F}   % lighter green
+\definecolor{gold}{HTML}{E8B230}        % accent gold
+\definecolor{ink}{HTML}{1E2B25}         % body text
+\definecolor{softgreen}{HTML}{EDF4EF}   % question block body
+\definecolor{softgold}{HTML}{FCF6E4}    % solution block body
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{soft}{HTML}{F4F7F5}
 
-\usetheme{default}
 \setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{structure}{fg=upeigreen}
 \setbeamercolor{alerted text}{fg=warn}
-\setbeamercolor{frametitle}{fg=navy}
-\setbeamercolor{section in head/foot}{fg=accent}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{frametitle}{fg=white,bg=upeigreen}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{block title}{size=\normalsize,series=\bfseries}
 
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\color{accent}\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{accent}\textendash}
+\setbeamertemplate{itemize items}{\raisebox{0.18ex}{\color{upeigreen}\rule{0.42em}{0.42em}}}
+\setbeamertemplate{itemize subitem}{\color{leafgreen}\textendash}
 \setbeamertemplate{enumerate items}[circle]
-\setbeamercolor{item projected}{bg=accent,fg=white}
+\setbeamercolor{item projected}{bg=upeigreen,fg=white}
 \setlength{\leftmargini}{1.4em}
 \setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 
-% Frame title: section name above, title, thin accent rule below.
+% Frame title: green band across the page, section name in gold,
+% thin gold line underneath.
 \setbeamertemplate{frametitle}{%
-  \vskip0.22cm
-  {\scriptsize\color{accent}\textsc{\insertsectionhead}}\par
-  \vskip0.02cm
-  {\usebeamerfont{frametitle}\color{navy}\insertframetitle}\par
-  \vskip0.10cm
-  {\color{rule}\rule{\textwidth}{0.8pt}}%
-  \vskip-0.05cm
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    \vskip0.11cm
+    {\scriptsize\bfseries\color{gold}\MakeUppercase{\insertsectionhead}}\par
+    \vskip-0.02cm
+    {\usebeamerfont{frametitle}\insertframetitle\strut}\par
+    \vskip0.02cm
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \hbox to \textwidth{\color{gold}\rule{\paperwidth}{1.6pt}\hss}%
+  \vskip-0.16cm
 }
 
-% Footline: chapter on the left, slide number on the right.
+% Footline: course and chapter on the left, slide number on the right,
+% with a gold bar along the bottom that grows as the lecture goes on.
 \setbeamertemplate{footline}{%
   \leavevmode
   \hbox to \paperwidth{%
-    \hspace*{0.45cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
+    \hspace*{0.5cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
     \hfill
-    {\tiny\color{muted}\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.45cm}}%
-  \vskip0.22cm
+    {\tiny\color{upeigreen}\bfseries\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}%
+  \vskip0.08cm
+  \hbox to \paperwidth{%
+    \color{gold}\rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{2pt}%
+    \color{rule}\leaders\hrule height 2pt\hfill}%
 }
 
-% Title page: navy background with an accent band.
+% Title page: deep green with a gold bar on the left.
 \setbeamertemplate{title page}{%
   \begin{tikzpicture}[remember picture,overlay]
-    \fill[navy] (current page.south west) rectangle (current page.north east);
-    \fill[accent] ([yshift=1.55cm]current page.south west) rectangle ([yshift=1.65cm]current page.south east);
-    \node[anchor=north west, text width=13.8cm, align=left, inner sep=0pt]
-      at ([xshift=1.2cm,yshift=-2.0cm]current page.north west) {%
-        {\small\color{white!70!navy}\insertdate}\\[0.35cm]
-        {\fontsize{24}{29}\selectfont\bfseries\color{white}\inserttitle}\\[0.55cm]
-        {\normalsize\color{white!85!navy}\insertauthor}\\[0.1cm]
-        {\footnotesize\color{white!70!navy}\insertsubtitle}};
+    \fill[deepgreen] (current page.south west) rectangle (current page.north east);
+    \fill[upeigreen] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \fill[gold] ([yshift=1.2cm]current page.south west) rectangle ([yshift=1.26cm]current page.south east);
+    \fill[gold] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=north west, text width=13.2cm, align=left, inner sep=0pt]
+      at ([xshift=1.3cm,yshift=-2.1cm]current page.north west) {%
+        {\small\bfseries\color{gold}\MakeUppercase{\insertdate}}\\[0.35cm]
+        {\fontsize{26}{31}\selectfont\bfseries\color{white}\inserttitle}\\[0.25cm]
+        {\color{gold}\rule{2.2cm}{2pt}}\\[0.45cm]
+        {\normalsize\color{white}\insertauthor}\\[0.15cm]
+        {\footnotesize\color{white!75!upeigreen}\insertsubtitle}};
   \end{tikzpicture}%
 }
 
-% Blocks: Question (blue), Solution (green), Alert (red).
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamercolor{block title}{fg=white,bg=accent}
-\setbeamercolor{block body}{fg=ink,bg=soft}
-\setbeamercolor{block title example}{fg=white,bg=solution}
-\setbeamercolor{block body example}{fg=ink,bg=softgreen}
+% Blocks: Question (green), Solution (gold), Alert (red). Flat corners.
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{fg=white,bg=upeigreen}
+\setbeamercolor{block body}{fg=ink,bg=softgreen}
+\setbeamercolor{block title example}{fg=deepgreen,bg=gold}
+\setbeamercolor{block body example}{fg=ink,bg=softgold}
 \setbeamercolor{block title alerted}{fg=white,bg=warn}
 \setbeamercolor{block body alerted}{fg=ink,bg=softred}
 
@@ -107,25 +119,19 @@
   }%
 }
 
+% \celllist{start}{First, Second, Third}: a numbered list for a table cell,
+% using the same circle numbers as enumerate. Items are comma-separated
+% (wrap an item in braces if it contains a comma).
+\newcommand{\celllist}[2]{%
+  \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
+    \hbox{\def\insertenumlabel{\cellnum}%
+      {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
+
 % ---------- Figure layouts ----------
 % \figfull[height]{file}: one figure, as large as the slide allows.
 \newcommand{\figfull}[2][0.69]{%
   \begin{center}
     \lectureimage[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
-  \end{center}}
-
-% \figpair[height]{left}{right}: two figures side by side, both shown.
-\newcommand{\figpair}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}
-  \end{center}}
-
-% \figpairreveal[height]{left}{right}: the right figure appears on click 2.
-\newcommand{\figpairreveal}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \uncover<2->{\lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}}
   \end{center}}
 
 % figtext environment: figure on the left, text on the right.
@@ -141,12 +147,13 @@
   \end{columns}}
 
 \title[Chapter 2: Study Design]{Chapter 2: Study Design}
-\subtitle{School of Mathematical and Computational Sciences, University of Prince Edward Island}
+\subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
 \author{Ali Raisolsadat}
 \date{Part I: Introduction to Data}
 
 \begin{document}
 
+% SLIDE 1
 \begin{frame}[plain]
   \titlepage
 \end{frame}
@@ -154,73 +161,75 @@
 % =============================================================
 \section{Introduction}
 % =============================================================
-
+% SLIDE 2
 \begin{frame}{How Were the Data Collected?}
-  Chapter 1: \textbf{what} data are. Chapter 2: \textbf{how} data come to be.
-  \vspace{0.3cm}
-  \begin{enumerate}[<+->]
-    \item \textbf{How were the cases selected?} If sampled \emph{at random}, results can be \textbf{generalized} to the population.
-    \item \textbf{How was the explanatory variable determined?} If treatments were \emph{randomly assigned}, a \textbf{causal} conclusion is possible.
+  The conclusions we can draw from data depend on two key questions:
+  \vspace{0.2cm}
+  \begin{enumerate}
+    \item \textbf{How were the cases selected?} If observations were \emph{randomly sampled}, the results can be \textbf{generalized} to the broader population. If not (e.g., volunteers), the results may only apply to the sample itself.
+    \vspace{0.15cm}
+    \item \textbf{How was the explanatory variable determined?} If treatments were \emph{randomly assigned}, we can draw a \textbf{causal} conclusion (cause and effect). Otherwise, we can only conclude that the variables are \textbf{associated}.
   \end{enumerate}
-  \vspace{0.3cm}
-  \uncover<3->{%
+  \vspace{0.25cm}
   \begin{block}{A Good Habit}
-    Before working with any dataset, ask: \textbf{How were these observations collected?}
-  \end{block}}
+    Before analyzing any dataset, always ask yourself: \textbf{How were these observations collected?}
+  \end{block}
 \end{frame}
 
 % =============================================================
 \section{Populations and Samples}
 % =============================================================
-
+% SLIDE 3
 \begin{frame}{Populations and Samples}
   \textbf{Research questions:}
   \begin{enumerate}
     \item What is the average mercury content in Atlantic swordfish?
-    \item What is the average time to complete a degree for UPEI undergraduates (last five years)?
-    \item Does a new drug reduce deaths in patients with severe heart disease?
+    \item What is the average time to complete a degree for UPEI undergraduates?
+    \item Does a new drug reduce the risk of death in patients with severe heart disease?
   \end{enumerate}
-  \vspace{0.15cm}
+  \vspace{0.2cm}
   \begin{itemize}
-    \item<2-> \textbf{Target population:} the entire group we want to learn about (all Atlantic swordfish). Each fish is a \textbf{case}.
-    \item<3-> \textbf{Census:} data on \emph{every} case. Usually too expensive or impossible.
-    \item<4-> \textbf{Sample:} the subset we actually collect data on (e.g., 60 swordfish).
+    \item \textbf{Target population:} The entire group of cases we want to learn about (e.g., all Atlantic swordfish, where each individual fish is a \textbf{case}).
+    \item \textbf{Census:} Collecting data from \emph{every} case in the population. This is usually too expensive, time-consuming, or impossible in practice.
+    \item \textbf{Sample:} A smaller subset of the population from which we actually collect data (e.g., 60 swordfish), used to learn about the entire population.
   \end{itemize}
 \end{frame}
 
+% SLIDE 4
 \begin{frame}{Example 2.1: Identify the Population and the Case}
   \begin{block}{Question}
     For research questions 2 and 3, identify the target population and an individual case.
   \end{block}
-  \pause
+  \vspace{0.15cm}
   \begin{exampleblock}{Solution}
     \centering
     \small
-    \begin{tabular}{p{3cm}p{6.4cm}p{2.4cm}}
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.48\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} @{}}
       \toprule
       \textbf{Question} & \textbf{Target population} & \textbf{Case} \\
       \midrule
       2: Time to degree & UPEI undergraduates who \textbf{graduated} in the last five years & One graduate \\
-      3: Heart-disease drug & All people with severe heart disease & One patient \\
+      \addlinespace
+      3: Heart disease drug & All people with severe heart disease & One patient \\
       \bottomrule
     \end{tabular}
 
-    \vspace{0.1cm}
+    \vspace{0.2cm}
     \raggedright
-    The population must match the question: students who never finished have no ``time to degree''.
+    The population must match the question: students who never finished have no ``time to degree.''
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 5
 \begin{frame}{Parameters and Statistics}
   \begin{itemize}
-    \item A \textbf{population parameter} describes the \textbf{population}. Usually unknown.
-    \item<2-> A \textbf{sample statistic} is calculated from the \textbf{sample}. It estimates the parameter.
+    \item A \textbf{population parameter} is a numerical summary that describes a characteristic of the entire \textbf{population}. It is usually unknown because we rarely observe every case.
+    \item A \textbf{sample statistic} is a numerical summary calculated from a \textbf{sample}. We use it to estimate the unknown population parameter.
   \end{itemize}
   \vspace{0.2cm}
-  \uncover<3->{%
   \begin{center}
     \textbf{P}arameter $\leftrightarrow$ \textbf{P}opulation \qquad \textbf{S}tatistic $\leftrightarrow$ \textbf{S}ample
-    \vspace{0.2cm}
+    \vspace{0.25cm}
 
     \begin{tabular}{lcc}
       \toprule
@@ -231,83 +240,109 @@
       Standard deviation & $s$ & $\sigma$ (sigma) \\
       \bottomrule
     \end{tabular}
-  \end{center}}
+  \end{center}
 \end{frame}
 
+% SLIDE 6
 \begin{frame}{Example 2.2: Parameter or Statistic?}
   \begin{block}{Question}
-    A researcher wants the proportion of \textbf{all} UPEI students who live on campus. She randomly selects 120 students; 36 live on campus. (1) What are the population and the parameter? (2) Calculate the sample statistic.
+    A researcher wants the proportion of \textbf{all} UPEI students who live on campus. She randomly selects 120 students; 36 live on campus. 
+	\begin{enumerate}
+		\item What are the population and the parameter?
+		\item Calculate the sample statistic. 
+	\end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item Population: \textbf{all UPEI students}. Parameter: $p$, the proportion of all UPEI students living on campus.
+      \item Population is \textbf{all UPEI students}. The parameter $p$ is the proportion of all UPEI students living on campus.
       \item $\hat{p} = 36/120 = 0.30$: we estimate about \textbf{30\%} live on campus.
     \end{enumerate}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 7
 \begin{frame}{Example 2.3: Which Numbers Are Parameters?}
-  \textbf{Ask:} does the number describe the whole population, or only a sample?
+  \textbf{Ask:} Does the number describe the whole population, or only a sample?
   \vspace{0.2cm}
   \begin{center}
     \small
-    \begin{tabular}{p{7.6cm}l}
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.68\linewidth} l @{}}
       \toprule
       \textbf{Number} & \textbf{Answer} \\
       \midrule
       Payroll records: mean commute of \textbf{all 120 employees} is 22 minutes & \uncover<2->{\textbf{Parameter}, $\mu = 22$} \\
+      \addlinespace
       A poll of \textbf{1,000 randomly selected Canadians}: 58\% support a policy & \uncover<2->{\textbf{Statistic}, $\hat{p} = 0.58$} \\
+      \addlinespace
       A teacher's class (the only group she cares about) has a mean score of 74\% & \uncover<2->{\textbf{Parameter}, $\mu = 74\%$} \\
       \bottomrule
     \end{tabular}
   \end{center}
 \end{frame}
 
+% SLIDE 8
 \begin{frame}{Anecdotal Evidence}
+  Consider these everyday arguments:
   \begin{itemize}
-    \item A man on the news got mercury poisoning from swordfish, so swordfish must be dangerous.
-    \item I met two students who took 7+ years to graduate, so UPEI degrees must take longer.
-    \item My friend's dad died after taking a new heart drug, so the drug must not work.
+    \item A man on the news got mercury poisoning from swordfish, so swordfish must be dangerous to eat.
+    \item I met two students who took over 7 years to graduate, so UPEI degrees must take longer than average.
+    \item My friend's father passed away after taking a new heart drug, so the drug must not work.
   \end{itemize}
-  \pause
-  \textbf{Two problems:} only \textbf{one or two cases}, and they may not be \textbf{representative}.
-  \pause
-  \begin{alertblock}{Anecdotal Evidence}
-    Data collected haphazardly, often unusual cases we remember \emph{because} they are striking.
-  \end{alertblock}
+  \textbf{Why this is misleading:} Each conclusion relies on only \textbf{one or two cases}, and those cases are likely not \textbf{representative} of the broader population \textbf{Anecdotal evidence} is data collected in a haphazard way, often consisting of unusual or dramatic cases that we remember precisely \emph{because} they stand out; making it an unreliable basis for general conclusions.
 \end{frame}
 
 % =============================================================
 \section{Sampling and Bias}
 % =============================================================
+% SLIDE 9
+\begin{frame}{Random Sampling and Sampling Bias}
+  To learn about a population from a sample, the sample needs to be \textbf{representative} of the population.
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item \textbf{Random sampling:} Selecting cases by chance removes personal choice and helps ensure that every part of the population is fairly represented.
+    \vspace{0.15cm}
+    \item \textbf{Sampling bias:} Occurs when the method used to select a sample systematically misrepresents the target population, causing our estimates to lean in a particular direction.
+  \end{itemize}
+  \vspace{0.2cm}
+  \begin{alertblock}{Key Idea}
+    A larger sample size does \textbf{not} fix a biased sampling method---it only gives you a larger biased sample.
+  \end{alertblock}
+\end{frame}
 
+% SLIDE 10
 \begin{frame}{Simple Random Sampling}
   \begin{figtext}[0.5]{fig_ch2_population_sample.png}
     A \textbf{simple random sample (SRS)} is like drawing names from a hat:
     \begin{itemize}
-      \item<2-> every case has an \textbf{equal chance} of being selected;
-      \item<3-> knowing one case was selected tells us \textbf{nothing} about which others were.
+      \item every case has an \textbf{equal chance} of being selected;
+      \item knowing one case was selected tells us \textbf{nothing} about which others were.
     \end{itemize}
   \end{figtext}
 \end{frame}
 
+% SLIDE 11
 \begin{frame}{Bias: When a Sample Is Not Representative}
-  \only<1>{\figfull{fig_ch2_biased_sample.png}}
-  \only<2->{%
-  \begin{itemize}
-    \item<2-> A \textbf{biased} sample systematically misrepresents the population (e.g., hand-picked).
-    \item<3-> \textbf{Random sampling} removes personal choice.
-    \item<4-> \textbf{Non-response bias:} even a random sample is biased if many selected people \textbf{do not respond}.
-    \item<5-> \textbf{Convenience sample:} only the people \textbf{easiest to reach} are included.
-  \end{itemize}}
+\figfull{fig_ch2_biased_sample.png}
 \end{frame}
 
+% SLIDE 12
+\begin{frame}{Common Sources of Sampling Bias}
+  \begin{itemize}
+    \item \textbf{Convenience sample:} Includes only individuals who are \textbf{easiest to reach} (e.g., surveying friends or passersby), which rarely reflects the broader population.
+    \vspace{0.1cm}
+    \item \textbf{Voluntary response sample:} People \textbf{choose themselves} to participate (e.g., online polls or call-in surveys), which tends to attract those with unusually strong opinions.
+    \vspace{0.1cm}
+    \item \textbf{Non-response bias:} Occurs when a large portion of selected individuals \textbf{do not respond}, especially if non-responders differ from those who do.
+    \vspace{0.1cm}
+    \item \textbf{Undercoverage:} Occurs when certain groups in the target population are \textbf{left out} of the selection process altogether (e.g., a landline survey that misses cell-phone-only households).
+  \end{itemize}
+\end{frame}
+
+% SLIDE 13
 \begin{frame}{Example 2.4: Response Rate}
   \begin{block}{Question}
-    A city mails a survey to 2,000 randomly selected households. Only 560 are returned. Find the response and non-response rates. Should we be concerned?
+    A city mails a survey to 2000 randomly selected households. Only 560 are returned. Find the response and non-response rates. Should we be concerned?
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \[
       \text{Response rate} = \frac{560}{2000} = 28\%
@@ -318,42 +353,68 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 14
 \begin{frame}{Example 2.5: The First 100 Students Through the Door}
   \begin{block}{Question}
-    To learn about \textbf{all} in-person UPEI students, a researcher surveys the \textbf{first 100 students who walk into this lecture room}. Why is this a poor sample?
+    To learn about \textbf{all} in person UPEI students, a researcher surveys the \textbf{first 100 students who walk into this lecture room}. Why is this a poor sample?
   \end{block}
-  \pause
+  \vspace{0.15cm}
   \begin{exampleblock}{Solution}
+    This is a \textbf{convenience sample}. The researcher only included students who were easiest to reach:
     \begin{itemize}
-      \item It is a \textbf{convenience sample}: everyone is in one course.
-      \item Early arrivals may differ from other students (commute, organization, \ldots).
+      \item Everyone surveyed is enrolled in the same course and may not reflect other majors or years of study.
+      \item Early arrivals may differ from other students (e.g., commute times, study habits).
       \item Students who never take classes in this room had \textbf{no chance} of being selected.
     \end{itemize}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 15
 \begin{frame}{Example 2.6: Online Reviews}
   \begin{block}{Question}
-    50\% of the online reviews of a product are negative. Does that mean 50\% of buyers are unhappy?
+    50\% of the online reviews for a product are negative. Does that mean 50\% of all buyers are unhappy with it?
   \end{block}
-  \pause
+  \vspace{0.15cm}
   \begin{exampleblock}{Solution}
-    \textbf{Not necessarily.} Reviewers are \textbf{self-selected}, and unhappy customers may be more motivated to write a review. The share of negative reviews is likely a \textbf{biased} estimate.
+    \textbf{Not necessarily.} This is a \textbf{voluntary response sample} because customers choose themselves to participate. Buyers with unusually strong opinions, especially the most frustrated ones, are much more motivated to post a review, so 50\% is likely a \textbf{biased} overestimate of overall dissatisfaction.
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 16
+\begin{frame}{Example: Low-Response Email Survey}
+  \begin{block}{Question}
+    A university randomly selects 500 students and emails them a survey about campus dining. Only 45 students reply, and 80\% say they are dissatisfied. Is this a reliable estimate for all students?
+  \end{block}
+  \vspace{0.15cm}
+  \begin{exampleblock}{Solution}
+    \textbf{No. This sapling suffers from non response bias.} Even though the initial 500 students were selected at random, 91\% did not respond. Students who are unhappy with campus dining may be far more likely to reply than those who are satisfied, making 80\% an unreliable estimate.
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 17
+\begin{frame}{Example: Landline Transit Poll}
+  \begin{block}{Question}
+    A city planner wants to estimate support for a new bus route among all adult residents. They randomly select 300 phone numbers from a local landline directory. What is wrong with this approach?
+  \end{block}
+  \vspace{0.15cm}
+  \begin{exampleblock}{Solution}
+    \textbf{This sampling suffers from undercoverage.} Adults who only use cell phones, often younger residents, renters and students who are more likely to rely on public transit, are completely \textbf{left out} of the selection process. As a result the sample will likely underestimate support for the new bus route.
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 18
 \begin{frame}{Example 2.7: Name the Problem}
   \begin{center}
     \small
-    \begin{tabular}{p{7.4cm}p{4.6cm}}
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.58\linewidth} >{\raggedright\arraybackslash}p{0.38\linewidth} @{}}
       \toprule
       \textbf{Situation} & \textbf{Problem} \\
       \midrule
-      A radio station asks listeners to call in about a new highway & \uncover<2->{\textbf{Self-selected}: only strong opinions call} \\
+      A radio station asks listeners to call in about a new highway & \uncover<2->{\textbf{Voluntary response sample}: only strong opinions call in} \\
       \addlinespace
-      To estimate how often Canadians exercise, survey people leaving a gym & \uncover<2->{\textbf{Convenience}: estimate too high} \\
+      To estimate how often Canadians exercise, survey people leaving a gym & \uncover<2->{\textbf{Convenience sample}: estimate will be too high} \\
       \addlinespace
-      500 residents randomly selected for a phone survey; only 90 answer & \uncover<2->{\textbf{Non-response}: $90/500 = 18\%$ respond} \\
+      500 residents are randomly selected for a phone survey; only 90 answer & \uncover<2->{\textbf{Non-response bias}: only $90/500 = 18\%$ respond} \\
       \bottomrule
     \end{tabular}
   \end{center}
@@ -362,95 +423,111 @@
 % =============================================================
 \section{Four Sampling Methods}
 % =============================================================
+% SLIDE 19
+\begin{frame}{Four Sampling Methods}
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.44\linewidth} >{\raggedright\arraybackslash}p{0.32\linewidth} @{}}
+      \toprule
+      \textbf{Method} & \textbf{How cases are chosen} & \textbf{Main advantage} \\
+      \midrule
+      \textbf{Simple random} & Cases are selected entirely at random from the whole population, giving every case an equal chance. & Simplest to implement and analyze. \\
+      \addlinespace
+      \textbf{Stratified} & Divide the population into homogeneous groups (\textbf{strata}) and take a random sample from \textbf{every} stratum. & Produces more precise estimates and guarantees representation of all subgroups. \\
+      \addlinespace
+      \textbf{Cluster} & Divide the population into groups (\textbf{clusters}), randomly select some clusters, and include \textbf{every} case in them. & More practical and economical when the population is widely spread out. \\
+      \addlinespace
+      \textbf{Multistage} & Randomly select clusters, then take a \textbf{random sample} of cases within each chosen cluster. & Economical for large populations without needing to measure everyone in a cluster. \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \small
+  \textbf{Strata vs.\ clusters:} Strata are internally similar and we sample from \emph{every} stratum. Clusters are internally diverse (each resembling the population) and we sample \emph{only some} clusters.
+\end{frame}
 
+% SLIDE 20
 \begin{frame}{Four Random Sampling Methods}
   \figfull{fig_ch2_sampling_methods.png}
 \end{frame}
 
-\begin{frame}{Comparing the Four Methods}
-  \footnotesize
-  \begin{tabular}{p{2.4cm}p{5.6cm}p{5.0cm}}
-    \toprule
-    \textbf{Method} & \textbf{How cases are chosen} & \textbf{Main advantage} \\
-    \midrule
-    Simple random & Randomly from the whole population & Simplest; easy to analyze \\
-    \addlinespace
-    \uncover<2->{Stratified} & \uncover<2->{Split into \textbf{strata} of similar cases; random sample within \textbf{every} stratum} & \uncover<2->{More precise} \\
-    \addlinespace
-    \uncover<3->{Cluster} & \uncover<3->{Randomly choose some \textbf{clusters}; take \textbf{everyone} in them} & \uncover<3->{Cheaper when cases are spread out} \\
-    \addlinespace
-    \uncover<4->{Multistage} & \uncover<4->{Randomly choose clusters; \textbf{randomly sample} within them} & \uncover<4->{Cheaper; no need to measure everyone} \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.15cm}
-  \small
-  \uncover<5->{\textbf{Strata vs.\ clusters:} strata are similar inside, and we sample from \emph{every} stratum; clusters are varied inside but similar to each other, and we sample \emph{only some}.}
-\end{frame}
-
+% SLIDE 21
 \begin{frame}{Example 2.8: A Proportional Stratified Sample}
   \begin{block}{Question}
-    6,000 students: 2,400 Science, 1,500 Business, 1,200 Arts, 900 Nursing. Take a stratified sample of 200, proportional to faculty size. How many from each faculty?
+    A university has 6,000 students distributed across four faculties: 2,400 in Science, 1,500 in Business, 1,200 in Arts, and 900 in Nursing. If we take a stratified sample of 200 students proportional to each faculty's size, how many students should be sampled from each faculty?
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \centering
     \small
     \begin{tabular}{lrrr}
       \toprule
-      \textbf{Faculty} & \textbf{Students} & \textbf{Fraction} & \textbf{Sample} \\
+      \textbf{Faculty} & \textbf{Students} & \textbf{Proportion} & \textbf{Sample size} \\
       \midrule
       Science & 2,400 & $2400/6000 = 0.40$ & $0.40 \times 200 = 80$ \\
       Business & 1,500 & $1500/6000 = 0.25$ & $0.25 \times 200 = 50$ \\
       Arts & 1,200 & $1200/6000 = 0.20$ & $0.20 \times 200 = 40$ \\
       Nursing & 900 & $900/6000 = 0.15$ & $0.15 \times 200 = 30$ \\
+      \midrule
+      \textbf{Total} & \textbf{6,000} & \textbf{1.00} & \textbf{200} \\
       \bottomrule
     \end{tabular}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 22
 \begin{frame}{Example 2.9: Testing for Malaria in Remote Villages}
   \begin{block}{Question}
-    A remote region has 30 villages, similar to each other but far apart. Researchers want to test 150 people. Which sampling method?
+    A remote region has 30 villages that are similar to one another but spread far apart. Researchers want to test 150 people for malaria. Which sampling method is most appropriate?
   \end{block}
-  \pause
+  \vspace{0.15cm}
   \begin{exampleblock}{Solution}
     \begin{itemize}
-      \item An SRS would send researchers to all 30 villages: very expensive.
-      \item \textbf{Multistage sampling} with villages as clusters: randomly pick \textbf{15 villages}, then \textbf{10 people} in each: $15 \times 10 = 150$.
+      \item A \textbf{simple random sample (SRS)} would likely require researchers to travel to all 30 villages, which is very expensive and time-consuming.
+      \item \textbf{Multistage sampling} (treating villages as clusters) is a better choice: randomly select \textbf{15 villages}, and then randomly sample \textbf{10 people} within each chosen village ($15 \times 10 = 150$).
     \end{itemize}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 23
 \begin{frame}{Example 2.10: Name the Sampling Method}
   \begin{center}
     \small
-    \begin{tabular}{p{9.4cm}l}
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.74\linewidth} l @{}}
       \toprule
       \textbf{Situation} & \textbf{Method} \\
       \midrule
-      A school board randomly selects 5 of its 40 schools and surveys \textbf{every} teacher there & \uncover<2->{\textbf{Cluster}} \\
-      A pollster randomly selects 300 adults from urban regions and 300 from rural regions & \uncover<2->{\textbf{Stratified}} \\
-      A random-number generator picks 50 names from a class list of 600 & \uncover<2->{\textbf{Simple random}} \\
-      A grocery chain randomly picks 8 of its 50 stores, then 20 random shoppers at each & \uncover<2->{\textbf{Multistage}} \\
+      A semiconductor engineer randomly selects 5 of 40 shipping crates and stress tests \textbf{every} microchip inside them & \uncover<2->{\textbf{Cluster}} \\
+      \addlinespace
+      A financial analyst divides stocks into tech, energy and healthcare sectors, then randomly samples 20 firms from \textbf{each} sector & \uncover<2->{\textbf{Stratified}} \\
+      \addlinespace
+      An astrophysicist uses a random-number generator to select 50 galaxies from a catalog of 10000 to measure their redshift & \uncover<2->{\textbf{Simple random}} \\
+      \addlinespace
+      A renewable-energy firm randomly selects 8 of its 50 solar farms, then randomly inspects 20 panels at each chosen farm & \uncover<2->{\textbf{Multistage}} \\
       \bottomrule
     \end{tabular}
   \end{center}
 \end{frame}
 
+% SLIDE 24
 \begin{frame}{Example 2.11: Chance of Being Selected}
   \begin{block}{Question}
-    A program has 600 students: 200 first-year and 400 upper-year. (1) SRS of 50: chance a particular student is selected? (2) Stratified sample of 20 first-year and 30 upper-year: chance for each type of student?
+    A university program has 600 students: 200 first-year and 400 upper-year.
+    \begin{enumerate}
+      \item If we take a simple random sample (SRS) of 50 students, what is the chance that any particular student is selected?
+      \item If we take a stratified sample of 20 first-year and 30 upper-year students, what is the chance of selection for each group?
+    \end{enumerate}
   \end{block}
-  \pause
+  \vspace{0.15cm}
   \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item $50/600 \approx 0.083$: every student has the same chance, about 8.3\%.
-      \item First-year: $20/200 = 0.10$. \quad Upper-year: $30/400 = 0.075$.
+      \item $50/600 \approx 0.083$: every student has the same chance of being selected, about \textbf{8.3\%}.
+      \item First-year: $20/200 = 0.10$ (\textbf{10\%}). \quad Upper-year: $30/400 = 0.075$ (\textbf{7.5\%}).
     \end{enumerate}
-    A stratified sample does not always give every case the same chance.
+    \vspace{0.1cm}
+    Unlike an SRS, a stratified sample does \textbf{not} necessarily give every individual the same chance of being selected.
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 25
 \begin{frame}{Break Time}
   \begin{center}
     \lectureimage[height=0.68\textheight]{meme_1.jpg}
@@ -460,104 +537,137 @@
 % =============================================================
 \section{Experiments}
 % =============================================================
-
+% SLIDE 26
 \begin{frame}{Experiments}
-  \only<1>{\figfull{fig_ch2_randomized_experiment.png}}
-  \only<2->{%
   \begin{itemize}
-    \item<2-> In an \textbf{experiment}, researchers \textbf{assign treatments}; if at random, a \textbf{randomized experiment}.
-    \item<3-> Randomized experiments are the main tool for showing \textbf{cause and effect}.
-  \end{itemize}}
-\end{frame}
-
-\begin{frame}{Principles of Experimental Design}
-  \begin{enumerate}[<+->]
-    \item \textbf{Control:} keep other differences between the groups the same (e.g., every patient takes the pill with the same glass of water).
-    \item \textbf{Randomize:} randomly assign cases to treatments to even out variables that \emph{cannot} be controlled.
-    \item \textbf{Replicate:} use enough cases in each group. Repeating a whole study also checks earlier findings.
-    \item \textbf{Block:} if another variable strongly affects the response, group cases into \textbf{blocks} on it, then randomize \emph{within} each block.
-  \end{enumerate}
-  \vspace{0.2cm}
-  \uncover<5->{\color{muted}The first three belong in every experiment. Blocking is more advanced.}
-\end{frame}
-
-\begin{frame}{Confounding Variables}
-  \begin{block}{Definition}
-    A \textbf{confounding variable} is associated with \textbf{both} the explanatory and the response variable. Because of it, we cannot conclude that the explanatory variable \emph{caused} the response.
-  \end{block}
-  \begin{itemize}
-    \item<2-> Ice-cream sales and boating accidents rise together: \textbf{temperature} drives both.
-    \item<3-> Also called \textbf{lurking variables} or \textbf{confounders}.
-    \item<4-> \textbf{Random assignment} balances the groups on confounders, measured or not.
+    \item  \textbf{Experiment:} A study in which researchers actively \textbf{assign treatments} to subjects in order to observe their effect on a response variable.
+    \vspace{0.15cm}
+    \item  \textbf{Randomized experiment:} An experiment in which treatments are assigned to subjects \textbf{at random}, helping ensure that the treatment groups are similar in every other way on average.
+    \vspace{0.15cm}
+    \item \textbf{Why it matters:} Because random assignment balances out other factors, randomized experiments are the primary tool for establishing \textbf{cause and effect}.
   \end{itemize}
 \end{frame}
 
+% SLIDE 27
+\begin{frame}{Randomized Experiment}
+  \figfull{fig_ch2_randomized_experiment.png}
+\end{frame}
+
+% SLIDE 28
+\begin{frame}{Principles of Experimental Design}
+  \begin{enumerate}
+    \item \textbf{Controlling:} Keep all other conditions between the groups as identical as possible so that only the treatment differs (e.g., every patient takes the pill with the same amount of water at the same time of day).
+    \vspace{0.1cm}
+    \item \textbf{Randomization:} Randomly assign subjects to treatment groups to balance out variables that \emph{cannot} be directly controlled (e.g., genetics or lifestyle) on average across groups.
+    \vspace{0.1cm}
+    \item \textbf{Replication:} Include enough subjects in each treatment group to accurately estimate the treatment's effect and distinguish real differences from chance variation. (It can also mean repeating an entire study to verify earlier findings.)
+    \vspace{0.1cm}
+    \item \textbf{Blocking:} If a known variable is strongly linked to the response, first group subjects with similar values of that variable into \textbf{blocks}, then randomly assign treatments \emph{within} each block.
+  \end{enumerate}
+  \color{muted}The first three principles belong in every well-designed experiment; blocking is an optional technique used to reduce variation.
+\end{frame}
+
+% SLIDE 29
+\begin{frame}{Confounding Variables}
+  \begin{block}{Definition}
+    A \textbf{confounding variable} is a variable that is associated with \textbf{both} the explanatory variable and the response variable. Because its effect is tangled up with the explanatory variable, we cannot conclude that the explanatory variable \emph{caused} the response.
+  \end{block}
+  \vspace{0.15cm}
+  \textbf{Examples:}
+  \begin{itemize}
+    \item \textbf{Firefighters and damage:} Larger fires have more firefighters on scene \emph{and} cause more property damage. Firefighters do not cause the damage, the \textbf{size of the fire} is the confounder driving both.
+    \vspace{0.1cm}
+    \item \textbf{Coffee and heart disease:} Observational studies once linked heavy coffee drinking to heart disease, but heavy coffee drinkers were also more likely to smoke. \textbf{Smoking} was the confounder.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 30
 \begin{frame}{Example 2.12: Pseudoreplication}
   \begin{block}{Question}
-    50 participants each have blood pressure measured at 10 time points. A report claims 500 independent observations. What is wrong?
+    To evaluate a new lithium-ion battery design, an engineer measures the voltage output of 50 prototype cells at 10 different time points each, then reports 500 independent observations. What is wrong with this claim?
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{itemize}
-      \item Measurements from the \textbf{same person} are not independent.
-      \item The study has \textbf{50 independent participants}, not 500.
-      \item Counting 500 is \textbf{pseudoreplication}: it exaggerates the sample size.
+      \item Repeated measurements taken from the \textbf{same battery cell} are associated, not independent.
+      \item The study only has \textbf{50 independent experimental units} (the prototype cells), not 500.
+      \item Treating 500 repeated measurements as independent observations is called \textbf{pseudoreplication}: it artificially inflates the sample size and makes the reliability estimate appear more certain than it really is.
     \end{itemize}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 31
 \begin{frame}{Example 2.13: Blocking on Patient Risk}
-  \only<1>{\figfull{fig_ch2_blocking.png}}
-  \only<2->{%
-  80 patients: 50 low-risk, 30 high-risk. Randomize \textbf{within} each block:
+  A clinical trial enrolls 80 patients: 50 are low-risk and 30 are high-risk. Because risk level strongly affects outcomes, we group patients into two blocks and randomize \textbf{within} each block:
+  \vspace{0.15cm}
   \begin{itemize}
-    \item<3-> Low-risk: 25 to each group; high-risk: 15 to each group.
-    \item<4-> Each group: \textbf{25 + 15 = 40} patients.
-    \item<5-> Risk is \textbf{perfectly balanced}, so it cannot explain a difference between the groups.
-  \end{itemize}}
+    \item \textbf{Low-risk block (50 patients):} Randomly assign 25 to the treatment group and 25 to the control group.
+    \vspace{0.1cm}
+    \item \textbf{High-risk block (30 patients):} Randomly assign 15 to the treatment group and 15 to the control group.
+    \vspace{0.1cm}
+    \item \textbf{Result:} Each group contains \textbf{25 + 15 = 40} patients with the exact same proportion of low- and high-risk individuals.
+    \vspace{0.1cm}
+    \item \textbf{Why it works:} Patient risk is \textbf{perfectly balanced} across both groups, so it cannot explain any observed difference between the treatment and control outcomes.
+  \end{itemize}
 \end{frame}
 
+% SLIDE 32
+\begin{frame}{Example 2.13: Blocking on Patient Risk (Diagram)}
+  \figfull{fig_ch2_blocking.png}
+\end{frame}
+
+% SLIDE 33
 \begin{frame}{Example 2.14: Identify the Principles of Design}
   \begin{block}{Question}
-    60 tomato plants, three fertilizers. 20 plants are randomly assigned to each fertilizer. Every plant has the same pot, soil, water and greenhouse. Height is measured after six weeks.
-    (1) Explanatory and response variables? (2) How are control, randomization and replication used?
+    An experiment tests three fertilizers on 60 tomato plants by randomly assigning 20 plants to each fertilizer. Every plant is given the same pot, soil, amount of water, and greenhouse conditions, and its height is measured after six weeks.
+    \begin{enumerate}
+      \item What are the explanatory and response variables?
+      \item How are controlling, randomization, and replication used in this experiment?
+    \end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item Explanatory: \textbf{fertilizer} (categorical). Response: \textbf{plant height} (numerical).
-      \item \textbf{Control:} same pot, soil, water, greenhouse. \textbf{Randomize:} plants randomly assigned. \textbf{Replicate:} 20 plants per fertilizer.
+      \item \textbf{Explanatory variable:} fertilizer type (categorical). \\
+            \textbf{Response variable:} plant height after six weeks (numerical).
+      \item
+        \begin{itemize}
+          \item \textbf{Controlling:} Every plant receives the same pot, soil, water, and greenhouse conditions.
+          \item \textbf{Randomization:} Plants are randomly assigned to the three fertilizer groups.
+          \item \textbf{Replication:} Each fertilizer is tested on 20 plants rather than just one.
+        \end{itemize}
     \end{enumerate}
   \end{exampleblock}
 \end{frame}
-
 % =============================================================
 \section{Reducing Bias in Human Experiments}
 % =============================================================
-
+% SLIDE 34
 \begin{frame}{Reducing Bias in Human Experiments}
-  Knowing you got a promising new drug (or nothing) can affect you: a \textbf{psychological effect}.
-  \vspace{0.1cm}
+  In resaerch studies, simply knowing whether you received a new treatment or nothing at all can influence the outcome through a \textbf{psychological effect}.
+  \vspace{0.15cm}
   \begin{itemize}
-    \item<2-> \textbf{Blind:} patients do not know which group they are in.
-    \item<3-> \textbf{Placebo:} a fake treatment that looks real (e.g., a sugar pill).
-    \item<4-> \textbf{Placebo effect:} a slight but real improvement after receiving a placebo.
-    \item<5-> \textbf{Double-blind:} patients \textbf{and} the researchers who interact with them do not know the groups.
+    \item \textbf{Blinding (single-blind):} Subjects do not know which treatment group they have been assigned to.
+    \vspace{0.1cm}
+    \item \textbf{Placebo:} An inactive treatment designed to look and feel identical to the real treatment (e.g., a sugar pill or saline injection), used to keep subjects blind.
+    \vspace{0.1cm}
+    \item \textbf{Placebo effect:} A real, measurable improvement in a subject's condition that occurs simply because they believe they are receiving an effective treatment.
+    \vspace{0.1cm}
+    \item \textbf{Double-blind:} Neither the subjects \textbf{nor} the researchers interacting with them or evaluating outcomes know which treatment each subject received.
   \end{itemize}
-  \vspace{0.1cm}
-  \uncover<6->{\textbf{Ethics:} a placebo is not always acceptable; the control group may need the \textbf{standard of care}.}
+  \textbf{Ethics:} Using a placebo is not always ethical; for serious conditions, the control group typically receives the current \textbf{standard of care} instead.
 \end{frame}
 
+% SLIDE 35
 \begin{frame}{Example 2.15: Was the Stent Study Blind?}
   \begin{block}{Question}
-    Recall the stent study. Was it an experiment? Blind? Double-blind? Could it have used a placebo?
+    Recall the stent study from earlier. Was it a randomized experiment? Was it single-blind or double-blind? Could the researchers have used a placebo?
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{itemize}
-      \item \textbf{Experiment:} yes, treatments were randomly assigned.
-      \item \textbf{Blind / double-blind:} no, a stent requires surgery, so patients knew their group.
-      \item \textbf{Placebo:} only a \textbf{sham surgery}, which raises ethical concerns.
+      \item \textbf{Randomized experiment:} Yes. Patients were randomly assigned to either the stent group or the control group.
+      \vspace{0.1cm}
+      \item \textbf{Blinding:} No. nIt was neither single-blind nor double-blind. Because implanting a stent requires a surgical procedure, both the patients and the doctors knew who received the stent.
+      \vspace{0.1cm}
+      \item \textbf{Placebo:} Using a placebo would have required a \textbf{sham surgery} (a fake surgical procedure without inserting a stent), which carries real medical risks and raises serious ethical concerns. Instead, the control group received the \textbf{standard of care}.
     \end{itemize}
   \end{exampleblock}
 \end{frame}
@@ -565,52 +675,74 @@
 % =============================================================
 \section{Observational Studies}
 % =============================================================
-
+% SLIDE 36
 \begin{frame}{Observational Studies}
-  No treatment is assigned: researchers only \textbf{observe}. Good for showing \textbf{associations}; causal conclusions are \textbf{risky}.
+  \begin{itemize}
+    \item \textbf{Observational study:} A study in which researchers collect data by \textbf{observing} subjects without actively assigning treatments or interfering with how the data arise.
+    \vspace{0.1cm}
+    \item \textbf{Why use them?} Often the only option when a randomized experiment would be impractical or unethical (e.g., studying the effects of smoking or heavy sun exposure).
+    \vspace{0.1cm}
+    \item \textbf{Limitation:} They are useful for identifying \textbf{associations} but drawing \textbf{causal conclusions} is risky because confounding variables are not balanced by random assignment.
+  \end{itemize}
   \vspace{0.2cm}
   \begin{block}{A Puzzling Result}
-    People who use \textbf{more sunscreen} are \textbf{more likely to have skin cancer}. Does sunscreen cause skin cancer?
+    Observational data show that people who use \textbf{more sunscreen} are \textbf{more likely to develop skin cancer}. Does this mean sunscreen causes skin cancer?
   \end{block}
 \end{frame}
 
+% SLIDE 37
 \begin{frame}{Sun Exposure Is a Confounding Variable}
-  \only<1>{\figfull{fig_ch2_confounding.png}}
-  \only<2->{%
   \begin{itemize}
-    \item<2-> \textbf{No!} Sunscreen actually reduces skin-cancer risk.
-    \item<3-> People in the sun a lot use more sunscreen \textbf{and} get more skin cancer.
-    \item<4-> There is no guarantee that all confounders have been found.
-  \end{itemize}}
+    \item \textbf{No!} Sunscreen does not cause skin cancer; in fact, it helps reduce the risk.
+    \vspace{0.15cm}
+    \item \textbf{The confounder:} People who spend a lot of time in the sun tend to use more sunscreen \textbf{and} have a higher risk of developing skin cancer. \textbf{Sun exposure} is associated with both the explanatory variable and the response variable.
+    \vspace{0.15cm}
+    \item \textbf{The broader lesson:} In an observational study, even if we try to account for known confounders, there is no guarantee that we have identified or measured \emph{all} of them.
+  \end{itemize}
 \end{frame}
 
+% SLIDE 38
+\begin{frame}{Sun Exposure Is a Confounding Variable (Diagram)}
+  \figfull{fig_ch2_confounding.png}
+\end{frame}
+
+% SLIDE 39
 \begin{frame}{Example 2.16: Find the Confounder}
-  \textbf{Look for} a variable associated with \textbf{both} variables.
-  \vspace{0.2cm}
+  \textbf{Look for} a variable associated with \textbf{both} variables in the observed association.
+  \vspace{0.15cm}
   \begin{center}
-    \small
-    \begin{tabular}{p{6.4cm}p{5.8cm}}
+    \footnotesize
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.48\linewidth} >{\raggedright\arraybackslash}p{0.48\linewidth} @{}}
       \toprule
-      \textbf{Association} & \textbf{Confounder} \\
+      \textbf{Observed Association} & \textbf{Confounder} \\
       \midrule
-      Fires with more firefighters tend to cause more damage & \uncover<2->{\textbf{Size of the fire}: more firefighters \emph{and} more damage} \\
+      \textbf{Medical:} Patients who take more pain medication tend to recover more slowly after surgery & \uncover<2->{\textbf{Severity of the condition}: more severe cases require more medication \emph{and} take longer to heal} \\
       \addlinespace
-      Children with larger shoe sizes tend to read better & \uncover<2->{\textbf{Age}: bigger feet \emph{and} better reading} \\
+      \textbf{Physics:} Stars that emit bluer light tend to have much shorter lifespans & \uncover<2->{\textbf{Stellar mass}: more massive stars burn hotter (bluer) \emph{and} exhaust their fuel much faster} \\
+      \addlinespace
+      \textbf{Engineering:} Bridges with more frequent inspections tend to have more structural cracks & \uncover<2->{\textbf{Age and traffic load}: older, heavily used bridges are inspected more often \emph{and} develop more cracks} \\
+      \addlinespace
+      \textbf{Insurance:} People who buy larger life insurance policies tend to live longer & \uncover<2->{\textbf{Income}: wealthier individuals buy larger policies \emph{and} have better access to healthcare} \\
       \bottomrule
     \end{tabular}
   \end{center}
 \end{frame}
 
+% SLIDE 40
 \begin{frame}{Prospective and Retrospective Studies}
+  Observational studies are often classified by \emph{when} the data are collected:
+  \vspace{0.15cm}
   \begin{itemize}
-    \item \textbf{Prospective:} collects information \textbf{as events unfold} (e.g., the Nurses' Health Study, since 1976).
-    \item \textbf{Retrospective:} collects data \textbf{after events have happened} (e.g., past medical records).
+    \item \textbf{Prospective study:} Identifies subjects first and collects data \textbf{forward in time as events unfold} (e.g., the Nurses' Health Study, which has followed participants since 1976).
+    \vspace{0.1cm}
+    \item \textbf{Retrospective study:} Looks \textbf{backward in time} to collect data \textbf{after events have already happened} (e.g., reviewing past medical records or asking participants to recall past habits).
   \end{itemize}
-  \vspace{0.1cm}
+  \vspace{0.2cm}
   \begin{block}{Example 2.17: Classify Each Study}
     \begin{enumerate}
-      \item Reviewing 20 years of hospital records for smokers and non-smokers. \uncover<2->{\textbf{Retrospective.}}
-      \item Surveying 3,000 first-year students on sleep and grades every term for four years. \uncover<2->{\textbf{Prospective.}}
+      \item Reviewing 20 years of hospital records to compare health outcomes of smokers and non-smokers.
+      \vspace{0.1cm}
+      \item Surveying 3,000 first-year students on their sleep habits and grades every term for four years.
     \end{enumerate}
   \end{block}
 \end{frame}
@@ -618,26 +750,27 @@
 % =============================================================
 \section{Scope of Inference}
 % =============================================================
-
+% SLIDE 41
 \begin{frame}{Scope of Inference: What Can We Conclude?}
-  \only<1>{\figfull{fig_ch2_scope_inference.png}}
-  \only<2->{%
-  \begin{itemize}
-    \item<2-> \textbf{Random sampling} $\Rightarrow$ \textbf{generalize} to the population.
-    \item<3-> \textbf{Random assignment} $\Rightarrow$ \textbf{causal} conclusions.
-    \item<4-> Few studies have both: ethics usually limit treatments to \textbf{volunteers}.
-  \end{itemize}}
+  \figfull{fig_ch2_scope_inference.png}
 \end{frame}
 
+% SLIDE 42
 \begin{frame}{Example 2.18: Applying the Scope of Inference}
+	\small
   \begin{block}{Question}
-    (1) The stent study: 451 \textbf{volunteers}, \textbf{randomly assigned}. (2) 1,000 \textbf{randomly selected} Canadian adults: more exercise tends to go with less stress. What can each conclude?
+    What conclusions can be drawn from each of the following studies?
+    \begin{enumerate}
+      \item \textbf{The stent study:} 451 \textbf{volunteer} patients were \textbf{randomly assigned} to receive a stent or standard care, and the stent group had a higher rate of stroke.
+      \item \textbf{Exercise and stress:} A survey of 1000 \textbf{randomly selected} Canadian adults found that those who exercise more tend to report lower stress levels.
+    \end{enumerate}
   \end{block}
-  \pause
+\small
   \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item Random assignment, no random sampling: stents \textbf{caused} the higher stroke rate \textbf{for these patients}; no automatic generalization.
-      \item Random sampling, no random assignment: the \textbf{association} generalizes to \textbf{all Canadian adults}, but not causation.
+      \item \textbf{Random assignment, no random sampling:} We can conclude that the stents \textbf{caused} the higher stroke rate \textbf{for patients like those in the study}, but we cannot generalize to all stroke-risk patients.
+      \vspace{0.1cm}
+      \item \textbf{Random sampling, no random assignment:} We can generalize the \textbf{association} between exercise and lower stress to \textbf{all Canadian adults}, but we cannot conclude that exercise \emph{causes} lower stress.
     \end{enumerate}
   \end{exampleblock}
 \end{frame}
@@ -645,65 +778,94 @@
 % =============================================================
 \section{More Examples}
 % =============================================================
-
+% SLIDE 43
 \begin{frame}{Example 2.19: Coffee Shop Purchases}
   \begin{block}{Question}
-    A coffee shop owner records purchases of 40 randomly selected customers and finds an average of \$7.25. (1) Population and sample? (2) Is \$7.25 a parameter or a statistic? Which symbol?
+    A coffee shop owner records the purchase amounts of 40 randomly selected customers and finds an average purchase of \$7.25.
+    \begin{enumerate}
+      \item What are the population and the sample?
+      \item Is \$7.25 a parameter or a statistic, and which symbol represents it?
+    \end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item Population: \textbf{all customers}. Sample: the \textbf{40 selected customers}.
-      \item A \textbf{statistic}: $\bar{x} = 7.25$. The unknown average for all customers is $\mu$.
+      \item \textbf{Population:} All customers of the coffee shop. \\
+            \textbf{Sample:} The 40 randomly selected customers.
+      \vspace{0.1cm}
+      \item \textbf{Statistic:} Because \$7.25 is calculated from a sample, it is a sample mean, denoted by $\bar{x} = \$7.25$. The unknown true average purchase for all customers is the population parameter $\mu$.
     \end{enumerate}
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 44
 \begin{frame}{Example 2.20: Designing a Stratified Sample}
+\small
   \begin{block}{Question}
-    400 employees: 240 production, 100 sales, 60 management. Take a proportional stratified sample of 50. (1) How many from each department? (2) Why might stratifying be better than an SRS?
-  \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
+    A company has 400 employees across three departments: 240 in production, 100 in sales, and 60 in management. We want to take a proportional stratified sample of 50 employees.
     \begin{enumerate}
-      \item Production $0.60 \times 50 = 30$; sales $0.25 \times 50 = 12.5$; management $0.15 \times 50 = 7.5$. Round to a total of 50, e.g., 30, 13, 7.
-      \item Every department is \textbf{guaranteed} to be represented, and estimates are more precise.
+      \item How many employees should be sampled from each department?
+      \item Why might a stratified sample be better than a simple random sample (SRS) here?
     \end{enumerate}
-  \end{exampleblock}
+  \end{block}
+\small
+
+    \begin{enumerate}
+      \item Multiply each department's proportion by 50:
+        \begin{itemize}
+          \item \textbf{Production:} $(240/400) \times 50 = 0.60 \times 50 = 30$
+          \item \textbf{Sales:} $(100/400) \times 50 = 0.25 \times 50 = 12.5$
+          \item \textbf{Management:} $(60/400) \times 50 = 0.15 \times 50 = 7.5$
+        \end{itemize}
+        Since we must sample whole people, round so the total is 50 (e.g., \textbf{30, 13, and 7}).
+      \item Every department is \textbf{guaranteed} to be represented in proportion to its size, and if employee responses differ across departments, the overall estimate will be \textbf{more precise}.
+    \end{enumerate}
 \end{frame}
 
+% SLIDE 45
 \begin{frame}{Example 2.21: Does Music Improve Test Scores?}
   \begin{block}{Question}
     \small
-    A researcher asks students in \textbf{her class} whether they listen to music while studying. Music listeners have higher average test scores.
-    (1) Observational or experiment? (2) A possible confounder? (3) Redesign as an experiment. (4) What can the original study conclude?
+    A researcher asks students in \textbf{her class} whether they listen to music while studying and finds that music listeners have higher average test scores. Is this an observational study or an experiment? Identify a possible confounding variable. How could you redesign this as a randomized experiment? What can the original study conclude?
   \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
     \small
     \begin{enumerate}
-      \item \textbf{Observational}: students chose whether to listen to music.
-      \item E.g., \textbf{study habits} or \textbf{program of study}.
-      \item \textbf{Randomly assign} volunteers to study the same material with music or in silence; compare scores.
-      \item Only an \textbf{association}, only for \textbf{her class}.
+      \item \textbf{Observational study:} Students chose for themselves whether to listen to music; no treatment was assigned.
+      \item \textbf{Possible confounder:} E.g., \textbf{study habits} or \textbf{program of study} (which may be linked to both music use and test performance).
+      \item \textbf{Experimental redesign:} \textbf{Randomly assign} volunteers to study the same material for the same amount of time either with music or in silence, then compare their test scores.
+      \item \textbf{Scope of inference:} Because there was neither random assignment nor random sampling, we can conclude only an \textbf{association}.
     \end{enumerate}
-  \end{exampleblock}
 \end{frame}
 
+% SLIDE 46
 \begin{frame}{Example 2.22: A Blinded Pain-Relief Trial}
   \begin{block}{Question}
-    \small
-    300 adults with back pain: 150 randomly assigned to a new pain reliever, 150 to an identical-looking sugar pill. Neither patients nor nurses know the assignments. After four weeks, 90 (drug) and 60 (sugar pill) report less pain.
-    (1) Placebo? Blind or double-blind? (2) Proportions and difference? (3) Why do sugar-pill patients improve? (4) Scope of inference?
-  \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
-    \small
+    In a clinical trial, 300 volunteer adults with chronic back pain are randomly assigned to two equal groups: 150 receive a new pain reliever, and 150 receive an identical-looking sugar pill. Neither the patients nor the nurses evaluating them know which treatment each patient received. After four weeks, 90 patients in the drug group and 60 patients in the sugar-pill group report reduced pain.
+    \vspace{0.15cm}
     \begin{enumerate}
-      \item The \textbf{sugar pill}; \textbf{double-blind}.
-      \item Drug $90/150 = 0.60$; sugar pill $60/150 = 0.40$; difference $0.20$.
-      \item The \textbf{placebo effect}.
-      \item Random assignment $\Rightarrow$ \textbf{causal}; volunteers $\Rightarrow$ only for \textbf{these patients}.
+      \item What is the placebo, and is this study single-blind or double-blind?
+      \item What proportion of patients reported reduced pain in each group, and what is the difference between the two proportions?
+      \item Why might 40\% of the sugar-pill group report improvement?
+      \item What is the scope of inference for this study?
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+% SLIDE 47
+\begin{frame}{Example 2.22: A Blinded Pain-Relief Trial (Solution)}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item \textbf{Placebo and blinding:} The \textbf{sugar pill} is the placebo. Because neither the patients nor the nurses know the group assignments, the study is \textbf{double-blind}.
+      \vspace{0.1cm}
+      \item \textbf{Sample proportions:}
+        \begin{itemize}
+          \item Drug group: $\hat{p}_{\text{drug}} = 90/150 = 0.60$ (\textbf{60\%})
+          \item Placebo group: $\hat{p}_{\text{placebo}} = 60/150 = 0.40$ (\textbf{40\%})
+          \item Difference: $0.60 - 0.40 = 0.20$ (\textbf{20 percentage points})
+        \end{itemize}
+      \vspace{0.1cm}
+      \item \textbf{Placebo effect:} Patients in the sugar-pill group can experience real improvement simply because they believe they are receiving an effective treatment.
+      \vspace{0.1cm}
+      \item \textbf{Scope of inference:} Random assignment supports a \textbf{causal} conclusion, but because the participants were \textbf{volunteers} rather than a random sample, the results apply only to \textbf{patients like those in this study}.
     \end{enumerate}
   \end{exampleblock}
 \end{frame}

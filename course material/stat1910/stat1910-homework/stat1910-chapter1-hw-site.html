@@ -732,13 +732,15 @@ is shown below.</p>
 </table>
 <ol style="list-style-type: decimal">
 <li>What does one row (one case) of this data frame represent?</li>
-<li>How many observations and how many variables are shown? Should
-<code>field_id</code> be treated as a variable to analyse?</li>
+<li>How many observations (cases) and how many variables are shown? Is
+<code>field_id</code> a variable or an <strong>identifier</strong>?</li>
 <li>Classify each of the other six variables as numerical (continuous or
 discrete) or categorical (nominal or ordinal).</li>
 <li>Write one question about these fields that the scientist could
 answer with a <strong>numerical</strong> summary, and one that would
 need a <strong>categorical</strong> summary.</li>
+<li>Could these data be stored in a <strong>matrix</strong>, or do they
+need a <strong>data frame</strong>? Explain.</li>
 </ol>
 <details class="solution">
 <summary>
@@ -750,9 +752,10 @@ Show solution
 (observational unit).</li>
 <li>There are <span class="math inline">\(6\)</span> observations and
 <span class="math inline">\(7\)</span> columns. <code>field_id</code> is
-a label that identifies each field. It is useful for keeping track of
-the rows but it is not something we would summarize or analyse, so there
-are <span class="math inline">\(6\)</span> variables of interest.</li>
+an <strong>identifier</strong>: a unique label that tracks each row. It
+does not measure a characteristic of the field, so it is not counted as
+a variable. There are <span class="math inline">\(6\)</span>
+variables.</li>
 <li>Classification:
 <ul>
 <li><code>variety</code>: categorical, nominal (no natural order).</li>
@@ -768,6 +771,9 @@ take any value in a range).</li>
 <li>Many answers are possible. Numerical: <em>What is the average yield
 of irrigated fields?</em> Categorical: <em>What proportion of fields had
 severe blight?</em></li>
+<li>A <strong>data frame</strong>. The columns hold different data types
+(text such as <code>variety</code>, numbers such as <code>yield</code>),
+and a matrix requires every entry to be the same data type.</li>
 </ol>
 </div>
 </details>
@@ -850,14 +856,16 @@ season.</p>
 </tbody>
 </table>
 <ol style="list-style-type: decimal">
-<li>What proportion of the vaccine group caught the flu? What proportion
-of the placebo group?</li>
+<li>Which group serves as the <strong>baseline</strong> for comparison?
+What proportion of the vaccine group caught the flu? What proportion of
+the placebo group?</li>
 <li>Calculate the difference between the two proportions and describe it
 in plain language.</li>
 <li>What proportion of all <span class="math inline">\(1200\)</span>
 volunteers caught the flu?</li>
 <li>A friend says, “The vaccine group had fewer cases, so the vaccine
-definitely works.” Write the statistical question that a careful
+definitely works.” Explain why <strong>variation</strong> makes this
+conclusion too quick, and write the statistical question that a careful
 researcher would ask instead.</li>
 <li>The volunteers were adults who signed up for the trial. Can the
 results be applied to children? Explain.</li>
@@ -868,16 +876,18 @@ Show solution
 </summary>
 <div class="solution-body">
 <ol style="list-style-type: decimal">
-<li>Vaccine: <span class="math display">\[\hat
-p_V=\frac{18}{600}=0.03\]</span> Placebo: <span class="math display">\[\hat p_P=\frac{42}{600}=0.07\]</span></li>
-<li><span class="math display">\[\hat p_P-\hat
-p_V=0.07-0.03=0.04\]</span> The flu rate in the placebo group was <span class="math inline">\(4\)</span> percentage points higher than in the
-vaccine group. Equivalently, <span class="math inline">\(3\%\)</span> of
-vaccinated volunteers caught the flu compared with <span class="math inline">\(7\%\)</span> of those who received the
-placebo.</li>
+<li>The <strong>placebo group</strong> is the baseline: it shows what
+happens without the vaccine. Vaccine: <span class="math display">\[\frac{18}{600}=0.03\]</span> Placebo: <span class="math display">\[\frac{42}{600}=0.07\]</span></li>
+<li><span class="math display">\[0.07-0.03=0.04\]</span> The flu rate in
+the placebo group was <span class="math inline">\(4\)</span> percentage
+points higher than in the vaccine group. Equivalently, <span class="math inline">\(3\%\)</span> of vaccinated volunteers caught the
+flu compared with <span class="math inline">\(7\%\)</span> of those who
+received the placebo.</li>
 <li><span class="math display">\[\frac{60}{1200}=0.05,\]</span> so <span class="math inline">\(5\%\)</span> of all volunteers caught the
 flu.</li>
-<li><em>Is the observed difference of <span class="math inline">\(4\)</span> percentage points large enough to be
+<li>Data vary naturally from one sample to another, so two groups would
+rarely have exactly the same flu rate even if the vaccine did nothing.
+The careful question is: <em>Is the observed difference of <span class="math inline">\(4\)</span> percentage points large enough to be
 convincing evidence that the vaccine works, or could a difference this
 large easily happen by chance alone?</em> (We will learn how to answer
 this in the inference chapters.)</li>
@@ -979,6 +989,9 @@ summer days.</p>
 association</strong> or appear <strong>independent</strong>.</li>
 <li>In panel A, which variable is the explanatory variable and which is
 the response?</li>
+<li>On one of the hottest days in panel A, the shop sold fewer cones
+than on several cooler days. Does that contradict the association you
+described? Explain.</li>
 <li>The owner concludes from panel A that hot weather <em>causes</em>
 people to buy more cones. Is this a reasonable conclusion from these
 data alone? Explain.</li>
@@ -995,6 +1008,8 @@ days, fewer hot drinks sold). Panel C: no clear pattern, so the
 variables appear <strong>independent</strong>.</li>
 <li>Temperature is the explanatory variable and the number of cones sold
 is the response.</li>
+<li>No. An association is a <strong>tendency</strong>, not a rule for
+every case. Individual days can go against the overall pattern.</li>
 <li>The conclusion is very plausible, but these are observational data,
 so they show an association only. Other variables could change along
 with temperature. For example, hot days often fall on summer weekends or
@@ -1015,8 +1030,8 @@ responses are stored in R as a data frame.</p>
 <span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>)</span></code></pre></div>
 <ol style="list-style-type: decimal">
 <li>How many observations and how many variables does
-<code>commute</code> have? What type of variable is
-<code>mode</code>?</li>
+<code>commute</code> have? (Is <code>student</code> a variable or an
+identifier?) What type of variable is <code>mode</code>?</li>
 <li>List the levels of <code>mode</code>.</li>
 <li>Without R, count how many students use each mode and calculate the
 proportion for each level.</li>
@@ -1030,9 +1045,9 @@ Show solution
 <div class="solution-body">
 <ol style="list-style-type: decimal">
 <li>There are <span class="math inline">\(12\)</span> observations
-(students) and <span class="math inline">\(2\)</span> variables.
-<code>student</code> is an ID number; <code>mode</code> is a categorical
-(nominal) variable.</li>
+(students). <code>student</code> is an <strong>identifier</strong>, not
+a variable, so there is <span class="math inline">\(1\)</span> variable:
+<code>mode</code>, which is categorical (nominal).</li>
 <li>The levels are Bike, Bus, Car and Walk.</li>
 <li>Car: <span class="math inline">\(5\)</span>, Walk: <span class="math inline">\(3\)</span>, Bus: <span class="math inline">\(3\)</span>, Bike: <span class="math inline">\(1\)</span>. Proportions: <span class="math display">\[\text{Car}=\tfrac{5}{12}\approx0.417,\quad
 \text{Walk}=\tfrac{3}{12}=0.25,\quad \text{Bus}=\tfrac{3}{12}=0.25,\quad

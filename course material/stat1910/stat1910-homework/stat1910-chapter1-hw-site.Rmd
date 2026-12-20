@@ -289,16 +289,17 @@ A crop scientist on Prince Edward Island records information about potato fields
 | F06 | Shepody | sandy loam | no | 110 | mild | 29.4 |
 
 1. What does one row (one case) of this data frame represent?
-2. How many observations and how many variables are shown? Should `field_id` be treated as a variable to analyse?
+2. How many observations (cases) and how many variables are shown? Is `field_id` a variable or an **identifier**?
 3. Classify each of the other six variables as numerical (continuous or discrete) or categorical (nominal or ordinal).
 4. Write one question about these fields that the scientist could answer with a **numerical** summary, and one that would need a **categorical** summary.
+5. Could these data be stored in a **matrix**, or do they need a **data frame**? Explain.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
 1. Each row is one **potato field**. The field is the case (observational unit).
-2. There are $6$ observations and $7$ columns. `field_id` is a label that identifies each field. It is useful for keeping track of the rows but it is not something we would summarize or analyse, so there are $6$ variables of interest.
+2. There are $6$ observations and $7$ columns. `field_id` is an **identifier**: a unique label that tracks each row. It does not measure a characteristic of the field, so it is not counted as a variable. There are $6$ variables.
 3. Classification:
     - `variety`: categorical, nominal (no natural order).
     - `soil_type`: categorical, nominal.
@@ -307,6 +308,7 @@ A crop scientist on Prince Edward Island records information about potato fields
     - `blight`: categorical, **ordinal** (none < mild < severe).
     - `yield`: numerical, continuous.
 4. Many answers are possible. Numerical: *What is the average yield of irrigated fields?* Categorical: *What proportion of fields had severe blight?*
+5. A **data frame**. The columns hold different data types (text such as `variety`, numbers such as `yield`), and a matrix requires every entry to be the same data type.
 
 </div>
 </details>
@@ -354,20 +356,20 @@ In a clinical trial of a new nasal-spray flu vaccine, $1200$ adult volunteers we
 | Placebo | $42$ | $558$ | $600$ |
 | Total | $60$ | $1140$ | $1200$ |
 
-1. What proportion of the vaccine group caught the flu? What proportion of the placebo group?
+1. Which group serves as the **baseline** for comparison? What proportion of the vaccine group caught the flu? What proportion of the placebo group?
 2. Calculate the difference between the two proportions and describe it in plain language.
 3. What proportion of all $1200$ volunteers caught the flu?
-4. A friend says, "The vaccine group had fewer cases, so the vaccine definitely works." Write the statistical question that a careful researcher would ask instead.
+4. A friend says, "The vaccine group had fewer cases, so the vaccine definitely works." Explain why **variation** makes this conclusion too quick, and write the statistical question that a careful researcher would ask instead.
 5. The volunteers were adults who signed up for the trial. Can the results be applied to children? Explain.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Vaccine: $$\hat p_V=\frac{18}{600}=0.03$$ Placebo: $$\hat p_P=\frac{42}{600}=0.07$$
-2. $$\hat p_P-\hat p_V=0.07-0.03=0.04$$ The flu rate in the placebo group was $4$ percentage points higher than in the vaccine group. Equivalently, $3\%$ of vaccinated volunteers caught the flu compared with $7\%$ of those who received the placebo.
+1. The **placebo group** is the baseline: it shows what happens without the vaccine. Vaccine: $$\frac{18}{600}=0.03$$ Placebo: $$\frac{42}{600}=0.07$$
+2. $$0.07-0.03=0.04$$ The flu rate in the placebo group was $4$ percentage points higher than in the vaccine group. Equivalently, $3\%$ of vaccinated volunteers caught the flu compared with $7\%$ of those who received the placebo.
 3. $$\frac{60}{1200}=0.05,$$ so $5\%$ of all volunteers caught the flu.
-4. *Is the observed difference of $4$ percentage points large enough to be convincing evidence that the vaccine works, or could a difference this large easily happen by chance alone?* (We will learn how to answer this in the inference chapters.)
+4. Data vary naturally from one sample to another, so two groups would rarely have exactly the same flu rate even if the vaccine did nothing. The careful question is: *Is the observed difference of $4$ percentage points large enough to be convincing evidence that the vaccine works, or could a difference this large easily happen by chance alone?* (We will learn how to answer this in the inference chapters.)
 5. Not directly. The volunteers were adults, so the results describe adults like those in the study. Children may respond differently to the vaccine, so a separate study with children would be needed.
 
 </div>
@@ -451,7 +453,8 @@ ggplot(assoc, aes(x, y)) +
 
 1. For each panel, say whether the two variables show a **positive association**, a **negative association** or appear **independent**.
 2. In panel A, which variable is the explanatory variable and which is the response?
-3. The owner concludes from panel A that hot weather *causes* people to buy more cones. Is this a reasonable conclusion from these data alone? Explain.
+3. On one of the hottest days in panel A, the shop sold fewer cones than on several cooler days. Does that contradict the association you described? Explain.
+4. The owner concludes from panel A that hot weather *causes* people to buy more cones. Is this a reasonable conclusion from these data alone? Explain.
 
 <details class="solution">
 <summary>Show solution</summary>
@@ -459,7 +462,8 @@ ggplot(assoc, aes(x, y)) +
 
 1. Panel A: **positive** association (hotter days, more cones sold). Panel B: **negative** association (hotter days, fewer hot drinks sold). Panel C: no clear pattern, so the variables appear **independent**.
 2. Temperature is the explanatory variable and the number of cones sold is the response.
-3. The conclusion is very plausible, but these are observational data, so they show an association only. Other variables could change along with temperature. For example, hot days often fall on summer weekends or holidays when more tourists are in town. A causal claim needs either an experiment or careful reasoning about possible confounders.
+3. No. An association is a **tendency**, not a rule for every case. Individual days can go against the overall pattern.
+4. The conclusion is very plausible, but these are observational data, so they show an association only. Other variables could change along with temperature. For example, hot days often fall on summer weekends or holidays when more tourists are in town. A causal claim needs either an experiment or careful reasoning about possible confounders.
 
 </div>
 </details>
@@ -478,7 +482,7 @@ commute <- tibble(
 )
 ```
 
-1. How many observations and how many variables does `commute` have? What type of variable is `mode`?
+1. How many observations and how many variables does `commute` have? (Is `student` a variable or an identifier?) What type of variable is `mode`?
 2. List the levels of `mode`.
 3. Without R, count how many students use each mode and calculate the proportion for each level.
 4. Check your answer to part 3 with `count()` and `mutate()`.
@@ -487,7 +491,7 @@ commute <- tibble(
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. There are $12$ observations (students) and $2$ variables. `student` is an ID number; `mode` is a categorical (nominal) variable.
+1. There are $12$ observations (students). `student` is an **identifier**, not a variable, so there is $1$ variable: `mode`, which is categorical (nominal).
 2. The levels are Bike, Bus, Car and Walk.
 3. Car: $5$, Walk: $3$, Bus: $3$, Bike: $1$. Proportions: $$\text{Car}=\tfrac{5}{12}\approx0.417,\quad \text{Walk}=\tfrac{3}{12}=0.25,\quad \text{Bus}=\tfrac{3}{12}=0.25,\quad \text{Bike}=\tfrac{1}{12}\approx0.083.$$ The proportions add to $1$.
 4.

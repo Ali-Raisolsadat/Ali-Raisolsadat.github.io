@@ -1,88 +1,100 @@
+% !TEX program = lualatex
 \documentclass[aspectratio=169,11pt]{beamer}
 
 % =============================================================
-% STAT 1910 LECTURE THEME (shared by every chapter)
+% STAT 1910 LECTURE THEME: UPEI green and gold
+% Compile with LuaLaTeX (MiKTeX or TeX Live).
 % =============================================================
-\usepackage[T1]{fontenc}
-\usepackage[default]{sourcesanspro}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{xcolor}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{tikz}
+\usepackage{fontspec}            % Lato (ships with MiKTeX's lato package)
+\setsansfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage{amsmath}             % \text in displayed maths
+\usepackage{booktabs}            % \toprule, \midrule, \cmidrule
+\usepackage{array}               % keeps \celllist rows apart in p{} columns
+\usepackage{tikz}                % title page and \celllist
 
-% Colours (the same palette as the HTML notes)
-\definecolor{ink}{HTML}{23364A}
-\definecolor{navy}{HTML}{1F3A5F}
-\definecolor{accent}{HTML}{2A6FA8}
-\definecolor{solution}{HTML}{2E7D5B}
-\definecolor{warn}{HTML}{B03A2E}
-\definecolor{soft}{HTML}{F3F6F9}
-\definecolor{softgreen}{HTML}{EEF6F1}
-\definecolor{softred}{HTML}{FBEFED}
-\definecolor{muted}{HTML}{6B7A8A}
-\definecolor{rule}{HTML}{D8DEE4}
+% Colours
+\definecolor{upeigreen}{HTML}{0B5A3A}   % main green
+\definecolor{deepgreen}{HTML}{07402A}   % title page, text in gold headers
+\definecolor{leafgreen}{HTML}{2E7D4F}   % lighter green
+\definecolor{gold}{HTML}{E8B230}        % accent gold
+\definecolor{ink}{HTML}{1E2B25}         % body text
+\definecolor{softgreen}{HTML}{EDF4EF}   % question block body
+\definecolor{softgold}{HTML}{FCF6E4}    % solution block body
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{soft}{HTML}{F4F7F5}
 
-\usetheme{default}
 \setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{structure}{fg=upeigreen}
 \setbeamercolor{alerted text}{fg=warn}
-\setbeamercolor{frametitle}{fg=navy}
-\setbeamercolor{section in head/foot}{fg=accent}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{frametitle}{fg=white,bg=upeigreen}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{block title}{size=\normalsize,series=\bfseries}
 
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\color{accent}\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{accent}\textendash}
+\setbeamertemplate{itemize items}{\raisebox{0.18ex}{\color{upeigreen}\rule{0.42em}{0.42em}}}
+\setbeamertemplate{itemize subitem}{\color{leafgreen}\textendash}
 \setbeamertemplate{enumerate items}[circle]
-\setbeamercolor{item projected}{bg=accent,fg=white}
+\setbeamercolor{item projected}{bg=upeigreen,fg=white}
 \setlength{\leftmargini}{1.4em}
 \setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 
-% Frame title: section name above, title, thin accent rule below.
+% Frame title: green band across the page, section name in gold,
+% thin gold line underneath.
 \setbeamertemplate{frametitle}{%
-  \vskip0.22cm
-  {\scriptsize\color{accent}\textsc{\insertsectionhead}}\par
-  \vskip0.02cm
-  {\usebeamerfont{frametitle}\color{navy}\insertframetitle}\par
-  \vskip0.10cm
-  {\color{rule}\rule{\textwidth}{0.8pt}}%
-  \vskip-0.05cm
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    \vskip0.11cm
+    {\scriptsize\bfseries\color{gold}\MakeUppercase{\insertsectionhead}}\par
+    \vskip-0.02cm
+    {\usebeamerfont{frametitle}\insertframetitle\strut}\par
+    \vskip0.02cm
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \hbox to \textwidth{\color{gold}\rule{\paperwidth}{1.6pt}\hss}%
+  \vskip-0.16cm
 }
 
-% Footline: chapter on the left, slide number on the right.
+% Footline: course and chapter on the left, slide number on the right,
+% with a gold bar along the bottom that grows as the lecture goes on.
 \setbeamertemplate{footline}{%
   \leavevmode
   \hbox to \paperwidth{%
-    \hspace*{0.45cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
+    \hspace*{0.5cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
     \hfill
-    {\tiny\color{muted}\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.45cm}}%
-  \vskip0.22cm
+    {\tiny\color{upeigreen}\bfseries\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}%
+  \vskip0.08cm
+  \hbox to \paperwidth{%
+    \color{gold}\rule{\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax}{2pt}%
+    \color{rule}\leaders\hrule height 2pt\hfill}%
 }
 
-% Title page: navy background with an accent band.
+% Title page: deep green with a gold bar on the left.
 \setbeamertemplate{title page}{%
   \begin{tikzpicture}[remember picture,overlay]
-    \fill[navy] (current page.south west) rectangle (current page.north east);
-    \fill[accent] ([yshift=1.55cm]current page.south west) rectangle ([yshift=1.65cm]current page.south east);
-    \node[anchor=north west, text width=13.8cm, align=left, inner sep=0pt]
-      at ([xshift=1.2cm,yshift=-2.0cm]current page.north west) {%
-        {\small\color{white!70!navy}\insertdate}\\[0.35cm]
-        {\fontsize{24}{29}\selectfont\bfseries\color{white}\inserttitle}\\[0.55cm]
-        {\normalsize\color{white!85!navy}\insertauthor}\\[0.1cm]
-        {\footnotesize\color{white!70!navy}\insertsubtitle}};
+    \fill[deepgreen] (current page.south west) rectangle (current page.north east);
+    \fill[upeigreen] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \fill[gold] ([yshift=1.2cm]current page.south west) rectangle ([yshift=1.26cm]current page.south east);
+    \fill[gold] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=north west, text width=13.2cm, align=left, inner sep=0pt]
+      at ([xshift=1.3cm,yshift=-2.1cm]current page.north west) {%
+        {\small\bfseries\color{gold}\MakeUppercase{\insertdate}}\\[0.35cm]
+        {\fontsize{26}{31}\selectfont\bfseries\color{white}\inserttitle}\\[0.25cm]
+        {\color{gold}\rule{2.2cm}{2pt}}\\[0.45cm]
+        {\normalsize\color{white}\insertauthor}\\[0.15cm]
+        {\footnotesize\color{white!75!upeigreen}\insertsubtitle}};
   \end{tikzpicture}%
 }
 
-% Blocks: Question (blue), Solution (green), Alert (red).
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamercolor{block title}{fg=white,bg=accent}
-\setbeamercolor{block body}{fg=ink,bg=soft}
-\setbeamercolor{block title example}{fg=white,bg=solution}
-\setbeamercolor{block body example}{fg=ink,bg=softgreen}
+% Blocks: Question (green), Solution (gold), Alert (red). Flat corners.
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{fg=white,bg=upeigreen}
+\setbeamercolor{block body}{fg=ink,bg=softgreen}
+\setbeamercolor{block title example}{fg=deepgreen,bg=gold}
+\setbeamercolor{block body example}{fg=ink,bg=softgold}
 \setbeamercolor{block title alerted}{fg=white,bg=warn}
 \setbeamercolor{block body alerted}{fg=ink,bg=softred}
 
@@ -107,25 +119,19 @@
   }%
 }
 
+% \celllist{start}{First, Second, Third}: a numbered list for a table cell,
+% using the same circle numbers as enumerate. Items are comma-separated
+% (wrap an item in braces if it contains a comma).
+\newcommand{\celllist}[2]{%
+  \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
+    \hbox{\def\insertenumlabel{\cellnum}%
+      {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
+
 % ---------- Figure layouts ----------
 % \figfull[height]{file}: one figure, as large as the slide allows.
 \newcommand{\figfull}[2][0.69]{%
   \begin{center}
     \lectureimage[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
-  \end{center}}
-
-% \figpair[height]{left}{right}: two figures side by side, both shown.
-\newcommand{\figpair}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}
-  \end{center}}
-
-% \figpairreveal[height]{left}{right}: the right figure appears on click 2.
-\newcommand{\figpairreveal}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \uncover<2->{\lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}}
   \end{center}}
 
 % figtext environment: figure on the left, text on the right.
@@ -141,12 +147,13 @@
   \end{columns}}
 
 \title[Chapter 3: Applications: Data]{Chapter 3: Applications: Data}
-\subtitle{School of Mathematical and Computational Sciences, University of Prince Edward Island}
+\subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
 \author{Ali Raisolsadat}
 \date{Part I: Introduction to Data}
 
 \begin{document}
 
+% SLIDE 1
 \begin{frame}[plain]
   \titlepage
 \end{frame}
@@ -154,265 +161,92 @@
 % =============================================================
 \section{Introduction}
 % =============================================================
-
+% SLIDE 2
 \begin{frame}{Putting Chapters 1 and 2 to Work}
-  Chapter 3 applies Chapters 1 and 2 to a \textbf{real dataset}.
-  \vspace{0.15cm}
-  \begin{block}{First Steps with Any New Dataset}
-    \begin{enumerate}
-      \item<2-> Look at the \textbf{first and last few rows}.
-      \item<3-> Ask \textbf{how the data were collected}: observational study or experiment?
-      \item<4-> Decide what \textbf{one row} and \textbf{one column} represent.
-      \item<5-> Read the \textbf{data dictionary}: meaning and units of every variable.
-      \item<6-> \textbf{Classify each variable}, then get to know its \textbf{levels} or \textbf{typical values}.
-    \end{enumerate}
+  Chapter 3 applies the ideas from Chapters 1 and 2 to two case studies.
+  \vspace{0.2cm}
+  \begin{enumerate}
+    \item \textbf{Simpson's paradox:} what can happen to an association when a \textbf{third variable} is ignored (Chapter 1: associations; Chapter 2: confounding variables).
+    \vspace{0.15cm}
+    \item \textbf{SimCity (2013):} how the way a video game was \textbf{tested} led to the wrong conclusions about its launch, and how a \textbf{randomized experiment} on the same game got it right (Chapter 2: sampling bias and experiments).
+  \end{enumerate}
+  \vspace{0.2cm}
+  \begin{block}{The Question Behind Both Case Studies}
+    Before trusting a conclusion, ask: \textbf{Who or what is in the data, and how did they get there?}
   \end{block}
-  \uncover<7->{We also meet \textbf{Simpson's paradox}: what can happen when a third variable is ignored.}
 \end{frame}
 
 % =============================================================
-\section{Case Study: Olympic 1500m}
+\section{Case Study 1: Simpson's Paradox}
 % =============================================================
-
-\begin{frame}{Case Study: Olympic and Paralympic 1500m}
-  \begin{itemize}
-    \item The \textbf{Paralympic Games} began to help soldiers wounded in WWII (Rome, 1960). Since 1988, held a few weeks after the Olympics, in the same city.
-    \item Dataset: \textbf{gold medal times in the 1500m}, Men's and Women's divisions.
-  \end{itemize}
-  \pause
-  \begin{center}
-    \small
-    \begin{tabular}{ll}
-      \toprule
-      \textbf{Type} & \textbf{Description} \\
-      \midrule
-      T11 & Almost complete visual impairment; black-out blindfold; may run with a guide \\
-      T12 & Some visual impairment \\
-      T13 & Some visual impairment (less than T12) \\
-      Olympic & Visual acuity not determined \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-\end{frame}
-
-\begin{frame}{The Last and First Rows}
-  \scriptsize
-  \renewcommand{\arraystretch}{0.95}
-  \textbf{Last five rows (most recent races)}
-  \begin{center}
-    \begin{tabular}{clllcr}
-      \toprule
-      \textbf{Year} & \textbf{Division} & \textbf{Type} & \textbf{Country of athlete} & \textbf{Time (m:s)} & \textbf{Time (min)} \\
-      \midrule
-      2020 & Men & T11 & Brazil & 3:57.6 & 3.96 \\
-      2020 & Men & T13 & Russian Paralympic Committee & 3:54.04 & 3.90 \\
-      2020 & Women & Olympic & Kenya & 3:53.11 & 3.88 \\
-      2020 & Women & T11 & Mexico & 4:37.4 & 4.62 \\
-      2020 & Women & T13 & Ethiopia & 4:23.24 & 4.39 \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \pause
-  \textbf{First five rows:} early Games had \textbf{no Women's division and no Paralympic races}.
-  \begin{center}
-    \begin{tabular}{clllcr}
-      \toprule
-      \textbf{Year} & \textbf{Division} & \textbf{Type} & \textbf{Country of athlete} & \textbf{Time (m:s)} & \textbf{Time (min)} \\
-      \midrule
-      1896 & Men & Olympic & Australia & 4:33.2 & 4.55 \\
-      1900 & Men & Olympic & Great Britain & 4:06.2 & 4.10 \\
-      1904 & Men & Olympic & USA & 4:05.4 & 4.09 \\
-      1908 & Men & Olympic & USA & 4:03.4 & 4.06 \\
-      1912 & Men & Olympic & Great Britain & 3:56.8 & 3.95 \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-\end{frame}
-
-\begin{frame}{Example 3.1: How Were the Data Collected?}
-  \begin{block}{Question}
-    The dataset has \textbf{82 rows} and \textbf{9 columns}. (1) Observational study or experiment? (2) What does each row and each column represent?
-  \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item An \textbf{observational study}: records of past races. No treatment was assigned.
-      \item Each \textbf{row} is one \textbf{1500m gold medal race}. Each \textbf{column} is a \textbf{variable} describing that race.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-\begin{frame}{The Data Dictionary}
-  \begin{center}
-    \small
-    \begin{tabular}{ll}
-      \toprule
-      \textbf{Variable} & \textbf{Description} \\
-      \midrule
-      \texttt{year} & Year the Games took place \\
-      \texttt{city}, \texttt{country\_of\_games} & City and country of the Games \\
-      \texttt{division} & Men or Women \\
-      \texttt{type} & Olympic, T11, T12 or T13 \\
-      \texttt{name}, \texttt{country\_of\_athlete} & Name and country of the athlete \\
-      \texttt{time} & Gold medal time in minutes:seconds (m:s) \\
-      \texttt{time\_min} & Gold medal time in decimal minutes (min + sec/60) \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-\end{frame}
-
-\begin{frame}{Example 3.2: Classifying the Variables}
-  \begin{block}{Question}
-    Classify each variable: numerical (discrete or continuous) or categorical (nominal or ordinal).
-  \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
-    \footnotesize
-    \begin{tabular}{p{9.6cm}l}
-      \toprule
-      \textbf{Variable} & \textbf{Type} \\
-      \midrule
-      \texttt{year} & Numerical, discrete \\
-      \texttt{time\_min} & Numerical, continuous \\
-      \texttt{city}, \texttt{country\_of\_games}, \texttt{division}, \texttt{type}, \texttt{name}, \texttt{country\_of\_athlete} & Categorical, nominal \\
-      \texttt{time} (stored as text like ``3:54.04'') & Categorical \emph{as stored} \\
-      \bottomrule
-    \end{tabular}
-
-    \vspace{0.1cm}
-    The colon makes a computer treat \texttt{time} as \textbf{categorical}, so \texttt{time\_min} stores it as a number.
-  \end{exampleblock}
-\end{frame}
-
-\begin{frame}{Example 3.3: Converting Race Times to Decimal Minutes}
-  \begin{block}{Question}
-    Convert to decimal minutes: (1) 3:54.04 \quad (2) 4:37.4 \quad (3) 3:28.32
-  \end{block}
-  \textbf{Idea:} 60 seconds in a minute, so divide the seconds by 60 and add the minutes.
-  \pause
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $3 + \dfrac{54.04}{60} = 3 + 0.901 \approx 3.90$ minutes
-      \item $4 + \dfrac{37.4}{60} = 4 + 0.623 \approx 4.62$ minutes
-      \item $3 + \dfrac{28.32}{60} = 3 + 0.472 = 3.472$ minutes \quad (Men's Olympic, 2020)
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-\begin{frame}{Getting to Know the Categorical Variables}
-  \only<1-2>{\figpairreveal{fig_ch3_athlete_country.png}{fig_ch3_games_country.png}}
-  \only<3->{%
-  \begin{itemize}
-    \item<3-> \textbf{Great Britain} and \textbf{Kenya} have won most often.
-    \item<4-> The \textbf{USA} has hosted most often.
-    \item<5-> Country names change over time (Russian Federation, Unified Team, \ldots): real data need care.
-  \end{itemize}}
-\end{frame}
-
-\begin{frame}{Getting to Know the Numerical Variables}
-  \begin{center}
-    \small
-    \begin{tabular}{llrrr|llrrr}
-      \toprule
-      \textbf{Div.} & \textbf{Type} & \textbf{Mean} & \textbf{Min} & \textbf{Max} & \textbf{Div.} & \textbf{Type} & \textbf{Mean} & \textbf{Min} & \textbf{Max} \\
-      \midrule
-      Men & Olympic & 3.76 & 3.47 & 4.55 & Women & Olympic & 4.02 & 3.88 & 4.18 \\
-      Men & T11 & 4.14 & 3.96 & 4.31 & Women & T11 & 5.06 & 4.62 & 5.63 \\
-      Men & T12 & 4.11 & 3.94 & 4.26 & Women & T12 & 4.88 & 4.61 & 5.57 \\
-      Men & T13 & 3.98 & 3.81 & 4.24 & Women & T13 & 4.55 & 4.23 & 5.24 \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{itemize}
-    \item<2-> Times in decimal minutes. The \textbf{mean} is the ordinary average (Chapter 5).
-    \item<3-> \textbf{Context matters:} the slow Men's Olympic maximum (4.55) is from \textbf{1896}.
-    \item<4-> Paralympic races appear in this dataset only from 1984.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Example 3.4: Reading the Summary Table}
-  \begin{block}{Question}
-    (1) How much slower, on average, are Men's T11 times than Men's Olympic times (minutes and seconds)? (2) In the Women's division, which type is fastest on average, and which is slowest?
-  \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $4.14 - 3.76 = 0.38$ minutes, and $0.38 \times 60 \approx 23$ seconds slower.
-      \item \textbf{Olympic} fastest (4.02); \textbf{T11} slowest (5.06). The order Olympic, T13, T12, T11 matches increasing visual impairment.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-\begin{frame}{A Fun Fact Hidden in the Data}
-  \figfull{fig_ch3_men_by_type.png}
-\end{frame}
-
-\begin{frame}{Example 3.5: The Rio 2016 Games}
-  \begin{block}{Question}
-    Rio 2016: Men's T13 gold in \textbf{3:48.29}, Men's Olympic gold in \textbf{3:50.00}. Who was faster, and by how much?
-  \end{block}
-  \pause
-  \begin{exampleblock}{Solution}
-    \[
-      3{:}50.00 - 3{:}48.29 = 1.71 \text{ seconds}
-    \]
-    The \textbf{T13 Paralympic champion} was 1.71 seconds faster! The top four T13 finishers all ran under 3:50.00 (the Olympic final was a slow, tactical race).
-  \end{exampleblock}
-\end{frame}
-
-\begin{frame}{Break Time}
-  \begin{center}
-    \lectureimage[height=0.68\textheight]{meme_1.jpg}
-  \end{center}
-\end{frame}
-
-% =============================================================
-\section{Simpson's Paradox}
-% =============================================================
-
+% SLIDE 3
 \begin{frame}{Do Race Times Get Slower Over Time?}
-  \figpairreveal[0.5]{fig_ch3_simpson_overall.png}{fig_ch3_simpson_separate.png}
   \begin{itemize}
-    \item One \textbf{line of best fit} for everyone slopes \textbf{upward}: slower?
-    \item<2-> One line for \textbf{each} type of race: both get \textbf{faster}. The direction has \textbf{reversed}!
+    \item Data: \textbf{gold medal times} (in minutes) for the Men's \textbf{1500m}, from 1952 onward, in two types of race:
+    \begin{itemize}
+      \item \textbf{Olympic} races;
+      \item \textbf{Paralympic T11} races, for runners with almost complete visual impairment (run with a guide; held since 1984).
+    \end{itemize}
+    \vspace{0.1cm}
+    \item \textbf{Explanatory variable:} year. \textbf{Response variable:} winning time.
+    \vspace{0.1cm}
+    \item A \textbf{lower} time means a \textbf{faster} race.
   \end{itemize}
+  \vspace{0.15cm}
+  \begin{block}{Question}
+    If we draw one line of best fit through all of these races, which way will it slope?
+  \end{block}
 \end{frame}
 
+% SLIDE 4
+\begin{frame}{All Races Combined}
+  \figfull{fig_ch3_simpson_overall.png}
+\end{frame}
+
+% SLIDE 5
+\begin{frame}{Each Type of Race Separately}
+  \figfull{fig_ch3_simpson_separate.png}
+\end{frame}
+
+% SLIDE 6
 \begin{frame}{Simpson's Paradox}
   \begin{block}{Definition}
-    \textbf{Simpson's paradox} happens when an association between two variables in one direction \textbf{reverses} when a \textbf{third variable} is taken into account.
+    \textbf{Simpson's paradox} occurs when the direction of an association between two variables \textbf{reverses} once a \textbf{third variable} is taken into account.
   \end{block}
   \vspace{0.1cm}
-  \textbf{Why did it happen?} The third variable is \textbf{imbalanced}:
+  \textbf{Why did it happen here?} The third variable, \textbf{race type}, is imbalanced across years:
   \begin{itemize}
-    \item<2-> T11 races are \textbf{slower} than Olympic races.
-    \item<3-> T11 races all happened \textbf{recently} (1984 on); Olympic races go back to 1952.
-    \item<4-> Recent years mix fast and slow times; early years have only fast times: the combined line is pulled \textbf{upward}.
+    \item T11 races are \textbf{slower} than Olympic races.
+    \item T11 races only appear from \textbf{1984} on; Olympic races go back to 1952.
+    \item Early years contain only fast times, recent years mix fast and slow times, so the combined line is pulled \textbf{upward}.
   \end{itemize}
-  \uncover<5->{The third variable acts like a \textbf{confounding variable} (Chapter 2).}
+  Race type is associated with \textbf{both} year and time: it acts as a \textbf{confounding variable} (Chapter 2).
 \end{frame}
 
-\begin{frame}{Example 3.6: Identifying the Variables in the Paradox}
+% SLIDE 7
+\begin{frame}{Example 3.1: Identifying the Variables in the Paradox}
   \begin{block}{Question}
-    For the race-time example, identify: (1) the two variables studied; (2) the direction when all races are combined; (3) the third variable, and the direction within each of its groups.
+    For the race-time example, identify:
+    \begin{enumerate}
+      \item the two variables being studied;
+      \item the direction of the association when all races are combined;
+      \item the third variable, and the direction of the association within each of its groups.
+    \end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item \textbf{Year} (explanatory) and \textbf{race time} (response).
-      \item \textbf{Positive}: times appear to get slower.
-      \item \textbf{Race type}. Within each type: \textbf{negative}, times get faster.
+      \item \textbf{Year} (explanatory) and \textbf{winning time} (response).
+      \item \textbf{Positive}: combined, times appear to get slower.
+      \item \textbf{Race type}. Within each type the association is \textbf{negative}: times get faster.
     \end{enumerate}
-    Here it is most sensible to report the trends \textbf{separately}.
+    Here it is most sensible to report the trends \textbf{separately} for each type of race.
   \end{exampleblock}
 \end{frame}
 
-% =============================================================
-\section{Simpson's Paradox with Categorical Data}
-% =============================================================
-
-\begin{frame}{Example 3.7: Treatments for Kidney Stones}
-  A classic study (Charig et al., 1986) compared two kidney stone treatments.
+% SLIDE 8
+\begin{frame}{Example 3.2: Treatments for Kidney Stones}
+  A well-known medical study (Charig et al., 1986) compared two treatments for kidney stones.
+  \vspace{0.15cm}
   \begin{center}
     \begin{tabular}{lcc}
       \toprule
@@ -425,14 +259,15 @@
   \end{center}
   \begin{block}{Question}
     \begin{enumerate}
-      \item Find the success rate of each treatment for small and for large stones.
+      \item Find the success rate of each treatment for small stones and for large stones.
       \item Find the overall success rate of each treatment.
       \item Which treatment is better?
     \end{enumerate}
   \end{block}
 \end{frame}
 
-\begin{frame}{Example 3.7: Solution}
+% SLIDE 9
+\begin{frame}{Example 3.2: Solution}
   \begin{center}
     \begin{tabular}{lccc}
       \toprule
@@ -443,31 +278,42 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \pause
   \[
-    \text{Overall A: } \frac{273}{350} = 0.78
+    \text{Overall A: } \frac{81 + 192}{87 + 263} = \frac{273}{350} = 0.78
     \qquad
-    \text{Overall B: } \frac{289}{350} \approx 0.83
+    \text{Overall B: } \frac{234 + 55}{270 + 80} = \frac{289}{350} \approx 0.83
   \]
-  \pause
   \begin{alertblock}{Simpson's Paradox}
-    A is better for \textbf{both} stone sizes, but B looks better \textbf{overall}.
+    Treatment A is better for \textbf{both} stone sizes, yet Treatment B looks better \textbf{overall}.
   \end{alertblock}
 \end{frame}
 
-\begin{frame}{Why Does Treatment B Look Better Overall?}
-  \begin{figtext}[0.6]{fig_ch3_kidney_stones.png}
-    \begin{itemize}
-      \item Large stones are \textbf{harder} to treat.
-      \item<2-> A was used mostly on \textbf{large} stones (263 of 350); B mostly on \textbf{small} (270 of 350).
-      \item<3-> \textbf{Stone size} is a confounder.
-      \item<4-> Compare \textbf{within} each stone size: \textbf{A is better}.
-    \end{itemize}
-  \end{figtext}
+% SLIDE 10
+\begin{frame}{Kidney Stone Success Rates}
+  \figfull{fig_ch3_kidney_stones.png}
 \end{frame}
 
-\begin{frame}{Example 3.8: Comparing Two Hospitals}
+% SLIDE 11
+\begin{frame}{Why Does Treatment B Look Better Overall?}
+  \begin{itemize}
+    \item Large stones are \textbf{harder} to treat, whichever treatment is used.
+    \vspace{0.1cm}
+    \item Treatment A was used mostly on \textbf{large} stones (263 of 350 patients); Treatment B mostly on \textbf{small} stones (270 of 350 patients).
+    \vspace{0.1cm}
+    \item \textbf{Stone size} is associated with both the treatment received and the chance of success, so it is a \textbf{confounding variable}.
+    \vspace{0.1cm}
+    \item The fair comparison is \textbf{within} each stone size: \textbf{A is better}.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{alertblock}{Lesson}
+    Doctors chose the treatment, so this is an \textbf{observational study}. Random assignment would have balanced stone size across the two treatments.
+  \end{alertblock}
+\end{frame}
+
+% SLIDE 12
+\begin{frame}{Example 3.3: Comparing Two Hospitals}
   Illustrative surgery survival data, by the patient's condition before surgery:
+  \vspace{0.15cm}
   \begin{center}
     \begin{tabular}{lcc}
       \toprule
@@ -487,14 +333,13 @@
   \end{block}
 \end{frame}
 
-\begin{frame}{Example 3.8: Solution}
-  \only<1-2>{%
+% SLIDE 13
+\begin{frame}{Example 3.3: Solution}
   \[
-    \text{Overall A: } \frac{800}{1000} = 0.80
+    \text{Overall A: } \frac{590 + 210}{1000} = 0.80
     \qquad
-    \text{Overall B: } \frac{900}{1000} = 0.90
-  \]}
-  \only<2>{%
+    \text{Overall B: } \frac{870 + 30}{1000} = 0.90
+  \]
   \begin{center}
     \begin{tabular}{lccc}
       \toprule
@@ -506,45 +351,20 @@
     \end{tabular}
   \end{center}
   \begin{exampleblock}{Solution}
-    Choose \textbf{Hospital A}: better for \textbf{both} kinds of patient. It looks worse overall only because it treats far more \textbf{poor-condition} patients (400 vs 100).
-  \end{exampleblock}}
-  \only<3>{\figfull{fig_ch3_hospitals.png}}
+    Choose \textbf{Hospital A}: it is better for \textbf{both} kinds of patient. It looks worse overall only because it treats far more \textbf{poor-condition} patients (400 vs 100). Patient condition is the confounding variable.
+  \end{exampleblock}
 \end{frame}
 
-% =============================================================
-\section{More Examples}
-% =============================================================
-
-\begin{frame}{Example 3.9: Two Baseball Players}
-  \begin{center}
-    \small
-    \begin{tabular}{lcc}
-      \toprule
-      & \textbf{1995} & \textbf{1996} \\
-      \midrule
-      Jeter & 12 hits in 48 & 183 hits in 582 \\
-      Justice & 104 hits in 411 & 45 hits in 140 \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \only<1>{%
-  \begin{block}{Question}
-    Batting average = hits $\div$ at-bats. Who had the higher average each year? Over both years combined?
-  \end{block}}
-  \only<2>{%
-  \begin{exampleblock}{Solution}
-    \small
-    \begin{itemize}
-      \item 1995: Jeter $0.250$, Justice $0.253$. \quad 1996: Jeter $0.314$, Justice $0.321$. \textbf{Justice} is higher in \textbf{both} years.
-      \item Combined: Jeter $195/630 \approx 0.310$, Justice $149/551 \approx 0.270$: \textbf{Jeter} is higher!
-      \item Jeter batted mostly in his good year (1996); Justice mostly in his weaker year (1995). Third variable: \textbf{year}.
-    \end{itemize}
-  \end{exampleblock}}
+% SLIDE 14
+\begin{frame}{Survival Rates at Two Hospitals}
+  \figfull{fig_ch3_hospitals.png}
 \end{frame}
 
-\begin{frame}{Example 3.10: Admissions to Two Programs}
+% SLIDE 15
+\begin{frame}{Example 3.4: Admissions to Two Programs}
+  Illustrative admissions data for a university with two programs:
+  \vspace{0.15cm}
   \begin{center}
-    \small
     \begin{tabular}{lcc}
       \toprule
       & \textbf{Engineering} & \textbf{Nursing} \\
@@ -554,53 +374,211 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \only<1>{%
   \begin{block}{Question}
-    Illustrative admissions data. Does the university appear to favour men?
-  \end{block}}
-  \only<2>{%
-  \begin{exampleblock}{Solution}
-    \small
-    \begin{itemize}
-      \item Overall: Men $85/120 \approx 0.71$, Women $48/120 = 0.40$.
-      \item Engineering: Men $0.80$, Women $0.90$. \quad Nursing: Men $0.25$, Women $0.30$.
-      \item \textbf{No:} women have the higher rate in \textbf{both} programs. Most women applied to the more competitive program. Third variable: \textbf{program}.
-    \end{itemize}
-  \end{exampleblock}}
+    Overall, 71\% of men but only 40\% of women were admitted. Does the university favour men?
+  \end{block}
 \end{frame}
 
-\begin{frame}{Example 3.11: Getting to Know a New Dataset}
-  \begin{block}{Question}
-    \small
-    One row for each of 120 PEI farms: \texttt{farm\_id}, \texttt{county} (Kings, Queens, Prince), \texttt{main\_crop}, \texttt{acres}, \texttt{num\_employees}, \texttt{organic} (yes/no), \texttt{size\_class} (small, medium, large).
-    (1) What is one row? (2) Classify each variable. (3) Observational or experiment? (4) Two things to check first?
-  \end{block}
-  \pause
+% SLIDE 16
+\begin{frame}{Example 3.4: Solution}
   \begin{exampleblock}{Solution}
-    \small
+    \begin{itemize}
+      \item Overall: Men $85/120 \approx 0.71$; Women $48/120 = 0.40$.
+      \item Engineering: Men $0.80$, Women $0.90$. \quad Nursing: Men $0.25$, Women $0.30$.
+      \item \textbf{No:} women have the higher admission rate in \textbf{both} programs. Most women applied to the more competitive program. The third variable is \textbf{program}.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 17
+\begin{frame}{Example 3.5: Should the Groups Be Combined?}
+  \small
+  \begin{block}{Question}
+    A coach records each athlete's \textbf{training hours per week} and \textbf{race time}. Some athletes race the \textbf{1500m} and others the \textbf{5000m}. The 5000m runners train more, and their times are much longer.
     \begin{enumerate}
-      \item One \textbf{farm}.
-      \item \texttt{farm\_id}: identifier. \texttt{county}, \texttt{main\_crop}, \texttt{organic}: nominal. \texttt{size\_class}: ordinal. \texttt{acres}: continuous. \texttt{num\_employees}: discrete.
-      \item \textbf{Observational}: no treatment was assigned.
-      \item E.g., the first and last rows; the units of \texttt{acres}; \textbf{how the 120 farms were selected}.
+      \item On one combined scatterplot, what relationship will she see?
+      \item Within each event, more training goes with faster times. What is going on?
+      \item How should she report the results?
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item A \textbf{positive} association: more training, longer times (those athletes are mostly 5000m runners).
+      \item \textbf{Simpson's paradox}. The third variable, \textbf{event}, is associated with both training and race time.
+      \item \textbf{Separately for each event}, just like the Olympic and T11 race times.
     \end{enumerate}
   \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Example 3.12: Should the Groups Be Combined?}
+% SLIDE 18
+\begin{frame}{Break Time}
+  \begin{center}
+    \lectureimage[height=0.68\textheight]{meme_1.jpg}
+  \end{center}
+\end{frame}
+
+% =============================================================
+\section{Case Study 2: SimCity (2013)}
+% =============================================================
+% SLIDE 19
+\begin{frame}{Case Study: The SimCity (2013) Launch}
+  \begin{itemize}
+    \item \textbf{SimCity} is a city-building game by Maxis, published by \textbf{Electronic Arts (EA)}. A new version was released in \textbf{March 2013} (March 5 in North America).
+    \vspace{0.1cm}
+    \item The game was \textbf{always online}: every player, even when playing alone, had to stay connected to EA's servers.
+    \vspace{0.1cm}
+    \item So before launch, EA had to answer a statistical question:
+  \end{itemize}
+  \vspace{0.1cm}
+  \begin{block}{Research Question}
+    Will the game and its servers work well for \textbf{all players} on launch day?
+  \end{block}
+  \vspace{0.1cm}
+  \textbf{Population:} every player who would start the game at launch. Since EA could not test with all of them in advance, it needed a \textbf{sample}.
+\end{frame}
+
+% SLIDE 20
+\begin{frame}{How the Game Was Tested Before Launch}
+  EA ran two \textbf{closed beta tests} (January 25--28 and February 16, 2013):
+  \begin{itemize}
+    \item Players \textbf{signed up} to take part; testers were chosen from those who registered.
+    \vspace{0.1cm}
+    \item Each session was a \textbf{one-hour slice} of the game. Testers could replay it, but never play longer than one hour at a time.
+    \vspace{0.1cm}
+    \item Many features were \textbf{locked}, for example disasters, neighbouring cities and building an airport.
+    \vspace{0.1cm}
+    \item Maxis said the beta's purpose was to test the \textbf{online service} so that launch would be smooth.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{alertblock}{Think About It}
+    Who is in this sample, and under what \textbf{conditions} was the game tested?
+  \end{alertblock}
+\end{frame}
+
+% SLIDE 21
+\begin{frame}{What Happened on Launch Day}
+  \begin{itemize}
+    \item EA's servers were \textbf{overwhelmed}. Many buyers could not connect, waited in long queues, or lost progress on their cities.
+    \vspace{0.1cm}
+    \item Problems continued for days. EA added server capacity, Amazon temporarily stopped selling the download, and EA offered buyers a \textbf{free game} as an apology.
+    \vspace{0.1cm}
+    \item The beta had not revealed problems on this scale.
+  \end{itemize}
+  \vspace{0.2cm}
+  \begin{block}{The Statistical Lesson}
+    The beta was a sample, and the conclusion ``the servers are ready'' was an \textbf{estimate} about the whole launch population. The estimate was wrong because the sample did \textbf{not represent} that population.
+  \end{block}
+\end{frame}
+
+% SLIDE 22
+\begin{frame}{Who Was in the Sample?}
+  \figfull{fig_ch3_simcity_beta.png}
+\end{frame}
+
+% SLIDE 23
+\begin{frame}{Example 3.6: Was the Beta a Representative Sample?}
+  \begin{block}{Question}
+    Use the ideas of Chapter 2 to explain why the closed beta was a poor sample for predicting how the game would perform at launch. Name the sources of sampling bias.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{itemize}
+      \item \textbf{Voluntary response sample:} players chose to sign up. Volunteers are likely to be dedicated fans, so they may differ from typical buyers (the figure shows illustrative numbers).
+      \item \textbf{Undercoverage:} the beta left out the real launch conditions: long play sessions, the locked features, and a huge number of players connecting at the \textbf{same time}.
+      \item A \textbf{larger} beta run the same way would not fix this: it would only be a larger biased sample.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 24
+\begin{frame}{Example 3.7: A Beta Survey (Illustrative Numbers)}
+  \begin{block}{Question}
+    Suppose 5,000 beta testers were emailed a survey after the test and 1,200 replied. Of these, 1,080 said the game ``ran smoothly''.
+    \begin{enumerate}
+      \item Calculate the response rate and the proportion who said the game ran smoothly.
+      \item Is this proportion a parameter or a statistic? Can it be used to estimate how smoothly the game will run for all players at launch?
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item Response rate $= 1200/5000 = 0.24$ (24\%). \quad $\hat{p} = 1080/1200 = 0.90$ (90\%).
+      \item A \textbf{statistic}. It should \textbf{not} be used for launch: the testers volunteered, 76\% did not respond (\textbf{non-response bias}), and the test conditions did not match launch day (\textbf{undercoverage}). The target population was never sampled.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 25
+\begin{frame}{A Test That Worked: The Pre-Order Page}
+  Before launch, EA's marketing team also ran an \textbf{A/B test} on the SimCity pre-order web page.
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item \textbf{Page A:} the original page, with a banner offering \textbf{\$20 off} a future purchase for pre-ordering.
+    \item \textbf{Page B:} the same page \textbf{without} the offer banner.
+    \item Each visitor to the page was shown Page A or Page B \textbf{at random}, and EA recorded whether the visitor pre-ordered.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{block}{Result (reported by EA's testing provider, Optimizely)}
+    Page B, with \textbf{no} offer, produced about \textbf{43\% more purchases} than Page A. One explanation: fans wanted the game itself, and the offer distracted them from buying it.
+  \end{block}
+\end{frame}
+
+% SLIDE 26
+\begin{frame}{The A/B Test Result}
+  \figfull{fig_ch3_simcity_ab.png}
+\end{frame}
+
+% SLIDE 27
+\begin{frame}{Example 3.8: What Can the A/B Test Conclude?}
+  \begin{block}{Question}
+    \begin{enumerate}
+      \item Is the pre-order page test an observational study or an experiment? What are the explanatory and response variables?
+      \item Can EA conclude that removing the banner \textbf{caused} more pre-orders? To whom does the result apply?
+      \item Why could the A/B test be trusted when the beta could not?
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+% SLIDE 28
+\begin{frame}{Example 3.8: Solution}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item A \textbf{randomized experiment}. Explanatory: page version (A or B, categorical). Response: whether the visitor pre-ordered (categorical).
+      \item \textbf{Yes}, random assignment supports a \textbf{causal} conclusion, but only for people who \textbf{visit the pre-order page}, not all gamers.
+      \item The A/B test studied the actual population of interest (real visitors, under real conditions) and used \textbf{random assignment}. The beta used a \textbf{self-selected} sample under conditions unlike launch day.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 29
+\begin{frame}{Example 3.9: Reading the Reviews After Launch}
+  \begin{block}{Question}
+    After launch, a large share of the user reviews posted for SimCity on review websites were strongly negative. A reporter writes: ``Most players dislike the game.''
+    \begin{enumerate}
+      \item What type of sample are online user reviews?
+      \item Is the reporter's conclusion justified? How could the developer get a better estimate?
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item A \textbf{voluntary response sample}: reviewers choose themselves, and players who could not connect on launch day had strong reasons to post.
+      \item \textbf{No.} The reviews over-represent the most frustrated players, so the share of negative reviews is a \textbf{biased} estimate. A better estimate would survey a \textbf{random sample} of all buyers and work to keep the non-response rate low.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 30
+\begin{frame}{Example 3.10: Designing a Better Test}
   \begin{block}{Question}
     \small
-    A coach records each athlete's \textbf{training hours per week} and \textbf{race time}. Some race the \textbf{1500m}, others the \textbf{5000m}. The 5000m runners train more, and their times are much longer.
-    (1) On one combined scatterplot, what relationship will she see? (2) Within each event, more training goes with faster times. What is going on? (3) How should she report it?
+    You are planning the launch test for EA's next always-online game. Using Chapter 2, describe how you would choose the testers and the test conditions so that the results represent launch day.
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \small
-    \begin{enumerate}
-      \item \textbf{Positive}: more training, longer times (those athletes are mostly 5000m runners).
-      \item \textbf{Simpson's paradox}. Third variable: \textbf{event}, associated with both training and time.
-      \item \textbf{Separately for each event}, like the Olympic and T11 race times.
-    \end{enumerate}
+    \begin{itemize}
+      \item \textbf{Sample the target population:} randomly invite testers from \textbf{all} people who pre-ordered, not only fans who sign up. A \textbf{stratified} sample (for example, by region or by type of computer) guarantees every group is represented.
+      \item \textbf{Match launch conditions:} the full game, long sessions, and many testers connecting \textbf{at the same time} (a ``stress test'').
+      \item \textbf{Follow up with everyone invited} to keep non-response low.
+      \item Remember the scope of inference: the conclusions apply only to the population and conditions that were actually sampled.
+    \end{itemize}
   \end{exampleblock}
 \end{frame}
 
