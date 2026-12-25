@@ -1,88 +1,101 @@
+% !TEX program = lualatex
 \documentclass[aspectratio=169,11pt]{beamer}
 
 % =============================================================
-% STAT 1910 LECTURE THEME (shared by every chapter)
+% STAT 1910 LECTURE THEME: UPEI green and gold
+% Compile with LuaLaTeX (MiKTeX or TeX Live).
 % =============================================================
-\usepackage[T1]{fontenc}
-\usepackage[default]{sourcesanspro}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{xcolor}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{tikz}
+\usepackage{fontspec}            % Lato (ships with MiKTeX's lato package)
+\setsansfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage{amsmath}             % \text in displayed maths
+\usepackage{booktabs}            % \toprule, \midrule, \cmidrule
+\usepackage{array}               % keeps \celllist rows apart in p{} columns
+\usepackage{tikz}                % title page and \celllist
 
-% Colours (the same palette as the HTML notes)
-\definecolor{ink}{HTML}{23364A}
-\definecolor{navy}{HTML}{1F3A5F}
-\definecolor{accent}{HTML}{2A6FA8}
-\definecolor{solution}{HTML}{2E7D5B}
-\definecolor{warn}{HTML}{B03A2E}
-\definecolor{soft}{HTML}{F3F6F9}
-\definecolor{softgreen}{HTML}{EEF6F1}
-\definecolor{softred}{HTML}{FBEFED}
-\definecolor{muted}{HTML}{6B7A8A}
-\definecolor{rule}{HTML}{D8DEE4}
+% Colours
+\definecolor{upeigreen}{HTML}{0B5A3A}   % main green
+\definecolor{deepgreen}{HTML}{07402A}   % title page, text in gold headers
+\definecolor{leafgreen}{HTML}{2E7D4F}   % lighter green
+\definecolor{gold}{HTML}{E8B230}        % accent gold
+\definecolor{ink}{HTML}{1E2B25}         % body text
+\definecolor{softgreen}{HTML}{EDF4EF}   % question block body
+\definecolor{softgold}{HTML}{FCF6E4}    % solution block body
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{soft}{HTML}{F4F7F5}
 
-\usetheme{default}
 \setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{structure}{fg=upeigreen}
 \setbeamercolor{alerted text}{fg=warn}
-\setbeamercolor{frametitle}{fg=navy}
-\setbeamercolor{section in head/foot}{fg=accent}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{frametitle}{fg=white,bg=upeigreen}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{block title}{size=\normalsize,series=\bfseries}
 
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\color{accent}\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{accent}\textendash}
+\setbeamertemplate{itemize items}{\raisebox{0.18ex}{\color{upeigreen}\rule{0.42em}{0.42em}}}
+\setbeamertemplate{itemize subitem}{\color{leafgreen}\textendash}
 \setbeamertemplate{enumerate items}[circle]
-\setbeamercolor{item projected}{bg=accent,fg=white}
+\setbeamercolor{item projected}{bg=upeigreen,fg=white}
 \setlength{\leftmargini}{1.4em}
 \setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 
-% Frame title: section name above, title, thin accent rule below.
+% Frame title: green band across the page, section name in gold,
+% thin gold line underneath.
 \setbeamertemplate{frametitle}{%
-  \vskip0.22cm
-  {\scriptsize\color{accent}\textsc{\insertsectionhead}}\par
-  \vskip0.02cm
-  {\usebeamerfont{frametitle}\color{navy}\insertframetitle}\par
-  \vskip0.10cm
-  {\color{rule}\rule{\textwidth}{0.8pt}}%
-  \vskip-0.05cm
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    \vskip0.11cm
+    {\scriptsize\bfseries\color{gold}\MakeUppercase{\insertsectionhead}}\par
+    \vskip-0.02cm
+    {\usebeamerfont{frametitle}\insertframetitle\strut}\par
+    \vskip0.02cm
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \hbox to \textwidth{\color{gold}\rule{\paperwidth}{1.6pt}\hss}%
+  \vskip-0.16cm
 }
 
-% Footline: chapter on the left, slide number on the right.
+% Footline: course and chapter on the left, slide number on the right,
+% with a gold bar along the bottom that grows as the lecture goes on.
 \setbeamertemplate{footline}{%
   \leavevmode
   \hbox to \paperwidth{%
-    \hspace*{0.45cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
+    \hspace*{0.5cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
     \hfill
-    {\tiny\color{muted}\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.45cm}}%
-  \vskip0.22cm
+    {\tiny\color{upeigreen}\bfseries\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}%
+  \vskip0.08cm
+  \hbox to \paperwidth{%
+    \color{gold}\rule{\ifnum\insertframenumber>\inserttotalframenumber\space\paperwidth
+      \else\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax\fi}{2pt}%
+    \color{rule}\leaders\hrule height 2pt\hfill}%
 }
 
-% Title page: navy background with an accent band.
+% Title page: deep green with a gold bar on the left.
 \setbeamertemplate{title page}{%
   \begin{tikzpicture}[remember picture,overlay]
-    \fill[navy] (current page.south west) rectangle (current page.north east);
-    \fill[accent] ([yshift=1.55cm]current page.south west) rectangle ([yshift=1.65cm]current page.south east);
-    \node[anchor=north west, text width=13.8cm, align=left, inner sep=0pt]
-      at ([xshift=1.2cm,yshift=-2.0cm]current page.north west) {%
-        {\small\color{white!70!navy}\insertdate}\\[0.35cm]
-        {\fontsize{24}{29}\selectfont\bfseries\color{white}\inserttitle}\\[0.55cm]
-        {\normalsize\color{white!85!navy}\insertauthor}\\[0.1cm]
-        {\footnotesize\color{white!70!navy}\insertsubtitle}};
+    \fill[deepgreen] (current page.south west) rectangle (current page.north east);
+    \fill[upeigreen] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \fill[gold] ([yshift=1.2cm]current page.south west) rectangle ([yshift=1.26cm]current page.south east);
+    \fill[gold] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=north west, text width=13.2cm, align=left, inner sep=0pt]
+      at ([xshift=1.3cm,yshift=-2.1cm]current page.north west) {%
+        {\small\bfseries\color{gold}\MakeUppercase{\insertdate}}\\[0.35cm]
+        {\fontsize{26}{31}\selectfont\bfseries\color{white}\inserttitle}\\[0.25cm]
+        {\color{gold}\rule{2.2cm}{2pt}}\\[0.45cm]
+        {\normalsize\color{white}\insertauthor}\\[0.15cm]
+        {\footnotesize\color{white!75!upeigreen}\insertsubtitle}};
   \end{tikzpicture}%
 }
 
-% Blocks: Question (blue), Solution (green), Alert (red).
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamercolor{block title}{fg=white,bg=accent}
-\setbeamercolor{block body}{fg=ink,bg=soft}
-\setbeamercolor{block title example}{fg=white,bg=solution}
-\setbeamercolor{block body example}{fg=ink,bg=softgreen}
+% Blocks: Question (green), Solution (gold), Alert (red). Flat corners.
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{fg=white,bg=upeigreen}
+\setbeamercolor{block body}{fg=ink,bg=softgreen}
+\setbeamercolor{block title example}{fg=deepgreen,bg=gold}
+\setbeamercolor{block body example}{fg=ink,bg=softgold}
 \setbeamercolor{block title alerted}{fg=white,bg=warn}
 \setbeamercolor{block body alerted}{fg=ink,bg=softred}
 
@@ -107,6 +120,14 @@
   }%
 }
 
+% \celllist{start}{First, Second, Third}: a numbered list for a table cell,
+% using the same circle numbers as enumerate. Items are comma-separated
+% (wrap an item in braces if it contains a comma).
+\newcommand{\celllist}[2]{%
+  \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
+    \hbox{\def\insertenumlabel{\cellnum}%
+      {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
+
 % ---------- Figure layouts ----------
 % \figfull[height]{file}: one figure, as large as the slide allows.
 \newcommand{\figfull}[2][0.69]{%
@@ -114,18 +135,11 @@
     \lectureimage[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
   \end{center}}
 
-% \figpair[height]{left}{right}: two figures side by side, both shown.
+% \figpair[height]{left}{right}: two figures side by side.
 \newcommand{\figpair}[3][0.69]{%
   \begin{center}
     \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
     \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}
-  \end{center}}
-
-% \figpairreveal[height]{left}{right}: the right figure appears on click 2.
-\newcommand{\figpairreveal}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \uncover<2->{\lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}}
   \end{center}}
 
 % figtext environment: figure on the left, text on the right.
@@ -135,18 +149,19 @@
     \begin{column}{#1\textwidth}\centering
       \lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{#2}
     \end{column}\hfill
-    \begin{column}{\dimexpr0.95\textwidth-#1\textwidth\relax}\raggedright
+    \begin{column}{\dimexpr0.95\textwidth-#1\textwidth\relax}\raggedright\ignorespaces
 }{%
     \end{column}
   \end{columns}}
 
-\title[Chapter 4: Exploring Categorical Data]{Chapter 4: Exploring Categorical Data}
-\subtitle{School of Mathematical and Computational Sciences, University of Prince Edward Island}
+\title[Chapter 4: Exploring Categorical Data]{Chapter 4:\\ Exploring Categorical Data}
+\subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
 \author{Ali Raisolsadat}
 \date{Part II: Exploratory Data Analysis}
 
 \begin{document}
 
+% SLIDE 1
 \begin{frame}[plain]
   \titlepage
 \end{frame}
@@ -155,10 +170,11 @@
 \section{Introduction}
 % =============================================================
 
+% SLIDE 2
 \begin{frame}{From Getting to Know Data to Exploring It}
   Part II begins here. Chapter 4 explores \textbf{categorical variables}: values are \textbf{categories} (levels).
   \vspace{0.25cm}
-  \begin{enumerate}[<+->]
+  \begin{enumerate}
     \item One variable: \textbf{frequency tables} and \textbf{bar plots}.
     \item Two variables: \textbf{contingency tables}, two-variable bar plots and \textbf{mosaic plots}.
     \item \textbf{Row, column and conditional proportions}.
@@ -166,11 +182,12 @@
     \item Comparing a \textbf{numerical variable across groups}.
   \end{enumerate}
   \vspace{0.25cm}
-  \uncover<6->{\small\color{muted} Software makes the plots (you will make them in the R labs). In lecture we \textbf{read and interpret} them.}
+  {\small\color{muted} Software makes the plots (you will make them in the R labs). In lecture we \textbf{read and interpret} them.\par}
 \end{frame}
 
+% SLIDE 3
 \begin{frame}{The Loans Data}
-  \textbf{10,000 loans} made through Lending Club, a peer-to-peer lending company (a sample of 50 appeared in Chapter 1).
+  \textbf{10,000 loans} made through Lending Club, a peer-to-peer lending company.
   \vspace{0.3cm}
   \begin{center}
     \begin{tabular}{ll}
@@ -183,7 +200,6 @@
     \end{tabular}
   \end{center}
   \vspace{0.3cm}
-  \pause
   These are loans for personal use, \textbf{not} loans to buy a home. Homeownership is a characteristic of the borrower.
 \end{frame}
 
@@ -191,11 +207,11 @@
 \section{Contingency Tables and Bar Plots}
 % =============================================================
 
+% SLIDE 4
 \begin{frame}{Contingency Tables}
   \begin{block}{Definition}
     A \textbf{contingency table} summarizes \textbf{two categorical variables}. Each value is the \textbf{number of times} a combination of levels occurred. \textbf{Row totals} add across; \textbf{column totals} add down.
   \end{block}
-  \pause
   \begin{center}
     \begin{tabular}{lrrr|r}
       \toprule
@@ -209,10 +225,10 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \pause
   \textbf{3496} loans went to borrowers who \textbf{rent} and applied \textbf{individually}.
 \end{frame}
 
+% SLIDE 5
 \begin{frame}{Example 4.1: Reading a Contingency Table}
   \begin{block}{Question}
     Using the loans contingency table:
@@ -222,7 +238,6 @@
       \item What proportion of all loans went to borrowers with a mortgage?
     \end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
       \item \textbf{362} (joint row, rent column).
@@ -232,12 +247,12 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 6
 \begin{frame}{Frequency Tables for One Variable}
   A \textbf{frequency table} lists each level with its \textbf{count}, and often its \textbf{proportion} (relative frequency):
   \[
     \text{proportion} = \frac{\text{count in the level}}{\text{total count}}
   \]
-  \pause
   \begin{center}
     \small
     \begin{tabular}{lrr}
@@ -252,25 +267,29 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \pause
   The proportions add up to \textbf{1}. The counts are the \textbf{column totals} of the contingency table.
 \end{frame}
 
+% SLIDE 7
 \begin{frame}{Bar Plots}
-  \only<1-2>{\figpairreveal{fig_ch4_home_counts.png}{fig_ch4_home_props.png}}
-  \only<3->{%
-  \begin{itemize}
-    \item<3-> Counts or proportions: the \textbf{same shape}; only the vertical scale changes.
-    \item<4-> Bars are \textbf{separated by gaps} because the levels are separate categories.
-  \end{itemize}}
+  \figpair{fig_ch4_home_counts.png}{fig_ch4_home_props.png}
 \end{frame}
 
+% SLIDE 8
+\begin{frame}{Bar Plots}
+  \begin{itemize}
+    \item Counts or proportions: the \textbf{same shape}; only the vertical scale changes.
+    \vspace{0.15cm}
+    \item Bars are \textbf{separated by gaps} because the levels are separate categories.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 9
 \begin{frame}{Example 4.2: Building a Frequency Table}
   \begin{block}{Question}
     40 UPEI students were asked how they get to campus: 18 car, 10 bus, 8 walk, 4 bike.
     Make a frequency table with proportions, and describe the bar plot.
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \centering
     \small
@@ -293,68 +312,77 @@
 \section{Visualizing Two Categorical Variables}
 % =============================================================
 
-\begin{frame}{Bar Plots with Two Variables}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.5\textwidth}\centering
-      \only<1>{\lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{fig_ch4_stacked.png}}%
-      \only<2>{\lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{fig_ch4_standardized.png}}%
-      \only<3->{\lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{fig_ch4_dodged.png}}%
-    \end{column}\hfill
-    \begin{column}{\dimexpr0.95\textwidth-0.5\textwidth\relax}\raggedright
-      \begin{itemize}
-        \item<1-> \textbf{Stacked:} one bar per level of homeownership, split by application type.
-        \item<2-> \textbf{Standardized} (filled): every bar stretched to height 1, so the splits are \textbf{proportions}.
-        \item<3-> \textbf{Dodged:} the application-type bars sit \textbf{side by side}.
-      \end{itemize}
-    \end{column}
-  \end{columns}
+% SLIDE 10
+\begin{frame}{Bar Plots with Two Variables: Stacked}
+  \begin{figtext}[0.5]{fig_ch4_stacked.png}
+    \textbf{Stacked:} one bar per level of homeownership, split by application type.
+  \end{figtext}
 \end{frame}
 
+% SLIDE 11
+\begin{frame}{Bar Plots with Two Variables: Standardized}
+  \begin{figtext}[0.5]{fig_ch4_standardized.png}
+    \textbf{Standardized} (filled): every bar stretched to height 1, so the splits are \textbf{proportions}.
+  \end{figtext}
+\end{frame}
+
+% SLIDE 12
+\begin{frame}{Bar Plots with Two Variables: Dodged}
+  \begin{figtext}[0.5]{fig_ch4_dodged.png}
+    \textbf{Dodged:} the application-type bars sit \textbf{side by side}.
+  \end{figtext}
+\end{frame}
+
+% SLIDE 13
 \begin{frame}{Which Bar Plot, and When?}
   \small
-  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm}XX}
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.38\linewidth} >{\raggedright\arraybackslash}p{0.37\linewidth} @{}}
     \toprule
     \textbf{Plot} & \textbf{Most useful for} & \textbf{Downside} \\
     \midrule
     \textbf{Stacked} & The \textbf{size of each group}; a clear explanatory variable & Hard to compare splits when bars differ in height \\
     \addlinespace
-    \uncover<2->{\textbf{Standardized}} & \uncover<2->{Checking for an \textbf{association}} & \uncover<2->{We \textbf{lose the counts}} \\
+    \textbf{Standardized} & Checking for an \textbf{association} & We \textbf{lose the counts} \\
     \addlinespace
-    \uncover<3->{\textbf{Dodged}} & \uncover<3->{The count of \textbf{every combination}} & \uncover<3->{Needs space; association is hard to judge} \\
+    \textbf{Dodged} & The count of \textbf{every combination} & Needs space; association is hard to judge \\
     \bottomrule
-  \end{tabularx}
+  \end{tabular}
   \normalsize
-  \uncover<4->{%
+  \vspace{0.2cm}
   \begin{alertblock}{Checking for Association}
     Variables are \textbf{associated} if the proportions of one \textbf{change} across the levels of the other (here: joint is more common for mortgage than for rent).
-  \end{alertblock}}
+  \end{alertblock}
 \end{frame}
 
-\begin{frame}{Mosaic Plots}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.5\textwidth}\centering
-      \only<1>{\lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{fig_ch4_mosaic_one.png}}%
-      \only<2->{\lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{fig_ch4_mosaic_two.png}}%
-    \end{column}\hfill
-    \begin{column}{\dimexpr0.95\textwidth-0.5\textwidth\relax}\raggedright
-      \begin{itemize}
-        \item<1-> Like a standardized bar plot, but \textbf{column widths} show group sizes: \textbf{box area} $\propto$ count.
-        \item<2-> Each column is then split by application type.
-        \item<3-> The columns are split at \textbf{different heights}, so the variables are \textbf{associated}.
-      \end{itemize}
-    \end{column}
-  \end{columns}
+% SLIDE 14
+\begin{frame}{Mosaic Plots: One Variable}
+  \begin{figtext}[0.5]{fig_ch4_mosaic_one.png}
+    Like a standardized bar plot, but \textbf{column widths} show group sizes: \textbf{box area} $\propto$ count.
+  \end{figtext}
 \end{frame}
 
-\begin{frame}{Which Variable Is Split First?}
-  \begin{figtext}[0.52]{fig_ch4_mosaic_app.png}
+% SLIDE 15
+\begin{frame}{Mosaic Plots: Two Variables}
+  \begin{figtext}[0.5]{fig_ch4_mosaic_two.png}
     \begin{itemize}
-      \item Split by \textbf{application type first}: the \textbf{individual} column is much wider (85\% of loans).
-      \item<2-> \textbf{Rule of thumb:} split first by the \textbf{explanatory} variable, then by the \textbf{response}.
+      \item Each column is then split by application type.
+      \vspace{0.15cm}
+      \item The columns are split at \textbf{different heights}, so the variables are \textbf{associated}.
     \end{itemize}
   \end{figtext}
 \end{frame}
 
+% SLIDE 16
+\begin{frame}{Which Variable Is Split First?}
+  \begin{figtext}[0.52]{fig_ch4_mosaic_app.png}
+    \begin{itemize}
+      \item Split by \textbf{application type first}: the \textbf{individual} column is much wider (85\% of loans).
+      \item \textbf{Rule of thumb:} split first by the \textbf{explanatory} variable, then by the \textbf{response}.
+    \end{itemize}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 17
 \begin{frame}{Example 4.3: Reading a Mosaic Plot}
   \begin{figtext}[0.44]{fig_ch4_mosaic_two.png}
     \footnotesize
@@ -365,7 +393,6 @@
         \item Are the variables associated?
       \end{enumerate}
     \end{block}
-    \pause
     \begin{exampleblock}{Solution}
       \begin{enumerate}
         \item \textbf{Mortgage}: the widest column.
@@ -380,12 +407,12 @@
 \section{Row and Column Proportions}
 % =============================================================
 
+% SLIDE 18
 \begin{frame}{Row Proportions}
   \textbf{Row proportions}: divide each count by its \textbf{row total}.
   \[
     \frac{3496}{8505} = 0.411 \quad\Rightarrow\quad \text{41.1\% of \textbf{individual applicants} rent.}
   \]
-  \pause
   \begin{center}
     \begin{tabular}{lrrr|r}
       \toprule
@@ -396,16 +423,15 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \pause
   Each \textbf{row} adds up to 1.
 \end{frame}
 
+% SLIDE 19
 \begin{frame}{Column Proportions}
   \textbf{Column proportions}: divide each count by its \textbf{column total}.
   \[
     \frac{3496}{3858} = 0.906 \quad\Rightarrow\quad \text{90.6\% of \textbf{renters} applied individually.}
   \]
-  \pause
   \begin{center}
     \begin{tabular}{lrrr}
       \toprule
@@ -418,26 +444,26 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \pause
   The individual rate \textbf{differs} (90.6\%, 80.2\%, 86.5\%), so the variables appear \textbf{associated}. These are the heights in the standardized bar plot.
 \end{frame}
 
+% SLIDE 20
 \begin{frame}{Conditional Proportions}
   \begin{block}{Definition}
     Row and column proportions are \textbf{conditional proportions}: the proportion in one level of a variable, \textbf{given} a level of the other variable.
   \end{block}
   \vspace{0.1cm}
   \begin{itemize}
-    \item<2-> \textbf{Row proportion} = count $\div$ \textbf{row total}: ``Of the cases in this \textbf{row}, what fraction are in this column?''
-    \item<3-> \textbf{Column proportion} = count $\div$ \textbf{column total}: ``Of the cases in this \textbf{column}, what fraction are in this row?''
+    \item \textbf{Row proportion} = count $\div$ \textbf{row total}: ``Of the cases in this \textbf{row}, what fraction are in this column?''
+    \item \textbf{Column proportion} = count $\div$ \textbf{column total}: ``Of the cases in this \textbf{column}, what fraction are in this row?''
   \end{itemize}
   \vspace{0.1cm}
-  \uncover<4->{%
-  \begin{alertblock}{A Helpful Habit}
+    \begin{alertblock}{A Helpful Habit}
     Read the proportion as a sentence starting with \textbf{``Of the \ldots''}. The group after ``Of the'' is the total you divide by.
-  \end{alertblock}}
+  \end{alertblock}
 \end{frame}
 
+% SLIDE 21
 \begin{frame}{Example 4.4: Interpreting Conditional Proportions}
   \begin{block}{Question}
     \small
@@ -446,7 +472,6 @@
       \item What does 0.122 represent (row proportions)? What does 0.135 (joint, own) represent (column proportions)?
     \end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \small
     \begin{enumerate}
@@ -458,6 +483,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 22
 \begin{frame}{Example 4.5: Building a Spam Filter}
   \begin{center}
     \begin{tabular}{lrr|r}
@@ -471,26 +497,40 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \only<1>{%
   \begin{block}{Question}
     Email format (HTML or plain text) may help detect spam.
     (1) Are row or column proportions more useful? (2) Find the spam rate for each format.
-  \end{block}}
-  \only<2>{%
+  \end{block}
+\end{frame}
+
+% SLIDE 23
+\begin{frame}{Example 4.5: Solution}
+  \begin{center}
+    \begin{tabular}{lrr|r}
+      \toprule
+      \textbf{spam} & \textbf{HTML} & \textbf{text} & \textbf{Total} \\
+      \midrule
+      not spam & 2568 & 986 & 3554 \\
+      spam & 158 & 209 & 367 \\
+      \midrule
+      \textbf{Total} & 2726 & 1195 & 3921 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
   \begin{exampleblock}{Solution}
     \begin{enumerate}
       \item \textbf{Column proportions}: format is the possible \textbf{explanatory} variable.
       \item Text: $209/1195 = 0.175$. \quad HTML: $158/2726 = 0.058$.
     \end{enumerate}
     Plain text emails are about \textbf{3 times} as likely to be spam: useful, combined with other features.
-  \end{exampleblock}}
+  \end{exampleblock}
 \end{frame}
 
+% SLIDE 24
 \begin{frame}{Example 4.6: Which Proportions for the Loans?}
   \begin{block}{Question}
     For the loans data, is it clear whether row or column proportions are more useful?
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \textbf{Not really.} Neither homeownership nor application type is an obvious explanatory variable for the other.
     \begin{itemize}
@@ -500,6 +540,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 25
 \begin{frame}{Break Time}
   \begin{center}
     \lectureimage[height=0.68\textheight]{meme_1.jpg}
@@ -510,35 +551,53 @@
 \section{Pie Charts and Waffle Charts}
 % =============================================================
 
+% SLIDE 26
 \begin{frame}{Pie Charts}
-  \only<1-2>{\figpairreveal{fig_ch4_pie_home.png}{fig_ch4_home_counts.png}}
-  \only<3->{%
-  \begin{itemize}
-    \item<3-> A pie chart gives a quick overview of how a whole splits into parts.
-    \item<4-> More mortgages than rentals? \textbf{Obvious} in the bar plot, \textbf{not} in the pie.
-    \item<5-> We compare \textbf{lengths} much better than \textbf{angles}.
-  \end{itemize}}
+  \figpair{fig_ch4_pie_home.png}{fig_ch4_home_counts.png}
 \end{frame}
 
+% SLIDE 27
+\begin{frame}{Pie Charts}
+  \begin{itemize}
+    \item A pie chart gives a quick overview of how a whole splits into parts.
+    \vspace{0.15cm}
+    \item More mortgages than rentals? \textbf{Obvious} in the bar plot, \textbf{not} in the pie.
+    \vspace{0.15cm}
+    \item We compare \textbf{lengths} much better than \textbf{angles}.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 28
 \begin{frame}{Pie Charts with Many Levels}
-  \only<1-2>{\figpairreveal{fig_ch4_pie_grade.png}{fig_ch4_bar_grade.png}}
-  \only<3->{%
-  \begin{itemize}
-    \item<3-> Loan grades A to G: is A or C more common? Where are F and G?
-    \item<4-> Pie charts work only with \textbf{very few levels}, especially simple fractions (one-half, one-quarter).
-  \end{itemize}}
+  \figpair{fig_ch4_pie_grade.png}{fig_ch4_bar_grade.png}
 \end{frame}
 
+% SLIDE 29
+\begin{frame}{Pie Charts with Many Levels}
+  \begin{itemize}
+    \item Loan grades A to G: is A or C more common? Where are F and G?
+    \vspace{0.15cm}
+    \item Pie charts work only with \textbf{very few levels}, especially simple fractions (one-half, one-quarter).
+  \end{itemize}
+\end{frame}
+
+% SLIDE 30
 \begin{frame}{Waffle Charts}
-  \only<1-2>{\figpairreveal{fig_ch4_waffle_home.png}{fig_ch4_waffle_status.png}}
-  \only<3->{%
-  \begin{itemize}
-    \item<3-> \textbf{100 squares}: each square is \textbf{1\%}.
-    \item<4-> Best with \textbf{few levels}, like pie charts.
-    \item<5-> Easier than a pie for proportions that are \textbf{not simple fractions}: just count squares.
-  \end{itemize}}
+  \figpair{fig_ch4_waffle_home.png}{fig_ch4_waffle_status.png}
 \end{frame}
 
+% SLIDE 31
+\begin{frame}{Waffle Charts}
+  \begin{itemize}
+    \item \textbf{100 squares}: each square is \textbf{1\%}.
+    \vspace{0.15cm}
+    \item Best with \textbf{few levels}, like pie charts.
+    \vspace{0.15cm}
+    \item Easier than a pie for proportions that are \textbf{not simple fractions}: just count squares.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 32
 \begin{frame}{Example 4.7: Choosing a Display}
   \begin{block}{Question}
     Which display would you choose?
@@ -548,7 +607,6 @@
       \item Whether the proportion of coffee drinkers differs between first-year and upper-year students.
     \end{enumerate}
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
       \item \textbf{Two levels}: a pie chart, waffle chart or bar plot all work.
@@ -562,6 +620,7 @@
 \section{Comparing Numerical Data Across Groups}
 % =============================================================
 
+% SLIDE 33
 \begin{frame}{The County Data}
   Does \textbf{median household income} differ between US counties that \textbf{gained} population (2010--2017) and counties with \textbf{no gain}? (1539 gain, 1597 no gain.)
   \vspace{0.1cm}
@@ -582,26 +641,31 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \pause
   \vspace{-0.1cm}
   \textbf{Observational data}: no conclusion that growth \textbf{causes} higher income.
 \end{frame}
 
+% SLIDE 34
 \begin{frame}{Histograms and Side-by-Side Box Plots}
-  \only<1-2>{\figpairreveal{fig_ch4_county_hist.png}{fig_ch4_county_box.png}}
-  \only<3->{%
-  \begin{itemize}
-    \item<3-> \textbf{Histogram} (Chapter 5): bars over intervals of values; \textbf{colour} splits the groups.
-    \item<4-> \textbf{Box plot} (Chapter 5): the line is the \textbf{median}; the box holds the \textbf{middle 50\%}.
-    \item<5-> Counties that \textbf{gained} population tend to have \textbf{higher} incomes.
-  \end{itemize}}
+  \figpair{fig_ch4_county_hist.png}{fig_ch4_county_box.png}
 \end{frame}
 
+% SLIDE 35
+\begin{frame}{Histograms and Side-by-Side Box Plots}
+  \begin{itemize}
+    \item \textbf{Histogram} (Chapter 5): bars over intervals of values; \textbf{colour} splits the groups.
+    \vspace{0.15cm}
+    \item \textbf{Box plot} (Chapter 5): the line is the \textbf{median}; the box holds the \textbf{middle 50\%}.
+    \vspace{0.15cm}
+    \item Counties that \textbf{gained} population tend to have \textbf{higher} incomes.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 36
 \begin{frame}{Example 4.8: Comparing the Two Groups}
   \begin{block}{Question}
     Compare the two groups: (1) center, (2) variability, (3) shape and number of modes. (4) Which plot is more useful for which comparison?
   \end{block}
-  \pause
   \begin{exampleblock}{Solution}
     \begin{enumerate}
       \item \textbf{Gain} counties have higher incomes: median about \textbf{\$52,000} vs \textbf{\$45,000}.
@@ -612,28 +676,34 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 37
 \begin{frame}{Ridge Plots}
   \begin{figtext}[0.6]{fig_ch4_county_ridge.png}
     \begin{itemize}
       \item A smooth curve (a \textbf{density plot}, Chapter 5) for each group, on the same scale.
-      \item<2-> Gives a clearer sense of \textbf{shape} and especially \textbf{modality}.
+      \item Gives a clearer sense of \textbf{shape} and especially \textbf{modality}.
     \end{itemize}
   \end{figtext}
 \end{frame}
 
+% SLIDE 38
 \begin{frame}{Faceted Plots}
-  \only<1-2>{\figpairreveal{fig_ch4_county_facet2.png}{fig_ch4_county_facet4.png}}
-  \only<3->{%
-  \begin{itemize}
-    \item<3-> \textbf{Faceting}: one panel per group, all on the \textbf{same scale}.
-    \item<4-> Extends to \textbf{two} categorical variables (population change and metro area): \textbf{three variables} in one plot.
-  \end{itemize}}
+  \figpair{fig_ch4_county_facet2.png}{fig_ch4_county_facet4.png}
 \end{frame}
 
+% SLIDE 39
+\begin{frame}{Faceted Plots}
+  \begin{itemize}
+    \item \textbf{Faceting}: one panel per group, all on the \textbf{same scale}.
+    \vspace{0.15cm}
+    \item Extends to \textbf{two} categorical variables (population change and metro area): \textbf{three variables} in one plot.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 40
 \begin{frame}{Adding a Fourth Variable}
   \begin{figtext}[0.6]{fig_ch4_county_ridge_edu.png}
     Four variables: income, population change, metro area and median education.
-    \pause
     \vspace{0.4cm}
 
     In \textbf{every} panel, income tends to \textbf{increase} with median education.
@@ -644,6 +714,7 @@
 \section{More Examples}
 % =============================================================
 
+% SLIDE 41
 \begin{frame}{Example 4.9: Views on Immigration}
   \small
   910 randomly sampled voters in Tampa, Florida: what should happen to workers who entered the US illegally?
@@ -669,6 +740,7 @@
   \end{block}
 \end{frame}
 
+% SLIDE 42
 \begin{frame}{Example 4.9: Solution}
   \begin{exampleblock}{Solution}
     \begin{enumerate}
@@ -679,29 +751,32 @@
       \item \textbf{Yes}: support for citizenship changes a lot across ideologies.
     \end{enumerate}
   \end{exampleblock}
-  \pause
   \begin{alertblock}{Watch Out}
     Parts 3 and 4 look similar but differ: part 3 is a fraction of \textbf{all voters}; part 4 is a fraction of \textbf{conservatives} only.
   \end{alertblock}
 \end{frame}
 
+% SLIDE 43
 \begin{frame}{Example 4.10: The Heart Transplant Study}
-  \only<1>{\figpair{fig_ch4_heart_stacked.png}{fig_ch4_heart_standardized.png}}
-  \only<2->{%
+  \figpair{fig_ch4_heart_stacked.png}{fig_ch4_heart_standardized.png}
+\end{frame}
+
+% SLIDE 44
+\begin{frame}{Example 4.10: The Heart Transplant Study}
   \begin{block}{Question}
     Patients were randomly assigned to a heart transplant (treatment) or no transplant (control).
     What is easier to see in each plot? Which is the better display for this study?
-  \end{block}}
-  \only<3>{%
+  \end{block}
   \begin{exampleblock}{Solution}
     \begin{itemize}
       \item \textbf{Stacked:} the \textbf{group sizes}: 69 treatment vs 34 control.
       \item \textbf{Standardized:} the \textbf{proportion alive}: $24/69 \approx 0.35$ vs $4/34 \approx 0.12$.
       \item The \textbf{standardized} plot is better: the question is about survival \textbf{rates}, and the groups differ in size.
     \end{itemize}
-  \end{exampleblock}}
+  \end{exampleblock}
 \end{frame}
 
+% SLIDE 45
 \begin{frame}{Example 4.11: On-Time Arrivals}
   Flights from New York City in 2013 on JetBlue and United (delayed / total):
   \begin{center}
@@ -723,6 +798,7 @@
   \end{block}
 \end{frame}
 
+% SLIDE 46
 \begin{frame}{Example 4.11: Solution}
   \[
     \text{JetBlue: } \frac{1346}{3282} = 41.0\%
@@ -730,7 +806,6 @@
     \text{United: } \frac{5206}{12793} = 40.7\%
     \qquad \Rightarrow \text{JetBlue looks worse overall.}
   \]
-  \pause
   \begin{center}
     \begin{tabular}{lccc}
       \toprule
@@ -741,14 +816,16 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \pause
-  \begin{alertblock}{Simpson's Paradox (Chapter 3)}
-    United is worse at \textbf{every} destination. BQN has the most delays, and 18\% of JetBlue's flights go there vs only 2\% of United's. Third variable: \textbf{destination}.
+  \begin{alertblock}{Simpson's Paradox}
+    \textbf{Simpson's paradox:} the direction of an association \textbf{reverses} once a third variable is taken into account.
+    \vspace{0.1cm}
+
+    United is worse at \textbf{every} destination. BQN has the most delays, and 18\% of JetBlue's flights go there vs only 2\% of United's. The third variable is \textbf{destination}.
   \end{alertblock}
 \end{frame}
 
+% SLIDE 47
 \begin{frame}{Example 4.12: From Raw Data to a Contingency Table}
-  \only<1>{%
   \begin{center}
     \small
     \begin{tabular}{cll@{\hspace{1cm}}cll}
@@ -766,8 +843,11 @@
   \end{center}
   \begin{block}{Question}
     (1) Make a contingency table with year as the rows. (2) Which proportions should be computed? (3) Are the variables associated?
-  \end{block}}
-  \only<2>{%
+  \end{block}
+\end{frame}
+
+% SLIDE 48
+\begin{frame}{Example 4.12: Solution}
   \begin{exampleblock}{Solution}
     \centering
     \begin{tabular}{lrr|r}
@@ -787,7 +867,7 @@
       \item Year is explanatory, so use \textbf{row proportions}: first-year $2/6 \approx 0.33$; upper-year $5/6 \approx 0.83$.
       \item \textbf{Yes}, associated in this sample (but 12 students is a very small sample).
     \end{itemize}
-  \end{exampleblock}}
+  \end{exampleblock}
 \end{frame}
 
 \end{document}

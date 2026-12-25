@@ -158,269 +158,36 @@
   \titlepage
 \end{frame}
 
+
 % =============================================================
 \section{Introduction}
 % =============================================================
+
 % SLIDE 2
 \begin{frame}{Putting Chapters 1 and 2 to Work}
-  Chapter 3 applies the ideas from Chapters 1 and 2 to two case studies.
+  Chapter 3 follows \textbf{one real case study}, the launch of the video game \textbf{SimCity (2013)}, and applies the ideas from Chapters 1 and 2 to it.
   \vspace{0.2cm}
   \begin{enumerate}
-    \item \textbf{Simpson's paradox:} what can happen to an association when a \textbf{third variable} is ignored (Chapter 1: associations; Chapter 2: confounding variables).
-    \vspace{0.15cm}
-    \item \textbf{SimCity (2013):} how the way a video game was \textbf{tested} led to the wrong conclusions about its launch, and how a \textbf{randomized experiment} on the same game got it right (Chapter 2: sampling bias and experiments).
+    \item \textbf{The data:} cases, variables and associations (Chapter 1).
+    \vspace{0.1cm}
+    \item \textbf{The beta test:} how a biased sample led to the wrong conclusion (Chapter 2).
+    \vspace{0.1cm}
+    \item \textbf{After the launch:} what observational data can and cannot tell us (Chapter 2).
+    \vspace{0.1cm}
+    \item \textbf{The pre-order page:} how a randomized experiment got it right (Chapter 2).
   \end{enumerate}
   \vspace{0.2cm}
-  \begin{block}{The Question Behind Both Case Studies}
+  \begin{block}{The Question Behind the Case Study}
     Before trusting a conclusion, ask: \textbf{Who or what is in the data, and how did they get there?}
   \end{block}
 \end{frame}
 
+
 % =============================================================
-\section{Case Study 1: Simpson's Paradox}
+\section{The SimCity Launch}
 % =============================================================
+
 % SLIDE 3
-\begin{frame}{Do Race Times Get Slower Over Time?}
-  \begin{itemize}
-    \item Data: \textbf{gold medal times} (in minutes) for the Men's \textbf{1500m}, from 1952 onward, in two types of race:
-    \begin{itemize}
-      \item \textbf{Olympic} races;
-      \item \textbf{Paralympic T11} races, for runners with almost complete visual impairment (run with a guide; held since 1984).
-    \end{itemize}
-    \vspace{0.1cm}
-    \item \textbf{Explanatory variable:} year. \textbf{Response variable:} winning time.
-    \vspace{0.1cm}
-    \item A \textbf{lower} time means a \textbf{faster} race.
-  \end{itemize}
-  \vspace{0.15cm}
-  \begin{block}{Question}
-    If we draw one line of best fit through all of these races, which way will it slope?
-  \end{block}
-\end{frame}
-
-% SLIDE 4
-\begin{frame}{All Races Combined}
-  \figfull{fig_ch3_simpson_overall.png}
-\end{frame}
-
-% SLIDE 5
-\begin{frame}{Each Type of Race Separately}
-  \figfull{fig_ch3_simpson_separate.png}
-\end{frame}
-
-% SLIDE 6
-\begin{frame}{Simpson's Paradox}
-  \begin{block}{Definition}
-    \textbf{Simpson's paradox} occurs when the direction of an association between two variables \textbf{reverses} once a \textbf{third variable} is taken into account.
-  \end{block}
-  \vspace{0.1cm}
-  \textbf{Why did it happen here?} The third variable, \textbf{race type}, is imbalanced across years:
-  \begin{itemize}
-    \item T11 races are \textbf{slower} than Olympic races.
-    \item T11 races only appear from \textbf{1984} on; Olympic races go back to 1952.
-    \item Early years contain only fast times, recent years mix fast and slow times, so the combined line is pulled \textbf{upward}.
-  \end{itemize}
-  Race type is associated with \textbf{both} year and time: it acts as a \textbf{confounding variable} (Chapter 2).
-\end{frame}
-
-% SLIDE 7
-\begin{frame}{Example 3.1: Identifying the Variables in the Paradox}
-  \begin{block}{Question}
-    For the race-time example, identify:
-    \begin{enumerate}
-      \item the two variables being studied;
-      \item the direction of the association when all races are combined;
-      \item the third variable, and the direction of the association within each of its groups.
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item \textbf{Year} (explanatory) and \textbf{winning time} (response).
-      \item \textbf{Positive}: combined, times appear to get slower.
-      \item \textbf{Race type}. Within each type the association is \textbf{negative}: times get faster.
-    \end{enumerate}
-    Here it is most sensible to report the trends \textbf{separately} for each type of race.
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 8
-\begin{frame}{Example 3.2: Treatments for Kidney Stones}
-  A well-known medical study (Charig et al., 1986) compared two treatments for kidney stones.
-  \vspace{0.15cm}
-  \begin{center}
-    \begin{tabular}{lcc}
-      \toprule
-      & \textbf{Treatment A} & \textbf{Treatment B} \\
-      \midrule
-      Small stones & 81 successes out of 87 & 234 successes out of 270 \\
-      Large stones & 192 successes out of 263 & 55 successes out of 80 \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{block}{Question}
-    \begin{enumerate}
-      \item Find the success rate of each treatment for small stones and for large stones.
-      \item Find the overall success rate of each treatment.
-      \item Which treatment is better?
-    \end{enumerate}
-  \end{block}
-\end{frame}
-
-% SLIDE 9
-\begin{frame}{Example 3.2: Solution}
-  \begin{center}
-    \begin{tabular}{lccc}
-      \toprule
-      & \textbf{Treatment A} & \textbf{Treatment B} & \textbf{Better} \\
-      \midrule
-      Small stones & $81/87 \approx 0.93$ & $234/270 \approx 0.87$ & \textbf{A} \\
-      Large stones & $192/263 \approx 0.73$ & $55/80 \approx 0.69$ & \textbf{A} \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \[
-    \text{Overall A: } \frac{81 + 192}{87 + 263} = \frac{273}{350} = 0.78
-    \qquad
-    \text{Overall B: } \frac{234 + 55}{270 + 80} = \frac{289}{350} \approx 0.83
-  \]
-  \begin{alertblock}{Simpson's Paradox}
-    Treatment A is better for \textbf{both} stone sizes, yet Treatment B looks better \textbf{overall}.
-  \end{alertblock}
-\end{frame}
-
-% SLIDE 10
-\begin{frame}{Kidney Stone Success Rates}
-  \figfull{fig_ch3_kidney_stones.png}
-\end{frame}
-
-% SLIDE 11
-\begin{frame}{Why Does Treatment B Look Better Overall?}
-  \begin{itemize}
-    \item Large stones are \textbf{harder} to treat, whichever treatment is used.
-    \vspace{0.1cm}
-    \item Treatment A was used mostly on \textbf{large} stones (263 of 350 patients); Treatment B mostly on \textbf{small} stones (270 of 350 patients).
-    \vspace{0.1cm}
-    \item \textbf{Stone size} is associated with both the treatment received and the chance of success, so it is a \textbf{confounding variable}.
-    \vspace{0.1cm}
-    \item The fair comparison is \textbf{within} each stone size: \textbf{A is better}.
-  \end{itemize}
-  \vspace{0.15cm}
-  \begin{alertblock}{Lesson}
-    Doctors chose the treatment, so this is an \textbf{observational study}. Random assignment would have balanced stone size across the two treatments.
-  \end{alertblock}
-\end{frame}
-
-% SLIDE 12
-\begin{frame}{Example 3.3: Comparing Two Hospitals}
-  Illustrative surgery survival data, by the patient's condition before surgery:
-  \vspace{0.15cm}
-  \begin{center}
-    \begin{tabular}{lcc}
-      \toprule
-      & \textbf{Hospital A} & \textbf{Hospital B} \\
-      \midrule
-      Good condition & 590 survived out of 600 & 870 survived out of 900 \\
-      Poor condition & 210 survived out of 400 & 30 survived out of 100 \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{block}{Question}
-    \begin{enumerate}
-      \item Which hospital has the higher survival rate overall?
-      \item Which is better for good-condition patients? For poor-condition patients?
-      \item Which hospital would you choose?
-    \end{enumerate}
-  \end{block}
-\end{frame}
-
-% SLIDE 13
-\begin{frame}{Example 3.3: Solution}
-  \[
-    \text{Overall A: } \frac{590 + 210}{1000} = 0.80
-    \qquad
-    \text{Overall B: } \frac{870 + 30}{1000} = 0.90
-  \]
-  \begin{center}
-    \begin{tabular}{lccc}
-      \toprule
-      & \textbf{Hospital A} & \textbf{Hospital B} & \textbf{Better} \\
-      \midrule
-      Good condition & $590/600 \approx 0.98$ & $870/900 \approx 0.97$ & \textbf{A} \\
-      Poor condition & $210/400 \approx 0.53$ & $30/100 = 0.30$ & \textbf{A} \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{exampleblock}{Solution}
-    Choose \textbf{Hospital A}: it is better for \textbf{both} kinds of patient. It looks worse overall only because it treats far more \textbf{poor-condition} patients (400 vs 100). Patient condition is the confounding variable.
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 14
-\begin{frame}{Survival Rates at Two Hospitals}
-  \figfull{fig_ch3_hospitals.png}
-\end{frame}
-
-% SLIDE 15
-\begin{frame}{Example 3.4: Admissions to Two Programs}
-  Illustrative admissions data for a university with two programs:
-  \vspace{0.15cm}
-  \begin{center}
-    \begin{tabular}{lcc}
-      \toprule
-      & \textbf{Engineering} & \textbf{Nursing} \\
-      \midrule
-      Men & 80 admitted out of 100 & 5 admitted out of 20 \\
-      Women & 18 admitted out of 20 & 30 admitted out of 100 \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \begin{block}{Question}
-    Overall, 71\% of men but only 40\% of women were admitted. Does the university favour men?
-  \end{block}
-\end{frame}
-
-% SLIDE 16
-\begin{frame}{Example 3.4: Solution}
-  \begin{exampleblock}{Solution}
-    \begin{itemize}
-      \item Overall: Men $85/120 \approx 0.71$; Women $48/120 = 0.40$.
-      \item Engineering: Men $0.80$, Women $0.90$. \quad Nursing: Men $0.25$, Women $0.30$.
-      \item \textbf{No:} women have the higher admission rate in \textbf{both} programs. Most women applied to the more competitive program. The third variable is \textbf{program}.
-    \end{itemize}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 17
-\begin{frame}{Example 3.5: Should the Groups Be Combined?}
-  \small
-  \begin{block}{Question}
-    A coach records each athlete's \textbf{training hours per week} and \textbf{race time}. Some athletes race the \textbf{1500m} and others the \textbf{5000m}. The 5000m runners train more, and their times are much longer.
-    \begin{enumerate}
-      \item On one combined scatterplot, what relationship will she see?
-      \item Within each event, more training goes with faster times. What is going on?
-      \item How should she report the results?
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item A \textbf{positive} association: more training, longer times (those athletes are mostly 5000m runners).
-      \item \textbf{Simpson's paradox}. The third variable, \textbf{event}, is associated with both training and race time.
-      \item \textbf{Separately for each event}, just like the Olympic and T11 race times.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 18
-\begin{frame}{Break Time}
-  \begin{center}
-    \lectureimage[height=0.68\textheight]{meme_1.jpg}
-  \end{center}
-\end{frame}
-
-% =============================================================
-\section{Case Study 2: SimCity (2013)}
-% =============================================================
-% SLIDE 19
 \begin{frame}{Case Study: The SimCity (2013) Launch}
   \begin{itemize}
     \item \textbf{SimCity} is a city-building game by Maxis, published by \textbf{Electronic Arts (EA)}. A new version was released in \textbf{March 2013} (March 5 in North America).
@@ -437,7 +204,7 @@
   \textbf{Population:} every player who would start the game at launch. Since EA could not test with all of them in advance, it needed a \textbf{sample}.
 \end{frame}
 
-% SLIDE 20
+% SLIDE 4
 \begin{frame}{How the Game Was Tested Before Launch}
   EA ran two \textbf{closed beta tests} (January 25--28 and February 16, 2013):
   \begin{itemize}
@@ -455,28 +222,158 @@
   \end{alertblock}
 \end{frame}
 
-% SLIDE 21
+% SLIDE 5
 \begin{frame}{What Happened on Launch Day}
   \begin{itemize}
     \item EA's servers were \textbf{overwhelmed}. Many buyers could not connect, waited in long queues, or lost progress on their cities.
     \vspace{0.1cm}
-    \item Problems continued for days. EA added server capacity, Amazon temporarily stopped selling the download, and EA offered buyers a \textbf{free game} as an apology.
+    \item EA increased server capacity by \textbf{120\%} in 48 hours, Amazon temporarily stopped selling the download, and EA offered buyers a \textbf{free game} as an apology.
     \vspace{0.1cm}
-    \item The beta had not revealed problems on this scale.
+    \item The game still sold more than \textbf{1.1 million} copies in two weeks, \textbf{54\%} of them as downloads.
   \end{itemize}
-  \vspace{0.2cm}
-  \begin{block}{The Statistical Lesson}
-    The beta was a sample, and the conclusion ``the servers are ready'' was an \textbf{estimate} about the whole launch population. The estimate was wrong because the sample did \textbf{not represent} that population.
+  \vspace{0.1cm}
+  \begin{block}{EA's Explanation (Lucy Bradshaw, Maxis General Manager)}
+    ``More people played and played in ways we \textbf{never saw in the beta}.''
   \end{block}
+  \vspace{0.05cm}
+  In statistical terms: the beta was a sample that did \textbf{not represent} the launch population.
 \end{frame}
 
-% SLIDE 22
+
+% =============================================================
+\section{Getting to Know the Data}
+% =============================================================
+
+% SLIDE 6
+\begin{frame}{A Launch-Week Data Set (Simulated)}
+  EA has not published player-level data, so we use a \textbf{simulated} data set of \textbf{1,000 players} from launch week. The first six rows:
+  \vspace{0.15cm}
+  \begin{center}
+    \small
+    \begin{tabular}{lllllcc}
+      \toprule
+      \textbf{player\_id} & \textbf{region} & \textbf{version} & \textbf{start\_day} & \textbf{wait\_min} & \textbf{disconnects} & \textbf{rating} \\
+      \midrule
+      P0001 & North America & boxed & later & 18.9 & 2 & 4 \\
+      P0002 & North America & boxed & later & 10.5 & 0 & 5 \\
+      P0003 & Other & boxed & later & 13.3 & 0 & 3 \\
+      P0004 & North America & boxed & later & 11.1 & 1 & 3 \\
+      P0005 & Europe & digital & launch day & 34.3 & 2 & 3 \\
+      P0006 & North America & digital & launch day & 79.9 & 1 & 1 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.05cm}
+  \small
+  \begin{itemize}
+    \item \textbf{version:} digital (download) or boxed copy. \quad \textbf{start\_day:} first played on launch day or later.
+    \item \textbf{wait\_min:} minutes waited to connect the first time. \quad \textbf{disconnects:} times the connection dropped.
+    \item \textbf{rating:} from 1 (very poor) to 5 (excellent).
+  \end{itemize}
+\end{frame}
+
+% SLIDE 7
+\begin{frame}{Example 3.1: Reading the Launch-Week Data}
+  \begin{block}{Question}
+    \begin{enumerate}
+      \item What does one row represent? How many cases and how many variables are there?
+      \item Player P0005 is in the data. What do we know about this player?
+      \item In the full data set, 540 players bought the digital version. What proportion is this?
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item One row is \textbf{one player}. There are \textbf{1,000 cases} and \textbf{6 variables}; \texttt{player\_id} is an \textbf{identifier}, not a variable.
+      \item A player in Europe with the digital version who started on launch day, waited 34.3 minutes, was disconnected twice, and rated the game 3 out of 5.
+      \item $540/1000 = 0.54$ (54\%), chosen to match the share of downloads that EA reported.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 8
+\begin{frame}{Example 3.2: Classifying the SimCity Variables}
+  \begin{block}{Question}
+    Classify each variable: \texttt{region}, \texttt{version}, \texttt{wait\_min}, \texttt{disconnects} and \texttt{rating}.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{center}
+      \small
+      \begin{tabular}{lll}
+        \toprule
+        \textbf{Variable} & \textbf{Type} & \textbf{Reason} \\
+        \midrule
+        \texttt{region} & Categorical, nominal & Regions have no natural order \\
+        \texttt{version} & Categorical, nominal & Two levels: digital and boxed \\
+        \texttt{wait\_min} & Numerical, continuous & A measurement of time \\
+        \texttt{disconnects} & Numerical, discrete & A count: 0, 1, 2, \dots \\
+        \texttt{rating} & Categorical, ordinal & Ordered levels, from very poor to excellent \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    \textbf{Careful with \texttt{rating}:} the levels are written as numbers, but the step from 1 to 2 need not mean the same as the step from 4 to 5.
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 9
+\begin{frame}{How Did Waiting Time Depend on Server Load?}
+  \begin{figtext}[0.6]{fig_ch3_simcity_load.png}
+    Each point is \textbf{one hour} on the servers (simulated data).
+    \begin{itemize}
+      \item With \textbf{few} players online, there is almost no wait.
+      \vspace{0.1cm}
+      \item Past about 100,000 players, the wait \textbf{climbs quickly}.
+      \vspace{0.1cm}
+      \item The beta only saw the \textbf{shaded} part of the plot.
+    \end{itemize}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 10
+\begin{frame}{Example 3.3: Describing the Association}
+  \begin{block}{Question}
+    \begin{enumerate}
+      \item What is one case in the server load plot? Which variable is explanatory and which is the response?
+      \item Are the two variables associated? If so, in which direction?
+      \item An engineer has only the beta data (the shaded part). What would they conclude, and why would that be a mistake?
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item One case is \textbf{one hour}, not one player. Explanatory: number of players online. Response: mean waiting time.
+      \item Yes, a \textbf{positive} association: hours with more players online tend to have longer waits.
+      \item That players hardly ever wait. But the beta has \textbf{no data} on heavy load.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+
+% =============================================================
+\section{The Beta Test: A Biased Sample}
+% =============================================================
+
+% SLIDE 11
+\begin{frame}{Example 3.4: Population, Sample, Parameter, Statistic}
+  \begin{block}{Question}
+    EA wants to know the proportion of all launch buyers who will connect without problems. It uses the beta testers to estimate it. Identify the target population, the sample, the parameter and the statistic.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{itemize}
+      \item \textbf{Target population:} all players who will start the game at launch.
+      \item \textbf{Sample:} the players who took part in the closed beta.
+      \item \textbf{Parameter} $p$: the proportion of \textbf{all launch players} who connect without problems.
+      \item \textbf{Statistic} $\hat{p}$: the proportion of \textbf{beta testers} who connected without problems.
+    \end{itemize}
+    The statistic estimates the parameter well only if the sample \textbf{represents} the population.
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 12
 \begin{frame}{Who Was in the Sample?}
   \figfull{fig_ch3_simcity_beta.png}
 \end{frame}
 
-% SLIDE 23
-\begin{frame}{Example 3.6: Was the Beta a Representative Sample?}
+% SLIDE 13
+\begin{frame}{Example 3.5: Was the Beta a Representative Sample?}
   \begin{block}{Question}
     Use the ideas of Chapter 2 to explain why the closed beta was a poor sample for predicting how the game would perform at launch. Name the sources of sampling bias.
   \end{block}
@@ -489,8 +386,8 @@
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 24
-\begin{frame}{Example 3.7: A Beta Survey (Illustrative Numbers)}
+% SLIDE 14
+\begin{frame}{Example 3.6: A Beta Survey (Illustrative Numbers)}
   \begin{block}{Question}
     Suppose 5,000 beta testers were emailed a survey after the test and 1,200 replied. Of these, 1,080 said the game ``ran smoothly''.
     \begin{enumerate}
@@ -506,50 +403,90 @@
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 25
-\begin{frame}{A Test That Worked: The Pre-Order Page}
-  Before launch, EA's marketing team also ran an \textbf{A/B test} on the SimCity pre-order web page.
-  \vspace{0.1cm}
-  \begin{itemize}
-    \item \textbf{Page A:} the original page, with a banner offering \textbf{\$20 off} a future purchase for pre-ordering.
-    \item \textbf{Page B:} the same page \textbf{without} the offer banner.
-    \item Each visitor to the page was shown Page A or Page B \textbf{at random}, and EA recorded whether the visitor pre-ordered.
-  \end{itemize}
-  \vspace{0.15cm}
-  \begin{block}{Result (reported by EA's testing provider, Optimizely)}
-    Page B, with \textbf{no} offer, produced about \textbf{43\% more purchases} than Page A. One explanation: fans wanted the game itself, and the offer distracted them from buying it.
-  \end{block}
+% SLIDE 15
+\begin{frame}{Would a Bigger Beta Have Helped?}
+  \figfull{fig_ch3_simcity_bias.png}
 \end{frame}
 
-% SLIDE 26
-\begin{frame}{The A/B Test Result}
-  \figfull{fig_ch3_simcity_ab.png}
-\end{frame}
-
-% SLIDE 27
-\begin{frame}{Example 3.8: What Can the A/B Test Conclude?}
+% SLIDE 16
+\begin{frame}{Example 3.7: Sample Size and Bias}
   \begin{block}{Question}
+    In the simulation, 35\% of all buyers are long-time fans. Each point estimates this share from one sample.
     \begin{enumerate}
-      \item Is the pre-order page test an observational study or an experiment? What are the explanatory and response variables?
-      \item Can EA conclude that removing the banner \textbf{caused} more pre-orders? To whom does the result apply?
-      \item Why could the A/B test be trusted when the beta could not?
+      \item What happens to the random samples and the sign-up samples as $n$ increases?
+      \item Which is better: a random sample of 100 buyers or a sign-up beta of 10,000 testers?
     \end{enumerate}
   \end{block}
-\end{frame}
-
-% SLIDE 28
-\begin{frame}{Example 3.8: Solution}
   \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item A \textbf{randomized experiment}. Explanatory: page version (A or B, categorical). Response: whether the visitor pre-ordered (categorical).
-      \item \textbf{Yes}, random assignment supports a \textbf{causal} conclusion, but only for people who \textbf{visit the pre-order page}, not all gamers.
-      \item The A/B test studied the actual population of interest (real visitors, under real conditions) and used \textbf{random assignment}. The beta used a \textbf{self-selected} sample under conditions unlike launch day.
+      \item Both become \textbf{less spread out}. The random samples settle around the true value, 35\%, but the sign-up samples settle around \textbf{70\%}, the wrong value.
+      \item The \textbf{random sample of 100}. Here its estimates miss by less than 10 percentage points, while the sign-up beta is about 35 points too high. A larger sample does not fix bias.
     \end{enumerate}
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 29
-\begin{frame}{Example 3.9: Reading the Reviews After Launch}
+% SLIDE 17
+\begin{frame}{Example 3.8: A Stratified Sample of Pre-Orders (Illustrative Numbers)}
+  \begin{block}{Question}
+    Suppose 200,000 people pre-ordered, in the four regions below. EA wants a \textbf{proportional stratified sample} of 2,000 testers. How many should it invite from each region?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    The sampling fraction is $2000/200{,}000 = 0.01$, so invite 1\% of each stratum \textbf{at random}:
+    \begin{center}
+      \small
+      \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Region (stratum)} & \textbf{Pre-orders} & \textbf{Share} & \textbf{Testers} \\
+        \midrule
+        North America & 90,000 & 45\% & 900 \\
+        Europe & 70,000 & 35\% & 700 \\
+        Asia-Pacific & 30,000 & 15\% & 300 \\
+        Other & 10,000 & 5\% & 100 \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 18
+\begin{frame}{Example 3.9: Name the Sampling Method}
+  \begin{block}{Question}
+    EA considers four ways to choose testers from its pre-order list. Name each sampling method.
+    \begin{enumerate}
+      \item Number all the pre-orders and let a computer pick 2,000 of them at random.
+      \item Randomly select 20 cities and invite \textbf{everyone} in those cities who pre-ordered.
+      \item Randomly select 20 cities, then randomly invite 100 pre-order customers \textbf{within} each one.
+      \item Post a link on the SimCity fan forum and accept the first 2,000 people who sign up.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+% SLIDE 19
+\begin{frame}{Example 3.9: Solution}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item \textbf{Simple random sample.}
+      \item \textbf{Cluster sample:} the cities are the clusters, and every case in a chosen cluster is included.
+      \item \textbf{Multistage sample:} random clusters first, then a random sample within each.
+      \item \textbf{Voluntary response sample.} This is not a random sampling method, and it repeats the problem with the original beta.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 20
+\begin{frame}{Break Time}
+  \begin{center}
+    \lectureimage[height=0.68\textheight]{meme_1.jpg}
+  \end{center}
+\end{frame}
+
+
+% =============================================================
+\section{After the Launch: Observational Data}
+% =============================================================
+
+% SLIDE 21
+\begin{frame}{Example 3.10: Reading the Reviews After Launch}
   \begin{block}{Question}
     After launch, a large share of the user reviews posted for SimCity on review websites were strongly negative. A reporter writes: ``Most players dislike the game.''
     \begin{enumerate}
@@ -565,8 +502,194 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 22
+\begin{frame}{Example 3.11: Did Downloading the Game Cause Longer Waits?}
+  In the simulated launch-week data, players with the digital version waited longer:
+  \vspace{0.1cm}
+  \begin{center}
+    \begin{tabular}{lcc}
+      \toprule
+      & \textbf{Digital} & \textbf{Boxed} \\
+      \midrule
+      Number of players & 540 & 460 \\
+      Mean waiting time & 42 minutes & 22 minutes \\
+      \midrule
+      Started on launch day & 432 & 138 \\
+      Started later & 108 & 322 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{block}{Question}
+    \begin{enumerate}
+      \item Is this an observational study or an experiment?
+      \item What proportion of each group started on launch day?
+      \item Can we conclude that the digital version \textbf{caused} longer waits?
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+% SLIDE 23
+\begin{frame}{Example 3.11: Solution}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item An \textbf{observational study}: players chose their own version.
+      \item Digital: $432/540 = 0.80$ (80\%). \quad Boxed: $138/460 = 0.30$ (30\%).
+      \item \textbf{No.} \textbf{Start day} is a \textbf{confounding variable}. It is associated with the version (downloads could be played as soon as the game was released) and with the wait (the servers were busiest on launch day).
+    \end{enumerate}
+  \end{exampleblock}
+  \vspace{0.1cm}
+  Comparing players who started on the \textbf{same day}, the difference disappears:
+  \vspace{0.1cm}
+  \begin{center}
+    \begin{tabular}{lcc}
+      \toprule
+      \textbf{Mean waiting time} & \textbf{Digital} & \textbf{Boxed} \\
+      \midrule
+      Started on launch day & 50 minutes & 50 minutes \\
+      Started later & 10 minutes & 10 minutes \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+
+% =============================================================
+\section{The Pre-Order Page: An Experiment}
+% =============================================================
+
+% SLIDE 24
+\begin{frame}{A Test That Worked: The Pre-Order Page}
+  Before launch, EA also ran an \textbf{A/B test} on the SimCity pre-order web page. It compared several versions of the page; we look at two of them.
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item \textbf{Page A:} the original page, with a banner offering \textbf{\$20 off} a future purchase for pre-ordering.
+    \item \textbf{Page B:} the same page \textbf{without} the offer banner.
+    \item In an A/B test, each visitor is shown one version \textbf{at random}, and the site records whether the visitor orders.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{block}{Result (reported by EA's testing provider, Optimizely)}
+    Page B, with \textbf{no} offer, did about \textbf{43\% better} than Page A. One explanation: fans wanted the game itself, and the banner pushed the pre-order button down the page.
+  \end{block}
+  \vspace{0.05cm}
+  {\footnotesize\color{muted}Reports differ on whether the 43.4\% refers to the number of pre-orders or to pre-order revenue. We treat it as pre-orders.\par}
+\end{frame}
+
+% SLIDE 25
+\begin{frame}{The A/B Test Result}
+  \figfull{fig_ch3_simcity_ab.png}
+\end{frame}
+
+% SLIDE 26
+\begin{frame}{Example 3.12: Measuring the Effect (Illustrative Counts)}
+  Optimizely did not report how many people saw each page. Suppose the counts were:
+  \begin{center}
+    \small
+    \begin{tabular}{lccc}
+      \toprule
+      & \textbf{Pre-ordered} & \textbf{Did not} & \textbf{Total} \\
+      \midrule
+      Page A (banner) & 350 & 4,650 & 5,000 \\
+      Page B (no banner) & 502 & 4,498 & 5,000 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{block}{Question}
+    Compare the proportions who pre-ordered. Where does ``43\% more'' come from?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{itemize}
+      \item Page A: $350/5000 = 0.070$ (7.0\%). \quad Page B: $502/5000 \approx 0.100$ (10.0\%).
+      \item Difference: $0.100 - 0.070 = 0.030$, or \textbf{3 percentage points}.
+      \item Relative increase: $(502 - 350)/350 \approx 0.434$, or \textbf{43.4\% more} pre-orders.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 27
+\begin{frame}{Example 3.13: The Principles of Design in the A/B Test}
+  \begin{block}{Question}
+    Explain how each principle of experimental design applies to the pre-order page test: controlling, randomization, replication and blocking.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{itemize}
+      \item \textbf{Controlling:} the pages are identical except for the banner and run on the same days.
+      \item \textbf{Randomization:} the computer assigns each visitor to a page at random, which balances variables such as age, income and love of SimCity on average.
+      \item \textbf{Replication:} many visitors see each page, so a real difference can be told apart from chance variation.
+      \item \textbf{Blocking (optional):} visitors on phones may order less often than visitors on computers. EA could first group visitors by \textbf{device}, then randomly assign pages within each group.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 28
+\begin{frame}{Example 3.14: A Shortcut That Would Not Work}
+  \begin{block}{Question}
+    A manager suggests a simpler plan: ``Show Page A to everyone this week and Page B to everyone next week, then compare the number of pre-orders.'' A new SimCity trailer comes out next week. What is wrong with this plan?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{itemize}
+      \item The pages are \textbf{not randomly assigned to visitors}: the week decides who sees which page.
+      \item The \textbf{week} is a confounding variable. Next week's visitors see Page B \emph{and} the new trailer, and the launch is closer.
+      \item If pre-orders go up, we cannot tell whether the page or the trailer was the cause.
+      \item \textbf{Fix:} run both pages at the \textbf{same time} and assign each visitor at random.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 29
+\begin{frame}{Example 3.15: What Can the A/B Test Conclude?}
+  \begin{block}{Question}
+    \begin{enumerate}
+      \item Is the pre-order page test an observational study or an experiment? What are the explanatory and response variables?
+      \item Can EA conclude that removing the banner \textbf{caused} more pre-orders? To whom does the result apply?
+      \item Why could the A/B test be trusted when the beta could not?
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
 % SLIDE 30
-\begin{frame}{Example 3.10: Designing a Better Test}
+\begin{frame}{Example 3.15: Solution}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item A \textbf{randomized experiment}. Explanatory: page version (A or B, categorical). Response: whether the visitor pre-ordered (categorical).
+      \item \textbf{Yes}, random assignment supports a \textbf{causal} conclusion, but only for people who \textbf{visit the pre-order page}, not all gamers.
+      \item The A/B test studied real visitors under real conditions and used \textbf{random assignment}. The beta used a \textbf{self-selected} sample under conditions unlike launch day.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+
+% =============================================================
+\section{Putting It All Together}
+% =============================================================
+
+% SLIDE 31
+\begin{frame}{Example 3.16: What Can Each Study Tell Us?}
+  \small
+  \begin{block}{Question}
+    For each study: was there random sampling or random assignment? What can we conclude?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{center}
+      \footnotesize
+      \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.19\linewidth} >{\raggedright\arraybackslash}p{0.13\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth} >{\raggedright\arraybackslash}p{0.44\linewidth} @{}}
+        \toprule
+        \textbf{Study} & \textbf{Random sampling?} & \textbf{Random assignment?} & \textbf{Scope of inference} \\
+        \midrule
+        Closed beta & No & No & Describes only the testers, under beta conditions \\
+        \addlinespace
+        Online reviews & No & No & Describes only the people who chose to post \\
+        \addlinespace
+        Survey of a random sample of buyers & Yes & No & All buyers; associations, not causes \\
+        \addlinespace
+        Pre-order A/B test & No & Yes & Cause and effect, for similar visitors \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 32
+\begin{frame}{Example 3.17: Designing a Better Test}
   \begin{block}{Question}
     \small
     You are planning the launch test for EA's next always-online game. Using Chapter 2, describe how you would choose the testers and the test conditions so that the results represent launch day.
