@@ -1,88 +1,101 @@
+% !TEX program = lualatex
 \documentclass[aspectratio=169,11pt]{beamer}
 
 % =============================================================
-% STAT 1910 LECTURE THEME (shared by every chapter)
+% STAT 1910 LECTURE THEME: UPEI green and gold
+% Compile with LuaLaTeX (MiKTeX or TeX Live).
 % =============================================================
-\usepackage[T1]{fontenc}
-\usepackage[default]{sourcesanspro}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{xcolor}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{tikz}
+\usepackage{fontspec}            % Lato (ships with MiKTeX's lato package)
+\setsansfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage{amsmath}             % \text in displayed maths
+\usepackage{booktabs}            % \toprule, \midrule, \cmidrule
+\usepackage{array}               % keeps \celllist rows apart in p{} columns
+\usepackage{tikz}                % title page and \celllist
 
-% Colours (the same palette as the HTML notes)
-\definecolor{ink}{HTML}{23364A}
-\definecolor{navy}{HTML}{1F3A5F}
-\definecolor{accent}{HTML}{2A6FA8}
-\definecolor{solution}{HTML}{2E7D5B}
-\definecolor{warn}{HTML}{B03A2E}
-\definecolor{soft}{HTML}{F3F6F9}
-\definecolor{softgreen}{HTML}{EEF6F1}
-\definecolor{softred}{HTML}{FBEFED}
-\definecolor{muted}{HTML}{6B7A8A}
-\definecolor{rule}{HTML}{D8DEE4}
+% Colours
+\definecolor{upeigreen}{HTML}{0B5A3A}   % main green
+\definecolor{deepgreen}{HTML}{07402A}   % title page, text in gold headers
+\definecolor{leafgreen}{HTML}{2E7D4F}   % lighter green
+\definecolor{gold}{HTML}{E8B230}        % accent gold
+\definecolor{ink}{HTML}{1E2B25}         % body text
+\definecolor{softgreen}{HTML}{EDF4EF}   % question block body
+\definecolor{softgold}{HTML}{FCF6E4}    % solution block body
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{soft}{HTML}{F4F7F5}
 
-\usetheme{default}
 \setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{structure}{fg=upeigreen}
 \setbeamercolor{alerted text}{fg=warn}
-\setbeamercolor{frametitle}{fg=navy}
-\setbeamercolor{section in head/foot}{fg=accent}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{frametitle}{fg=white,bg=upeigreen}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{block title}{size=\normalsize,series=\bfseries}
 
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\color{accent}\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{accent}\textendash}
+\setbeamertemplate{itemize items}{\raisebox{0.18ex}{\color{upeigreen}\rule{0.42em}{0.42em}}}
+\setbeamertemplate{itemize subitem}{\color{leafgreen}\textendash}
 \setbeamertemplate{enumerate items}[circle]
-\setbeamercolor{item projected}{bg=accent,fg=white}
+\setbeamercolor{item projected}{bg=upeigreen,fg=white}
 \setlength{\leftmargini}{1.4em}
 \setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 
-% Frame title: section name above, title, thin accent rule below.
+% Frame title: green band across the page, section name in gold,
+% thin gold line underneath.
 \setbeamertemplate{frametitle}{%
-  \vskip0.22cm
-  {\scriptsize\color{accent}\textsc{\insertsectionhead}}\par
-  \vskip0.02cm
-  {\usebeamerfont{frametitle}\color{navy}\insertframetitle}\par
-  \vskip0.10cm
-  {\color{rule}\rule{\textwidth}{0.8pt}}%
-  \vskip-0.05cm
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    \vskip0.11cm
+    {\scriptsize\bfseries\color{gold}\MakeUppercase{\insertsectionhead}}\par
+    \vskip-0.02cm
+    {\usebeamerfont{frametitle}\insertframetitle\strut}\par
+    \vskip0.02cm
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \hbox to \textwidth{\color{gold}\rule{\paperwidth}{1.6pt}\hss}%
+  \vskip-0.16cm
 }
 
-% Footline: chapter on the left, slide number on the right.
+% Footline: course and chapter on the left, slide number on the right,
+% with a gold bar along the bottom that grows as the lecture goes on.
 \setbeamertemplate{footline}{%
   \leavevmode
   \hbox to \paperwidth{%
-    \hspace*{0.45cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
+    \hspace*{0.5cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
     \hfill
-    {\tiny\color{muted}\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.45cm}}%
-  \vskip0.22cm
+    {\tiny\color{upeigreen}\bfseries\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}%
+  \vskip0.08cm
+  \hbox to \paperwidth{%
+    \color{gold}\rule{\ifnum\insertframenumber>\inserttotalframenumber\space\paperwidth
+      \else\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax\fi}{2pt}%
+    \color{rule}\leaders\hrule height 2pt\hfill}%
 }
 
-% Title page: navy background with an accent band.
+% Title page: deep green with a gold bar on the left.
 \setbeamertemplate{title page}{%
   \begin{tikzpicture}[remember picture,overlay]
-    \fill[navy] (current page.south west) rectangle (current page.north east);
-    \fill[accent] ([yshift=1.55cm]current page.south west) rectangle ([yshift=1.65cm]current page.south east);
-    \node[anchor=north west, text width=13.8cm, align=left, inner sep=0pt]
-      at ([xshift=1.2cm,yshift=-2.0cm]current page.north west) {%
-        {\small\color{white!70!navy}\insertdate}\\[0.35cm]
-        {\fontsize{24}{29}\selectfont\bfseries\color{white}\inserttitle}\\[0.55cm]
-        {\normalsize\color{white!85!navy}\insertauthor}\\[0.1cm]
-        {\footnotesize\color{white!70!navy}\insertsubtitle}};
+    \fill[deepgreen] (current page.south west) rectangle (current page.north east);
+    \fill[upeigreen] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \fill[gold] ([yshift=1.2cm]current page.south west) rectangle ([yshift=1.26cm]current page.south east);
+    \fill[gold] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=north west, text width=13.2cm, align=left, inner sep=0pt]
+      at ([xshift=1.3cm,yshift=-2.1cm]current page.north west) {%
+        {\small\bfseries\color{gold}\MakeUppercase{\insertdate}}\\[0.35cm]
+        {\fontsize{26}{31}\selectfont\bfseries\color{white}\inserttitle}\\[0.25cm]
+        {\color{gold}\rule{2.2cm}{2pt}}\\[0.45cm]
+        {\normalsize\color{white}\insertauthor}\\[0.15cm]
+        {\footnotesize\color{white!75!upeigreen}\insertsubtitle}};
   \end{tikzpicture}%
 }
 
-% Blocks: Question (blue), Solution (green), Alert (red).
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamercolor{block title}{fg=white,bg=accent}
-\setbeamercolor{block body}{fg=ink,bg=soft}
-\setbeamercolor{block title example}{fg=white,bg=solution}
-\setbeamercolor{block body example}{fg=ink,bg=softgreen}
+% Blocks: Question (green), Solution (gold), Alert (red). Flat corners.
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{fg=white,bg=upeigreen}
+\setbeamercolor{block body}{fg=ink,bg=softgreen}
+\setbeamercolor{block title example}{fg=deepgreen,bg=gold}
+\setbeamercolor{block body example}{fg=ink,bg=softgold}
 \setbeamercolor{block title alerted}{fg=white,bg=warn}
 \setbeamercolor{block body alerted}{fg=ink,bg=softred}
 
@@ -107,6 +120,14 @@
   }%
 }
 
+% \celllist{start}{First, Second, Third}: a numbered list for a table cell,
+% using the same circle numbers as enumerate. Items are comma-separated
+% (wrap an item in braces if it contains a comma).
+\newcommand{\celllist}[2]{%
+  \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
+    \hbox{\def\insertenumlabel{\cellnum}%
+      {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
+
 % ---------- Figure layouts ----------
 % \figfull[height]{file}: one figure, as large as the slide allows.
 \newcommand{\figfull}[2][0.69]{%
@@ -114,18 +135,11 @@
     \lectureimage[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
   \end{center}}
 
-% \figpair[height]{left}{right}: two figures side by side, both shown.
+% \figpair[height]{left}{right}: two figures side by side.
 \newcommand{\figpair}[3][0.69]{%
   \begin{center}
     \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
     \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}
-  \end{center}}
-
-% \figpairreveal[height]{left}{right}: the right figure appears on click 2.
-\newcommand{\figpairreveal}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \uncover<2->{\lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}}
   \end{center}}
 
 % figtext environment: figure on the left, text on the right.
@@ -135,17 +149,19 @@
     \begin{column}{#1\textwidth}\centering
       \lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{#2}
     \end{column}\hfill
-    \begin{column}{\dimexpr0.95\textwidth-#1\textwidth\relax}\raggedright
+    \begin{column}{\dimexpr0.95\textwidth-#1\textwidth\relax}\raggedright\ignorespaces
 }{%
     \end{column}
   \end{columns}}
-\title[Chapter 5: Exploring Numerical Data]{Chapter 5: Exploring Numerical Data}
-\subtitle{School of Mathematical and Computational Sciences, University of Prince Edward Island}
+
+\title[Chapter 5: Exploring Numerical Data]{Chapter 5:\\ Exploring Numerical Data}
+\subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
 \author{Ali Raisolsadat}
 \date{Part II: Exploratory Data Analysis}
 
 \begin{document}
 
+% SLIDE 1
 \begin{frame}[plain]
   \titlepage
 \end{frame}
@@ -154,6 +170,7 @@
 \section{Introduction}
 % =============================================================
 
+% SLIDE 2
 \begin{frame}{From Categories to Numbers}
   Chapter 4 explored \textbf{categorical} variables. Chapter 5 explores \textbf{numerical} variables: values where arithmetic makes sense.
   \vspace{0.25cm}
@@ -169,13 +186,14 @@
   \small\color{muted} Every calculation in this chapter can be done by hand with a \textbf{calculator}. Software draws the larger plots.
 \end{frame}
 
+% SLIDE 3
 \begin{frame}{The Data}
   \begin{center}
-    \begin{tabular}{lp{9.2cm}}
+    \begin{tabular}{l>{\raggedright\arraybackslash}p{9.2cm}}
       \toprule
       \textbf{Dataset} & \textbf{What it contains} \\
       \midrule
-      \texttt{loan50} & \textbf{50 loans} from Lending Club (Chapter 1): \texttt{interest\_rate}, \texttt{loan\_amount}, \texttt{total\_income} \\
+      \texttt{loan50} & \textbf{50 loans} from Lending Club: \texttt{interest\_rate}, \texttt{loan\_amount}, \texttt{total\_income} \\
       \texttt{county} & \textbf{3142 US counties}: population, poverty rate, median household income, \ldots \\
       \bottomrule
     \end{tabular}
@@ -191,6 +209,7 @@
 \section{Scatterplots}
 % =============================================================
 
+% SLIDE 4
 \begin{frame}{Scatterplots for Paired Data}
   \begin{figtext}[0.55]{fig_ch5_loan_scatter.png}
     \begin{itemize}
@@ -201,6 +220,7 @@
   \end{figtext}
 \end{frame}
 
+% SLIDE 5
 \begin{frame}{A Nonlinear Relationship}
   \begin{figtext}[0.55]{fig_ch5_county_poverty.png}
     \begin{itemize}
@@ -211,6 +231,7 @@
   \end{figtext}
 \end{frame}
 
+% SLIDE 6
 \begin{frame}{Example 5.1: Mammal Life Spans}
   \begin{figtext}[0.5]{fig_ch5_mammals.png}
     \footnotesize
@@ -231,6 +252,7 @@
   \end{figtext}
 \end{frame}
 
+% SLIDE 7
 \begin{frame}{Example 5.2: Sketching a Relationship}
   \begin{block}{Question}
     Describe the shape of each scatterplot.
@@ -253,10 +275,12 @@
 \section{Dot Plots and the Mean}
 % =============================================================
 
+% SLIDE 8
 \begin{frame}{Dot Plots}
   \figfull{fig_ch5_dot_interest.png}
 \end{frame}
 
+% SLIDE 9
 \begin{frame}{The Mean}
   A \textbf{dot plot} is a one-variable scatterplot: one dot per case. The \textbf{mean} (the triangle) is the \textbf{balancing point}.
   \begin{block}{Sample mean}
@@ -271,6 +295,7 @@
   \end{itemize}
 \end{frame}
 
+% SLIDE 10
 \begin{frame}{Example 5.3: Mean Height in PEI}
   \begin{block}{Question}
     A random sample of 10 people in PEI had these heights (cm): 107, 132, 153, 165, 166, 168, 176, 181, 188, 194.
@@ -286,6 +311,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 11
 \begin{frame}{Example 5.4: Comparing Two Asthma Drugs}
   \small
   \begin{block}{Question}
@@ -307,6 +333,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 12
 \begin{frame}{Example 5.5: Is the Food Truck Worth It?}
   \begin{block}{Question}
     Emilio's food truck made \$11,000 over 3 months, and he worked 625 hours. How can he compare this with other jobs?
@@ -320,6 +347,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 13
 \begin{frame}{The Weighted Mean}
   Each county in \texttt{county} represents many people: some 5,000, some 5,000,000.
   \begin{itemize}
@@ -336,6 +364,7 @@
   \end{alertblock}
 \end{frame}
 
+% SLIDE 14
 \begin{frame}{Example 5.6: Combining Two Sections}
   \begin{block}{Question}
     Section A has 30 students with a mean grade of 72. Section B has 10 students with a mean of 88. What is the mean grade of all 40 students?
@@ -353,6 +382,7 @@
 \section{Histograms and Shape}
 % =============================================================
 
+% SLIDE 15
 \begin{frame}{Histograms}
   \begin{figtext}[0.52]{fig_ch5_hist_interest.png}
     \small
@@ -380,6 +410,7 @@
   \end{figtext}
 \end{frame}
 
+% SLIDE 16
 \begin{frame}{Histograms and Density Plots}
   \begin{figtext}[0.52]{fig_ch5_density_interest.png}
     \begin{itemize}
@@ -391,10 +422,12 @@
   \end{figtext}
 \end{frame}
 
+% SLIDE 17
 \begin{frame}{Shape: Skew}
   \figfull{fig_ch5_shapes.png}
 \end{frame}
 
+% SLIDE 18
 \begin{frame}{Shape: Skew}
   The \textbf{tail} is where the data trail off thinly.
   \vspace{0.2cm}
@@ -409,10 +442,12 @@
   \end{alertblock}
 \end{frame}
 
+% SLIDE 19
 \begin{frame}{Shape: Modality}
   \figfull{fig_ch5_modality.png}
 \end{frame}
 
+% SLIDE 20
 \begin{frame}{Shape: Modality}
   A \textbf{mode} is a \textbf{prominent peak} in the distribution.
   \vspace{0.2cm}
@@ -428,6 +463,7 @@
   Two modes often mean \textbf{two groups} are mixed in the data.
 \end{frame}
 
+% SLIDE 21
 \begin{frame}{Example 5.7: Building a Histogram by Hand}
   \begin{block}{Question}
     Grades of 25 students on a statistics exam:
@@ -441,6 +477,7 @@
   \end{block}
 \end{frame}
 
+% SLIDE 22
 \begin{frame}{Example 5.7: Solution}
   \begin{exampleblock}{Solution}
     \begin{enumerate}
@@ -463,10 +500,12 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 23
 \begin{frame}{Example 5.7: Solution}
   \figfull{fig_ch5_exam_hist.png}
 \end{frame}
 
+% SLIDE 24
 \begin{frame}{Example 5.8: Predicting the Shape}
   \begin{block}{Question}
     Predict the shape of each distribution: (1) heights of the students and teachers at an elementary school; (2) number of pets per household; (3) age at death; (4) heights of adult males.
@@ -488,6 +527,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 25
 \begin{frame}{Break Time}
   \begin{center}
     \lectureimage[height=0.68\textheight]{meme_1.jpg}
@@ -498,6 +538,7 @@
 \section{Variance and Standard Deviation}
 % =============================================================
 
+% SLIDE 26
 \begin{frame}{Deviations}
   The mean describes the \textbf{center}. We also need the \textbf{variability}: how spread out the data are.
   \vspace{0.2cm}
@@ -512,6 +553,7 @@
   \end{itemize}
 \end{frame}
 
+% SLIDE 27
 \begin{frame}{Variance and Standard Deviation}
   \begin{block}{Sample variance and standard deviation}
     \[
@@ -529,6 +571,7 @@
   Interest rates: $s^2 = 25.52$, so $s = \sqrt{25.52} = 5.05$ percentage points.
 \end{frame}
 
+% SLIDE 28
 \begin{frame}{Example 5.9: Standard Deviation by Hand}
   \small
   \begin{block}{Question}
@@ -552,10 +595,12 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 29
 \begin{frame}{How Much Data Are Within 1 and 2 SDs?}
   \figfull{fig_ch5_sd_bands.png}
 \end{frame}
 
+% SLIDE 30
 \begin{frame}{How Much Data Are Within 1 and 2 SDs?}
   For many distributions:
   \begin{itemize}
@@ -570,10 +615,12 @@
   \end{alertblock}
 \end{frame}
 
+% SLIDE 31
 \begin{frame}{The Mean and SD Do Not Tell the Whole Story}
   \figfull{fig_ch5_same_sd.png}
 \end{frame}
 
+% SLIDE 32
 \begin{frame}{The Mean and SD Do Not Tell the Whole Story}
   The three distributions have the \textbf{same mean (0)} and \textbf{same SD (1)}, but look completely different.
   \vspace{0.3cm}
@@ -589,6 +636,7 @@
   Always describe it \textbf{in context}: name the variable and its units.
 \end{frame}
 
+% SLIDE 33
 \begin{frame}{Example 5.10: Describing a Distribution}
   \begin{figtext}[0.5]{fig_ch5_hist_interest.png}
     \footnotesize
@@ -601,6 +649,7 @@
   \end{figtext}
 \end{frame}
 
+% SLIDE 34
 \begin{frame}{Example 5.11: Heights Within 1 and 3 SDs}
   \begin{block}{Question}
     The PEI heights (Example 5.3) have $\bar{x} = 163$ cm and $s = 26.49$ cm.
@@ -617,6 +666,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 35
 \begin{frame}{Example 5.12: A Make-Up Exam}
   \small
   \begin{block}{Question}
@@ -634,6 +684,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 36
 \begin{frame}{Example 5.13: Comparing Means and SDs}
   \begin{block}{Question}
     Without calculating, compare the means and the SDs of A and B.
@@ -656,6 +707,7 @@
 \section{Box Plots, Quartiles and the Median}
 % =============================================================
 
+% SLIDE 37
 \begin{frame}{The Median}
   \begin{block}{Median}
     Order the data from smallest to largest. The \textbf{median} is the value in the \textbf{middle}: 50\% of the data are below it and 50\% above.
@@ -671,6 +723,7 @@
   Interest rates ($n = 50$): the 25th and 26th values are both 9.93, so the median is \textbf{9.93\%}.
 \end{frame}
 
+% SLIDE 38
 \begin{frame}{Quartiles and the IQR}
   \begin{itemize}
     \item \textbf{First quartile} $Q_1$: 25\% of the data are below it (the 25th percentile).
@@ -687,6 +740,7 @@
   \small\color{muted} Software uses a slightly different rule, so its quartiles can differ a little from hand calculations.
 \end{frame}
 
+% SLIDE 39
 \begin{frame}{Outliers and the 1.5 $\times$ IQR Rule}
   An \textbf{outlier} is a value that is extreme compared with the rest of the data.
   \begin{block}{The 1.5 $\times$ IQR rule}
@@ -706,10 +760,12 @@
   A long tail is not always a problem: some data are naturally skewed.
 \end{frame}
 
+% SLIDE 40
 \begin{frame}{The Box Plot}
   \figfull{fig_ch5_box_anatomy.png}
 \end{frame}
 
+% SLIDE 41
 \begin{frame}{Drawing a Box Plot}
   \begin{enumerate}
     \item Draw a number line and mark $Q_1$, the median and $Q_3$.
@@ -722,6 +778,7 @@
   Interest rates: IQR $= 14.08 - 7.96 = 6.12$, upper fence $= 14.08 + 9.18 = 23.26$. The rates 24.85 and 26.30 are \textbf{outliers}; the upper whisker stops at 21.45.
 \end{frame}
 
+% SLIDE 42
 \begin{frame}{Example 5.14: Box Plot of the PEI Heights}
   \begin{block}{Question}
     Heights (cm): 107, 132, 153, 165, 166, 168, 176, 181, 188, 194.
@@ -738,10 +795,12 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 43
 \begin{frame}{Example 5.14: Solution}
   \figfull{fig_ch5_heights_box.png}
 \end{frame}
 
+% SLIDE 44
 \begin{frame}{Example 5.15: Box Plot of the Exam Grades}
   \begin{block}{Question}
     The 25 exam grades from Example 5.7:
@@ -760,10 +819,12 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 45
 \begin{frame}{Example 5.15: Solution}
   \figfull{fig_ch5_exam_box.png}
 \end{frame}
 
+% SLIDE 46
 \begin{frame}{Example 5.16: Who Gets an A?}
   \small
   \begin{block}{Question}
@@ -783,6 +844,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 47
 \begin{frame}{Example 5.17: Comparing Medians and IQRs}
   \begin{block}{Question}
     Without calculating, compare the medians and the IQRs of A and B.
@@ -799,9 +861,10 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 48
 \begin{frame}{Histogram or Box Plot?}
   \begin{center}
-    \begin{tabular}{p{3.6cm}p{4.4cm}p{4.4cm}}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.8cm}}
       \toprule
       & \textbf{Histogram} & \textbf{Box plot} \\
       \midrule
@@ -821,10 +884,12 @@
 \section{Robust Statistics}
 % =============================================================
 
+% SLIDE 49
 \begin{frame}{What Happens When an Extreme Value Changes?}
   \figfull{fig_ch5_robust.png}
 \end{frame}
 
+% SLIDE 50
 \begin{frame}{What Happens When an Extreme Value Changes?}
   \begin{center}
     \begin{tabular}{lrr|rr}
@@ -846,6 +911,7 @@
   \end{itemize}
 \end{frame}
 
+% SLIDE 51
 \begin{frame}{Mean or Median?}
   It depends on the question.
   \vspace{0.2cm}
@@ -857,6 +923,7 @@
   \end{itemize}
 \end{frame}
 
+% SLIDE 52
 \begin{frame}{Example 5.18: Income at the Coffee Shop}
   \small
   \begin{block}{Question}
@@ -879,6 +946,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 53
 \begin{frame}{Example 5.19: Facebook Friends}
   \begin{block}{Question}
     50\% of Facebook users have 100 or more friends, and the average friend count is 190. What does this suggest about the shape of the distribution?
@@ -894,6 +962,7 @@
   \end{alertblock}
 \end{frame}
 
+% SLIDE 54
 \begin{frame}{Example 5.20: Choosing Summaries}
   \small
   \begin{block}{Question}
@@ -918,6 +987,7 @@
   Skewed data: median and IQR. Symmetric data: mean and SD.
 \end{frame}
 
+% SLIDE 55
 \begin{frame}{Example 5.21: Shape from the Mean and SD}
   \begin{block}{Question}
     \begin{enumerate}
@@ -933,6 +1003,7 @@
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 56
 \begin{frame}{Example 5.22: Days Off at a Mining Plant}
   \begin{block}{Question}
     Workers at a mine get an average of 35 days of paid vacation. The manager wants to raise the reported average without giving anyone more days off, so he plans to fire 10 employees. Whom should he fire to raise the mean?
@@ -949,10 +1020,12 @@
 \section{Transforming Data}
 % =============================================================
 
+% SLIDE 57
 \begin{frame}{Transforming a Strongly Skewed Variable}
   \figpair{fig_ch5_pop_hist.png}{fig_ch5_logpop_hist.png}
 \end{frame}
 
+% SLIDE 58
 \begin{frame}{Transforming a Strongly Skewed Variable}
   \begin{itemize}
     \item County populations are \textbf{extremely right skewed}: almost every county lands in the first bin, hiding the details.
@@ -964,10 +1037,12 @@
   Other common transformations: the square root $\sqrt{x}$ and the inverse $1/x$.
 \end{frame}
 
+% SLIDE 59
 \begin{frame}{Transforming One Variable in a Scatterplot}
   \figpair{fig_ch5_popchange.png}{fig_ch5_popchange_log.png}
 \end{frame}
 
+% SLIDE 60
 \begin{frame}{Transforming One Variable in a Scatterplot}
   \begin{itemize}
     \item Left: population is so skewed that almost all the points pile up on the left. No pattern is visible.
@@ -982,6 +1057,7 @@
   \end{enumerate}
 \end{frame}
 
+% SLIDE 61
 \begin{frame}{Example 5.23: Working on the Log Scale}
   \begin{block}{Question}
     \begin{enumerate}
@@ -1003,10 +1079,12 @@
 \section{Mapping Data}
 % =============================================================
 
+% SLIDE 62
 \begin{frame}{Intensity Maps}
   \figpair{fig_ch5_map_poverty.png}{fig_ch5_map_income.png}
 \end{frame}
 
+% SLIDE 63
 \begin{frame}{Intensity Maps}
   For \textbf{geographic} data, an \textbf{intensity map} colours each region by the value of a variable.
   \vspace{0.2cm}
@@ -1017,6 +1095,7 @@
   \end{itemize}
 \end{frame}
 
+% SLIDE 64
 \begin{frame}{Example 5.24: Reading the Maps}
   \begin{block}{Question}
     What features stand out in the poverty and median household income maps?

@@ -1,88 +1,101 @@
+% !TEX program = lualatex
 \documentclass[aspectratio=169,11pt]{beamer}
 
 % =============================================================
-% STAT 1910 LECTURE THEME (shared by every chapter)
+% STAT 1910 LECTURE THEME: UPEI green and gold
+% Compile with LuaLaTeX (MiKTeX or TeX Live).
 % =============================================================
-\usepackage[T1]{fontenc}
-\IfFileExists{sourcesanspro.sty}{\usepackage[default]{sourcesanspro}}{}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{xcolor}
-\usepackage{tabularx}
-\usepackage{array}
-\usepackage{tikz}
+\usepackage{fontspec}            % Lato (ships with MiKTeX's lato package)
+\setsansfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage{amsmath}             % \text in displayed maths
+\usepackage{booktabs}            % \toprule, \midrule, \cmidrule
+\usepackage{array}               % keeps \celllist rows apart in p{} columns
+\usepackage{tikz}                % title page and \celllist
 
-% Colours (the same palette as the HTML notes)
-\definecolor{ink}{HTML}{23364A}
-\definecolor{navy}{HTML}{1F3A5F}
-\definecolor{accent}{HTML}{2A6FA8}
-\definecolor{solution}{HTML}{2E7D5B}
-\definecolor{warn}{HTML}{B03A2E}
-\definecolor{soft}{HTML}{F3F6F9}
-\definecolor{softgreen}{HTML}{EEF6F1}
-\definecolor{softred}{HTML}{FBEFED}
-\definecolor{muted}{HTML}{6B7A8A}
-\definecolor{rule}{HTML}{D8DEE4}
+% Colours
+\definecolor{upeigreen}{HTML}{0B5A3A}   % main green
+\definecolor{deepgreen}{HTML}{07402A}   % title page, text in gold headers
+\definecolor{leafgreen}{HTML}{2E7D4F}   % lighter green
+\definecolor{gold}{HTML}{E8B230}        % accent gold
+\definecolor{ink}{HTML}{1E2B25}         % body text
+\definecolor{softgreen}{HTML}{EDF4EF}   % question block body
+\definecolor{softgold}{HTML}{FCF6E4}    % solution block body
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{soft}{HTML}{F4F7F5}
 
-\usetheme{default}
 \setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{structure}{fg=upeigreen}
 \setbeamercolor{alerted text}{fg=warn}
-\setbeamercolor{frametitle}{fg=navy}
-\setbeamercolor{section in head/foot}{fg=accent}
-\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{frametitle}{fg=white,bg=upeigreen}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{block title}{size=\normalsize,series=\bfseries}
 
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize items}{\raisebox{0.15ex}{\color{accent}\tiny$\blacksquare$}}
-\setbeamertemplate{itemize subitem}{\color{accent}\textendash}
+\setbeamertemplate{itemize items}{\raisebox{0.18ex}{\color{upeigreen}\rule{0.42em}{0.42em}}}
+\setbeamertemplate{itemize subitem}{\color{leafgreen}\textendash}
 \setbeamertemplate{enumerate items}[circle]
-\setbeamercolor{item projected}{bg=accent,fg=white}
+\setbeamercolor{item projected}{bg=upeigreen,fg=white}
 \setlength{\leftmargini}{1.4em}
 \setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 
-% Frame title: section name above, title, thin accent rule below.
+% Frame title: green band across the page, section name in gold,
+% thin gold line underneath.
 \setbeamertemplate{frametitle}{%
-  \vskip0.22cm
-  {\scriptsize\color{accent}\textsc{\insertsectionhead}}\par
-  \vskip0.02cm
-  {\usebeamerfont{frametitle}\color{navy}\insertframetitle}\par
-  \vskip0.10cm
-  {\color{rule}\rule{\textwidth}{0.8pt}}%
-  \vskip-0.05cm
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    \vskip0.11cm
+    {\scriptsize\bfseries\color{gold}\MakeUppercase{\insertsectionhead}}\par
+    \vskip-0.02cm
+    {\usebeamerfont{frametitle}\insertframetitle\strut}\par
+    \vskip0.02cm
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \hbox to \textwidth{\color{gold}\rule{\paperwidth}{1.6pt}\hss}%
+  \vskip-0.16cm
 }
 
-% Footline: chapter on the left, slide number on the right.
+% Footline: course and chapter on the left, slide number on the right,
+% with a gold bar along the bottom that grows as the lecture goes on.
 \setbeamertemplate{footline}{%
   \leavevmode
   \hbox to \paperwidth{%
-    \hspace*{0.45cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
+    \hspace*{0.5cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
     \hfill
-    {\tiny\color{muted}\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.45cm}}%
-  \vskip0.22cm
+    {\tiny\color{upeigreen}\bfseries\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}%
+  \vskip0.08cm
+  \hbox to \paperwidth{%
+    \color{gold}\rule{\ifnum\insertframenumber>\inserttotalframenumber\space\paperwidth
+      \else\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax\fi}{2pt}%
+    \color{rule}\leaders\hrule height 2pt\hfill}%
 }
 
-% Title page: navy background with an accent band.
+% Title page: deep green with a gold bar on the left.
 \setbeamertemplate{title page}{%
   \begin{tikzpicture}[remember picture,overlay]
-    \fill[navy] (current page.south west) rectangle (current page.north east);
-    \fill[accent] ([yshift=1.55cm]current page.south west) rectangle ([yshift=1.65cm]current page.south east);
-    \node[anchor=north west, text width=13.8cm, align=left, inner sep=0pt]
-      at ([xshift=1.2cm,yshift=-2.0cm]current page.north west) {%
-        {\small\color{white!70!navy}\insertdate}\\[0.35cm]
-        {\fontsize{24}{29}\selectfont\bfseries\color{white}\inserttitle}\\[0.55cm]
-        {\normalsize\color{white!85!navy}\insertauthor}\\[0.1cm]
-        {\footnotesize\color{white!70!navy}\insertsubtitle}};
+    \fill[deepgreen] (current page.south west) rectangle (current page.north east);
+    \fill[upeigreen] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \fill[gold] ([yshift=1.2cm]current page.south west) rectangle ([yshift=1.26cm]current page.south east);
+    \fill[gold] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=north west, text width=13.2cm, align=left, inner sep=0pt]
+      at ([xshift=1.3cm,yshift=-2.1cm]current page.north west) {%
+        {\small\bfseries\color{gold}\MakeUppercase{\insertdate}}\\[0.35cm]
+        {\fontsize{26}{31}\selectfont\bfseries\color{white}\inserttitle}\\[0.25cm]
+        {\color{gold}\rule{2.2cm}{2pt}}\\[0.45cm]
+        {\normalsize\color{white}\insertauthor}\\[0.15cm]
+        {\footnotesize\color{white!75!upeigreen}\insertsubtitle}};
   \end{tikzpicture}%
 }
 
-% Blocks: Question (blue), Solution (green), Alert (red).
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamercolor{block title}{fg=white,bg=accent}
-\setbeamercolor{block body}{fg=ink,bg=soft}
-\setbeamercolor{block title example}{fg=white,bg=solution}
-\setbeamercolor{block body example}{fg=ink,bg=softgreen}
+% Blocks: Question (green), Solution (gold), Alert (red). Flat corners.
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{fg=white,bg=upeigreen}
+\setbeamercolor{block body}{fg=ink,bg=softgreen}
+\setbeamercolor{block title example}{fg=deepgreen,bg=gold}
+\setbeamercolor{block body example}{fg=ink,bg=softgold}
 \setbeamercolor{block title alerted}{fg=white,bg=warn}
 \setbeamercolor{block body alerted}{fg=ink,bg=softred}
 
@@ -107,6 +120,14 @@
   }%
 }
 
+% \celllist{start}{First, Second, Third}: a numbered list for a table cell,
+% using the same circle numbers as enumerate. Items are comma-separated
+% (wrap an item in braces if it contains a comma).
+\newcommand{\celllist}[2]{%
+  \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
+    \hbox{\def\insertenumlabel{\cellnum}%
+      {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
+
 % ---------- Figure layouts ----------
 % \figfull[height]{file}: one figure, as large as the slide allows.
 \newcommand{\figfull}[2][0.69]{%
@@ -114,18 +135,11 @@
     \lectureimage[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
   \end{center}}
 
-% \figpair[height]{left}{right}: two figures side by side, both shown.
+% \figpair[height]{left}{right}: two figures side by side.
 \newcommand{\figpair}[3][0.69]{%
   \begin{center}
     \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
     \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}
-  \end{center}}
-
-% \figpairreveal[height]{left}{right}: the right figure appears on click 2.
-\newcommand{\figpairreveal}[3][0.69]{%
-  \begin{center}
-    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
-    \uncover<2->{\lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}}
   \end{center}}
 
 % figtext environment: figure on the left, text on the right.
@@ -135,21 +149,22 @@
     \begin{column}{#1\textwidth}\centering
       \lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{#2}
     \end{column}\hfill
-    \begin{column}{\dimexpr0.95\textwidth-#1\textwidth\relax}\raggedright
+    \begin{column}{\dimexpr0.95\textwidth-#1\textwidth\relax}\raggedright\ignorespaces
 }{%
     \end{column}
   \end{columns}}
+
 % ---------- R code on slides ----------
 \usepackage{listings}
-\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codebg}{HTML}{F4F7F5}
 \lstdefinestyle{rcode}{
   language=R,
   basicstyle=\ttfamily\fontsize{7.2}{8.6}\selectfont\color{ink},
   backgroundcolor=\color{codebg},
   frame=single, rulecolor=\color{rule}, framesep=4pt,
   xleftmargin=4pt, xrightmargin=4pt,
-  keywordstyle=\color{accent}\bfseries,
-  stringstyle=\color{solution},
+  keywordstyle=\color{upeigreen}\bfseries,
+  stringstyle=\color{warn},
   commentstyle=\color{muted}\itshape,
   morekeywords={library,ggplot,aes,geom_col,geom_point,geom_vline,geom_boxplot,geom_text,
     labs,theme_minimal,theme_void,coord_polar,annotate,scale_fill_manual,
@@ -162,12 +177,13 @@
 \lstset{style=rcode}
 
 \title[Chapter 6: Applications: Explore]{Chapter 6: Applications: Explore}
-\subtitle{School of Mathematical and Computational Sciences, University of Prince Edward Island}
+\subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
 \author{Ali Raisolsadat}
 \date{Part II: Exploratory Data Analysis}
 
 \begin{document}
 
+% SLIDE 1
 \begin{frame}[plain]
   \titlepage
 \end{frame}
@@ -176,6 +192,7 @@
 \section{Introduction}
 % =============================================================
 
+% SLIDE 2
 \begin{frame}{A Picture Is Worth 1000 Words}
   Graphs communicate ideas \textbf{directly and quickly}. But a graph can also send a message that is \textbf{inaccurate or misleading}, or hide the one thing that matters.
   \vspace{0.3cm}
@@ -194,9 +211,10 @@
 \section{Principles of Effective Graphics}
 % =============================================================
 
+% SLIDE 3
 \begin{frame}{Seven Principles}
   \begin{center}\small
-    \begin{tabular}{@{}rlp{6.9cm}@{}}
+    \begin{tabular}{@{}rl>{\raggedright\arraybackslash}p{6.9cm}@{}}
       \toprule
       & \textbf{Principle} & \textbf{In practice} \\
       \midrule
@@ -214,11 +232,13 @@
   \small Always include a \textbf{title}, clear \textbf{axis labels} with units, and the \textbf{source} of the data.
 \end{frame}
 
+% SLIDE 4
 \begin{frame}{Keep It Simple: Pie Chart or Bar Chart?}
   \figpair[0.58]{fig_ch6_pie.png}{fig_ch6_bar_sorted.png}
   \small Can you tell from the pie which is larger, \texttt{home\_improvement} or \texttt{other}? The eye compares \textbf{lengths} much better than \textbf{angles}. The bar chart is also \textbf{sorted} and \textbf{horizontal}, so its labels are easy to read.
 \end{frame}
 
+% SLIDE 5
 \begin{frame}[fragile]{R Code: A Sorted, Horizontal Bar Chart}
 \begin{lstlisting}
 library(tidyverse)
@@ -243,11 +263,13 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
   \end{itemize}
 \end{frame}
 
+% SLIDE 6
 \begin{frame}{Use Colour to Draw Attention}
   \figpair[0.58]{fig_ch6_default_colors.png}{fig_ch6_highlight.png}
   \small On the left, eight colours mean nothing, and the reader wonders whether they do. On the right, one colour points to the bar the \textbf{title} talks about.
 \end{frame}
 
+% SLIDE 7
 \begin{frame}[fragile]{R Code: Highlighting One Bar}
 \begin{lstlisting}
 # A new TRUE/FALSE variable: is this the bar we want to highlight?
@@ -270,6 +292,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \end{itemize}
 \end{frame}
 
+% SLIDE 8
 \begin{frame}{Tell a Story, Pick a Purpose, Choose Colours Well}
   \begin{itemize}
     \item \textbf{Tell a story.} Add information that is \textbf{not in the dataset}: a reference line, the date of an event, a note on the plot. Context turns a plot into a message.
@@ -279,6 +302,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \end{itemize}
 \end{frame}
 
+% SLIDE 9
 \begin{frame}{Example 6.1: Critique a Graph}
   \begin{block}{Question}
     \small A news website shows the populations of Canada's 13 provinces and territories as a \textbf{3-D pie chart} with a rainbow of colours and a legend in \textbf{alphabetical} order. Suggest three improvements.
@@ -297,6 +321,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
 \section{Case Study: The Challenger Disaster}
 % =============================================================
 
+% SLIDE 10
 \begin{frame}{January 28, 1986}
   \begin{itemize}
     \item The Space Shuttle \textbf{Challenger} broke apart \textbf{73 seconds} after launch from Florida. All \textbf{seven} crew members died, including Christa McAuliffe, the first teacher selected to fly in space. Millions of students were watching live.
@@ -309,6 +334,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \end{alertblock}
 \end{frame}
 
+% SLIDE 11
 \begin{frame}{The Night Before}
   \begin{itemize}
     \item On the evening of January 27, engineers at \textbf{Morton Thiokol}, the company that built the boosters, held a teleconference with NASA.
@@ -320,6 +346,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \small\color{muted} The decision was not only about statistics, but a clear graph of the data that already existed would have made the danger hard to ignore. Let's draw it.
 \end{frame}
 
+% SLIDE 12
 \begin{frame}{The Data: 23 Shuttle Flights Before Challenger}
   \centering\small
   \begin{tabular}{rr@{\hspace{0.9cm}}rr@{\hspace{0.9cm}}rr@{\hspace{0.9cm}}rr}
@@ -343,6 +370,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \end{itemize}
 \end{frame}
 
+% SLIDE 13
 \begin{frame}[fragile]{R Code: Load and Prepare the Data}
 \begin{lstlisting}
 library(tidyverse)
@@ -362,6 +390,7 @@ damaged_only <- orings %>%
   \small \texttt{mutate()} adds new variables; \texttt{filter()} keeps the rows that meet a condition (here: the flights with damage, for Graph 1).
 \end{frame}
 
+% SLIDE 14
 \begin{frame}{Graph 1: Only the Flights With Damage}
   \begin{figtext}[0.58]{fig_ch6_damaged_only.png}
     \small
@@ -375,6 +404,7 @@ damaged_only <- orings %>%
   \end{figtext}
 \end{frame}
 
+% SLIDE 15
 \begin{frame}{Graph 2: All 23 Flights}
   \begin{figtext}[0.58]{fig_ch6_all_flights.png}
     \small
@@ -391,6 +421,7 @@ damaged_only <- orings %>%
   \end{figtext}
 \end{frame}
 
+% SLIDE 16
 \begin{frame}[fragile]{R Code: Graphs 1 and 2}
 \begin{lstlisting}
 # Graph 2: all 23 flights
@@ -409,6 +440,7 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
   \end{itemize}
 \end{frame}
 
+% SLIDE 17
 \begin{frame}{Example 6.2: What Went Wrong With Graph 1?}
   \begin{block}{Question}
     Graph 1 and Graph 2 are drawn from the same dataset with the same code. Why do they lead to opposite conclusions? Which flights were left out of Graph 1, and why did they matter?
@@ -417,10 +449,11 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
     Graph 1 left out the \textbf{16 flights with zero damage}. Those flights are the evidence: they all launched in \textbf{warm} weather. Without them, we only see that damage happens at many temperatures, and we cannot compare cold launches with warm ones.
     \vspace{0.15cm}
 
-    Leaving out cases because ``nothing happened'' is a form of \textbf{selection bias} (Chapter 2): the cases we looked at were not representative of all flights.
+    Leaving out cases because ``nothing happened'' is a form of \textbf{sampling bias} (Chapter 2): the cases we looked at were not representative of all flights.
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 18
 \begin{frame}{Example 6.3: Cold and Warm Launches}
   \begin{block}{Question}
     For launches \textbf{below 65\textdegree F} and \textbf{65\textdegree F or warmer}, count the flights, the flights with damage, and the damaged O-rings. Compare the two groups.
@@ -429,6 +462,8 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
     \begin{center}\footnotesize
       \begin{tabular}{lccc}
         \toprule
+        \textbf{Launch temperature} & \textbf{Flights} & \textbf{With damage} & \textbf{Damaged O-rings} \\
+        \midrule
         Below 65\textdegree F & 4 & 4 \; (\textbf{100\%}) & $5+1+1+1 = 8$ \; (mean \textbf{2.0} per flight) \\
         65\textdegree F or warmer & 19 & 3 \; (\textbf{16\%}) & $1+1+1 = 3$ \; (mean \textbf{0.16} per flight) \\
         \bottomrule
@@ -438,11 +473,13 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 19
 \begin{frame}{Graph 3: Telling the Story}
   \figfull[0.65]{fig_ch6_story.png}
   \vspace{-0.15cm}\centering\small Grey band: where we \textbf{have data}. Dashed line: where Challenger \textbf{launched}.
 \end{frame}
 
+% SLIDE 20
 \begin{frame}[fragile]{R Code: Graph 3}
 \begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.7}\selectfont\color{ink}]
 ggplot(orings, aes(x = temperature, y = damaged)) +
@@ -468,11 +505,13 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
 \end{lstlisting}
 \end{frame}
 
+% SLIDE 21
 \begin{frame}{Two More Views of the Same Data}
   \figpair[0.56]{fig_ch6_groups.png}{fig_ch6_box.png}
   \small \textbf{Left:} percent of flights with damage; colour draws attention to the cold launches. \textbf{Right:} side-by-side box plots (Chapter 4): damage goes with \textbf{lower} temperatures.
 \end{frame}
 
+% SLIDE 22
 \begin{frame}[fragile]{R Code: Percent of Flights With Damage}
 \begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.7}\selectfont\color{ink}]
 # One row per temperature group: flights, flights with damage, percent
@@ -495,6 +534,7 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
   \small The box plot: \texttt{ggplot(orings, aes(x = temperature, y = any\_damage)) + geom\_boxplot()}.
 \end{frame}
 
+% SLIDE 23
 \begin{frame}{Example 6.4: Outside the Data}
   \begin{block}{Question}
     The coldest launch in the data was 53\textdegree F. Challenger launched at about 36\textdegree F.
@@ -511,6 +551,7 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 24
 \begin{frame}{What Happened Next}
   \begin{itemize}
     \item President Reagan appointed the \textbf{Rogers Commission} to investigate. Its report showed the two plots we drew: the flights with damage only, and all the flights.
@@ -522,9 +563,10 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
   \small\color{muted} Statistician and designer Edward Tufte later used the Challenger charts as a classic example of how the way data are displayed can change a decision.
 \end{frame}
 
+% SLIDE 25
 \begin{frame}{Lessons for Communicating Data}
   \begin{center}\footnotesize
-    \begin{tabular}{@{}lp{8.6cm}@{}}
+    \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{8.6cm}@{}}
       \toprule
       \textbf{Principle} & \textbf{What the Challenger data teach us} \\[-1pt]
       \midrule
@@ -543,6 +585,7 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
   \end{alertblock}
 \end{frame}
 
+% SLIDE 26
 \begin{frame}[fragile]{Example 6.5: Your Turn in R}
   \begin{block}{Question}
     Redraw Graph 2 in \textbf{Celsius}, $C = (F - 32) \times 5/9$, with a title that states the message, coloured by \texttt{any\_damage}.
@@ -563,10 +606,11 @@ ggplot(orings, aes(x = temp_c, y = damaged, colour = any_damage)) +
   \end{exampleblock}
 \end{frame}
 
+% SLIDE 27
 \begin{frame}{Practice}
   \begin{itemize}
     \item \textbf{R tutorial} (self-paced, in your browser): Tutorial 2, \textit{Exploratory data analysis}, lessons 1--4.\\
-      {\small\color{accent}\texttt{openintrostat.github.io/ims-tutorials/02-explore}}
+      {\small\color{upeigreen}\texttt{openintrostat.github.io/ims-tutorials/02-explore}}
     \item \textbf{R lab}: \textit{Intro to data: flight delays}.
     \item \textbf{Try it}: take any plot from Chapters 4 and 5 and improve it with the seven principles. What is its \textbf{message}? Does the title say it? Is every case shown? Would a colour-blind reader understand it?
   \end{itemize}

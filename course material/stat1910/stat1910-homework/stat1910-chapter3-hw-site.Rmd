@@ -1,6 +1,6 @@
 ---
 title: "STAT 1910: Chapter 3 Homework"
-subtitle: "Applications: Data<br>Introduction to Modern Statistics (2e)"
+subtitle: "Applications: Data (The SimCity Case Study)<br>Introduction to Modern Statistics (2e)"
 author: "Instructor: Ali Raisolsadat"
 date: "Practice questions with solutions"
 output:
@@ -244,7 +244,6 @@ knitr::opts_chunk$set(
 )
 
 library(tidyverse)
-library(openintro)
 
 navy   <- "#1F3A5F"
 accent <- "#2A6FA8"
@@ -272,233 +271,254 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-> **How to use this homework.** Try every part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the packages used are `tidyverse` and `openintro`.
+> **How to use this homework.** Every question is about the SimCity (2013) case study from the lecture. Try each part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the only package used is `tidyverse`. EA has not published data on individual players, so the numbers in these questions are **illustrative or simulated**.
 
 ::: {.question-card}
 ### Question 1 <span class="topic">Preparing a variable</span>
 
-The table shows five finishers in a (fictional) Charlottetown marathon. Finish times are recorded as `hours:minutes:seconds`.
+A server log records how long five players waited to connect on launch day. The waits are written as `minutes:seconds`.
 
-| bib | sex | age_group | finish |
-|:--|:--|:--|:--|
-| 104 | F | 30–39 | 2:58:30 |
-| 221 | M | 40–49 | 3:42:15 |
-| 318 | F | 50–59 | 4:05:48 |
-| 402 | M | 20–29 | 3:15:06 |
-| 517 | F | 60–69 | 4:51:36 |
+| player_id | region | version | wait | rating |
+|:--|:--|:--|:--|--:|
+| L01 | Europe | digital | 12:30 | 4 |
+| L02 | North America | digital | 48:15 | 2 |
+| L03 | North America | boxed | 6:45 | 5 |
+| L04 | Asia-Pacific | digital | 71:24 | 1 |
+| L05 | Europe | boxed | 33:06 | 3 |
 
-1. Classify each variable (`bib`, `sex`, `age_group`, `finish`).
-2. As stored, can R calculate the mean of `finish`? Why or why not?
-3. Convert each finish time to **decimal minutes** by hand. (Hint: minutes $=60\times\text{hours}+\text{minutes}+\text{seconds}/60$.)
-4. **R.** Run the code below to do the same conversion. Then use it to find the mean finish time in minutes.
+1. What is a case in this table? Classify each column (`player_id`, `region`, `version`, `wait`, `rating`). The ratings run from 1 (very poor) to 5 (excellent).
+2. As stored, can R calculate the mean of `wait`? Why or why not?
+3. Convert each wait to **decimal minutes** by hand. (Hint: decimal minutes $=\text{minutes}+\text{seconds}/60$.)
+4. **R.** Run the code below to do the same conversion. Then use it to find the mean wait in minutes.
 
 ```{r q1-data, echo=TRUE}
-marathon <- tibble(
-  bib = c(104, 221, 318, 402, 517),
-  sex = c("F", "M", "F", "M", "F"),
-  age_group = c("30-39", "40-49", "50-59", "20-29", "60-69"),
-  finish = c("2:58:30", "3:42:15", "4:05:48", "3:15:06", "4:51:36")
+server_log <- tibble(
+  player_id = c("L01", "L02", "L03", "L04", "L05"),
+  region = c("Europe", "North America", "North America", "Asia-Pacific", "Europe"),
+  version = c("digital", "digital", "boxed", "digital", "boxed"),
+  wait = c("12:30", "48:15", "6:45", "71:24", "33:06"),
+  rating = c(4, 2, 5, 1, 3)
 )
 
-marathon <- marathon %>%
-  separate(finish, into = c("h", "m", "s"), sep = ":",
+server_log <- server_log %>%
+  separate(wait, into = c("m", "s"), sep = ":",
            convert = TRUE, remove = FALSE) %>%
-  mutate(minutes = 60 * h + m + s / 60)
+  mutate(wait_min = m + s / 60)
 ```
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. `bib`: an identifier (categorical label, not analysed). `sex`: categorical, nominal. `age_group`: categorical, ordinal. `finish`: a time, which is numerical and continuous, **but** it is stored as text.
-2. No. R sees `"2:58:30"` as a character string, not a number, so it cannot take an average. The variable has to be converted first.
-3.
-    - `2:58:30` $\to$ $120+58+0.5=178.5$ minutes
-    - `3:42:15` $\to$ $180+42+0.25=222.25$ minutes
-    - `4:05:48` $\to$ $240+5+0.8=245.8$ minutes
-    - `3:15:06` $\to$ $180+15+0.1=195.1$ minutes
-    - `4:51:36` $\to$ $240+51+0.6=291.6$ minutes
-4.
+1. A case is **one player**. `player_id`: an identifier. `region`: categorical, nominal. `version`: categorical, nominal. `wait`: a time, which is numerical and continuous, **but** it is stored as text. `rating`: categorical, ordinal, even though its levels are written as numbers.
+2. No. R sees `"12:30"` as a character string, not a number, so it cannot take an average. The variable has to be converted first.
+3. The converted waits are:
+    - `12:30` $\to$ $12+30/60=12.5$ minutes
+    - `48:15` $\to$ $48+15/60=48.25$ minutes
+    - `6:45` $\to$ $6+45/60=6.75$ minutes
+    - `71:24` $\to$ $71+24/60=71.4$ minutes
+    - `33:06` $\to$ $33+6/60=33.1$ minutes
+4. The code gives the same values:
+
 ```{r q1-solution, echo=TRUE}
-marathon %>% select(bib, finish, minutes)
-marathon %>% summarise(mean_minutes = mean(minutes))
+server_log %>% select(player_id, wait, wait_min)
+server_log %>% summarise(mean_wait = mean(wait_min))
 ```
-The mean finish time is about $226.65$ minutes, or about $3$ hours $46.6$ minutes.
+
+The mean wait is $172/5=34.4$ minutes, or $34$ minutes and $24$ seconds.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 2 <span class="topic">Simpson's paradox</span>
+### Question 2 <span class="topic">Sampling bias and sample design</span>
 
-Two employment programs help job seekers find work. Each program served $1000$ people. The table shows how many were employed within six months, split by the person's highest level of education. The numbers are illustrative.
+After the difficult launch, suppose Maxis plans a beta test for a SimCity **expansion pack**. The target population is the $80{,}000$ players who have already ordered it. Maxis posts a sign-up link on the SimCity fan forum and accepts the first $4000$ volunteers. After the test, every tester is emailed a survey. In total, $2500$ testers reply, and $2050$ of them say the expansion "ran smoothly".
 
-| Program | Education | Employed | Served |
-|:--|:--|--:|--:|
-| A | High school only | $60$ | $200$ |
-| A | Post-secondary | $720$ | $800$ |
-| B | High school only | $280$ | $800$ |
-| B | Post-secondary | $190$ | $200$ |
+1. Identify the target population, the sample, the parameter and the statistic.
+2. Calculate the response rate and the sample proportion $\hat{p}$ who say the expansion ran smoothly.
+3. Name three sources of sampling bias in this study. In which direction is $\hat{p}$ likely to be wrong?
+4. A manager says, "Next time we'll accept the first $20{,}000$ volunteers, so the result will be accurate." Do you agree?
+5. Maxis decides to choose $4000$ testers with a **proportional stratified sample** by region instead. The orders are below. How many testers should be invited from each region?
 
-1. Calculate the overall employment rate for each program. Which program looks better?
-2. Calculate the employment rate for each program **within each education level**. Which program is better for people with high school only? For people with post-secondary education?
-3. Explain why the two answers disagree. What is the lurking variable?
-4. A person with a high-school education asks which program to join. Which comparison should you use, and what would you recommend?
+| Region | North America | Europe | Asia-Pacific | Other |
+|:--|--:|--:|--:|--:|
+| Orders | $36{,}000$ | $26{,}000$ | $12{,}000$ | $6000$ |
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Program A: $$\frac{60+720}{1000}=\frac{780}{1000}=0.78$$ Program B: $$\frac{280+190}{1000}=\frac{470}{1000}=0.47$$ Overall, Program A looks much better.
-2. High school only: A: $60/200=0.30$; B: $280/800=0.35$. B is better.
-   Post-secondary: A: $720/800=0.90$; B: $190/200=0.95$. B is better.
-3. **Education level** is the lurking variable. People with post-secondary education find work far more often in both programs. Program A served mostly post-secondary graduates ($800$ of $1000$), while Program B served mostly people with high school only ($800$ of $1000$). Program A's high overall rate reflects *who* it served, not how well it worked. This reversal is **Simpson's paradox**.
-4. Use the comparison within the person's own group (high school only). Program B has the higher employment rate ($0.35$ vs $0.30$), so Program B is the better choice based on these data.
+1. **Target population:** all $80{,}000$ players who ordered the expansion. **Sample:** the $2500$ testers who replied (out of $4000$ who took part). **Parameter:** $p$, the proportion of all $80{,}000$ players for whom the expansion will run smoothly. **Statistic:** $\hat{p}$, the proportion of the testers who replied and said it ran smoothly.
+2. Response rate: $2500/4000=0.625$, or $62.5\%$. Sample proportion: $\hat{p}=2050/2500=0.82$, or $82\%$.
+3. The likely direction is **too high**, because the testers are probably keener on the game, and may own better computers, than most players.
+    - **Voluntary response sample:** the testers chose themselves.
+    - **Undercoverage:** players who do not visit the fan forum never had a chance to take part.
+    - **Non-response bias:** $37.5\%$ of the testers did not reply, and testers who gave up on the expansion may be the least likely to answer.
+4. **No.** A larger sample chosen in the same way is only a larger biased sample. It gives a more precise estimate of the wrong value.
+5. The sampling fraction is $4000/80{,}000=0.05$, so invite $5\%$ of each region **at random**: $1800$ from North America, $1300$ from Europe, $600$ from Asia-Pacific and $300$ from the other regions. Check: $1800+1300+600+300=4000$.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 3 <span class="topic">Simpson's paradox with numbers</span>
+### Question 3 <span class="topic">Confounding</span>
 
-A tutor records weekly study hours and final exam scores for $60$ students in two courses: an introductory course and an advanced course. The illustrative data are plotted below, first ignoring the course and then coloured by course.
+EA sells a SimCity **strategy guide**. An analyst compares $500$ players who bought the guide with $500$ players who did not. The plots show the mean number of hours played in the first month, first overall and then split by whether the player is a **long-time fan** of the series.
 
-```{r q3-simpson, fig.width=10, fig.height=4.2, out.width="100%"}
-set.seed(31)
-intro <- tibble(course = "Introductory", hours = runif(30, 1, 6))
-intro <- intro %>% mutate(score = 70 + 3 * hours + rnorm(30, 0, 4))
-adv <- tibble(course = "Advanced", hours = runif(30, 7, 13))
-adv <- adv %>% mutate(score = 33 + 3 * hours + rnorm(30, 0, 4))
-study <- bind_rows(intro, adv)
+```{r q3-confounding, fig.width=10, fig.height=4.2, out.width="100%"}
+hours <- tibble(
+  view = rep(c("A: All players", "B: Split by type of player"), times = c(2, 4)),
+  group = c("All", "All", "Long-time fan", "Long-time fan", "Other player", "Other player"),
+  guide = rep(c("Bought the guide", "No guide"), times = 3),
+  mean_hours = c(16, 10, 18, 18, 8, 8)
+) %>%
+  mutate(group = factor(group, levels = c("All", "Long-time fan", "Other player")))
 
-study_both <- bind_rows(
-  study %>% mutate(view = "A: All students", group = "All"),
-  study %>% mutate(view = "B: Coloured by course", group = course)
-)
-
-ggplot(study_both, aes(hours, score, colour = group)) +
-  geom_point(size = 2.3, alpha = 0.85) +
-  geom_smooth(data = filter(study_both, view == "A: All students"),
-              method = "lm", se = FALSE, colour = grey, linewidth = 1) +
-  geom_smooth(data = filter(study_both, view != "A: All students"),
-              method = "lm", se = FALSE, linewidth = 1) +
-  facet_wrap(~ view) +
-  scale_colour_manual(values = c(All = navy, Introductory = accent,
-                                 Advanced = gold), breaks = c("Introductory", "Advanced")) +
-  labs(x = "Weekly study hours", y = "Final exam score", colour = NULL) +
+ggplot(hours, aes(group, mean_hours, fill = guide)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(aes(label = mean_hours),
+            position = position_dodge(width = 0.75), vjust = -0.4, size = 4.5) +
+  facet_wrap(~ view, scales = "free_x") +
+  scale_fill_manual(values = c("Bought the guide" = accent, "No guide" = grey)) +
+  scale_y_continuous(limits = c(0, 21)) +
+  labs(x = NULL, y = "Mean hours played", fill = NULL) +
   theme(legend.position = "bottom",
         strip.text = element_text(face = "bold", colour = navy))
 ```
 
-1. Describe the relationship between study hours and exam score in panel A.
-2. Describe the relationship **within each course** in panel B.
-3. Explain how the two panels can show opposite directions.
-4. Which panel gives the better advice to a student deciding whether to study more? Why?
+Of the $500$ players who bought the guide, $400$ are long-time fans. Of the $500$ who did not, $100$ are long-time fans.
+
+1. Is this an observational study or an experiment? Name the explanatory and response variables.
+2. What proportion of each group are long-time fans?
+3. Use your answer to part 2 and the means in panel B to show where the overall means of $16$ and $10$ hours in panel A come from.
+4. The analyst writes, "The guide makes people play $6$ hours more per month." Is this conclusion justified?
+5. Describe a randomized experiment that could test whether the guide increases playing time.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Ignoring the course, the association is **negative**: students who study more tend to score lower.
-2. Within each course, the association is **positive**: in both courses, students who study more tend to score higher.
-3. The course is a lurking variable. Students in the advanced course study many more hours *and* the advanced exam is harder, so their scores are lower. Combining the courses puts a high-hours, low-score group next to a low-hours, high-score group, which creates a downward trend that does not exist inside either course.
-4. Panel B. A student is in one course, and within any one course more study is associated with higher scores. Panel A mixes two different groups and is misleading.
+1. An **observational study**: players chose whether to buy the guide. Explanatory variable: whether the player bought the guide. Response variable: hours played in the first month.
+2. Guide: $400/500=0.80$. No guide: $100/500=0.20$.
+3. Each overall mean is a weighted mean of the two means in panel B.
+   $$\text{Guide: } 0.80(18)+0.20(8)=14.4+1.6=16 \text{ hours}$$
+   $$\text{No guide: } 0.20(18)+0.80(8)=3.6+6.4=10 \text{ hours}$$
+4. **No.** Being a **long-time fan** is a confounding variable: fans are more likely to buy the guide, and fans play more. Among fans, the means are equal ($18$ hours), and among other players they are also equal ($8$ hours). The $6$-hour gap reflects *who* buys the guide, not what the guide does.
+5. Take a group of players who do not own the guide. **Randomly assign** half of them to receive it for free and the other half to receive nothing, keep everything else the same, and compare the mean hours played after one month. With enough players, random assignment balances long-time fans across the two groups on average. EA could also **block** on type of player: randomly assign within the fans and within the other players.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 4 <span class="topic">Weighted averages</span>
+### Question 4 <span class="topic">A/B testing</span>
 
-A city reports average one-way commute times for two years. The numbers are illustrative.
+EA wants buyers to claim the **free game** it offered as an apology. It emails $12{,}000$ randomly selected buyers. Each one is **randomly assigned** to receive one of two emails.
 
-| Year | Share who drive | Average drive (min) | Share who take transit | Average transit (min) |
-|:--|--:|--:|--:|--:|
-| 2020 | $70\%$ | $20$ | $30\%$ | $40$ |
-| 2025 | $50\%$ | $19$ | $50\%$ | $38$ |
+| Email | Subject line | Claimed the game | Did not | Total |
+|:--|:--|--:|--:|--:|
+| A | "An update about SimCity" | $1500$ | $4500$ | $6000$ |
+| B | "Your free game is waiting" | $1800$ | $4200$ | $6000$ |
 
-1. Did the average commute get faster or slower for drivers? For transit riders?
-2. Calculate the overall average commute time for each year.
-3. A councillor says, "Commutes got worse for everyone." Explain why this claim is wrong.
+1. What are the explanatory and response variables? What type is each?
+2. Calculate the proportion who claimed the game for each email. Give the difference in percentage points and the relative increase from A to B.
+3. Explain how **controlling**, **randomization** and **replication** appear in this test.
+4. Can EA conclude that the subject line **caused** more claims? Can it generalize the result to all buyers?
+5. A manager says it would have been simpler to send Email A to everyone in North America and Email B to everyone in Europe. What would be wrong with that plan?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Both got **faster**: drivers from $20$ to $19$ minutes and transit riders from $40$ to $38$ minutes.
-2. The overall mean is a weighted average of the two group means.
-   $$2020:\ 0.70(20)+0.30(40)=14+12=26 \text{ minutes}$$
-   $$2025:\ 0.50(19)+0.50(38)=9.5+19=28.5 \text{ minutes}$$
-3. The overall average went **up** even though both groups got faster. The reason is that many more people now take transit, which is the slower mode. The change in the mix of commuters, not slower trips, raised the overall average. This is another form of Simpson's paradox.
+1. Explanatory: the **subject line** (A or B), categorical, nominal. Response: **whether the buyer claimed the game** (yes or no), categorical, nominal.
+2. Email A: $1500/6000=0.25$ ($25\%$). Email B: $1800/6000=0.30$ ($30\%$). The difference is $5$ **percentage points**. The relative increase is $(1800-1500)/1500=0.20$, or $20\%$.
+3. The three principles are:
+    - **Controlling:** the offer is the same and the emails should be sent at the same time, so that only the subject line differs.
+    - **Randomization:** buyers are assigned to an email at random, which balances variables such as age and interest in games on average.
+    - **Replication:** $6000$ buyers receive each email, so a real difference can be told apart from chance variation.
+4. **Yes to both.** Random **assignment** supports a causal conclusion, and random **selection** of the buyers allows the result to be generalized to all buyers. Studies with both are rare.
+5. **Region** would be a confounding variable. North American and European buyers may differ in language, time zone, launch date and how badly the server problems affected them. If more Europeans claimed the game, we could not tell whether the subject line or the region was the reason.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 5 <span class="topic">R: getting to know a dataset</span>
+### Question 5 <span class="topic">R: exploring the launch-week data</span>
 
-The `starbucks` data in the `openintro` package lists nutrition facts for food items sold at Starbucks.
+This question uses the simulated launch-week data from the lecture. Download [`simcity_players_simulated.csv`](simcity_players_simulated.csv), save it in the same folder as your R script, and read it into R.
 
-```{r q5-glimpse, echo=TRUE}
-glimpse(starbucks)
+```{r q5-read, echo=TRUE, message=FALSE}
+simcity <- read_csv("simcity_players_simulated.csv")
+glimpse(simcity)
 ```
 
-1. How many cases and variables are there? What is a case?
-2. Classify each variable.
-3. Run `count(starbucks, type)`. Which type of item is most common, and what proportion of all items is it?
-4. Run `summary(starbucks$calories)` and describe the typical number of calories.
-5. **R.** Use `group_by()` and `summarise()` to find the mean calories for each type. A classmate says salads are the lowest-calorie type. What should you check before agreeing?
+1. How many rows and columns are there? What is a case?
+2. **R.** Run `count(simcity, region)`. Which region has the most players, and what proportion of all players is it?
+3. **R.** Run `summary(simcity$wait_min)`. Compare the mean and the median. What does this suggest about the waiting times?
+4. **R.** Use `group_by()` and `summarise()` to find the mean wait for each `rating`. Describe the association between waiting time and rating.
+5. **R.** Find the mean wait for each `region`. A classmate says, "Players in the *Other* regions had the best servers, because their mean wait is the lowest." What should you check before agreeing?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. There are $77$ cases and $7$ variables. Each case is one food item.
-2. `item`: the item's name (an identifier). `type`: categorical, nominal. `calories`, `carb`, `fiber` and `protein` are recorded as whole numbers but measure amounts, so they are numerical (treated as continuous). `fat` is numerical, continuous.
-3.
+1. There are $1000$ rows and $7$ columns: six variables and the identifier `player_id`. A case is **one player**.
+2. North America has the most players: $476/1000=0.476$, or $47.6\%$.
+
 ```{r q5-count, echo=TRUE}
-count(starbucks, type)
+count(simcity, region)
 ```
-Bakery items are most common: $41/77\approx0.532$, so about $53\%$ of the items.
-4.
+
+3. The mean (about $32.8$ minutes) is larger than the median ($24.2$ minutes). Half of the players waited $24.2$ minutes or less, but a smaller number of very long waits, up to $161$ minutes, pull the mean up.
+
 ```{r q5-summary, echo=TRUE}
-summary(starbucks$calories)
+summary(simcity$wait_min)
 ```
-The median is $350$ calories and the mean is about $339$; half the items are between $300$ and $420$ calories.
-5.
-```{r q5-group, echo=TRUE}
-starbucks %>%
-  group_by(type) %>%
-  summarise(mean_calories = mean(calories), n = n())
+
+4. The association is **negative**: players who gave higher ratings tended to have shorter waits. The mean wait falls from about $80$ minutes for a rating of 1 to about $10$ minutes for a rating of 5.
+
+```{r q5-rating, echo=TRUE}
+simcity %>%
+  group_by(rating) %>%
+  summarise(mean_wait = mean(wait_min), n = n())
 ```
-The salad type has the lowest mean ($80$ calories), but it contains only **one** item. One item is not a reliable basis for comparing a whole type. Petite items ($9$ items, mean about $178$ calories) give a more trustworthy low-calorie comparison.
+
+5. Check **how many players** are in each group and **what else differs** between the regions. *Other* has the lowest mean (about $28$ minutes), but it contains only $48$ players, so its mean could easily change with a different sample. The differences between the regions are also small compared with how much individual waits vary. Finally, these are observational data: the regions may differ in other ways, such as how many players started on launch day.
+
+```{r q5-region, echo=TRUE}
+simcity %>%
+  group_by(region) %>%
+  summarise(mean_wait = mean(wait_min), n = n())
+```
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 6 <span class="topic">Lurking variables</span>
+### Question 6 <span class="topic">Find the confounding variable</span>
 
-For each claim, suggest a lurking variable that could explain the pattern.
+For each claim, suggest a confounding variable that could explain the pattern.
 
-1. Hospitals with more doctors per patient have higher death rates.
-2. Towns that sell more sunscreen have more drowning incidents.
-3. Among university students, those who own a car have higher grades than those who do not.
-4. Firefighters who arrive in larger numbers at a fire are associated with more damage.
+1. **Inside the game:** cities with more police stations have more crimes, so police stations cause crime.
+2. Players who post on the SimCity fan forum play more hours per week, so posting on the forum makes people play more.
+3. Waiting times were much shorter two weeks after the launch, when EA had added servers, so the new servers must be the whole reason.
+4. Players with newer computers gave the game higher ratings, so buying a new computer makes the game more enjoyable.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. **Severity of patients' illness.** Hospitals that treat the sickest patients (trauma centres, cancer hospitals) need more doctors and also have higher death rates.
-2. **Hot weather / summer.** On hot days, people buy more sunscreen and also swim more.
-3. **Year of study or age.** Older students are more likely to own a car and may also have better study habits; family income is another possibility.
-4. **Size of the fire.** Bigger fires bring more firefighters and cause more damage.
+Other answers are possible. A good answer names a variable that is associated with **both** of the variables in the claim.
+
+1. **Size of the city.** Larger cities need more police stations and also have more crimes.
+2. **Interest in the game.** Dedicated fans are more likely to post on the forum and also play more hours.
+3. **Number of players online.** The rush of launch day was over two weeks later. With fewer players connecting at the same time, waits would have been shorter even without new servers.
+4. **Interest in gaming.** People who care a lot about games are more likely to own a newer computer and may also enjoy the game more. Income is another possibility.
 
 </div>
 </details>

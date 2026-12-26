@@ -1,0 +1,288 @@
+% !TEX program = lualatex
+\documentclass[11pt]{article}
+
+%============================================================
+% STAT 1910 — Installing R and RStudio
+% Winter 2027 (compile with LuaLaTeX)
+%
+% VERSIONS: update these when a new release comes out.
+%============================================================
+\newcommand{\RVersion}{4.6.2}
+\newcommand{\RStudioVersion}{2026.12.1}
+\newcommand{\CheckedOn}{December 26, 2026}
+
+\usepackage{fontspec}            % Lato, as in the slides
+\setmainfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{needspace}           % keeps headings and code together
+\usepackage{hyperref}
+
+% UPEI green and gold: the same palette as the slides
+\definecolor{upeigreen}{HTML}{0B5A3A}
+\definecolor{deepgreen}{HTML}{07402A}
+\definecolor{leafgreen}{HTML}{2E7D4F}
+\definecolor{gold}{HTML}{E8B230}
+\definecolor{ink}{HTML}{1E2B25}
+\definecolor{softgreen}{HTML}{EDF4EF}
+\definecolor{softgold}{HTML}{FCF6E4}
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{codebg}{HTML}{F4F7F5}
+
+\hypersetup{colorlinks=true, linkcolor=upeigreen, urlcolor=upeigreen}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em, topsep=0.3em}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3ex plus -1ex minus -.2ex}{1.6ex plus .2ex}{\Large\bfseries\color{upeigreen}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex plus -1ex minus -.2ex}{1ex plus .2ex}{\large\bfseries\color{leafgreen}}}
+\makeatother
+
+\lstset{
+  language=R,
+  basicstyle=\ttfamily\small\color{ink},
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{rule}, framesep=5pt,
+  keywordstyle=\color{upeigreen}\bfseries,
+  stringstyle=\color{warn},
+  commentstyle=\color{muted}\itshape,
+  morekeywords={library,ggplot,aes,geom_col,geom_point,geom_vline,geom_boxplot,geom_text,
+    labs,theme_minimal,annotate,scale_fill_manual,scale_colour_manual,
+    scale_x_continuous,scale_y_continuous,position_jitter,mutate,filter,count,
+    group_by,summarise,reorder,ifelse,glimpse,theme},
+  showstringspaces=false, columns=fullflexible, keepspaces=true,
+  literate={°}{{\textdegree}}1,
+  aboveskip=0.5em, belowskip=0.5em
+}
+\lstdefinestyle{output}{backgroundcolor=\color{white}, language={}, basicstyle=\ttfamily\small\color{muted}}
+
+\newtcolorbox{say}[1][Say]{colback=softgreen, colframe=upeigreen, fonttitle=\bfseries,
+  title=#1, boxrule=0.6pt, arc=0pt, left=6pt, right=6pt}
+\newtcolorbox{ask}[1][Ask the class]{colback=softgold, colframe=gold, coltitle=deepgreen, fonttitle=\bfseries,
+  title=#1, boxrule=0.6pt, arc=0pt, left=6pt, right=6pt}
+\newtcolorbox{caution}[1][Watch out]{colback=softred, colframe=warn, fonttitle=\bfseries,
+  title=#1, boxrule=0.6pt, arc=0pt, left=6pt, right=6pt}
+
+\setcounter{secnumdepth}{0}  % no section numbers: the steps are numbered
+\newcommand{\key}[1]{\textbf{#1}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{upeigreen} Installing R and RStudio}
+
+\vspace{1mm}
+{\large\bfseries STAT 1910: Introduction to Statistics}
+
+\vspace{1mm}
+{\color{muted}Winter 2027 \,\textbar\, School of Mathematical and Computational Sciences \,\textbar\, University of Prince Edward Island}
+\end{center}
+{\color{gold}\hrule height 1.6pt}
+
+\section{Before You Begin}
+
+We use the programming language \textbf{R} in STAT 1910 to calculate statistics, draw graphs and explore data. No programming experience is needed. You will install:
+
+\begin{enumerate}
+  \item \textbf{R}, the program that does the calculations.
+  \item \textbf{RStudio Desktop}, a friendlier window for writing and running R code.
+  \item Two \textbf{packages}, \texttt{tidyverse} and \texttt{openintro}, that add the tools and data sets we use.
+\end{enumerate}
+
+Everything is free. Allow about 30 minutes, and use a good internet connection.
+
+\begin{caution}[The order matters]
+Install \textbf{R first}, then \textbf{RStudio}. RStudio cannot run without R.
+\end{caution}
+
+\subsection{Current Versions and Requirements}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Program} & \textbf{Version} & \textbf{Your computer needs} \\
+\midrule
+R & \RVersion & Windows 10 or newer; macOS 14 or newer for a Mac with an Apple chip; macOS 11 or newer for a Mac with an Intel chip \\
+\addlinespace
+RStudio Desktop & \RStudioVersion & Windows 11, or macOS 15 or newer \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+{\small\color{muted}Checked on \CheckedOn. If the websites offer a newer version, install the newer one.\par}
+
+\textbf{Does your computer not meet the requirements, or do you use a Chromebook or tablet?} See \hyperref[sec:cloud]{If You Cannot Install RStudio} on the last page.
+
+\section{Step 1: Install R}
+
+Go to \url{https://cran.r-project.org/} and follow the steps for your computer.
+
+\subsection{Windows}
+
+\begin{enumerate}
+  \item Click \key{Download R for Windows}, then \key{base}.
+  \item Click \key{Download R-\RVersion{} for Windows} (or the newer version shown there).
+  \item Open the downloaded file and accept the default options until the installer finishes.
+\end{enumerate}
+
+\subsection{macOS}
+
+First, find out which chip your Mac has: open the \key{Apple menu} and choose \key{About This Mac}.
+
+\begin{enumerate}
+  \item Click \key{Download R for macOS}.
+  \item Download the file that matches your chip:
+  \begin{itemize}
+    \item \textbf{Apple chip} (M1, M2, M3 or newer): \texttt{R-\RVersion-arm64.pkg}
+    \item \textbf{Intel chip}: \texttt{R-\RVersion-x86\_64.pkg}
+  \end{itemize}
+  \item Open the downloaded file and accept the default options until the installer finishes.
+\end{enumerate}
+
+\section{Step 2: Install RStudio}
+
+Go to \url{https://posit.co/download/rstudio-desktop/}. RStudio is made by a company called \textbf{Posit}, so you will see both names. You need the \textbf{free} version, \textbf{RStudio Desktop}.
+
+\subsection{Windows}
+
+\begin{enumerate}
+  \item Download RStudio Desktop for Windows.
+  \item Open the downloaded file and accept the default options.
+  \item Open \textbf{RStudio} from the Start menu. If it asks which version of R to use, keep the default.
+\end{enumerate}
+
+\subsection{macOS}
+
+\begin{enumerate}
+  \item Download RStudio Desktop for macOS. The same file works for Apple and Intel chips.
+  \item Open the downloaded \texttt{.dmg} file and drag \textbf{RStudio} into the \textbf{Applications} folder.
+  \item Open \textbf{RStudio} from the Applications folder.
+\end{enumerate}
+
+\needspace{12\baselineskip}
+\section{Step 3: Check That R Works}
+
+Open \textbf{RStudio} (not R). Find the panel called the \key{Console} and the \texttt{>} symbol in it. Type this line and press \key{Enter}:
+
+\begin{lstlisting}
+mean(c(2, 4, 6, 8, 10))
+\end{lstlisting}
+
+R should answer:
+
+\begin{lstlisting}[style=output]
+[1] 6
+\end{lstlisting}
+
+If you see \texttt{6}, then R and RStudio are working. The \texttt{[1]} only means that this is the first value of the answer.
+
+\needspace{12\baselineskip}
+\section{Step 4: Install the Course Packages}
+
+A \textbf{package} adds new tools to R. Copy this line into the Console and press \key{Enter}. It can take several minutes. Wait until the \texttt{>} symbol comes back.
+
+\begin{lstlisting}
+install.packages(c("tidyverse", "openintro"))
+\end{lstlisting}
+
+\begin{itemize}
+  \item If R asks to use a \textbf{personal library}, answer \key{Yes}.
+  \item If R asks to install packages \textbf{from source}, answer \key{No}.
+\end{itemize}
+
+Now load the packages and look at one of the data sets from the textbook:
+
+\begin{lstlisting}
+library(tidyverse)
+library(openintro)
+
+glimpse(loan50)
+\end{lstlisting}
+
+You should see \texttt{Rows: 50} and \texttt{Columns: 18}, followed by a list of the variables. When \texttt{tidyverse} loads, it prints a list of packages and some \emph{conflicts}. This is normal and is not an error.
+
+\begin{say}[Install once and load every time]
+You run \texttt{install.packages()} only \textbf{once} on your computer. You run \texttt{library()} \textbf{every time} you open RStudio and want to use the package.
+\end{say}
+
+\needspace{14\baselineskip}
+\section{Step 5: Create and Save an R Script}
+
+Code typed in the Console is not saved. For homework, write your code in an \textbf{R script}.
+
+\begin{enumerate}
+  \item Make a folder for this course on your computer, for example \texttt{STAT1910}.
+  \item In RStudio, choose \key{File}, \key{New File}, \key{R Script}.
+  \item Type the code below in the new window.
+\end{enumerate}
+
+\begin{lstlisting}
+library(tidyverse)
+library(openintro)
+
+# Histogram of the interest rates of 50 loans
+ggplot(loan50, aes(x = interest_rate)) +
+  geom_histogram(binwidth = 2.5, fill = "#0B5A3A", colour = "white") +
+  labs(x = "Interest rate (%)", y = "Number of loans")
+\end{lstlisting}
+
+\begin{enumerate}[resume]
+  \item Select all of the code and click \key{Run}. The graph appears in the \key{Plots} panel.
+  \item Choose \key{File}, \key{Save}, and save the script in your folder, for example as \texttt{practice.R}.
+\end{enumerate}
+
+To run one line at a time, put the cursor on the line and press \key{Ctrl + Enter} (Windows) or \key{Command + Return} (Mac).
+
+\begin{ask}[What next?]
+Read \textbf{Getting Started with R} (\texttt{intro-to-R-markdown.html}). It explains this code and the other R tools used in the course.
+\end{ask}
+
+\needspace{12\baselineskip}
+\section{If Something Goes Wrong}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Problem} & \textbf{What to try} \\
+\midrule
+RStudio opens but says that it cannot find R & Install R (Step 1), then close and reopen RStudio. \\
+\addlinespace
+The computer blocks the installer & Check that you downloaded it from \texttt{cran.r-project.org} or \texttt{posit.co}. Then confirm that you want to open it. \\
+\addlinespace
+\texttt{there is no package called ...} & The package is not installed. Repeat Step 4. \\
+\addlinespace
+\texttt{could not find function "ggplot"} & The package is not loaded. Run \texttt{library(tidyverse)}. \\
+\addlinespace
+The Console shows \texttt{+} instead of \texttt{>} & R is waiting for the rest of a command, often a missing bracket or quotation mark. Press \key{Esc} and try again. \\
+\addlinespace
+You already have an older version of R & Install the current version in the same way, reopen RStudio, and repeat Step 4. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\needspace{9\baselineskip}
+\section{If You Cannot Install RStudio}\label{sec:cloud}
+
+\begin{itemize}
+  \item \textbf{Older computer:} find an older version of RStudio at \url{https://docs.posit.co/previous-versions/}.
+  \item \textbf{Chromebook, tablet or no space:} \textbf{Posit Cloud} (\url{https://posit.cloud/}) runs RStudio in a web browser. Create an account, start a new RStudio project, and begin at Step 4. The free plan limits how many hours you can use each month.
+\end{itemize}
+
+\begin{say}[Still stuck?]
+E-mail me at \href{mailto:sraisolsadat@upei.ca}{sraisolsadat@upei.ca}, or bring your computer to my office hours. Please include a \textbf{screenshot} or the \textbf{complete error message}, and say whether you use Windows or a Mac.
+\end{say}
+
+\end{document}

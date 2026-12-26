@@ -1,0 +1,392 @@
+% !TEX program = lualatex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% =============================================================
+% STAT 1910 LECTURE THEME: UPEI green and gold
+% Compile with LuaLaTeX (MiKTeX or TeX Live).
+% =============================================================
+\usepackage{fontspec}            % Lato (ships with MiKTeX's lato package)
+\setsansfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage{amsmath}             % \text in displayed maths
+\usepackage{booktabs}            % \toprule, \midrule, \cmidrule
+\usepackage{array}               % keeps \celllist rows apart in p{} columns
+\usepackage{tikz}                % title page and \celllist
+
+% Colours
+\definecolor{upeigreen}{HTML}{0B5A3A}   % main green
+\definecolor{deepgreen}{HTML}{07402A}   % title page, text in gold headers
+\definecolor{leafgreen}{HTML}{2E7D4F}   % lighter green
+\definecolor{gold}{HTML}{E8B230}        % accent gold
+\definecolor{ink}{HTML}{1E2B25}         % body text
+\definecolor{softgreen}{HTML}{EDF4EF}   % question block body
+\definecolor{softgold}{HTML}{FCF6E4}    % solution block body
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{soft}{HTML}{F4F7F5}
+
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=upeigreen}
+\setbeamercolor{alerted text}{fg=warn}
+\setbeamercolor{frametitle}{fg=white,bg=upeigreen}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\raisebox{0.18ex}{\color{upeigreen}\rule{0.42em}{0.42em}}}
+\setbeamertemplate{itemize subitem}{\color{leafgreen}\textendash}
+\setbeamertemplate{enumerate items}[circle]
+\setbeamercolor{item projected}{bg=upeigreen,fg=white}
+\setlength{\leftmargini}{1.4em}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
+
+% Frame title: green band across the page, section name in gold,
+% thin gold line underneath.
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    \vskip0.11cm
+    {\scriptsize\bfseries\color{gold}\MakeUppercase{\insertsectionhead}}\par
+    \vskip-0.02cm
+    {\usebeamerfont{frametitle}\insertframetitle\strut}\par
+    \vskip0.02cm
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \hbox to \textwidth{\color{gold}\rule{\paperwidth}{1.6pt}\hss}%
+  \vskip-0.16cm
+}
+
+% Footline: course and chapter on the left, slide number on the right,
+% with a gold bar along the bottom that grows as the lecture goes on.
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{%
+    \hspace*{0.5cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
+    \hfill
+    {\tiny\color{upeigreen}\bfseries\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}%
+  \vskip0.08cm
+  \hbox to \paperwidth{%
+    \color{gold}\rule{\ifnum\insertframenumber>\inserttotalframenumber\space\paperwidth
+      \else\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax\fi}{2pt}%
+    \color{rule}\leaders\hrule height 2pt\hfill}%
+}
+
+% Title page: deep green with a gold bar on the left.
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[deepgreen] (current page.south west) rectangle (current page.north east);
+    \fill[upeigreen] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \fill[gold] ([yshift=1.2cm]current page.south west) rectangle ([yshift=1.26cm]current page.south east);
+    \fill[gold] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=north west, text width=13.2cm, align=left, inner sep=0pt]
+      at ([xshift=1.3cm,yshift=-2.1cm]current page.north west) {%
+        {\small\bfseries\color{gold}\MakeUppercase{\insertdate}}\\[0.35cm]
+        {\fontsize{26}{31}\selectfont\bfseries\color{white}\inserttitle}\\[0.25cm]
+        {\color{gold}\rule{2.2cm}{2pt}}\\[0.45cm]
+        {\normalsize\color{white}\insertauthor}\\[0.15cm]
+        {\footnotesize\color{white!75!upeigreen}\insertsubtitle}};
+  \end{tikzpicture}%
+}
+
+% Blocks: Question (green), Solution (gold), Alert (red). Flat corners.
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{fg=white,bg=upeigreen}
+\setbeamercolor{block body}{fg=ink,bg=softgreen}
+\setbeamercolor{block title example}{fg=deepgreen,bg=gold}
+\setbeamercolor{block body example}{fg=ink,bg=softgold}
+\setbeamercolor{block title alerted}{fg=white,bg=warn}
+\setbeamercolor{block body alerted}{fg=ink,bg=softred}
+
+% Tables
+\renewcommand{\arraystretch}{1.12}
+\setlength{\aboverulesep}{0.3ex}
+\setlength{\belowrulesep}{0.4ex}
+
+% Looks for figures in the current directory or in a figures/ subfolder.
+\graphicspath{{./}{figures/}}
+
+% \lectureimage[<includegraphics options>]{file}
+% Shows a figure, or a placeholder box if the file does not exist yet.
+\newcommand{\lectureimage}[2][width=0.9\linewidth]{%
+  \IfFileExists{#2}{%
+    \includegraphics[#1]{#2}%
+  }{%
+    \fcolorbox{rule}{soft}{\parbox[c][0.30\textheight][c]{0.55\linewidth}{%
+      \centering\small\color{muted}
+      Missing figure: \texttt{\detokenize{#2}}
+    }}%
+  }%
+}
+
+% \celllist{start}{First, Second, Third}: a numbered list for a table cell,
+% using the same circle numbers as enumerate. Items are comma-separated
+% (wrap an item in braces if it contains a comma).
+\newcommand{\celllist}[2]{%
+  \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
+    \hbox{\def\insertenumlabel{\cellnum}%
+      {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
+
+% ---------- Figure layouts ----------
+% \figfull[height]{file}: one figure, as large as the slide allows.
+\newcommand{\figfull}[2][0.69]{%
+  \begin{center}
+    \lectureimage[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
+  \end{center}}
+
+% \figpair[height]{left}{right}: two figures side by side.
+\newcommand{\figpair}[3][0.69]{%
+  \begin{center}
+    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
+    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}
+  \end{center}}
+
+% figtext environment: figure on the left, text on the right.
+%   \begin{figtext}[figure share of width]{file} ... text ... \end{figtext}
+\newenvironment{figtext}[2][0.56]{%
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{#1\textwidth}\centering
+      \lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{#2}
+    \end{column}\hfill
+    \begin{column}{\dimexpr0.95\textwidth-#1\textwidth\relax}\raggedright\ignorespaces
+}{%
+    \end{column}
+  \end{columns}}
+
+\title[Chapter 0: Course Information]{Chapter 0: Course Information}
+\subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
+\author{Ali Raisolsadat, Todd Mullen}
+\date{STAT 1910: Introduction to Statistics, Winter 2027}
+
+% DETAILS TO CONFIRM: replace each \tbc with the real value (prints in red).
+\newcommand{\tbc}{\textcolor{warn}{To be confirmed}}
+\newcommand{\LectureTime}{Tuesdays and Thursdays, time \tbc}
+\newcommand{\Classroom}{\tbc}
+\newcommand{\AliOffice}{\tbc}
+\newcommand{\ToddOffice}{\tbc}
+\newcommand{\MidtermDate}{\tbc}
+
+\begin{document}
+
+% SLIDE 1
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+% =============================================================
+\section{Welcome}
+% =============================================================
+
+% SLIDE 2
+\begin{frame}{Welcome to STAT 1910}
+  This course is taught in \textbf{two parts}, by two instructors.
+  \begin{center}
+    \small
+    \begin{tabular}{lll}
+      \toprule
+      & \textbf{Part 1: Chapters 1--9} & \textbf{Part 2: Statistical Inference} \\
+      \midrule
+      \textbf{Dates} & January 11 -- February 26 & March 1 -- April 13 \\
+      \textbf{Instructor} & Ali Raisolsadat & Dr.\ Todd Mullen \\
+      \textbf{E-mail} & \href{mailto:sraisolsadat@upei.ca}{sraisolsadat@upei.ca} & \href{mailto:tcmullen@upei.ca}{tcmullen@upei.ca} \\
+      \textbf{Office hours} & \AliOffice & \ToddOffice \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Lectures:} \LectureTime
+    \item \textbf{Classroom:} \Classroom
+    \item \textbf{Tutorials:} 75 minutes every week; the day and time depend on your section
+  \end{itemize}
+  \vspace{0.1cm}
+  Please send questions to the instructor who is teaching at that time.
+\end{frame}
+
+% SLIDE 3
+\begin{frame}{Your Instructor for Part 1}
+  I am \textbf{Ali Raisolsadat}.
+  \begin{itemize}
+    \item Master of Mathematics (MMath) in Computational Mathematics, University of Waterloo
+    \item Bachelor of Science in Actuarial Science, University of Prince Edward Island
+    \item Bachelor of Science in Financial Mathematics, University of Prince Edward Island
+  \end{itemize}
+  \begin{center}
+    \lectureimage[height=0.48\textheight]{meme_1.jpg}
+  \end{center}
+\end{frame}
+
+% SLIDE 4
+\begin{frame}{Course Materials and Communication}
+  \textbf{Textbook:} \emph{Introduction to Modern Statistics}, 2nd edition, by Mine Çetinkaya-Rundel and Johanna Hardin. It is \textbf{free online}: \href{https://www.openintro.org/book/ims/}{openintro.org/book/ims}
+  \vspace{0.15cm}
+  \begin{itemize}
+    \item \textbf{Course website} (\href{https://ali-raisolsadat.github.io/courses}{ali-raisolsadat.github.io/courses}): slides, notes, and practice homework with solutions for Part 1.
+    \vspace{0.1cm}
+    \item \textbf{Moodle:} official announcements, schedule changes and grades. Please check it regularly.
+    \vspace{0.1cm}
+    \item \textbf{R:} free software that we use for calculations and graphs. No programming experience is needed.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{block}{Course Goal}
+    Learn to ask how data were collected, describe what they show, build simple models, and draw conclusions that the data can support.
+  \end{block}
+\end{frame}
+
+
+% =============================================================
+\section{What We Will Learn}
+% =============================================================
+
+% SLIDE 5
+\begin{frame}{Part 1: Data, Exploration and Regression}
+  \begin{block}{I. Introduction to Data}
+    \textbf{Chapters 1--2:} the language of data; study design \\
+    \textbf{Chapter 3:} case study, the launch of the video game SimCity
+  \end{block}
+  \begin{block}{II. Exploratory Data Analysis}
+    \textbf{Chapters 4--5:} exploring categorical data and numerical data \\
+    \textbf{Chapter 6:} case study, the \emph{Challenger} space shuttle
+  \end{block}
+  \begin{block}{III. Regression Modelling}
+    \textbf{Chapters 7--8:} linear regression with one predictor and with several predictors \\
+    \textbf{Chapter 9:} logistic regression
+  \end{block}
+\end{frame}
+
+% SLIDE 6
+\begin{frame}{Part 2: Statistical Inference}
+  In Part 2, Dr.\ Mullen will introduce \textbf{statistical inference}: using \textbf{sample data} to draw conclusions about a \textbf{population}.
+  \vspace{0.2cm}
+  \begin{block}{Hypothesis Tests}
+    Could the difference we see in the data be due to \textbf{chance alone}?
+  \end{block}
+  \vspace{0.1cm}
+  \begin{block}{Confidence Intervals}
+    What is a \textbf{reasonable range of values} for the population parameter?
+  \end{block}
+  \vspace{0.2cm}
+  Part 2 builds on the ideas of sampling, study design and regression from Part 1. The chapters and the weekly schedule will be announced on \textbf{Moodle}.
+\end{frame}
+
+% SLIDE 7
+\begin{frame}{Tentative Schedule for Part 1}
+  \begin{center}
+    \small
+    \begin{tabular}{lll}
+      \toprule
+      \textbf{Week} & \textbf{Tuesday} & \textbf{Thursday} \\
+      \midrule
+      January 11--15 & Course Information; Chapter 1 & Chapter 1; Chapter 2 \\
+      January 18--22 & Chapter 2 & Chapter 3 \\
+      January 25--29 & Chapter 4 & Chapter 4; Chapter 5 \\
+      February 1--5 & Chapter 5 & Chapter 6 \\
+      February 8--12 & Chapter 7 & Chapter 7 \\
+      February 15--19 & \multicolumn{2}{l}{\color{muted}No classes: Islander Day and mid-semester break} \\
+      February 22--26 & Chapter 8 & Chapter 9 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  Dr.\ Mullen begins \textbf{Part 2} the week of \textbf{March 1}. Quiz dates will be announced in class, and any changes will be posted on Moodle.
+\end{frame}
+
+
+% =============================================================
+\section{How You Will Be Graded}
+% =============================================================
+
+% SLIDE 8
+\begin{frame}{How Your Final Grade Is Determined}
+  \begin{center}
+    \begin{tabular}{lrl}
+      \toprule
+      \textbf{Assessment} & \textbf{Weight} & \\
+      \midrule
+      Tutorials & 20\% & Weekly, 75 minutes \\
+      Quizzes & 25\% & In class, announced in advance \\
+      Midterm test & 20\% & Date: \MidtermDate \\
+      Final examination & 35\% & During the examination period \\
+      \midrule
+      \textbf{Total} & \textbf{100\%} & \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{block}{What We Look For in Your Work}
+    \begin{itemize}
+      \item Clear presentation of your steps and your solution
+      \item Appropriate techniques and correct notation
+      \item A correct solution
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% SLIDE 9
+\begin{frame}{A Bad Day Will Not Ruin Your Grade}
+  \begin{itemize}
+    \item \textbf{After the midterm:} your lowest quiz mark is replaced with your midterm mark, if that helps you.
+    \item \textbf{After the final exam:} your lowest quiz mark is replaced with your final exam mark, if that helps you.
+    \item Your final mark \textbf{will not be less than your final exam mark}.
+  \end{itemize}
+  \begin{center}
+    \lectureimage[height=0.44\textheight]{meme_2.jpg}
+  \end{center}
+  There are no bonus marks or extra-credit assignments in this course.
+\end{frame}
+
+% SLIDE 10
+\begin{frame}{If You Miss an Assessment}
+  \begin{itemize}
+    \item \textbf{You know in advance:} tell the current instructor \textbf{before} the assessment.
+    \vspace{0.1cm}
+    \item \textbf{Scheduling conflict:} contact the current instructor at least \textbf{one week} before the date.
+    \vspace{0.1cm}
+    \item \textbf{Emergency:} contact the current instructor within \textbf{48 hours}.
+  \end{itemize}
+  \vspace{0.1cm}
+  \begin{block}{What Happens to the Marks?}
+    If an accommodation is made, the weight of the missed assessment moves to the \textbf{final exam}.
+  \end{block}
+  \begin{alertblock}{Without an Accommodation}
+    A missed assessment receives a mark of \textbf{0}.
+  \end{alertblock}
+\end{frame}
+
+% SLIDE 11
+\begin{frame}{Academic Integrity and the Use of AI Tools}
+  \begin{itemize}
+    \item ChatGPT, Claude, Gemini and other AI tools may be used as \textbf{study aids}, unless an assessment states otherwise.
+    \item Do not submit AI-generated answers as your own work, and do not use AI tools during quizzes, tests or examinations.
+    \item You must understand the work you submit. If it raises concerns, you may be asked to \textbf{explain} your calculations, reasoning and conclusions.
+    \item Concerns are handled under the University's academic integrity procedures.
+  \end{itemize}
+  \begin{center}
+    \lectureimage[height=0.36\textheight]{meme_4.png}
+  \end{center}
+\end{frame}
+
+
+% =============================================================
+\section{Getting Started}
+% =============================================================
+
+% SLIDE 12
+\begin{frame}{What to Do This Week}
+  \begin{enumerate}
+    \item Read the \textbf{syllabus} and check that you can open the course on \textbf{Moodle}.
+    \vspace{0.12cm}
+    \item Find out the day, time and room of your \textbf{tutorial}.
+    \vspace{0.12cm}
+    \item Bookmark the \textbf{course website} and the free \textbf{textbook}.
+    \vspace{0.12cm}
+    \item Install \textbf{R} and \textbf{RStudio}. The instructions are on the course website.
+    \vspace{0.12cm}
+    \item Read \textbf{Chapter 1}, then try the Chapter 1 practice homework.
+  \end{enumerate}
+  \vspace{0.2cm}
+  \begin{block}{About the Practice Homework}
+    It is not graded, and the solutions are included. Try each question \textbf{before} you open the solution: it is good preparation for the quizzes.
+  \end{block}
+\end{frame}
+
+\end{document}
