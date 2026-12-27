@@ -14,18 +14,6 @@ output:
    STAT 1910 HOMEWORK — same palette as the lecture notes
    ============================================================ */
 
-:root {
-  --ink: #23364a;
-  --muted: #5f7184;
-  --navy: #1F3A5F;
-  --accent: #2A6FA8;
-  --solution: #2E7D5B;
-  --explain: #B7862A;
-  --warn: #B03A2E;
-  --line: #d6e2ee;
-  --page: #eef2f6;
-}
-
 html { scroll-behavior: smooth; }
 
 body {
@@ -218,6 +206,72 @@ pre {
   }
   .question-card { break-inside: avoid; box-shadow: none; }
 }
+
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
+
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
 </style>
 
 ```{r setup, include=FALSE}
@@ -234,8 +288,8 @@ library(tidyverse)
 
 navy   <- "#1F3A5F"
 accent <- "#2A6FA8"
-green  <- "#2E7D5B"
-gold   <- "#B7862A"
+green  <- "#2FA084"
+gold   <- "#D9961F"
 red    <- "#B03A2E"
 grey   <- "#A7B3BF"
 
@@ -272,45 +326,21 @@ A server log records how long five players waited to connect on launch day. The 
 | L05 | Europe | boxed | 33:06 | 3 |
 
 1. What is a case in this table? Classify each column (`player_id`, `region`, `version`, `wait`, `rating`). The ratings run from 1 (very poor) to 5 (excellent).
-2. As stored, can R calculate the mean of `wait`? Why or why not?
-3. Convert each wait to **decimal minutes** by hand. (Hint: decimal minutes $=\text{minutes}+\text{seconds}/60$.)
-4. **R.** Run the code below to do the same conversion. Then use it to find the mean wait in minutes.
-
-```{r q1-data, echo=TRUE}
-server_log <- tibble(
-  player_id = c("L01", "L02", "L03", "L04", "L05"),
-  region = c("Europe", "North America", "North America", "Asia-Pacific", "Europe"),
-  version = c("digital", "digital", "boxed", "digital", "boxed"),
-  wait = c("12:30", "48:15", "6:45", "71:24", "33:06"),
-  rating = c(4, 2, 5, 1, 3)
-)
-
-server_log <- server_log %>%
-  separate(wait, into = c("m", "s"), sep = ":",
-           convert = TRUE, remove = FALSE) %>%
-  mutate(wait_min = m + s / 60)
-```
+2. Convert each wait to **decimal minutes**. (Hint: decimal minutes $=\text{minutes}+\text{seconds}/60$.)
+3. Calculate the mean wait in decimal minutes. Then write it in minutes and seconds.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. A case is **one player**. `player_id`: an identifier. `region`: categorical, nominal. `version`: categorical, nominal. `wait`: a time, which is numerical and continuous, **but** it is stored as text. `rating`: categorical, ordinal, even though its levels are written as numbers.
-2. No. R sees `"12:30"` as a character string, not a number, so it cannot take an average. The variable has to be converted first.
-3. The converted waits are:
+1. A case is **one player**. `player_id`: an identifier. `region`: categorical, nominal. `version`: categorical, nominal. `wait`: a time, which is numerical and continuous. It must be converted from `minutes:seconds` before we can calculate with it. `rating`: categorical, ordinal, even though its levels are written as numbers.
+2. The converted waits are:
     - `12:30` $\to$ $12+30/60=12.5$ minutes
     - `48:15` $\to$ $48+15/60=48.25$ minutes
     - `6:45` $\to$ $6+45/60=6.75$ minutes
     - `71:24` $\to$ $71+24/60=71.4$ minutes
     - `33:06` $\to$ $33+6/60=33.1$ minutes
-4. The code gives the same values:
-
-```{r q1-solution, echo=TRUE}
-server_log %>% select(player_id, wait, wait_min)
-server_log %>% summarise(mean_wait = mean(wait_min))
-```
-
-The mean wait is $172/5=34.4$ minutes, or $34$ minutes and $24$ seconds.
+3. $$\frac{12.5+48.25+6.75+71.4+33.1}{5}=\frac{172}{5}=34.4 \text{ minutes}$$ Since $0.4\times60=24$, the mean wait is $34$ minutes and $24$ seconds.
 
 </div>
 </details>
@@ -434,51 +464,33 @@ EA wants buyers to claim the **free game** it offered as an apology. It emails $
 ::: {.question-card}
 ### Question 5
 
-This question uses the simulated launch-week data from the lecture. Download [`simcity_players_simulated.csv`](simcity_players_simulated.csv), save it in the same folder as your R script, and read it into R.
+This question uses the simulated launch-week data from the lecture. The data set has one row for each of $1000$ players. The two tables summarize the waiting times by **rating** (1 = very poor, 5 = excellent) and by **region**.
 
-```{r q5-read, echo=TRUE, message=FALSE}
-simcity <- read_csv("simcity_players_simulated.csv")
-glimpse(simcity)
-```
+| Rating | 1 | 2 | 3 | 4 | 5 | Total |
+|:--|--:|--:|--:|--:|--:|--:|
+| Number of players | $136$ | $172$ | $248$ | $283$ | $161$ | $1000$ |
+| Mean wait (minutes) | $79.9$ | $49.8$ | $28.4$ | $16.6$ | $10.1$ |  |
 
-1. How many rows and columns are there? What is a case?
-2. **R.** Run `count(simcity, region)`. Which region has the most players, and what proportion of all players is it?
-3. **R.** Run `summary(simcity$wait_min)`. Compare the mean and the median. What does this suggest about the waiting times?
-4. **R.** Use `group_by()` and `summarise()` to find the mean wait for each `rating`. Describe the association between waiting time and rating.
-5. **R.** Find the mean wait for each `region`. A classmate says, "Players in the *Other* regions had the best servers, because their mean wait is the lowest." What should you check before agreeing?
+| Region | North America | Europe | Asia-Pacific | Other | Total |
+|:--|--:|--:|--:|--:|--:|
+| Number of players | $476$ | $326$ | $150$ | $48$ | $1000$ |
+| Mean wait (minutes) | $30.9$ | $35.7$ | $34.0$ | $28.2$ |  |
+
+1. What is a case? What type of variable is `rating`? What type is `region`?
+2. What proportion of the players are in North America? What proportion gave a rating of 1 or 2?
+3. Describe the association between waiting time and rating.
+4. Can we conclude that long waits **caused** the low ratings? Explain.
+5. A classmate says, "Players in the *Other* regions had the best servers, because their mean wait is the lowest." What should you check before agreeing?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. There are $1000$ rows and $7$ columns: six variables and the identifier `player_id`. A case is **one player**.
-2. North America has the most players: $476/1000=0.476$, or $47.6\%$.
-
-```{r q5-count, echo=TRUE}
-count(simcity, region)
-```
-
-3. The mean (about $32.8$ minutes) is larger than the median ($24.2$ minutes). Half of the players waited $24.2$ minutes or less, but a smaller number of very long waits, up to $161$ minutes, pull the mean up.
-
-```{r q5-summary, echo=TRUE}
-summary(simcity$wait_min)
-```
-
-4. The association is **negative**: players who gave higher ratings tended to have shorter waits. The mean wait falls from about $80$ minutes for a rating of 1 to about $10$ minutes for a rating of 5.
-
-```{r q5-rating, echo=TRUE}
-simcity %>%
-  group_by(rating) %>%
-  summarise(mean_wait = mean(wait_min), n = n())
-```
-
-5. Check **how many players** are in each group and **what else differs** between the regions. *Other* has the lowest mean (about $28$ minutes), but it contains only $48$ players, so its mean could easily change with a different sample. The differences between the regions are also small compared with how much individual waits vary. Finally, these are observational data: the regions may differ in other ways, such as how many players started on launch day.
-
-```{r q5-region, echo=TRUE}
-simcity %>%
-  group_by(region) %>%
-  summarise(mean_wait = mean(wait_min), n = n())
-```
+1. A case is **one player**. `rating` is categorical, ordinal. `region` is categorical, nominal.
+2. North America: $$\frac{476}{1000}=0.476$$ Rating of 1 or 2: $$\frac{136+172}{1000}=\frac{308}{1000}=0.308$$
+3. The association is **negative**: players who gave higher ratings tended to have shorter waits. The mean wait falls from about $80$ minutes for a rating of 1 to about $10$ minutes for a rating of 5.
+4. **Not from these data alone.** This is an observational study, because nobody assigned the waiting times. Players with long waits may differ in other ways. For example, many of them started on launch day, when other problems, such as lost progress, could also have lowered their ratings.
+5. Check **how many players** are in each group and **what else differs** between the regions. *Other* contains only $48$ players, so its mean could easily change with a different sample. The regions may also differ in other ways, such as how many players started on launch day.
 
 </div>
 </details>

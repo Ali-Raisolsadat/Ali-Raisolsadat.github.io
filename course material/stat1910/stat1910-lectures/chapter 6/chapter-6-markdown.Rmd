@@ -30,11 +30,6 @@ output:
   --toc-collapsed-gutter: 72px;
   --chapter-width: 1100px;
 
-  --ink: #23364a;
-  --accent: #2c3e50;
-  --line: #d8dee4;
-  --soft: #f6f8fa;
-  --toc-background: #f7f9fb;
 }
 
 
@@ -634,14 +629,6 @@ div.btn-group.pull-right {
    VISUAL REFRESH (same palette as the lecture slides)
    ============================================================ */
 
-:root {
-  --navy: #1F3A5F;
-  --accent: #2A6FA8;
-  --solution: #2E7D5B;
-  --explain: #B7862A;
-  --warn: #B03A2E;
-}
-
 body {
   font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
     -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -790,7 +777,93 @@ blockquote p:first-child > strong:first-child {
   display: block !important;
 }
 
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
 
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
+
+/* The chapter sits on a white card, like the homework pages */
+.toc-content {
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+  margin-top: 28px;
+  margin-bottom: 48px;
+}
+
+@media screen and (min-width: 992px) {
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    padding: 10px 44px 44px !important;
+  }
+}
+
+@media print {
+  body { background: #ffffff; }
+  .toc-content { border: 0; box-shadow: none; }
+}
 </style>
 
 <button id="toc-toggle"
@@ -887,7 +960,7 @@ save_plot("fig_ch6_pie.png", p_pie, 7, 5)
 
 # The same counts as a sorted, horizontal bar chart in one colour.
 p_bar <- ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
-  geom_col(fill = "#4C72B0") +
+  geom_col(fill = "#2A6FA8") +
   labs(title = "Loan purpose (bar chart)",
        x = "Number of loans", y = NULL) +
   theme_minimal(base_size = 14)
@@ -908,7 +981,7 @@ purposes <- purposes %>%
 p_highlight <- ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
                                     fill = highlight)) +
   geom_col(show.legend = FALSE) +
-  scale_fill_manual(values = c("grey75", "#C44E52")) +
+  scale_fill_manual(values = c("grey75", "#B03A2E")) +
   labs(title = "Credit cards: 13 of 50 loans",
        x = "Number of loans", y = NULL) +
   theme_minimal(base_size = 14)
@@ -929,7 +1002,7 @@ damaged_only <- orings %>%
   filter(damaged > 0)
 
 p_damaged <- ggplot(damaged_only, aes(x = temperature, y = damaged)) +
-  geom_point(size = 3, colour = "#4C72B0",
+  geom_point(size = 3, colour = "#2A6FA8",
              position = position_jitter(width = 0, height = 0.1, seed = 1)) +
   scale_y_continuous(limits = c(0, 6), breaks = 0:6) +
   labs(title = "Only the flights with O-ring damage",
@@ -939,7 +1012,7 @@ save_plot("fig_ch6_damaged_only.png", p_damaged, 7, 5)
 
 # Graph 2: all 23 flights. Jitter moves overlapping points up or down a little.
 p_all <- ggplot(orings, aes(x = temperature, y = damaged)) +
-  geom_point(size = 3, colour = "#4C72B0",
+  geom_point(size = 3, colour = "#2A6FA8",
              position = position_jitter(width = 0, height = 0.1, seed = 1)) +
   scale_y_continuous(limits = c(-0.3, 6), breaks = 0:6) +
   labs(title = "All 23 flights",
@@ -951,15 +1024,15 @@ save_plot("fig_ch6_all_flights.png", p_all, 7, 5)
 p_story <- ggplot(orings, aes(x = temperature, y = damaged)) +
   annotate("rect", xmin = 53, xmax = 81, ymin = -Inf, ymax = Inf,
            fill = "grey92") +
-  geom_vline(xintercept = 36, colour = "#C44E52", linewidth = 1.2,
+  geom_vline(xintercept = 36, colour = "#B03A2E", linewidth = 1.2,
              linetype = "dashed") +
-  annotate("text", x = 37, y = 5.6, hjust = 0, colour = "#C44E52",
+  annotate("text", x = 37, y = 5.6, hjust = 0, colour = "#B03A2E",
            label = "Challenger launch\n36°F (2°C)") +
   annotate("text", x = 67, y = 5.6, colour = "grey40",
            label = "Range of the 23 earlier launches") +
   geom_point(aes(colour = any_damage), size = 3,
              position = position_jitter(width = 0, height = 0.1, seed = 1)) +
-  scale_colour_manual(values = c(No = "grey55", Yes = "#C44E52")) +
+  scale_colour_manual(values = c(No = "grey55", Yes = "#B03A2E")) +
   scale_x_continuous(limits = c(30, 85), breaks = seq(30, 85, by = 5)) +
   scale_y_continuous(limits = c(-0.3, 6.3), breaks = 0:6) +
   labs(title = "Every launch below 65°F had O-ring damage",
@@ -983,7 +1056,7 @@ p_groups <- ggplot(group_summary,
   geom_col(width = 0.6, show.legend = FALSE) +
   geom_text(aes(label = paste0(with_damage, " of ", flights)),
             vjust = -0.4, size = 5) +
-  scale_fill_manual(values = c("grey70", "#C44E52")) +
+  scale_fill_manual(values = c("grey70", "#B03A2E")) +
   scale_y_continuous(limits = c(0, 110), breaks = seq(0, 100, by = 25)) +
   labs(title = "Flights with O-ring damage",
        x = NULL, y = "Percent of flights") +
@@ -993,7 +1066,7 @@ save_plot("fig_ch6_groups.png", p_groups, 7, 5)
 # Graph 5: launch temperature, flights with and without damage.
 p_box <- ggplot(orings, aes(x = temperature, y = any_damage)) +
   geom_boxplot(fill = "#DCE6F2", width = 0.5) +
-  geom_point(size = 2.5, colour = "#4C72B0",
+  geom_point(size = 2.5, colour = "#2A6FA8",
              position = position_jitter(width = 0, height = 0.08, seed = 2)) +
   labs(title = "Launch temperature by O-ring damage",
        x = "Temperature at launch (°F)", y = "Any damage?") +
@@ -1059,7 +1132,7 @@ purposes <- loan50 %>%
 
 # x = the count, y = the purpose sorted by its count
 ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
-  geom_col(fill = "#4C72B0") +
+  geom_col(fill = "#2A6FA8") +
   labs(title = "Loan purpose (bar chart)",
        x = "Number of loans", y = NULL) +
   theme_minimal(base_size = 14)
@@ -1089,7 +1162,7 @@ purposes <- purposes %>%
 ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
                      fill = highlight)) +
   geom_col(show.legend = FALSE) +
-  scale_fill_manual(values = c("grey75", "#C44E52")) +
+  scale_fill_manual(values = c("grey75", "#B03A2E")) +
   labs(title = "Credit cards: 13 of 50 loans",
        x = "Number of loans", y = NULL) +
   theme_minimal(base_size = 14)
@@ -1191,7 +1264,7 @@ Now add the **16 flights with no damage** (the points at 0). Every one of them l
 
 ```{r graph2-code, echo=TRUE, eval=FALSE}
 ggplot(orings, aes(x = temperature, y = damaged)) +
-  geom_point(size = 3, colour = "#4C72B0",
+  geom_point(size = 3, colour = "#2A6FA8",
              position = position_jitter(width = 0, height = 0.1, seed = 1)) +
   scale_y_continuous(limits = c(-0.3, 6), breaks = 0:6) +
   labs(title = "All 23 flights",
@@ -1252,15 +1325,15 @@ This graph uses the principles from the first half of the chapter:
 ggplot(orings, aes(x = temperature, y = damaged)) +
   annotate("rect", xmin = 53, xmax = 81, ymin = -Inf, ymax = Inf,
            fill = "grey92") +                        # range of the data
-  geom_vline(xintercept = 36, colour = "#C44E52", linewidth = 1.2,
+  geom_vline(xintercept = 36, colour = "#B03A2E", linewidth = 1.2,
              linetype = "dashed") +                  # the launch
-  annotate("text", x = 37, y = 5.6, hjust = 0, colour = "#C44E52",
+  annotate("text", x = 37, y = 5.6, hjust = 0, colour = "#B03A2E",
            label = "Challenger launch\n36°F (2°C)") +
   annotate("text", x = 67, y = 5.6, colour = "grey40",
            label = "Range of the 23 earlier launches") +
   geom_point(aes(colour = any_damage), size = 3,
              position = position_jitter(width = 0, height = 0.1, seed = 1)) +
-  scale_colour_manual(values = c(No = "grey55", Yes = "#C44E52")) +
+  scale_colour_manual(values = c(No = "grey55", Yes = "#B03A2E")) +
   scale_x_continuous(limits = c(30, 85), breaks = seq(30, 85, by = 5)) +
   scale_y_continuous(limits = c(-0.3, 6.3), breaks = 0:6) +
   labs(title = "Every launch below 65°F had O-ring damage",
@@ -1300,7 +1373,7 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
   geom_col(width = 0.6, show.legend = FALSE) +
   geom_text(aes(label = paste0(with_damage, " of ", flights)),
             vjust = -0.4, size = 5) +
-  scale_fill_manual(values = c("grey70", "#C44E52")) +
+  scale_fill_manual(values = c("grey70", "#B03A2E")) +
   scale_y_continuous(limits = c(0, 110), breaks = seq(0, 100, by = 25)) +
   labs(title = "Flights with O-ring damage",
        x = NULL, y = "Percent of flights") +
@@ -1309,7 +1382,7 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
 # Box plots of temperature, one for each value of any_damage
 ggplot(orings, aes(x = temperature, y = any_damage)) +
   geom_boxplot(fill = "#DCE6F2", width = 0.5) +
-  geom_point(size = 2.5, colour = "#4C72B0",
+  geom_point(size = 2.5, colour = "#2A6FA8",
              position = position_jitter(width = 0, height = 0.08, seed = 2)) +
   labs(title = "Launch temperature by O-ring damage",
        x = "Temperature at launch (°F)", y = "Any damage?") +
@@ -1374,7 +1447,7 @@ orings <- orings %>%
 
 ggplot(orings, aes(x = temp_c, y = damaged, colour = any_damage)) +
   geom_point(size = 3) +
-  scale_colour_manual(values = c(No = "grey55", Yes = "#C44E52")) +
+  scale_colour_manual(values = c(No = "grey55", Yes = "#B03A2E")) +
   labs(title = "Every launch below 18°C had O-ring damage",
        x = "Temperature at launch (°C)", y = "Damaged O-rings",
        colour = "Any damage?") +

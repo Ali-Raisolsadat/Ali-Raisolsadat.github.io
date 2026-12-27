@@ -30,11 +30,6 @@ output:
   --toc-collapsed-gutter: 72px;
   --chapter-width: 1100px;
 
-  --ink: #23364a;
-  --accent: #2c3e50;
-  --line: #d8dee4;
-  --soft: #f6f8fa;
-  --toc-background: #f7f9fb;
 }
 
 
@@ -634,14 +629,6 @@ div.btn-group.pull-right {
    VISUAL REFRESH (same palette as the lecture slides)
    ============================================================ */
 
-:root {
-  --navy: #1F3A5F;
-  --accent: #2A6FA8;
-  --solution: #2E7D5B;
-  --explain: #B7862A;
-  --warn: #B03A2E;
-}
-
 body {
   font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
     -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -790,7 +777,93 @@ blockquote p:first-child > strong:first-child {
   display: block !important;
 }
 
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
 
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
+
+/* The chapter sits on a white card, like the homework pages */
+.toc-content {
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+  margin-top: 28px;
+  margin-bottom: 48px;
+}
+
+@media screen and (min-width: 992px) {
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    padding: 10px 44px 44px !important;
+  }
+}
+
+@media print {
+  body { background: #ffffff; }
+  .toc-content { border: 0; box-shadow: none; }
+}
 </style>
 
 <button id="toc-toggle"
@@ -859,7 +932,7 @@ lecture_theme <- theme_minimal(base_size = 11) +
     plot.margin = margin(8, 10, 8, 10)
   )
 
-palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
+palette_main <- c("#2A6FA8", "#2FA084", "#B03A2E", "#BC94CC", "#D9961F")
 
 # This helper saves each figure at a consistent resolution.
 # Figures are saved at 75% of their nominal size (at a higher dpi, so the
@@ -868,6 +941,8 @@ palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
 # diagrams use a milder scale so their labels still fit inside the boxes.
 figure_scale <- 0.75
 
+# The notes and the lecture slides use the same image files, so changing a
+# figure here also changes the slides the next time they are compiled.
 save_plot <- function(filename, plot, width, height, scale = figure_scale) {
   ggsave(
     filename = filename,
@@ -1142,7 +1217,7 @@ hosp$rate <- hosp$survived / hosp$total
 p_hosp <- ggplot(hosp, aes(x = group, y = rate, fill = hospital)) +
   geom_col(position = position_dodge(width = 0.75), width = 0.7) +
   geom_text(
-    aes(label = paste0(survived, "/", total, "\n= ", sprintf("%.2f", rate))),
+    aes(label = paste0(survived, "/", total, "\n= ", sprintf("%.2f", rate + 1e-9))),
     position = position_dodge(width = 0.75),
     vjust = -0.25, size = 3, lineheight = 0.9
   ) +
@@ -1548,42 +1623,70 @@ The **T13 Paralympic champion was 1.71 seconds faster** than the Olympic champio
 
 ## Simpson's Paradox
 
+A relationship that appears in a whole dataset does not always appear in the groups that make up the dataset. Sometimes it even points in the opposite direction. This section uses the race times to show how that can happen, explains why it happens, and describes what a careful analyst should do about it.
+
 ### Do Race Times Get Slower Over Time?
 
-Consider the Men's **Olympic** and **T11** gold medal times from the 1952 Games onward. The figure below puts all the races together and adds a **line of best fit**, a straight line that summarizes the trend (Chapter 7 shows how it is found).
+Consider the Men's **Olympic** and **T11** gold medal times from the 1952 Games onward. The figure below puts all the races together and adds a **line of best fit**, which is a straight line that summarizes the trend (Chapter 7 shows how it is found).
 
 <img src="fig_ch3_simpson_overall.png" alt="Scatterplot of men's Olympic and T11 race times since 1952 with a single line of best fit that slopes upward" />
 
-The single line slopes **upward**: it suggests that gold medal times are getting **slower** over time. That seems strange.
+The single line slopes **upward**, which suggests that gold medal times are getting **slower** over time. That conclusion seems strange, because training, nutrition, equipment and coaching have all improved since 1952. When a result disagrees so strongly with what we know about the context, we should look more closely at the data before we report it.
 
 ### Separating the Two Types of Race
 
-Your eye and your intuition probably say that it makes no sense to put Olympic and T11 runners together. When a separate line is drawn for **each type of race**, the picture changes.
+The figure above treats every race as if it were the same kind of race, but it contains two different kinds. Olympic runners and T11 runners compete under very different conditions, because T11 athletes have almost complete visual impairment and may run with a guide. When a separate line is drawn for **each type of race**, the picture changes.
 
 <img src="fig_ch3_simpson_separate.png" alt="The same scatterplot with separate lines for Olympic and T11 races, both sloping downward" />
 
-Within **each** type of race, times are getting **faster** over time. The direction of the relationship has **reversed**.
+Within **each** type of race, the line slopes **downward**, so the times are getting **faster** over time. The direction of the relationship has **reversed**, even though not a single data point has changed. The only difference between the two figures is that the second one takes the type of race into account.
 
 > **Simpson's paradox**
 >
 > **Simpson's paradox** happens when an association between two variables in one direction (for example, positive) **reverses** (for example, becomes negative) when a **third variable** is taken into account.
 
-Here, the two variables are **year** and **race time**, and the third variable is **race type**.
+In this example, the two variables are **year** and **race time**, and the third variable is **race type**. The association between year and race time is positive when all the races are combined, and it is negative within each race type.
 
 ### Why Did It Happen?
 
-Simpson's paradox usually happens because the third variable is **imbalanced** across the data.
+Simpson's paradox is not a calculation error, and it is not caused by bad data. Both figures are correct descriptions of the same races. The reversal happens because the third variable is **imbalanced** across the data, which means that the groups are not spread evenly over the values of the other variable. Two facts about the race times work together to create it.
 
-- The T11 races are **slower** than the Olympic races.
-- The T11 races all happened in **recent years** (1984 onward), while the Olympic races go back to 1952.
+1. **Race type is associated with race time.** The T11 winning times are slower than the Olympic winning times. In these data the mean T11 time is 4.14 minutes, while the mean Olympic time is 3.62 minutes.
+2. **Race type is associated with year.** The T11 races in the dataset were all held in 1984 or later, while the Olympic races go back to 1952.
 
-When the groups are combined, the recent years contain a mix of fast Olympic and slower T11 times, while the early years contain only fast Olympic times. That mix pulls the overall line **upward**, even though each group is getting faster.
+The table below shows what these two facts do to the average time. It splits the same 28 races into an early period and a recent period.
 
-> **Which trend should be reported?**
+| Period | Olympic races | Mean Olympic time | T11 races | Mean T11 time | Mean of all races |
+|:--|:--:|:--:|:--:|:--:|:--:|
+| 1952 to 1980 | 8 | 3.64 | 0 | none held | 3.64 |
+| 1984 to 2020 | 10 | 3.59 | 10 | 4.14 | 3.87 |
+
+The Olympic winners became **faster**, because their mean time fell from 3.64 to 3.59 minutes. The mean of **all** the races nevertheless rose from 3.64 to 3.87 minutes. The overall mean rose because half of the recent races are T11 races, which are slower, and none of the early races are. The combined line is therefore describing a **change in the mix of races**, and not a change in how fast the athletes run.
+
+### Simpson's Paradox and Confounding
+
+Simpson's paradox is closely related to the **confounding variables** of Chapter 2. A confounding variable is associated with both the explanatory variable and the response variable, and race type is associated with both year and race time. When a confounding variable is ignored, it can make a relationship look stronger or weaker than it really is, it can hide the relationship completely, or it can reverse the direction. Simpson's paradox is the name for the last and most dramatic of these cases.
+
+This connection also explains why the paradox is mostly a concern in **observational studies**. In an observational study, nobody controls how the groups are formed, so the groups can easily differ in important ways. In a **randomized experiment**, random assignment tends to spread every third variable evenly across the treatment groups, so a strong imbalance is unlikely when the groups are large.
+
+### Should the Groups Be Combined or Separated?
+
+Once the paradox has been noticed, we must decide which result to report. There is no automatic rule, because the answer depends on the question being asked and on how the data came about.
+
+- **We should report the groups separately** when the third variable is a confounding variable that makes the combined comparison unfair. For the race times, it is most sensible to report separate trends for Olympic and T11 athletes, because we want to know whether athletes are getting faster and not whether the mix of races has changed.
+- **We may report the combined result** when the question is about the whole collection. For example, a timekeeper who must plan the total length of all the races on the schedule needs the overall average, whatever the mix of races is.
+- **We should be careful with a third variable that is itself a result of the explanatory variable.** Suppose that a new drug works by lowering blood pressure. Comparing only patients who ended up with the same blood pressure would hide the benefit of the drug, because lower blood pressure is part of how the drug helps.
+
+> **A routine for checking for Simpson's paradox**
 >
-> For the race times, it is most sensible to report the trends **separately** for Olympic and T11 athletes. In other situations the combined trend is the one that answers the question. Always think about which third variables might matter.
+> 1. Identify the **two variables** whose relationship is being studied.
+> 2. Describe the **direction** of the relationship when all the data are combined.
+> 3. Ask which **third variable** might be associated with both of them, using what you know about the context.
+> 4. Describe the relationship **within each group** of the third variable, and compare it with the combined result.
+> 5. If the direction reverses, find the **imbalance** that explains the reversal.
+> 6. Decide which result answers the question, and **report the third variable** so that readers are not misled.
 
-Simpson's paradox is closely related to the **confounding variables** of Chapter 2. A third variable that is associated with both of the other variables can hide or even reverse their true relationship.
+We can only follow this routine for third variables that were recorded. If race type had not been included in the dataset, the second figure could not have been drawn, and nothing in the first figure would have proved that something was missing. This is one reason to think about which variables to record **before** the data are collected.
 
 #### Example 3.6: Identifying the Variables in the Paradox {-}
 
@@ -1594,16 +1697,18 @@ For the race-time example, identify:
 
 1. the two variables whose relationship is studied;
 2. the direction of the relationship when all races are combined;
-3. the third variable, and the direction of the relationship within each of its groups.
+3. the third variable, and the direction of the relationship within each of its groups;
+4. the imbalance that causes the reversal.
 
 :::
 
 ::: {.solution}
 
 
-1. **Year** (explanatory) and **gold medal race time** (response).
-2. **Positive**: times appear to increase (get slower) over the years.
-3. **Race type** (Olympic or T11). Within each type the relationship is **negative**: times decrease (get faster) over the years.
+1. The explanatory variable is the **year** of the Games, and the response variable is the **gold medal race time**.
+2. The relationship is **positive** when all races are combined, because the times appear to increase (get slower) over the years.
+3. The third variable is **race type** (Olympic or T11). Within each type the relationship is **negative**, because the times decrease (get faster) over the years.
+4. The slower T11 races appear only in the recent years, from 1984 onward. They raise the average time of the recent races, but they have no effect on the early years.
 
 :::
 
@@ -1611,7 +1716,7 @@ For the race-time example, identify:
 
 ## Simpson's Paradox with Categorical Data
 
-Simpson's paradox also occurs with **counts and proportions**, and these examples can be worked out with a calculator.
+Simpson's paradox also occurs when both variables are **categorical**. In that case, we compare **proportions** instead of lines, and every step can be checked with a calculator. The paradox appears when one option has the higher proportion within **every** group, but the other option has the higher proportion when the groups are combined.
 
 #### Example 3.7: Treatments for Kidney Stones {-}
 
@@ -1634,21 +1739,21 @@ A classic medical study (Charig et al., 1986) compared two treatments for kidney
 ::: {.explanation}
 
 
-A success rate is the number of successes divided by the number of patients. For the overall rate, add the successes and the patients across both stone sizes first.
+A success rate is the number of successes divided by the number of patients. To find the overall rate, first add the successes across both stone sizes, then add the patients across both stone sizes, and then divide. The overall rate is **not** the simple average of the two separate rates, because the two groups contain different numbers of patients.
 
 :::
 
 ::: {.solution}
 
 
-1. Success rates by stone size:
+1. The success rates by stone size are shown below. Treatment A has the higher success rate for both sizes.
 
 | | Treatment A | Treatment B | Better |
 |:--|:--:|:--:|:--:|
 | Small stones | $81/87 \approx 0.93$ | $234/270 \approx 0.87$ | **A** |
 | Large stones | $192/263 \approx 0.73$ | $55/80 \approx 0.69$ | **A** |
 
-2. Overall success rates:
+2. The overall success rates are found by adding the two rows together. Treatment B has the higher overall rate.
 
 $$
 \text{A: } \frac{81 + 192}{87 + 263} = \frac{273}{350} = 0.78
@@ -1656,13 +1761,54 @@ $$
 \text{B: } \frac{234 + 55}{270 + 80} = \frac{289}{350} \approx 0.83
 $$
 
-3. **Treatment A is better for both small and large stones**, yet **Treatment B looks better overall**. This is Simpson's paradox.
+3. **Treatment A is better for small stones and it is also better for large stones**, yet **Treatment B looks better overall**. This is Simpson's paradox.
 
 <img src="fig_ch3_kidney_stones.png" alt="Grouped bar chart showing treatment A with higher success rates for small and large stones but a lower overall success rate than treatment B" />
 
-The reason is that **stone size** is imbalanced. Large stones are harder to treat, and doctors used Treatment A mostly for large stones (263 of its 350 patients). Treatment B was used mostly for the easier small stones. Stone size is a **confounding variable**, so the fair comparison is the one made **within** each stone size. Treatment A is the better treatment.
+The third variable is **stone size**, and it is a **confounding variable** because it is associated with both of the other variables. Large stones are harder to treat, so stone size is associated with success. Doctors also used Treatment A mostly for large stones (263 of its 350 patients) and Treatment B mostly for small stones (270 of its 350 patients), so stone size is associated with the treatment. Treatment A looks worse overall because it was given the harder cases.
+
+The fair comparison is therefore the one made **within** each stone size, and that comparison favours Treatment A. Because this was an observational study, other confounding variables could still play a role, so a randomized experiment would give stronger evidence.
 
 :::
+
+### Where the Reversal Comes From: Weighted Averages
+
+The kidney stone data let us see exactly how the reversal is produced. An overall success rate is a **weighted average** of the success rates in the groups, and the weights are the proportions of patients in each group.
+
+$$
+\text{overall rate} = (\text{proportion small})(\text{rate for small}) + (\text{proportion large})(\text{rate for large})
+$$
+
+For the two treatments, this gives the same overall rates as before.
+
+$$
+\text{A: } \frac{87}{350}(0.931) + \frac{263}{350}(0.730) \approx 0.231 + 0.549 \approx 0.78
+$$
+
+$$
+\text{B: } \frac{270}{350}(0.867) + \frac{80}{350}(0.688) \approx 0.669 + 0.157 \approx 0.83
+$$
+
+The two treatments use very different weights. About 75% of the patients who received Treatment A had large stones, so its overall rate is pulled toward its lower rate of 0.73. About 77% of the patients who received Treatment B had small stones, so its overall rate is pulled toward its higher rate of 0.87. The overall comparison mixes together two things: how well each treatment works, and how difficult its patients were to treat.
+
+We can make the comparison fair by asking what would happen if both treatments had been given to the **same mix** of patients. In the whole study, 357 of the 700 patients (51%) had small stones and 343 (49%) had large stones. Using these weights for both treatments gives the following rates.
+
+$$
+\text{A: } 0.51(0.931) + 0.49(0.730) \approx 0.83
+\qquad
+\text{B: } 0.51(0.867) + 0.49(0.688) \approx 0.78
+$$
+
+With the same mix of patients, Treatment A has the higher overall rate, which agrees with the comparison within each stone size. The paradox disappears as soon as the imbalance is removed.
+
+> **When can the reversal happen?**
+>
+> Two conditions are both needed before the combined result can reverse the direction found in every group.
+>
+> 1. The third variable must be associated with the **response**. For example, large stones have lower success rates than small stones.
+> 2. The third variable must be associated with the **explanatory variable**. For example, Treatment A received most of the large stones.
+>
+> These conditions make a reversal **possible**, but they do not guarantee it. A smaller imbalance may only shrink the difference between the options.
 
 #### Example 3.8: Comparing Two Hospitals {-}
 
@@ -1685,7 +1831,7 @@ The following illustrative data show the number of patients who survived surgery
 ::: {.solution}
 
 
-1. Overall:
+1. The overall survival rates are found by adding the two rows for each hospital.
 
 $$
 \text{A: } \frac{590 + 210}{600 + 400} = \frac{800}{1000} = 0.80
@@ -1693,20 +1839,30 @@ $$
 \text{B: } \frac{870 + 30}{900 + 100} = \frac{900}{1000} = 0.90
 $$
 
-Hospital B looks better overall.
+Hospital B has the higher survival rate overall.
 
-2. By condition:
+2. The survival rates by condition are shown below. Hospital A has the higher survival rate for patients in good condition and for patients in poor condition.
 
 | | Hospital A | Hospital B | Better |
 |:--|:--:|:--:|:--:|
 | Good condition | $590/600 \approx 0.98$ | $870/900 \approx 0.97$ | **A** |
 | Poor condition | $210/400 \approx 0.53$ | $30/100 = 0.30$ | **A** |
 
-3. **Hospital A** is better for **both** types of patient. It looks worse overall only because it treats many more patients in poor condition (400 of 1,000, compared with 100 of 1,000 at Hospital B), and those patients are less likely to survive anywhere.
+3. **Hospital A** is the better choice, because it has the higher survival rate for **both** types of patient. A patient knows their own condition before surgery, so the rate for that condition is the one that matters to them.
 
 <img src="fig_ch3_hospitals.png" alt="Grouped bar chart showing hospital A with higher survival for both good-condition and poor-condition patients but lower overall survival" />
 
+The third variable is the **patient's condition**. Patients in poor condition are less likely to survive at either hospital, and Hospital A treats many more of them (400 of its 1000 patients, compared with 100 of 1000 at Hospital B). Hospital A looks worse overall because it accepts more of the difficult cases, and not because it provides worse care. A ranking of hospitals that used only the overall survival rates would mislead patients.
+
 :::
+
+### Common Mistakes to Avoid
+
+- **Averaging the group rates.** The overall rate must be calculated from the total counts, or as a weighted average. A simple average of the two group rates ignores the different group sizes.
+- **Calling every difference between groups Simpson's paradox.** The term applies only when the direction **reverses**. If the relationship becomes weaker but keeps its direction, the third variable still matters, but it is not Simpson's paradox.
+- **Concluding that one of the calculations is wrong.** The combined result and the separate results are both arithmetically correct. They answer different questions.
+- **Assuming that separating the groups proves causation.** Separating the groups accounts for one third variable. In an observational study, other confounding variables may remain.
+- **Reporting only the overall result.** Readers cannot detect the paradox unless they are told about the third variable, so the results within each group should be reported as well.
 
 ---
 
@@ -1732,7 +1888,7 @@ A batting average is the number of hits divided by the number of times at bat. T
 ::: {.solution}
 
 
-1. Each year:
+1. The batting averages for each year are shown below.
 
 | | 1995 | 1996 |
 |:--|:--:|:--:|
@@ -1741,7 +1897,7 @@ A batting average is the number of hits divided by the number of times at bat. T
 
 **Justice** had the higher average in **both** years.
 
-2. Combined:
+2. The combined averages are found by adding the hits and the at-bats over the two years.
 
 $$
 \text{Jeter: } \frac{12 + 183}{48 + 582} = \frac{195}{630} \approx 0.310
@@ -1749,7 +1905,7 @@ $$
 \text{Justice: } \frac{104 + 45}{411 + 140} = \frac{149}{551} \approx 0.270
 $$
 
-**Jeter** had the higher combined average. Jeter had most of his at-bats in 1996, his good year, while Justice had most of his in 1995, his weaker year. The third variable is the **year**.
+**Jeter** had the higher combined average, so the comparison reverses and this is Simpson's paradox. The third variable is the **year**. Both players hit better in 1996 than in 1995, but their at-bats were divided very differently between the two years. Jeter had 582 of his 630 at-bats in 1996, so his combined average is close to his good year. Justice had 411 of his 551 at-bats in 1995, so his combined average is close to his weaker year.
 
 :::
 
@@ -1774,7 +1930,7 @@ The following illustrative data show applications and admissions to two universi
 ::: {.solution}
 
 
-1. Overall:
+1. The overall admission rates are found by adding the two programs together.
 
 $$
 \text{Men: } \frac{80 + 5}{100 + 20} = \frac{85}{120} \approx 0.71
@@ -1782,14 +1938,14 @@ $$
 \text{Women: } \frac{18 + 30}{20 + 100} = \frac{48}{120} = 0.40
 $$
 
-2. By program:
+2. The admission rates for each program are shown below.
 
 | | Engineering | Nursing |
 |:--|:--:|:--:|
 | Men | $80/100 = 0.80$ | $5/20 = 0.25$ |
 | Women | $18/20 = 0.90$ | $30/100 = 0.30$ |
 
-3. **No.** Women have a **higher** admission rate in **both** programs. Their overall rate is lower because most women applied to Nursing, the more competitive program in this example. The **program applied to** is the third variable that reverses the comparison.
+3. **No**, these data do not show that the university favours men. Women have a **higher** admission rate than men in **both** programs. The third variable is the **program applied to**, and it is associated with both of the other variables. Nursing is the more competitive program in this example, because it admits a smaller proportion of its applicants. Most of the women (100 of 120) applied to Nursing, while most of the men (100 of 120) applied to Engineering. The overall rate for women is lower because of where they applied, and not because of how their applications were treated.
 
 :::
 
@@ -1833,9 +1989,9 @@ A running coach records, for each of her athletes, the **hours of training per w
 ::: {.solution}
 
 
-1. A **positive** association: athletes who train more hours tend to have **longer** (slower) race times, because those athletes are mostly 5000m runners.
-2. This is **Simpson's paradox**. The third variable is the **event** (1500m or 5000m). It is associated with both training hours and race time, so combining the events reverses the true direction of the relationship.
-3. She should report the relationship **separately for each event**: within each event, more training goes with faster times. This is the same situation as the Olympic and T11 race times earlier in the chapter.
+1. She will probably see a **positive** association. Athletes who train more hours will tend to have **longer** race times, because those athletes are mostly 5000m runners.
+2. This is **Simpson's paradox**. The third variable is the **event** (1500m or 5000m). It is associated with both training hours and race time, so combining the events reverses the direction of the relationship that is found within each event.
+3. She should report the relationship **separately for each event**, and explain that more training goes with faster times within each event. The combined scatterplot mostly shows that a 5000m race takes longer than a 1500m race. This is the same situation as the Olympic and T11 race times earlier in the chapter.
 
 :::
 
@@ -1862,6 +2018,7 @@ It is fine if your answer is "I'm not sure". These questions prepare you for the
 | Line of best fit | A straight line that summarizes the trend in a scatterplot (Chapter 7) |
 | Simpson's paradox | An association between two variables reverses when a third variable is taken into account |
 | Imbalance | The groups of the third variable differ in size, timing or composition, which can create Simpson's paradox |
+| Weighted average | An average in which each group counts in proportion to its size; an overall rate is a weighted average of the group rates |
 | Confounding variable | A variable associated with both the explanatory and response variables (Chapter 2) |
 
 ---
@@ -1871,9 +2028,9 @@ It is fine if your answer is "I'm not sure". These questions prepare you for the
 1. **Follow a routine with every new dataset.** Look at the first and last rows, ask how the data were collected, identify rows and columns, read the data dictionary and classify the variables.
 2. **Check how variables are stored.** A time such as "3:54.04" is stored as text and must be converted (here, to decimal minutes) before arithmetic is possible.
 3. **Explore each variable.** Find the levels and frequencies of categorical variables and the typical values of numerical variables, and read them in context.
-4. **Simpson's paradox:** an association can reverse when a third variable is considered. It happened with race times (race type), kidney stones (stone size), hospitals (patient condition), batting averages (year) and admissions (program).
-5. **Simpson's paradox is usually caused by imbalance** in the third variable, which acts like a confounding variable.
-6. **Decide carefully whether to combine groups.** Often the fair comparison is made within each group.
+4. **Watch for Simpson's paradox.** An association between two variables can reverse when a third variable is taken into account. It happened with race times (race type), kidney stones (stone size), hospitals (patient condition), batting averages (year) and admissions (program).
+5. **Look for the imbalance.** The reversal happens when the third variable is associated with both of the other variables, so it acts as a confounding variable. An overall rate is a weighted average, and groups with different mixes are given different weights.
+6. **Decide carefully whether to combine groups.** The fair comparison is often the one made within each group, but the right choice depends on the question. The results within each group should always be reported along with the overall result.
 
 ### Looking Ahead to Chapter 4
 

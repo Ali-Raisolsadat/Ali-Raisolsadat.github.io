@@ -14,18 +14,6 @@ output:
    STAT 1910 HOMEWORK — same palette as the lecture notes
    ============================================================ */
 
-:root {
-  --ink: #23364a;
-  --muted: #5f7184;
-  --navy: #1F3A5F;
-  --accent: #2A6FA8;
-  --solution: #2E7D5B;
-  --explain: #B7862A;
-  --warn: #B03A2E;
-  --line: #d6e2ee;
-  --page: #eef2f6;
-}
-
 html { scroll-behavior: smooth; }
 
 body {
@@ -218,6 +206,72 @@ pre {
   }
   .question-card { break-inside: avoid; box-shadow: none; }
 }
+
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
+
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
 </style>
 
 ```{r setup, include=FALSE}
@@ -235,8 +289,8 @@ library(openintro)
 
 navy   <- "#1F3A5F"
 accent <- "#2A6FA8"
-green  <- "#2E7D5B"
-gold   <- "#B7862A"
+green  <- "#2FA084"
+gold   <- "#D9961F"
 red    <- "#B03A2E"
 grey   <- "#A7B3BF"
 
@@ -277,8 +331,8 @@ The Government of Prince Edward Island wants to know what proportion of island h
 1. Population: all households on Prince Edward Island. Sample: the $1500$ randomly selected households, of which $1260$ answered and provided data.
 2. A case is one household.
 3. The parameter is the proportion of **all** PEI households that heat mainly with a heat pump. Its value is unknown; that is why we take a sample.
-4. $$\hat p=\frac{693}{1260}=0.55$$ so $55\%$ of the responding households heat mainly with a heat pump.
-5. $$\text{response rate}=\frac{1260}{1500}=0.84,$$ or $84\%$, so the non-response rate is $1-0.84=0.16$, or $16\%$. If the households that did not answer differ from those that did (for example, if people who are rarely home are more likely to live in apartments with electric baseboard heat), the estimate could be biased. This is **non-response bias**. An $84\%$ response rate is high, so the concern here is small. (Using a list of electricity customers could also cause **undercoverage** if some households are not on the list, for example tenants whose electricity is included in their rent.)
+4. $$\hat p=\frac{693}{1260}=0.55$$ So $55\%$ of the responding households heat mainly with a heat pump.
+5. $$\text{response rate}=\frac{1260}{1500}=0.84$$ This is $84\%$, so the non-response rate is $1-0.84=0.16$, or $16\%$. If the households that did not answer differ from those that did (for example, if people who are rarely home are more likely to live in apartments with electric baseboard heat), the estimate could be biased. This is **non-response bias**. An $84\%$ response rate is high, so the concern here is small. (Using a list of electricity customers could also cause **undercoverage** if some households are not on the list, for example tenants whose electricity is included in their rent.)
 
 </div>
 </details>
@@ -351,33 +405,14 @@ A university with $5000$ students wants a sample of $400$ students for a survey 
 1. What proportion of the student body will be sampled?
 2. How many students should be selected from each faculty?
 3. Why might a stratified sample be better than a simple random sample of $400$ students here?
-4. **R.** The code below builds a list of all $5000$ students and takes a $8\%$ sample from each faculty. Run it and check that the counts match part 2.
-
-```{r q4-strat, echo=TRUE}
-set.seed(2026)
-students <- tibble(
-  id = 1:5000,
-  faculty = rep(c("Arts", "Science", "Business", "Nursing", "Education"),
-                times = c(1500, 1800, 900, 600, 200))
-)
-
-strat_sample <- students %>%
-  group_by(faculty) %>%
-  slice_sample(prop = 0.08) %>%
-  ungroup()
-```
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. $$\frac{400}{5000}=0.08,$$ so $8\%$ of each faculty is sampled.
+1. $$\frac{400}{5000}=0.08$$ So $8\%$ of each faculty is sampled.
 2. Arts: $0.08(1500)=120$; Science: $0.08(1800)=144$; Business: $0.08(900)=72$; Nursing: $0.08(600)=48$; Education: $0.08(200)=16$. The total is $400$.
 3. Students within a faculty are likely to be similar (each faculty is a fairly **homogeneous** stratum). A simple random sample could, by chance, include very few students from a small faculty such as Education. Stratifying guarantees every faculty is represented in proportion to its size, and if study habits really do differ by faculty, the estimate will usually be more precise.
-4.
-```{r q4-strat-check, echo=TRUE}
-strat_sample %>% count(faculty)
-```
 
 </div>
 </details>
@@ -425,8 +460,8 @@ Fisheries officers want to inspect lobster boats in a region with $40$ harbours.
 
 1. **Multistage** sampling (harbours first, then boats within harbours).
 2. $8\times5=40$ boats.
-3. A boat is inspected only if its harbour is chosen **and** then the boat itself is chosen: $$\frac{8}{40}\times\frac{5}{50}=0.2\times0.1=0.02.$$
-4. The region has $40\times50=2000$ boats. A simple random sample of $40$ boats gives each boat a probability of $$\frac{40}{2000}=0.02.$$ The probabilities are the same.
+3. A boat is inspected only if its harbour is chosen **and** then the boat itself is chosen: $$\frac{8}{40}\times\frac{5}{50}=0.2\times0.1=0.02$$
+4. The region has $40\times50=2000$ boats. A simple random sample of $40$ boats gives each boat a probability of $$\frac{40}{2000}=0.02$$ The probabilities are the same.
 5. Advantage: officers travel to only $8$ harbours instead of possibly all $40$, which saves time and money. Disadvantage: boats in the same harbour may be similar (same fishing grounds, same buyers), so the sample carries less information than $40$ boats spread across all harbours, and estimates are usually less precise.
 
 </div>

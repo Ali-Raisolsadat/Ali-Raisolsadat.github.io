@@ -28,11 +28,6 @@ output:
   --toc-collapsed-gutter: 72px;
   --chapter-width: 1100px;
 
-  --ink: #23364a;
-  --accent: #2c3e50;
-  --line: #d8dee4;
-  --soft: #f6f8fa;
-  --toc-background: #f7f9fb;
 }
 
 
@@ -632,14 +627,6 @@ div.btn-group.pull-right {
    VISUAL REFRESH (same palette as the lecture slides)
    ============================================================ */
 
-:root {
-  --navy: #1F3A5F;
-  --accent: #2A6FA8;
-  --solution: #2E7D5B;
-  --explain: #B7862A;
-  --warn: #B03A2E;
-}
-
 body {
   font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
     -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -788,7 +775,93 @@ blockquote p:first-child > strong:first-child {
   display: block !important;
 }
 
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
 
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
+
+/* The chapter sits on a white card, like the homework pages */
+.toc-content {
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+  margin-top: 28px;
+  margin-bottom: 48px;
+}
+
+@media screen and (min-width: 992px) {
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    padding: 10px 44px 44px !important;
+  }
+}
+
+@media print {
+  body { background: #ffffff; }
+  .toc-content { border: 0; box-shadow: none; }
+}
 </style>
 
 <button id="toc-toggle"
@@ -859,7 +932,7 @@ lecture_theme <- theme_minimal(base_size = 11) +
     plot.margin = margin(8, 10, 8, 10)
   )
 
-palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
+palette_main <- c("#2A6FA8", "#2FA084", "#B03A2E", "#BC94CC", "#D9961F")
 
 # This helper saves each figure at a consistent resolution.
 # Figures are saved at 75% of their nominal size (at a higher dpi, so the
@@ -868,6 +941,8 @@ palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
 # diagrams use a milder scale so their labels still fit inside the boxes.
 figure_scale <- 0.75
 
+# The notes and the lecture slides use the same image files, so changing a
+# figure here also changes the slides the next time they are compiled.
 save_plot <- function(filename, plot, width, height, scale = figure_scale) {
   ggsave(
     filename = filename,

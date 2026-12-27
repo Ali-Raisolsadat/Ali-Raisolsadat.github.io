@@ -14,18 +14,6 @@ output:
    STAT 1910 HOMEWORK — same palette as the lecture notes
    ============================================================ */
 
-:root {
-  --ink: #23364a;
-  --muted: #5f7184;
-  --navy: #1F3A5F;
-  --accent: #2A6FA8;
-  --solution: #2E7D5B;
-  --explain: #B7862A;
-  --warn: #B03A2E;
-  --line: #d6e2ee;
-  --page: #eef2f6;
-}
-
 html { scroll-behavior: smooth; }
 
 body {
@@ -218,6 +206,72 @@ pre {
   }
   .question-card { break-inside: avoid; box-shadow: none; }
 }
+
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
+
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
 </style>
 
 ```{r setup, include=FALSE}
@@ -235,8 +289,8 @@ library(openintro)
 
 navy   <- "#1F3A5F"
 accent <- "#2A6FA8"
-green  <- "#2E7D5B"
-gold   <- "#B7862A"
+green  <- "#2FA084"
+gold   <- "#D9961F"
 red    <- "#B03A2E"
 grey   <- "#A7B3BF"
 
@@ -353,7 +407,7 @@ In a clinical trial of a new nasal-spray flu vaccine, $1200$ adult volunteers we
 
 1. The **placebo group** is the baseline: it shows what happens without the vaccine. Vaccine: $$\frac{18}{600}=0.03$$ Placebo: $$\frac{42}{600}=0.07$$
 2. $$0.07-0.03=0.04$$ The flu rate in the placebo group was $4$ percentage points higher than in the vaccine group. Equivalently, $3\%$ of vaccinated volunteers caught the flu compared with $7\%$ of those who received the placebo.
-3. $$\frac{60}{1200}=0.05,$$ so $5\%$ of all volunteers caught the flu.
+3. $$\frac{60}{1200}=0.05$$ So $5\%$ of all volunteers caught the flu.
 4. Data vary naturally from one sample to another, so two groups would rarely have exactly the same flu rate even if the vaccine did nothing. The careful question is: *Is the observed difference of $4$ percentage points large enough to be convincing evidence that the vaccine works, or could a difference this large easily happen by chance alone?* (We will learn how to answer this in the inference chapters.)
 5. Not directly. The volunteers were adults, so the results describe adults like those in the study. Children may respond differently to the vaccine, so a separate study with children would be needed.
 
@@ -457,34 +511,37 @@ ggplot(assoc, aes(x, y)) +
 ::: {.question-card}
 ### Question 7
 
-Twelve students were asked how they usually get to campus. The responses are stored in R as a data frame.
+Twelve students were asked how they usually get to campus. Their answers are below.
 
-```{r q7-data, echo=TRUE}
-commute <- tibble(
-  student = 1:12,
-  mode = c("Car", "Walk", "Bus", "Car", "Bike", "Car",
-           "Walk", "Bus", "Car", "Walk", "Car", "Bus")
-)
-```
+| Student | Mode | Student | Mode | Student | Mode |
+|:--|:--|:--|:--|:--|:--|
+| 1 | Car | 5 | Bike | 9 | Car |
+| 2 | Walk | 6 | Car | 10 | Walk |
+| 3 | Bus | 7 | Walk | 11 | Car |
+| 4 | Car | 8 | Bus | 12 | Bus |
 
-1. How many observations and how many variables does `commute` have? (Is `student` a variable or an identifier?) What type of variable is `mode`?
-2. List the levels of `mode`.
-3. Without R, count how many students use each mode and calculate the proportion for each level.
-4. Check your answer to part 3 with `count()` and `mutate()`.
+1. How many observations and how many variables are there? (Is the student number a variable or an identifier?) What type of variable is the mode of travel?
+2. List the levels of the mode of travel.
+3. Count how many students use each mode and calculate the proportion for each level.
+4. What should the proportions add up to? Check your answer to part 3.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. There are $12$ observations (students). `student` is an **identifier**, not a variable, so there is $1$ variable: `mode`, which is categorical (nominal).
+1. There are $12$ observations (students). The student number is an **identifier**, not a variable, so there is $1$ variable: the mode of travel, which is categorical (nominal).
 2. The levels are Bike, Bus, Car and Walk.
-3. Car: $5$, Walk: $3$, Bus: $3$, Bike: $1$. Proportions: $$\text{Car}=\tfrac{5}{12}\approx0.417,\quad \text{Walk}=\tfrac{3}{12}=0.25,\quad \text{Bus}=\tfrac{3}{12}=0.25,\quad \text{Bike}=\tfrac{1}{12}\approx0.083.$$ The proportions add to $1$.
-4.
-```{r q7-solution, echo=TRUE}
-commute %>%
-  count(mode) %>%
-  mutate(proportion = n / sum(n))
-```
+3. The counts and proportions are:
+
+| Mode | Count | Proportion |
+|:--|--:|--:|
+| Car | $5$ | $5/12\approx0.417$ |
+| Walk | $3$ | $3/12=0.250$ |
+| Bus | $3$ | $3/12=0.250$ |
+| Bike | $1$ | $1/12\approx0.083$ |
+| Total | $12$ | $1.000$ |
+
+4. They should add up to $1$: $0.417+0.250+0.250+0.083=1.000$.
 
 </div>
 </details>
@@ -512,6 +569,94 @@ Read the study description and answer the questions.
 3. Explanatory: desk type. Response: back pain (best measured as the change in pain score).
 4. An **experiment**, because the researchers randomly assigned the desk type.
 5. Because of random assignment, a large difference could be attributed to the desk type, so a causal conclusion is reasonable. However, the volunteers were not randomly sampled; they came from three offices in Halifax. The results apply most directly to office workers similar to these volunteers.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 9
+
+A vet clinic records each dog's **breed**, **weight (kg)**, **number of visits this year** and **size category** (small, medium, large).
+
+1. What is a case?
+2. Classify each variable as numerical (continuous or discrete) or categorical (nominal or ordinal).
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Each **dog** is a case.
+2. Classification:
+    - Breed: categorical, nominal.
+    - Weight: numerical, continuous.
+    - Number of visits: numerical, discrete.
+    - Size category: categorical, ordinal (small < medium < large).
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 10
+
+In a flu vaccine trial, $400$ volunteers are randomly assigned to two groups. In the vaccine group, $12$ of the $200$ volunteers catch the flu. In the placebo group, $30$ of the $200$ volunteers catch the flu. The numbers are illustrative.
+
+1. Is this an observational study or an experiment?
+2. What proportion of each group caught the flu?
+3. What is the difference between the two proportions? Describe it in words.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. A **randomized experiment**: the volunteers were randomly assigned to the vaccine or the placebo.
+2. Vaccine: $$\frac{12}{200}=0.06$$ Placebo: $$\frac{30}{200}=0.15$$
+3. $$0.15-0.06=0.09$$ The flu rate was $9$ **percentage points lower** in the vaccine group than in the placebo group.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 11
+
+A survey of $1000$ students finds that those who drink more coffee tend to have a **lower** GPA. The result is illustrative.
+
+1. What are the explanatory and response variables?
+2. Is the association positive or negative?
+3. Does coffee **cause** lower grades? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Explanatory: coffee consumption. Response: GPA.
+2. **Negative**: a higher coffee consumption tends to go with a lower GPA.
+3. **We cannot conclude that.** This is an observational study. For example, students who sleep less or work part-time may drink more coffee *and* have less time to study.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 12
+
+Sixty volunteers are randomly assigned either to walk $30$ minutes a day for eight weeks or to keep their usual routine. At the end, researchers record each volunteer's **resting heart rate** (beats per minute) and whether they **sleep better** (yes or no).
+
+1. What are the cases?
+2. What are the explanatory and response variables? Classify each one as numerical or categorical.
+3. Is this an observational study or an experiment? If it is an experiment, is it randomized?
+4. If the walking group has a much lower resting heart rate, could the walking be the cause?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The cases are the $60$ volunteers.
+2. Explanatory: **group**, walking or usual routine (categorical). Responses: **resting heart rate** (numerical) and **sleeps better** (categorical).
+3. A **randomized experiment**: the researchers assigned the groups at random.
+4. **Yes.** Because of the random assignment, a large difference could be credited to the walking.
 
 </div>
 </details>

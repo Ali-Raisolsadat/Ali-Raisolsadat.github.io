@@ -124,7 +124,7 @@
 % (wrap an item in braces if it contains a comma).
 \newcommand{\celllist}[2]{%
   \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
-    \hbox{\def\insertenumlabel{\cellnum}%
+    \hbox{\def\insertenumlabel{\ifnum\cellnum>9 \scalebox{0.72}[0.9]{\cellnum}\else\cellnum\fi}%
       {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
 
 % ---------- Figure layouts ----------
@@ -148,7 +148,7 @@
 
 \title[Chapter 1: Hello Data]{Chapter 1: Hello Data}
 \subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
-\author{Ali Raisolsadat, Todd Mullen}
+\author{Ali Raisolsadat}
 \date{Part I: Introduction to Data}
 
 \begin{document}
@@ -168,16 +168,21 @@
 
   \vspace{0.1cm}
   {\centering\footnotesize\renewcommand{\arraystretch}{1.0}%
-  \begin{tabular}{l p{6.5cm}}
+  \begin{tabular}{l l l}
     \toprule
-    \textbf{Part} & \textbf{Chapters} \\
+    \textbf{Part} & \multicolumn{2}{l}{\textbf{Chapters}} \\
     \midrule
     I: Introduction to Data &
-      \celllist{1}{Hello Data, Study Design, Applications} \\
+      \celllist{1}{Hello Data, Study Design} &
+      \celllist{3}{Applications} \\
+    \addlinespace
     II: Exploratory Data Analysis &
-      \celllist{4}{Categorical data, Numerical data, Applications} \\
+      \celllist{4}{Categorical data, Numerical data} &
+      \celllist{6}{Applications} \\
+    \addlinespace
     III: Regression Modelling &
-      \celllist{7}{Linear regression, Multiple predictors, Logistic regression} \\
+      \celllist{7}{Linear regression, Multiple predictors} &
+      \celllist{9}{Logistic regression, Applications} \\
     \bottomrule
   \end{tabular}\par}
   \vspace{0.05cm}
@@ -666,85 +671,6 @@ After 30-days, what proportion of each group had a stroke? What proportion of \t
       \bottomrule
     \end{tabular}
   \end{center}
-\end{frame}
-
-% =============================================================
-\section{More Examples}
-% =============================================================
-% SLIDE 33
-\begin{frame}{Example 1.14: Cases and Variables in a Vet Clinic}
-  \begin{block}{Question}
-    A vet clinic records each dog's \textbf{breed}, \textbf{weight (kg)}, \textbf{number of visits this year} and \textbf{size category} (small, medium, large). What is a case? Classify each variable.
-  \end{block}
-  \begin{exampleblock}{Solution}
-\begin{enumerate}
-	\item Each \textbf{dog} is a case.
-	\item Variable types:
-	\begin{itemize}
-		\item Breed: categorical, nominal
-		\item Weight: numerical, continuous
-		\item Visists: numerical, discrete
-		\item Size: categorical, ordinal
-	\end{itemize}
-\end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 34
-\begin{frame}{Example 1.15: Comparing Proportions in a Vaccine Trial}
-  \begin{block}{Question}
-    400 volunteers are randomly assigned: 200 get a flu vaccine (12 catch the flu) and 200 get a placebo (30 catch the flu). Answer the following:
-	\begin{enumerate}
-		\item Is this an observational study or an experiment?
-		\item What is the proportion of each group with the flue?
-		\item What is the proportion difference? 
-	\end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item A \textbf{randomized experiment}.
-      \item Vaccine: $12/200 = 0.06$. \quad Placebo: $30/200 = 0.15$.
-      \item $0.15 - 0.06 = 0.09$: \textbf{9 percentage points fewer} flu cases with the vaccine.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 35
-\begin{frame}{Example 1.16: Does Coffee Cause Lower Grades?}
-  \begin{block}{Question}
-    A survey of 1,000 students finds that those who drink more coffee tend to have a \textbf{lower} GPA. Answer the following questions:
-	\begin{enumerate}
-		\item What are the explanatory and response variables?
-		\item What is the association between the two?
-		\item Does coffee \textbf{cause} lower grades?
-	\end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item Explanatory: coffee consumption. Response: GPA.
-      \item \textbf{Negative}.
-      \item \textbf{No.} An observational study: students who sleep less or work part-time may drink more coffee \emph{and} have less time to study.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 36
-\begin{frame}{Example 1.17: Reading a Study Description}
-  \begin{block}{Question}
-    \small
-    60 volunteers are randomly assigned to walk 30 minutes a day for eight weeks or to keep their routine. Researchers record \textbf{resting heart rate} (beats per minute) and whether they \textbf{sleep better} (yes/no).
-	\begin{enumerate}
-		\item What are the cases? What are the explanatory and response variables?
-		\item Is this an observational study or an experiment? If it's an experiment, is it randomized? 
-	\end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \small
-    \begin{enumerate}
-      \item Each of the \textbf{60 volunteers} are the cases. The explanatory variable is \textbf{group} (categorical) and the esponses are the \textbf{resting heart rate} (numerical) and \textbf{sleeps better} (categorical).
-      \item A \textbf{randomized experiment}: a large difference could be credited to the walking.
-    \end{enumerate}
-  \end{exampleblock}
 \end{frame}
 
 \end{document}
