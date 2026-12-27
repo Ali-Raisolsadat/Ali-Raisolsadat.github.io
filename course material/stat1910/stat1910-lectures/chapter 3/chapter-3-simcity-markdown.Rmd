@@ -1,0 +1,1506 @@
+---
+title: "Chapter 3: The SimCity Case Study"
+subtitle: "Companion to the Chapter 3 lecture slides: data, graphs and examples"
+author: "Instructor: Ali Raisolsadat"
+date: "Part I: Introduction to Data"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: false
+    toc_depth: 3
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+---
+
+<style>
+/* ============================================================
+   SIMCITY CASE STUDY — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+  --ink: #23364a;
+  --accent: #2c3e50;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --toc-background: #f7f9fb;
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* The single H1 only groups the sections; the banner already shows the title. */
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+:root {
+  --navy: #1F3A5F;
+  --accent: #2A6FA8;
+  --solution: #2E7D5B;
+  --explain: #B7862A;
+  --warn: #B03A2E;
+}
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+
+/* R output: white box, so it is easy to tell apart from code */
+pre {
+  border: 1px solid #d6e2ee;
+  border-radius: 6px;
+  background: #f3f6f9;
+}
+
+pre:not(.r):not(.markdown) {
+  background: #ffffff;
+  color: #4a5b6c;
+}
+
+/* Collapsible boxes for the data and the R code */
+details.more {
+  margin: 1em 0;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+details.more > summary {
+  display: list-item;
+  padding: 0.6em 0.95em;
+  background: #eef3f8;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.more > pre,
+details.more > p {
+  margin: 0.9em;
+}
+
+.scroll-table {
+  overflow-y: auto;
+  padding: 0 0.9em;
+}
+
+.scroll-table table {
+  font-size: 0.9em;
+  overflow: visible;
+}
+
+.scroll-table thead th {
+  position: sticky;
+  top: 0;
+}
+
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE, warning = FALSE, message = FALSE,
+  fig.align = "center", fig.width = 5.25, fig.height = 3.3,
+  dpi = 220, out.width = "85%"
+)
+library(ggplot2)
+
+# Prints a data frame as a table that scrolls inside a box.
+scroll_table <- function(data, height = 420) {
+  cat('<div class="scroll-table" style="max-height:', height, 'px;">\n\n', sep = "")
+  print(knitr::kable(data, row.names = FALSE))
+  cat("\n\n</div>\n")
+}
+```
+
+```{r theme, include=FALSE}
+library(ggplot2)
+
+lecture_theme <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10, colour = "#333333"),
+    panel.grid.minor = element_blank()
+  )
+
+palette_main <- c("#4C72B0", "#55A868", "#C44E52", "#8172B2", "#CCB974")
+```
+
+```{r sim_players, include=FALSE}
+# 1000 simulated players. Waiting time depends on the START DAY and not on
+# the VERSION, so start day is a confounding variable for version and wait.
+set.seed(1910)
+n_cell <- c(432, 108, 138, 322)  # digital/launch, digital/later, boxed/launch, boxed/later
+
+players <- data.frame(
+  version = rep(c("digital", "digital", "boxed", "boxed"), times = n_cell),
+  start_day = rep(c("launch day", "later", "launch day", "later"), times = n_cell)
+)
+
+# Mean wait: 50 minutes on launch day, 10 minutes later
+mean_wait <- rep(c(50, 10, 50, 10), times = n_cell)
+quantiles <- unlist(lapply(n_cell, function(k) sample((seq_len(k) - 0.5) / k)))
+players$wait_min <- round(qgamma(quantiles, shape = 4, scale = mean_wait / 4), 1)
+
+# Longer waits give more dropped connections and lower ratings
+players$disconnects <- rpois(1000, lambda = players$wait_min / 20)
+players$rating <- pmin(5, pmax(1, round(4.6 - players$wait_min / 22 + rnorm(1000, 0, 0.8))))
+players$region <- sample(c("North America", "Europe", "Asia-Pacific", "Other"), 1000,
+                         replace = TRUE, prob = c(0.45, 0.35, 0.15, 0.05))
+
+# Shuffle the rows and add an identifier
+players <- players[sample(1000), ]
+players$player_id <- sprintf("P%04d", 1:1000)
+players <- players[, c("player_id", "region", "version", "start_day",
+                       "wait_min", "disconnects", "rating")]
+```
+
+```{r sim_servers, include=FALSE}
+# 72 simulated hours: 14 under beta conditions and 58 after the launch
+online <- c(runif(14, 5, 40), runif(58, 60, 300))  # thousands of players
+servers <- data.frame(
+  online = online,
+  wait = pmax(0.3, 1 + 45 * plogis((online - 175) / 32) +
+                rnorm(72, 0, 2.5) * (online > 60) + rnorm(72, 0, 0.5))
+)
+```
+
+# Chapter 3: The SimCity Case Study {.chapter-root .unlisted}
+
+## About This Page
+
+This page goes with the **Chapter 3 lecture slides**. It contains the case study, the worked examples, the **full simulated data** and every **graph**, with the R code that made them. The [Chapter 3 notes](chapter-3-markdown.html) are separate: they follow the textbook.
+
+In Chapter 3, we apply the concepts from Chapters 1 and 2 to **one real-world case study**: the launch of the video game **SimCity (2013)**.
+
+1. **The data:** cases, variables and associations (Chapter 1).
+2. **The beta test:** how a biased sample led to the wrong conclusion (Chapter 2).
+3. **After the launch:** what observational data can and cannot tell us (Chapter 2).
+4. **The pre-order page:** how a randomized experiment got the answer right (Chapter 2).
+
+> **The question behind the case study**
+>
+> Before trusting any conclusion, always ask: **Who or what is in the data, and how did they get there?**
+
+> **Which numbers are real?**
+>
+> The story, the dates, the sales figures and the 43.4% result of the web page test were published (see [Sources](#sources)). EA has not published data on individual players, so the player data, the server data and several counts were **made up for this course**. They are always labelled *simulated* or *illustrative*.
+
+---
+
+## The SimCity Launch
+
+**SimCity** is a city-building game developed by Maxis and published by **Electronic Arts (EA)**. A new version was released in **March 2013**. It required **always online** gameplay: every player, even in single-player mode, had to stay connected to EA's servers.
+
+> **Research question:** Will the game and its servers perform reliably for **all players** on launch day?
+
+The **population** is all players who would log in at launch. EA could not test the servers with everyone in advance, so it had to rely on a **sample**.
+
+### How the Game Was Tested Before Launch
+
+EA ran two **closed beta tests** (January 25--28 and February 16, 2013).
+
+- Players **signed up** to take part. Testers were chosen from those who registered.
+- Each session was a **one-hour slice** of the game. Testers could replay it, but never play longer than one hour at a time.
+- Many features were **locked**, for example disasters, neighbouring cities and building an airport.
+- Maxis said the beta's purpose was to test the **online service**, so that the launch would be smooth.
+
+### What Happened on Launch Day
+
+- EA's servers were **overwhelmed**. Many buyers could not connect, waited in long queues, or lost progress on their cities.
+- EA increased server capacity by **120%** in 48 hours, Amazon temporarily stopped selling the download, and EA offered buyers a **free game** as an apology.
+- The game still sold more than **1.1 million** copies in two weeks, **54%** of them as downloads.
+
+Lucy Bradshaw, the general manager of Maxis, explained:
+
+> "More people played and played in ways we **never saw in the beta**."
+
+In statistical terms, the beta was a sample that did **not represent** the launch population.
+
+---
+
+## The Launch-Week Data (Simulated)
+
+Because EA has not published player-level data, we use a **simulated** data set of **1000 players** from launch week. Here are the first six rows.
+
+```{r players_head}
+knitr::kable(head(players), row.names = FALSE)
+```
+
+| Variable | Description |
+|:--|:--|
+| `player_id` | A label that identifies the player |
+| `region` | North America, Europe, Asia-Pacific or Other |
+| `version` | Digital download or boxed copy |
+| `start_day` | First played on launch day or later |
+| `wait_min` | Minutes waited to connect the first time |
+| `disconnects` | Number of dropped connections |
+| `rating` | Player satisfaction, from 1 (very poor) to 5 (excellent) |
+
+### Get the Data
+
+**Download:** [`simcity_players_simulated.csv`](simcity_players_simulated.csv). To use it in R, save the file in the same folder as your R script and run:
+
+```{r read_data, echo=TRUE, eval=FALSE}
+library(tidyverse)
+simcity <- read_csv("simcity_players_simulated.csv")
+```
+
+<details class="more">
+<summary>Show all 1000 players</summary>
+
+```{r players_all, results="asis"}
+scroll_table(players)
+```
+
+</details>
+
+<details class="more">
+<summary>Show the R code that simulated the players</summary>
+
+```{r show_players, ref.label="sim_players", echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+### Summary of the Data
+
+```{r summary_cat}
+one <- function(v, lev = NULL) {
+  tab <- if (is.null(lev)) sort(table(players[[v]]), decreasing = TRUE) else table(factor(players[[v]], lev))
+  data.frame(Variable = c(paste0("`", v, "`"), rep("", length(tab) - 1)), Level = names(tab),
+             Players = as.integer(tab), Proportion = sprintf("%.3f", as.numeric(tab) / 1000))
+}
+knitr::kable(rbind(one("region"), one("version"), one("start_day"), one("rating", 1:5)),
+             align = "llrr")
+```
+
+```{r summary_num}
+num <- function(v) {
+  x <- players[[v]]
+  data.frame(Variable = paste0("`", v, "`"), Minimum = min(x), Median = median(x),
+             Mean = round(mean(x), 1), Maximum = max(x))
+}
+knitr::kable(rbind(num("wait_min"), num("disconnects")), align = "lrrrr")
+```
+
+#### Example 3.1: Reading the Launch-Week Data {-}
+
+::: {.question}
+
+
+1. What does one row represent? How many cases and how many variables are in the full data set?
+2. What do we know about player `P0005` from the table?
+3. In the full data set, 540 players bought the digital version. What proportion of players is this?
+
+:::
+
+::: {.solution}
+
+
+1. Each row represents **one player**. There are **1000 cases** and **6 variables**; `player_id` is an **identifier** rather than a variable.
+2. Player `P0005` is in Europe, bought the digital version, started playing on launch day, waited 34.3 minutes to connect, was disconnected twice, and rated the game 3 out of 5.
+3. $\hat{p} = 540/1000 = 0.54$ (**54%**), chosen to match the share of digital downloads reported by EA.
+
+:::
+
+#### Example 3.2: Classifying the SimCity Variables {-}
+
+::: {.question}
+
+
+Classify each of the following variables as numerical (continuous or discrete) or categorical (nominal or ordinal): `region`, `version`, `wait_min`, `disconnects` and `rating`.
+
+:::
+
+::: {.solution}
+
+
+| Variable | Type | Reason |
+|:--|:--|:--|
+| `region` | Categorical, nominal | Geographic regions have no natural ordering |
+| `version` | Categorical, nominal | Two unordered categories: digital and boxed |
+| `wait_min` | Numerical, continuous | A time measurement that can take any non-negative value |
+| `disconnects` | Numerical, discrete | A count of dropped connections (0, 1, 2, ...) |
+| `rating` | Categorical, ordinal | Ordered levels from 1 (very poor) to 5 (excellent) |
+
+:::
+
+---
+
+## Waiting Time and Server Load (Simulated)
+
+This graph uses a second simulated data set. Each point is **one hour** on the servers, and there are 72 hours in total.
+
+```{r plot_load, fig.width=4.9, fig.height=3.7, fig.alt="Scatterplot of mean waiting time against thousands of players online. Waits are near zero with few players and climb to about 45 minutes above 230 thousand. A shaded band on the left marks the conditions seen in the beta test."}
+ggplot(servers, aes(x = online, y = wait)) +
+  annotate("rect", xmin = 0, xmax = 45, ymin = 0, ymax = 55,
+           fill = palette_main[5], alpha = 0.35) +
+  annotate("text", x = 50, y = 51, label = "Beta test\nconditions",
+           hjust = 0, size = 3.3, lineheight = 0.9) +
+  geom_point(colour = palette_main[1], size = 1.9, alpha = 0.8) +
+  labs(title = "Server Load and Waiting (Simulated)",
+       x = "Players online (thousands)", y = "Mean wait (minutes)") +
+  lecture_theme
+```
+
+- With **few** players online, there is almost no wait.
+- Past about 100000 players, the wait **climbs quickly**.
+- The beta only saw the **shaded** part of the plot.
+
+<details class="more">
+<summary>Show the data for this graph (72 hours)</summary>
+
+```{r servers_all, results="asis"}
+scroll_table(data.frame(
+  hour = 1:72,
+  conditions = rep(c("beta test", "after launch"), c(14, 58)),
+  players_online_thousands = round(servers$online, 1),
+  mean_wait_min = round(servers$wait, 1)), height = 340)
+```
+
+</details>
+
+<details class="more">
+<summary>Show the R code for this graph</summary>
+
+```{r show_servers, ref.label=c("theme", "sim_servers", "plot_load"), echo=TRUE, eval=FALSE}
+```
+
+To get exactly the same points, run the code that simulated the players first.
+
+</details>
+
+#### Example 3.3: Describing the Association {-}
+
+::: {.question}
+
+
+1. What does one case represent in the server load plot? Which variable is the explanatory variable, and which is the response variable?
+2. Are the two variables associated? If so, what is the direction of the association?
+3. Suppose an engineer only sees the beta data (the shaded region). What would they conclude, and why would that conclusion be misleading?
+
+:::
+
+::: {.solution}
+
+
+1. Each case represents **one hour** (not one player). **Explanatory variable:** number of players online. **Response variable:** mean waiting time.
+2. Yes, there is a **positive** association: hours with more players online tend to have longer mean waiting times.
+3. They would conclude that players rarely have to wait. This is misleading because the beta test contains **no data under heavy server load**.
+
+:::
+
+---
+
+## The Beta Test: A Biased Sample
+
+#### Example 3.4: Population, Sample, Parameter, Statistic {-}
+
+::: {.question}
+
+
+Before launch, EA wants to know the proportion of all launch-day buyers who will be able to connect without problems, and it uses the closed beta testers to estimate this value. Identify the target population, the sample, the parameter and the statistic.
+
+:::
+
+::: {.solution}
+
+
+- **Target population:** all players who will try to play the game at launch.
+- **Sample:** the players who participated in the closed beta test.
+- **Parameter** ($p$): the true proportion of **all launch players** who can connect without problems.
+- **Statistic** ($\hat{p}$): the proportion of **beta testers** who connected without problems.
+
+The statistic $\hat{p}$ is a reliable estimate of the parameter $p$ only if the sample is **representative** of the target population.
+
+:::
+
+### Who Was in the Sample? (Illustrative)
+
+```{r data_beta, include=FALSE}
+# Illustrative numbers: EA has not published who took part in the beta
+beta <- data.frame(
+  group = factor(rep(c("Closed beta testers", "All launch buyers"), each = 3),
+                 levels = c("Closed beta testers", "All launch buyers")),
+  type = factor(rep(c("Long-time SimCity fans", "Casual players", "New to the series"), times = 2),
+                levels = c("Long-time SimCity fans", "Casual players", "New to the series")),
+  prop = c(0.70, 0.20, 0.10, 0.35, 0.40, 0.25)
+)
+```
+
+```{r plot_beta, fig.alt="Bar chart comparing closed beta testers with all launch buyers. Long-time fans are 70 percent of testers but 35 percent of buyers, casual players 20 versus 40 percent, and players new to the series 10 versus 25 percent."}
+ggplot(beta, aes(x = type, y = prop, fill = group)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(aes(label = paste0(round(100 * prop), "%")),
+            position = position_dodge(width = 0.75), vjust = -0.4, size = 3.4) +
+  scale_fill_manual(values = palette_main[c(1, 5)]) +
+  scale_y_continuous(limits = c(0, 0.8), breaks = seq(0, 0.8, 0.2),
+                     labels = function(x) paste0(round(100 * x), "%")) +
+  labs(title = "Who Was in the Sample? (Illustrative)",
+       subtitle = "A sign-up beta can over-represent dedicated fans",
+       x = NULL, y = "Share of group", fill = NULL) +
+  lecture_theme +
+  theme(legend.position = "top")
+```
+
+| Type of player | Closed beta testers | All launch buyers |
+|:--|--:|--:|
+| Long-time SimCity fans | 70% | 35% |
+| Casual players | 20% | 40% |
+| New to the series | 10% | 25% |
+| **Total** | **100%** | **100%** |
+
+<details class="more">
+<summary>Show the R code for this graph</summary>
+
+```{r show_beta, ref.label=c("theme", "data_beta", "plot_beta"), echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+#### Example 3.5: Was the Beta a Representative Sample? {-}
+
+::: {.question}
+
+
+Using the concepts from Chapter 2, explain why the closed beta was a poor sample for predicting how the game would perform at launch, and identify the sources of sampling bias.
+
+:::
+
+::: {.solution}
+
+
+- **Voluntary response:** players chose to sign up for the beta. Volunteers tend to be dedicated fans, who may differ substantially from typical launch-day buyers.
+- **Undercoverage:** the beta left out key launch conditions: long play sessions, the features that were locked during testing, and a massive surge of players connecting at the **same time**.
+- Simply running a larger beta in the same way would not solve the problem. It would only produce a larger biased sample.
+
+:::
+
+#### Example 3.6: A Beta Survey (Illustrative Numbers) {-}
+
+::: {.question}
+
+
+Suppose 5000 beta testers were emailed a survey after the test, and 1200 replied. Of those who replied, 1080 reported that the game "ran smoothly."
+
+1. Calculate the response rate and the proportion of respondents who said the game ran smoothly.
+2. Is this proportion a parameter or a statistic? Can it be used to reliably estimate how smoothly the game will run for all players at launch?
+
+:::
+
+::: {.solution}
+
+
+1. **Response rate:** $1200/5000 = 0.24$ (**24%**). **Sample proportion:** $\hat{p} = 1080/1200 = 0.90$ (**90%**).
+2. Because 0.90 is calculated from a sample, it is a **statistic**. It should **not** be used to predict launch-day performance:
+    - **Voluntary response bias:** beta testers chose to sign up.
+    - **Non-response bias:** 76% of the surveyed testers did not reply.
+    - **Undercoverage:** test conditions did not match launch day, so the target population was never properly sampled.
+
+:::
+
+#### Example 3.7: A Stratified Sample of Pre-Orders (Illustrative Numbers) {-}
+
+::: {.question}
+
+
+Suppose 200000 players pre-ordered the game: 90000 in North America, 70000 in Europe, 30000 in Asia-Pacific and 10000 in other regions. If EA wants to select a **proportional stratified sample** of 2000 testers, how many players should it randomly invite from each region?
+
+:::
+
+::: {.solution}
+
+
+The overall sampling fraction is $2000/200000 = 0.01$ (**1%**), so EA should **randomly** invite 1% of the pre-orders from each stratum.
+
+| Region (stratum) | Pre-orders | Proportion | Testers invited |
+|:--|--:|--:|--:|
+| North America | 90000 | 45% | 900 |
+| Europe | 70000 | 35% | 700 |
+| Asia-Pacific | 30000 | 15% | 300 |
+| Other | 10000 | 5% | 100 |
+| **Total** | **200000** | **100%** | **2000** |
+
+:::
+
+#### Example 3.8: Name the Sampling Method {-}
+
+::: {.question}
+
+
+EA is considering four ways to select testers from its pre-order list. Identify the sampling method used in each scenario.
+
+1. Assign a number to every pre-order and use a computer to randomly select 2000 of them.
+2. Randomly select 20 cities and invite **every** pre-order customer in those cities.
+3. Randomly select 20 cities, then randomly invite 100 pre-order customers **within** each selected city.
+4. Post a sign-up link on the SimCity fan forum and accept the first 2000 people who register.
+
+:::
+
+::: {.solution}
+
+
+1. **Simple random sample (SRS):** every pre-order customer has an equal chance of being selected.
+2. **Cluster sample:** the cities serve as clusters, and every pre-order customer in each chosen cluster is included.
+3. **Multistage sample:** clusters (cities) are randomly selected first, followed by a random sample of customers within each chosen city.
+4. **Voluntary response sample:** players choose whether to participate. This is not a random sampling method, and it repeats the sampling bias of the original beta test.
+
+:::
+
+---
+
+## After the Launch: Observational Data
+
+#### Example 3.9: Reading the Reviews After Launch {-}
+
+::: {.question}
+
+
+After launch, a large proportion of the user reviews posted for SimCity on review websites were strongly negative. Based on this, a reporter writes: "Most players dislike the game."
+
+1. What type of sample do online user reviews represent?
+2. Is the reporter's conclusion justified? How could EA obtain a more reliable estimate of overall player opinion?
+
+:::
+
+::: {.solution}
+
+
+1. **Voluntary response sample:** players choose for themselves whether to post a review, and those who could not connect on launch day were probably far more motivated to speak out.
+2. **No.** Online reviews over-represent the most frustrated players, making the proportion of negative reviews a **biased** estimate of all buyers' opinions. To obtain a reliable estimate, EA should survey a **random sample** of all buyers and take steps to keep the **non-response rate** low.
+
+:::
+
+#### Example 3.10: Did Downloading the Game Cause Longer Waits? {-}
+
+::: {.question}
+
+
+In the simulated launch-week data set, players who bought the digital version experienced longer average waiting times.
+
+| | Digital | Boxed |
+|:--|:--:|:--:|
+| Number of players | 540 | 460 |
+| Average waiting time | 42 minutes | 22 minutes |
+| Started on launch day | 432 | 138 |
+| Started later | 108 | 322 |
+
+1. Is this an observational study or an experiment?
+2. What proportion of players in each group started on launch day?
+3. Can we conclude that the digital version **caused** longer waiting times?
+
+:::
+
+::: {.solution}
+
+
+1. **Observational study:** players chose for themselves which version to buy; no treatment was assigned.
+2. **Digital:** $432/540 = 0.80$ (**80%**). **Boxed:** $138/460 = 0.30$ (**30%**).
+3. **No.** **Start day** is a **confounding variable**: it is associated with both the version purchased (digital copies could be played immediately upon release) and waiting time (servers were busiest on launch day).
+
+When we compare players who started on the **same day**, the difference disappears.
+
+| Average waiting time | Digital | Boxed |
+|:--|:--:|:--:|
+| Started on launch day | 50 minutes | 50 minutes |
+| Started later | 10 minutes | 10 minutes |
+
+:::
+
+You can check both tables with the data file:
+
+```{r check_waits, echo=TRUE, eval=FALSE}
+simcity %>%
+  group_by(version) %>%
+  summarise(players = n(), mean_wait = mean(wait_min))
+
+simcity %>%
+  group_by(start_day, version) %>%
+  summarise(players = n(), mean_wait = mean(wait_min))
+```
+
+---
+
+## The Pre-Order Page: An Experiment
+
+Before launch, EA ran an **A/B test** on the SimCity pre-order page to compare several designs. Here we focus on two versions.
+
+- **Page A:** the original page, featuring a banner offering **\$20 off** a future purchase for pre-ordering.
+- **Page B:** the same page **without** the promotional banner.
+- **Random assignment:** each visitor is **randomly assigned** to view one version, and the site records whether they complete a pre-order.
+
+```{r data_ab, include=FALSE}
+# Reported result: Page B had 43.4% more purchases, so with Page A = 100, Page B = 143.4
+ab <- data.frame(
+  page = factor(c("Page A: with $20-off banner", "Page B: no offer banner"),
+                levels = c("Page A: with $20-off banner", "Page B: no offer banner")),
+  index = c(100, 143.4)
+)
+```
+
+```{r plot_ab, fig.alt="Bar chart of purchases with Page A set to 100. Page B, without the 20 dollar banner, reaches 143.4."}
+ggplot(ab, aes(x = page, y = index, fill = page)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = sprintf("%.1f", index)), vjust = -0.4, size = 4) +
+  scale_fill_manual(values = palette_main[c(3, 2)]) +
+  scale_y_continuous(limits = c(0, 165), breaks = seq(0, 150, 50)) +
+  labs(title = "SimCity Pre-Order Page: A/B Test",
+       subtitle = "Visitors randomly shown one of two versions",
+       x = NULL, y = "Purchases (Page A = 100)") +
+  lecture_theme
+```
+
+EA's testing provider, Optimizely, reported that Page B, with **no** promotional offer, performed about **43% better** than Page A. One likely explanation is that fans simply wanted the game itself, and the banner pushed the pre-order button further down the page.
+
+*Note: reports differ on whether the 43.4% increase refers to the number of pre-orders or to pre-order revenue. Here we treat it as pre-orders.*
+
+<details class="more">
+<summary>Show the R code for this graph</summary>
+
+```{r show_ab, ref.label=c("theme", "data_ab", "plot_ab"), echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+### Measuring the Effect (Illustrative Counts)
+
+Optimizely did not report how many visitors saw each version of the page. To see where the "43% increase" comes from, suppose 5000 visitors were randomly assigned to each page.
+
+| | Pre-ordered | Did not pre-order | Total |
+|:--|--:|--:|--:|
+| Page A (banner) | 350 | 4650 | 5000 |
+| Page B (no banner) | 502 | 4498 | 5000 |
+
+- **Sample proportions:** $\hat{p}_A = 350/5000 = 0.070$ (**7.0%**) and $\hat{p}_B = 502/5000 \approx 0.100$ (**10.0%**).
+- **Absolute difference:** $0.100 - 0.070 = 0.030$, or about **3 percentage points**.
+- **Relative increase:** $(502 - 350)/350 \approx 0.434$, or **43.4% more** pre-orders on Page B than on Page A.
+
+### Principles of Experimental Design in the A/B Test
+
+- **Controlling:** both versions of the page are identical except for the promotional banner, and they run during the same time period.
+- **Randomization:** each visitor is randomly assigned to Page A or Page B, which balances other variables, such as age, income and enthusiasm for SimCity, across both groups on average.
+- **Replication:** many visitors are assigned to each version, allowing EA to distinguish a genuine difference from random chance variation.
+- **Blocking (optional):** mobile visitors may pre-order less often than desktop visitors. EA could first group visitors by **device type** and then randomly assign pages within each block.
+
+#### Example 3.11: A Shortcut That Would Not Work {-}
+
+::: {.question}
+
+
+A manager suggests a simpler plan: "Show Page A to everyone this week and Page B to everyone next week, then compare the number of pre-orders." However, a new SimCity trailer is scheduled to release next week. What is wrong with this plan?
+
+:::
+
+::: {.solution}
+
+
+- **No random assignment:** visitors are not randomly assigned to a page; instead, the week they visit determines which version they see.
+- **Confounding variable:** the **week** is a confounding variable. Next week's visitors are exposed to Page B *as well as* the new trailer and a closer launch date.
+- **Unclear cause:** if pre-orders increase next week, EA cannot tell whether the change was caused by Page B, the trailer or launch-week hype.
+- **Fix:** run both pages at the **same time** and randomly assign each visitor to either Page A or Page B.
+
+:::
+
+#### Example 3.12: What Can the A/B Test Conclude? {-}
+
+::: {.question}
+
+
+1. Is the pre-order page A/B test an observational study or an experiment? Identify the explanatory and response variables.
+2. Can EA conclude that removing the banner **caused** an increase in pre-orders? To what group can this result be generalized?
+3. Why were the A/B test results trustworthy, whereas the closed beta test results were not?
+
+:::
+
+::: {.solution}
+
+
+1. **Randomized experiment:** visitors were randomly assigned to a page version. **Explanatory variable:** page version. **Response variable:** whether the visitor pre-ordered.
+2. **Yes.** Random assignment supports a **causal** conclusion. However, the result applies only to people like the visitors to the pre-order page, not to all gamers.
+3. The A/B test used **random assignment** with real visitors under real purchasing conditions. The closed beta relied on a voluntary sample under conditions that did not match launch day.
+
+:::
+
+---
+
+## Putting It All Together
+
+### What Can Each Study Tell Us?
+
+| Study | Random sampling? | Random assignment? | Scope of inference |
+|:------|:---:|:---:|:-----------------------|
+| Closed beta | No | No | **Neither generalizable nor causal.** Describes only the self-selected beta testers under artificial test conditions. |
+| Online reviews | No | No | **Neither generalizable nor causal.** Reflects only the people who chose to post. |
+| Random survey of buyers | Yes | No | **Generalizable, not causal.** Can estimate parameters and associations for all buyers, but cannot rule out confounding variables. |
+| Pre-order A/B test | No | Yes | **Causal, limited generalizability.** Removing the banner increased pre-orders, for similar visitors to the pre-order page. |
+
+### Designing a Better Launch Test
+
+**Choosing the testers**
+
+- **Use random sampling:** randomly invite testers from **all** pre-order customers rather than relying on volunteers who sign up on fan forums.
+- **Stratify by key groups:** use a **stratified random sample** to ensure every major player group is proportionally represented.
+- **Minimize non-response bias:** follow up with everyone invited, so that the final group of testers does not skew toward only the most dedicated fans.
+
+**Choosing the conditions**
+
+- **Match real launch conditions:** test the full, unlocked game over extended play sessions rather than short, restricted demos.
+- **Run a realistic stress test:** have a large number of testers connect and play **at the same time** to evaluate how the servers perform under peak load.
+
+> **Scope of inference**
+>
+> Statistical conclusions apply **only** to the population and conditions that were actually sampled.
+
+### Sources {#sources}
+
+- Sales, downloads and server capacity: [Game Informer, March 18, 2013](https://gameinformer.com/b/news/archive/2013/03/18/despite-issues-simcity-39-s-launch-was-biggest-in-series-39-history). It reports a total server increase of 400% over the two weeks; the 120% on this page refers to the first 48 hours.
+- EA's explanation, the 120% increase and the free game: [GamesBeat, March 2013](https://gamesbeat.com/admitting-it-was-dumb-ea-says-it-has-added-simcity-servers-and-will-give-players-a-free-game/) and [PC Gamer, March 2013](https://pcgamer.com/maxis-address-simcity-launch-offer-free-ea-game-to-get-back-in-your-good-graces).
+- The A/B test: [TechCrunch, June 14, 2013](https://techcrunch.com/2013/06/14/optimizely-simcity-case-study/) and [Optimizely's case study summary](https://www.casestudies.com/company/optimizely/case-study/removing-promotional-offer-increases-simcity-pre-order-revenue-by-434).

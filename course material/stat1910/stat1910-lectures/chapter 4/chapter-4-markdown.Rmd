@@ -839,9 +839,9 @@ knitr::opts_chunk$set(
 
 # ggplot2 is used only to create the lecture figures that are saved as PNG files.
 # STAT 1910 students do not use software in lecture; R is covered in the labs.
-# The openintro package supplies the loans and heart transplant data;
-# the usdata package (installed with openintro) supplies the county data.
-for (pkg in c("ggplot2", "openintro", "usdata")) {
+# The openintro package supplies the loans, heart transplant and immigration data;
+# the gridExtra package places the pie charts above the bar plots.
+for (pkg in c("ggplot2", "openintro", "gridExtra")) {
   if (!requireNamespace(pkg, quietly = TRUE)) {
     stop("Install the ", pkg, " package before knitting this chapter.")
   }
@@ -1090,203 +1090,7 @@ p_bar_grade <- ggplot(grade_df, aes(x = level, y = n)) +
 save_plot("fig_ch4_bar_grade.png", p_bar_grade, width = 4.5, height = 4)
 
 # =============================================================
-# Figures 12 and 13: Waffle charts
-# =============================================================
-
-# Each waffle has 100 squares. Counts are converted to whole squares with
-# the largest-remainder method so the squares always add up to 100.
-waffle_data <- function(counts) {
-  exact <- 100 * counts / sum(counts)
-  squares <- floor(exact)
-  short <- 100 - sum(squares)
-  if (short > 0) {
-    extra <- order(exact - squares, decreasing = TRUE)[seq_len(short)]
-    squares[extra] <- squares[extra] + 1
-  }
-  idx <- 0:99
-  data.frame(
-    x = idx %/% 10 + 1,
-    y = idx %% 10 + 1,
-    level = factor(rep(names(counts), times = squares), levels = names(counts))
-  )
-}
-
-waffle_plot <- function(counts, fill_values, title) {
-  d <- waffle_data(counts)
-  pct <- sprintf("%.1f%%", 100 * counts / sum(counts))
-  ggplot(d, aes(x = x, y = y, fill = level)) +
-    geom_tile(colour = "white", linewidth = 0.9) +
-    coord_equal() +
-    scale_fill_manual(values = fill_values,
-                      labels = paste0(names(counts), " (", pct, ")")) +
-    labs(title = title, fill = NULL) +
-    theme_void(base_size = 11) +
-    theme(
-      plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
-      plot.background = element_rect(fill = "white", colour = NA),
-      legend.position = "bottom",
-      legend.text = element_text(size = 10)
-    ) +
-    guides(fill = guide_legend(ncol = 2))
-}
-
-home_counts <- setNames(home_totals$n, home_levels)
-p_waffle_home <- waffle_plot(home_counts, home_colours, "Homeownership")
-save_plot("fig_ch4_waffle_home.png", p_waffle_home, width = 4.5, height = 4.5)
-
-status <- as.character(loans_full$loan_status)
-status_counts <- c(
-  "fully paid" = sum(status == "Fully Paid"),
-  "in grace period" = sum(status == "In Grace Period"),
-  "late" = sum(grepl("^Late", status))
-)
-status_colours <- setNames(palette_main[c(2, 5, 3)], names(status_counts))
-p_waffle_status <- waffle_plot(status_counts, status_colours, "Loan Status")
-save_plot("fig_ch4_waffle_status.png", p_waffle_status, width = 4.5, height = 4.5)
-
-# =============================================================
-# Data: US counties (median household income and population change)
-# =============================================================
-
-cty <- as.data.frame(usdata::county)
-cty <- cty[!is.na(cty$pop_change) & !is.na(cty$median_hh_income) & !is.na(cty$metro), ]
-cty$pop_gain <- factor(ifelse(cty$pop_change > 0, "gain", "no gain"),
-                       levels = c("gain", "no gain"))
-cty$metro_lab <- factor(ifelse(cty$metro == "yes", "metro", "not metro"),
-                        levels = c("not metro", "metro"))
-cty$income_k <- cty$median_hh_income / 1000
-
-gain_colours <- c(gain = palette_main[1], "no gain" = palette_main[3])
-income_label <- "Median household income ($1000s)"
-
-# =============================================================
-# Figures 14 and 15: Overlaid histograms and side-by-side box plots
-# =============================================================
-
-p_county_hist <- ggplot(cty, aes(x = income_k, fill = pop_gain, colour = pop_gain)) +
-  geom_histogram(binwidth = 5, boundary = 0, position = "identity", alpha = 0.35) +
-  scale_fill_manual(values = gain_colours) +
-  scale_colour_manual(values = gain_colours) +
-  labs(title = "Histograms", x = income_label, y = "Number of counties",
-       fill = "Population change", colour = "Population change") +
-  lecture_theme +
-  theme(legend.position = "top")
-
-save_plot("fig_ch4_county_hist.png", p_county_hist, width = 5.2, height = 4.2)
-
-p_county_box <- ggplot(cty, aes(x = pop_gain, y = income_k, fill = pop_gain)) +
-  geom_boxplot(width = 0.5, outlier.size = 0.8, outlier.alpha = 0.5) +
-  scale_fill_manual(values = gain_colours) +
-  labs(title = "Side-by-Side Box Plots", x = "Population change", y = income_label) +
-  lecture_theme +
-  theme(legend.position = "none")
-
-save_plot("fig_ch4_county_box.png", p_county_box, width = 5.2, height = 4.2)
-
-# =============================================================
-# Figures 16 and 19: Ridge plots
-# =============================================================
-
-# Builds stacked density curves (a ridge plot) without extra packages.
-# Groups with fewer than `min_n` values are left out.
-ridge_data <- function(values, groups, from, to, height = 0.9, min_n = 10) {
-  lv <- levels(droplevels(groups))
-  lv <- lv[sapply(lv, function(g) sum(groups == g, na.rm = TRUE) >= min_n)]
-  dens <- lapply(lv, function(g) {
-    density(values[groups == g], from = from, to = to, n = 400, na.rm = TRUE)
-  })
-  peak <- max(sapply(dens, function(d) max(d$y)))
-  do.call(rbind, lapply(seq_along(lv), function(i) {
-    data.frame(
-      group = factor(lv[i], levels = lv),
-      x = dens[[i]]$x,
-      base = i,
-      top = i + height * dens[[i]]$y / peak
-    )
-  }))
-}
-
-ridge_gain <- ridge_data(cty$income_k, cty$pop_gain, from = 15, to = 135)
-
-p_county_ridge <- ggplot(ridge_gain) +
-  geom_ribbon(aes(x = x, ymin = base, ymax = top, fill = group),
-              alpha = 0.75, colour = "grey25", linewidth = 0.4) +
-  scale_fill_manual(values = gain_colours) +
-  scale_y_continuous(breaks = 1:2, labels = levels(ridge_gain$group),
-                     expand = expansion(mult = c(0.02, 0.05))) +
-  labs(title = "Ridge Plot", x = income_label, y = "Population change") +
-  lecture_theme +
-  theme(legend.position = "none", panel.grid.major.y = element_blank())
-
-save_plot("fig_ch4_county_ridge.png", p_county_ridge, width = 6, height = 3.6)
-
-# =============================================================
-# Figures 17 and 18: Faceted histograms
-# =============================================================
-
-p_county_facet2 <- ggplot(cty, aes(x = income_k, fill = pop_gain)) +
-  geom_histogram(binwidth = 5, boundary = 0, colour = "white") +
-  facet_wrap(~ pop_gain, ncol = 1) +
-  scale_fill_manual(values = gain_colours) +
-  labs(title = "Faceted by Population Change", x = income_label,
-       y = "Number of counties") +
-  lecture_theme +
-  theme(legend.position = "none", strip.text = element_text(size = 11, face = "bold"))
-
-save_plot("fig_ch4_county_facet2.png", p_county_facet2, width = 5.2, height = 4.4)
-
-p_county_facet4 <- ggplot(cty, aes(x = income_k, fill = pop_gain)) +
-  geom_histogram(binwidth = 5, boundary = 0, colour = "white") +
-  facet_grid(pop_gain ~ metro_lab) +
-  scale_fill_manual(values = gain_colours) +
-  labs(title = "Faceted by Population Change and Metro Area", x = income_label,
-       y = "Number of counties") +
-  lecture_theme +
-  theme(legend.position = "none", strip.text = element_text(size = 11, face = "bold"))
-
-save_plot("fig_ch4_county_facet4.png", p_county_facet4, width = 6, height = 4.4)
-
-# Ridge plots of income by median education, in each of the four panels.
-edu_cty <- cty[cty$median_edu %in% c("hs_diploma", "some_college", "bachelors"), ]
-edu_cty$edu <- factor(as.character(edu_cty$median_edu),
-                      levels = c("hs_diploma", "some_college", "bachelors"),
-                      labels = c("HS diploma", "some college", "bachelors"))
-
-ridge_edu <- do.call(rbind, lapply(split(edu_cty, list(edu_cty$pop_gain, edu_cty$metro_lab)),
-  function(part) {
-    if (nrow(part) == 0) return(NULL)
-    r <- ridge_data(part$income_k, part$edu, from = 15, to = 135, height = 1.6)
-    r$pop_gain <- part$pop_gain[1]
-    r$metro_lab <- part$metro_lab[1]
-    # Keep each education level at the same height in every panel,
-    # even in panels where a level has too few counties to draw.
-    level_row <- match(as.character(r$group), levels(edu_cty$edu))
-    r$top <- r$top - r$base + level_row
-    r$base <- level_row
-    r$group <- factor(as.character(r$group), levels = levels(edu_cty$edu))
-    r
-  }))
-
-edu_colours <- c("HS diploma" = palette_main[6], "some college" = palette_main[5],
-                 "bachelors" = palette_main[3])
-
-p_county_ridge_edu <- ggplot(ridge_edu) +
-  geom_ribbon(aes(x = x, ymin = base, ymax = top, fill = group,
-                  group = interaction(group, pop_gain, metro_lab)),
-              alpha = 0.7, colour = "grey25", linewidth = 0.3) +
-  facet_grid(pop_gain ~ metro_lab) +
-  scale_fill_manual(values = edu_colours) +
-  scale_y_continuous(breaks = 1:3, labels = levels(edu_cty$edu)) +
-  labs(title = "Income by Population, Metro and Education",
-       x = income_label, y = NULL, fill = NULL) +
-  lecture_theme +
-  theme(legend.position = "top", panel.grid.major.y = element_blank(),
-        strip.text = element_text(size = 11, face = "bold"))
-
-save_plot("fig_ch4_county_ridge_edu.png", p_county_ridge_edu, width = 6.5, height = 5)
-
-# =============================================================
-# Figures 20 and 21: Heart transplant study (stacked and standardized)
+# Figures 12 and 13: Heart transplant study (stacked and standardized)
 # =============================================================
 
 heart <- as.data.frame(table(openintro::heart_transplant$transplant,
@@ -1312,13 +1116,120 @@ p_heart_standardized <- heart_base +
   labs(title = "Standardized", y = "Proportion of patients")
 
 save_plot("fig_ch4_heart_standardized.png", p_heart_standardized, width = 4.2, height = 4.2)
+
+# =============================================================
+# Figures 14 to 18: Views on immigration (Example 4.8)
+# =============================================================
+
+# 910 randomly sampled registered voters in Tampa, Florida
+# (SurveyUSA News Poll #18927, January 27-29, 2012; openintro::immigration).
+imm_ideologies <- c("conservative", "moderate", "liberal")
+imm_labels <- c("Apply for citizenship", "Guest worker", "Leave the country", "Not sure")
+
+imm_tab <- table(openintro::immigration$response, openintro::immigration$political)
+imm_tab <- imm_tab[imm_labels, imm_ideologies]
+
+imm <- as.data.frame(imm_tab)
+names(imm) <- c("level", "ideology", "n")
+imm$prop <- imm$n / ave(imm$n, imm$ideology, FUN = sum)
+imm$pct <- sprintf("%.1f%%", 100 * imm$prop)
+
+imm_totals <- data.frame(level = factor(imm_labels, levels = imm_labels),
+                         n = as.vector(rowSums(imm_tab)))
+imm_totals$prop <- imm_totals$n / sum(imm_totals$n)
+
+imm_colours <- setNames(c(palette_main[c(1, 5, 3)], "grey60"), imm_labels)
+
+# One variable: pie chart and bar plot of all 910 responses.
+p_imm_pie <- pie_plot(imm_totals, imm_colours, "Response (910 voters)")
+save_plot("fig_ch4_imm_pie.png", p_imm_pie, width = 5, height = 4)
+
+p_imm_bar <- ggplot(imm_totals, aes(x = level, y = prop, fill = level)) +
+  geom_col(width = 0.65, show.legend = FALSE) +
+  geom_text(aes(label = sprintf("%.3f", prop)), vjust = -0.4, size = 3.6) +
+  scale_fill_manual(values = imm_colours) +
+  scale_x_discrete(labels = c("Apply for\ncitizenship", "Guest\nworker",
+                              "Leave the\ncountry", "Not\nsure")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(title = "Response (910 voters)", x = NULL, y = "Proportion") +
+  lecture_theme
+save_plot("fig_ch4_imm_bar.png", p_imm_bar, width = 5, height = 4)
+
+# White labels on the dark colours, dark labels on the light one.
+imm$label_colour <- ifelse(imm$level == "Guest worker", "#222222", "white")
+
+# Two variables: stacked and standardized bar plots.
+imm_base <- ggplot(imm, aes(x = ideology, y = n, fill = level)) +
+  scale_fill_manual(values = imm_colours) +
+  labs(x = "Political ideology", fill = NULL) +
+  lecture_theme +
+  theme(legend.position = "top", legend.text = element_text(size = 9)) +
+  guides(fill = guide_legend(nrow = 2))
+
+# Labels are left off the "Not sure" segments, which are too thin to hold them.
+p_imm_stacked <- imm_base +
+  geom_col(width = 0.65, colour = "white", linewidth = 0.3) +
+  geom_text(aes(label = ifelse(level == "Not sure", "", n)),
+            position = position_stack(vjust = 0.5), size = 3.3,
+            colour = imm$label_colour, fontface = "bold") +
+  labs(title = "Stacked Bar Plot", y = "Count")
+save_plot("fig_ch4_imm_stacked.png", p_imm_stacked, width = 5.6, height = 4.6)
+
+p_imm_standardized <- imm_base +
+  geom_col(aes(y = prop), width = 0.65, colour = "white", linewidth = 0.3) +
+  geom_text(aes(y = prop, label = ifelse(level == "Not sure", "", pct)),
+            position = position_stack(vjust = 0.5), size = 3.3,
+            colour = imm$label_colour, fontface = "bold") +
+  labs(title = "Standardized Bar Plot", y = "Proportion")
+save_plot("fig_ch4_imm_standardized.png", p_imm_standardized, width = 5.6, height = 4.6)
+
+# The same conditional proportions as pie charts (top) and bar plots (bottom).
+# Each slice is drawn as a polygon, so the pies line up with the bar plots below.
+pie_slices <- do.call(rbind, lapply(split(imm, imm$ideology), function(d) {
+  end <- cumsum(d$prop)
+  start <- c(0, head(end, -1))
+  do.call(rbind, lapply(seq_len(nrow(d)), function(i) {
+    angle <- 2 * pi * seq(start[i], end[i], length.out = 100)
+    data.frame(ideology = d$ideology[i], level = d$level[i],
+               x = c(0, -sin(angle)), y = c(0, cos(angle)))
+  }))
+}))
+
+# The axis text is transparent: it only keeps the panels aligned with the bars.
+p_imm_pies <- ggplot(pie_slices, aes(x = x, y = y, fill = level)) +
+  geom_polygon(colour = "white", linewidth = 0.4) +
+  facet_wrap(~ideology) +
+  coord_fixed(xlim = c(-1.45, 1.45), ylim = c(-1, 1)) +
+  scale_y_continuous(breaks = 0, labels = "0.0") +
+  scale_fill_manual(values = imm_colours) +
+  labs(x = NULL, y = "Proportion", fill = NULL) +
+  lecture_theme +
+  theme(axis.text.x = element_blank(), axis.text.y = element_text(colour = NA),
+        axis.title.y = element_text(colour = NA), panel.grid = element_blank(),
+        strip.text = element_text(size = 12, face = "bold"),
+        legend.position = "top", legend.text = element_text(size = 11),
+        plot.margin = margin(4, 10, 0, 8))
+
+p_imm_bars <- ggplot(imm, aes(x = level, y = prop, fill = level)) +
+  geom_col(width = 0.75, show.legend = FALSE) +
+  geom_text(aes(label = pct), vjust = -0.35, size = 3.3) +
+  facet_wrap(~ideology) +
+  scale_fill_manual(values = imm_colours) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.16)), breaks = c(0, 0.2, 0.4, 0.6)) +
+  labs(x = NULL, y = "Proportion") +
+  lecture_theme +
+  theme(axis.text.x = element_blank(), strip.text = element_blank(),
+        panel.grid.major.x = element_blank(), plot.margin = margin(0, 10, 4, 8))
+
+p_imm_compare <- gridExtra::arrangeGrob(p_imm_pies, p_imm_bars, ncol = 1, heights = c(1.55, 1))
+save_plot("fig_ch4_imm_pies_vs_bars.png", p_imm_compare, width = 10.4, height = 5.2)
 ```
 
 # Chapter 4: Exploring Categorical Data {.chapter-root .unlisted}
 
 ## From Getting to Know Data to Exploring It
 
-Part II of the course, **Exploratory Data Analysis**, begins here. In Chapter 3 we learned a routine for getting to know a new dataset. Chapters 4 and 5 give us the **summaries and graphs** used to explore it.
+Part II of the course, **Exploratory Data Analysis**, begins here. In Chapter 3 we learned a routine for getting to know a new dataset. Chapters 4 and 5 give us the **summaries and graphs** used to explore it: Chapter 4 for categorical variables and Chapter 5 for numerical variables.
 
 This chapter focuses on **categorical variables**. Recall from Chapter 1 that a categorical variable takes values that are **categories** (also called **levels**), such as *rent*, *mortgage* or *own*.
 
@@ -1328,14 +1239,13 @@ This chapter focuses on **categorical variables**. Recall from Chapter 1 that a 
 > 2. Summarize two categorical variables with a **contingency table**.
 > 3. Visualize two categorical variables with **stacked, standardized and dodged bar plots** and **mosaic plots**.
 > 4. Compute and interpret **row, column and conditional proportions**.
-> 5. Judge when **pie charts** and **waffle charts** are useful.
-> 6. Compare a **numerical variable across groups** using side-by-side box plots, ridge plots and faceted plots.
+> 5. Compare **pie charts** with **bar plots**, and explain why a bar plot is usually better.
 
 The summaries and graphs in this chapter are made with statistical software. You will make them yourself in the R labs; in lecture we focus on **reading and interpreting** them.
 
 ### The Loans Data
 
-Most of this chapter uses data on **10,000 loans** made through Lending Club, a peer-to-peer lending company. We focus on two categorical variables.
+Most of this chapter uses data on **10000 loans** made through Lending Club, a peer-to-peer lending company. We focus on two categorical variables.
 
 | Variable | Levels |
 |:--|:--|
@@ -1632,7 +1542,9 @@ For the loans data, is it clear whether row proportions or column proportions ar
 
 ---
 
-## Pie Charts
+## Pie Charts vs. Bar Plots
+
+### Few Levels
 
 A **pie chart** shows how a whole is split into parts. Below, a pie chart and a bar plot show the same homeownership data.
 
@@ -1645,7 +1557,9 @@ A **pie chart** shows how a whole is split into parts. Below, a pie chart and a 
 </div>
 </div>
 
-Pie charts give a quick overview, but details are hard to read: it is not immediately obvious from the pie that there are **more mortgages than rentals**, while this is very clear from the bar plot. Our eyes compare **lengths** much better than **angles**.
+Are there more *mortgage* or *rent* loans? The pie chart gives a quick overview, but it takes a careful look to see that there are **more mortgages than rentals**. The bar plot makes this very clear.
+
+### Many Levels
 
 Pie charts get harder to read as the number of levels grows. Here are the **loan grades** (A to G).
 
@@ -1660,26 +1574,15 @@ Pie charts get harder to read as the number of levels grows. Here are the **loan
 
 It is hard to tell from the pie whether grade A or C is more common, and grades F and G almost vanish. The bar plot answers both questions at a glance.
 
-> **When are pie charts reasonable?**
+### Limitations of Pie Charts
+
+- **Visual perception:** we compare **lengths** (bar heights) far more accurately than **angles** or **areas** (pie slices).
+- **Similar categories are hard to compare:** differences such as *mortgage* and *rent*, or grades A and C, are clear in a bar plot but difficult to judge in a pie chart.
+- **Too many levels:** small groups, such as grades F and G, become tiny slices that cannot be read.
+
+> **When does a pie chart work?**
 >
-> When there are **very few levels**, and especially when the parts are simple fractions such as one-half or one-quarter.
-
----
-
-## Waffle Charts
-
-A **waffle chart** shows the proportion in each level using a grid of **100 squares**, so each square is **1%** of the data. Like pie charts, they work best with only a few levels, but they make it easier to compare proportions that are not simple fractions.
-
-<div style="display:flex; gap:1.2em; align-items:flex-start;">
-<div style="flex:1;">
-<img src="fig_ch4_waffle_home.png" alt="Waffle chart of homeownership: 39 squares rent, 48 squares mortgage, 13 squares own" />
-</div>
-<div style="flex:1;">
-<img src="fig_ch4_waffle_status.png" alt="Waffle chart of loan status: 72 squares fully paid, 11 squares in grace period, 17 squares late" />
-</div>
-</div>
-
-The loan status chart uses only the loans that were fully paid, in their grace period or late (618 loans). You can count squares: about 72% fully paid, 11% in the grace period and 17% late.
+> For a quick overview of a variable with **very few levels**, especially when the parts are simple fractions such as one-half or one-quarter. Otherwise, a **bar plot** is generally preferred.
 
 #### Example 4.7: Choosing a Display {-}
 
@@ -1697,7 +1600,7 @@ Which display would you choose in each situation?
 ::: {.solution}
 
 
-1. Only **two levels**: a pie chart, waffle chart or bar plot all work well.
+1. Only **two levels**: a pie chart or a bar plot works well.
 2. **Many levels**: a **bar plot**, ideally sorted from largest to smallest. A pie chart with 25 slices would be unreadable.
 3. **Two categorical variables**, checking an association: a **standardized bar plot** or a **mosaic plot**, based on the **conditional proportions** of coffee drinkers within each year.
 
@@ -1705,137 +1608,198 @@ Which display would you choose in each situation?
 
 ---
 
-## Comparing Numerical Data Across Groups
+## A Complete Example: Views on Immigration
 
-Many interesting questions compare a **numerical** variable across the groups of a **categorical** variable. This section previews plots studied in more detail in Chapter 5.
+This example uses everything in the chapter: we meet a new dataset, calculate proportions, draw the graphs and decide which graph works best.
 
-### The County Data
+### Example 4.8: The Survey
 
-The `county` dataset describes the **3142 counties** of the United States. We compare the **median household income** of counties whose population **gained** from 2010 to 2017 with counties that had **no gain**. Of the 3136 counties with complete data, 1539 gained population and 1597 did not.
+In January 2012, **910 randomly sampled registered voters** in Tampa, Florida were asked what should happen to workers who had entered the US illegally. Two categorical variables were recorded for each voter.
 
-Here is a random sample of four counties from each group.
+| Variable | Levels |
+|:--|:--|
+| `response` | **citizenship** (keep their jobs and apply for citizenship), **guest worker** (keep their jobs temporarily, but not apply for citizenship), **leave** (lose their jobs and leave the country) or **not sure** |
+| `political` | **conservative**, **moderate** or **liberal** |
 
-| State | County | Population change (%) | Gain / no gain | Median household income ($) |
-|:--|:--|--:|:--|--:|
-| Arkansas | Izard County | 2.13 | gain | 39,135 |
-| Georgia | Jackson County | 10.17 | gain | 57,999 |
-| Oregon | Hood River County | 3.41 | gain | 57,269 |
-| Texas | Montague County | 0.75 | gain | 46,592 |
-| Kentucky | Ballard County | -2.62 | no gain | 42,988 |
-| Kentucky | Letcher County | -5.13 | no gain | 30,293 |
-| Texas | Jim Hogg County | -1.12 | no gain | 31,403 |
-| Virginia | Richmond County | -0.19 | no gain | 47,341 |
+> **What do we want to know?**
+>
+> 1. Which response is the most common among all voters?
+> 2. Is the response associated with political ideology?
+> 3. Which graph shows the answers most clearly?
 
-These are **observational data**, so we cannot conclude that population growth **causes** higher income (Chapter 2).
+*Source: SurveyUSA News Poll #18927, January 27--29, 2012. The data are called `immigration` in the `openintro` R package.*
 
-### Histograms and Side-by-Side Box Plots
+### Step 1: Read the Contingency Table
 
-<div style="display:flex; gap:1.2em; align-items:flex-start;">
-<div style="flex:1;">
-<img src="fig_ch4_county_hist.png" alt="Overlaid histograms of median household income for counties with and without population gain; the gain histogram sits further right" />
-</div>
-<div style="flex:1;">
-<img src="fig_ch4_county_box.png" alt="Side-by-side box plots of median household income; the gain group has a higher median and a taller box" />
-</div>
-</div>
-
-- **Histograms** (Chapter 5) group the values into intervals and draw a bar for each. Here, **colour** splits the histogram by group.
-- A **side-by-side box plot** draws one box plot per group on the same scale. The line in the box is the **median** (the middle value), and the box holds the **middle 50%** of the data (Chapter 5).
-
-#### Example 4.8: Comparing the Two Groups {-}
+| response | conservative | moderate | liberal | Total |
+|:--|--:|--:|--:|--:|
+| citizenship | 57 | 120 | 101 | 278 |
+| guest worker | 121 | 113 | 28 | 262 |
+| leave | 179 | 126 | 45 | 350 |
+| not sure | 15 | 4 | 1 | 20 |
+| **Total** | 372 | 363 | 175 | 910 |
 
 ::: {.question}
 
 
-Use the two plots to compare the incomes of counties with and without population gain.
-
-1. What do you notice about the **center** of each group?
-2. What do you notice about the **variability**?
-3. Is the **shape** similar? How many prominent **modes** (peaks) does each group have?
-4. Which plot is more useful for which comparison?
+1. How many voters are conservative **and** chose *guest worker*?
+2. Are the three ideology groups the same size?
 
 :::
 
 ::: {.solution}
 
 
-1. Counties with a population gain tend to have **higher** incomes: a median of about **\$52,000**, compared with about **\$45,000** for counties with no gain.
-2. The gain group is **more variable**: its box is about 25% taller.
-3. Both distributions are **unimodal** and **right skewed**: a long tail of high-income counties. The box plots show many points far above the median in each group, which is normal for a dataset with thousands of observations.
-4. The **box plots** are best for comparing **centers and spreads**; the **histograms** are better for seeing **shape**, skew and modes.
+1. **121 voters** (an interior cell of the table).
+2. **No.** The column totals are 372 conservatives, 363 moderates and only 175 liberals. This will matter when we compare the groups.
 
 :::
 
-### Ridge Plots
+### Step 2: Proportions for One Variable
 
-A **ridge plot** draws a smooth curve (a **density plot**, Chapter 5) for each group, stacked on the same scale. The peaks show where the values are most concentrated.
+::: {.question}
 
-<img src="fig_ch4_county_ridge.png" alt="Ridge plot with smooth density curves of median household income for gain and no gain counties" />
 
-Compared with the histograms and box plots, the ridge plot gives a clearer sense of the **shape** and especially the **modality** of each group.
+Make a frequency table for `response`. Which response is the most common? Does it have a majority?
 
-### Faceted Plots
+:::
 
-**Faceting** splits a plot into several panels, one per group, all on the **same scale**.
+::: {.solution}
+
+
+Divide each **row total** by the **grand total**, 910.
+
+| response | Count | Proportion |
+|:--|--:|--:|
+| citizenship | 278 | $278/910 = 0.305$ |
+| guest worker | 262 | $262/910 = 0.288$ |
+| leave | 350 | $350/910 = 0.385$ |
+| not sure | 20 | $20/910 = 0.022$ |
+| **Total** | 910 | 1.000 |
+
+The most common response is **leave**, chosen by 38.5% of the voters. This is less than half, so **no response has a majority**. The *citizenship* (30.5%) and *guest worker* (28.8%) responses are close: only 16 voters apart.
+
+:::
+
+### Step 3: Graph One Variable
 
 <div style="display:flex; gap:1.2em; align-items:flex-start;">
 <div style="flex:1;">
-<img src="fig_ch4_county_facet2.png" alt="Two histograms of median household income stacked vertically, one for gain and one for no gain counties" />
+<img src="fig_ch4_imm_pie.png" alt="Pie chart of the four responses; the citizenship and guest worker slices look almost the same size" />
 </div>
 <div style="flex:1;">
-<img src="fig_ch4_county_facet4.png" alt="Four histograms of median household income arranged in a grid by population change and by metropolitan area" />
+<img src="fig_ch4_imm_bar.png" alt="Bar plot of the responses: citizenship 0.305, guest worker 0.288, leave 0.385, not sure 0.022" />
 </div>
 </div>
 
-The big advantage of faceting is that it extends to **two** categorical variables. On the right, the counties are split into four groups by population change (rows) and whether the county is in a **metropolitan area** (columns), so the plot shows the relationship between **three variables**.
+::: {.question}
 
-We can add a fourth variable, the **median education level** in the county, using colour.
 
-<img src="fig_ch4_county_ridge_edu.png" alt="Ridge plots of median household income by median education, in four panels defined by population change and metropolitan area" />
+Which response is the **second** most common? Which graph makes this easier to see?
 
-In every panel, income tends to **increase** from counties where the median education is a **high school diploma**, to **some college**, to a **bachelor's degree**. (Very few counties have a bachelor's degree as their median education level; a curve is drawn only where there are at least 10 such counties.)
+:::
+
+::: {.solution}
+
+
+**Citizenship** (0.305), just ahead of *guest worker* (0.288). In the pie chart, the two slices look almost the same size. In the bar plot, the *citizenship* bar is clearly taller, because we compare **heights from the same baseline**.
+
+:::
+
+### Step 4: Conditional Proportions
+
+::: {.question}
+
+
+1. To check whether the response depends on ideology, should we use row or column proportions?
+2. Calculate them. Are the two variables associated?
+3. What is the difference between $57/372$ and $57/910$?
+
+:::
+
+::: {.solution}
+
+
+1. Ideology (`political`) is the **explanatory** variable and it is in the columns, so we divide by the **column totals**.
+2. The column proportions are:
+
+| response | conservative | moderate | liberal |
+|:--|--:|--:|--:|
+| citizenship | $57/372 = 0.153$ | $120/363 = 0.331$ | $101/175 = 0.577$ |
+| guest worker | $121/372 = 0.325$ | $113/363 = 0.311$ | $28/175 = 0.160$ |
+| leave | $179/372 = 0.481$ | $126/363 = 0.347$ | $45/175 = 0.257$ |
+| not sure | $15/372 = 0.040$ | $4/363 = 0.011$ | $1/175 = 0.006$ |
+| **Total** | 1.000 | 1.000 | 1.000 |
+
+   **Yes, they are associated**: support for *citizenship* is 15.3% among conservatives, 33.1% among moderates and 57.7% among liberals. (Rounded proportions may not add up to exactly 1.)
+
+3. The **denominator** is different. Of the **conservatives**, $57/372 = 15.3\%$ chose *citizenship*. Of **all voters**, $57/910 = 6.3\%$ are conservative **and** chose *citizenship*.
+
+:::
+
+### Step 5: Bar Plots for Two Variables
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch4_imm_stacked.png" alt="Stacked bar plot of response counts for conservative, moderate and liberal voters; the liberal bar is much shorter" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch4_imm_standardized.png" alt="Standardized bar plot: the citizenship share is 15.3 percent for conservatives, 33.1 percent for moderates and 57.7 percent for liberals" />
+</div>
+</div>
+
+::: {.question}
+
+
+Which of the two bar plots answers the question "Does the response depend on ideology?" Why could the other one mislead us?
+
+:::
+
+::: {.solution}
+
+
+The **standardized** bar plot. It shows the conditional proportions from Step 4.
+
+The stacked bar plot shows the **group sizes**, but its counts can mislead. The numbers of moderates (120) and liberals (101) who chose *citizenship* are similar, which suggests similar support. There are about half as many liberals in the sample, however, so the **proportions** are very different: 33.1% and 57.7%.
+
+:::
+
+### Step 6: Pie Charts or Bar Plots for Several Groups?
+
+Both rows below show the conditional proportions from Step 4: as pie charts (top) and as bar plots (bottom).
+
+<img src="fig_ch4_imm_pies_vs_bars.png" alt="Three pie charts of the responses, one for each ideology, above three bar plots of the same proportions on a common scale" />
+
+::: {.question}
+
+
+Is *guest worker* more common among conservatives or moderates? Which row makes the comparison easier?
+
+:::
+
+::: {.solution}
+
+
+It is slightly more common among **conservatives** (32.5% compared with 31.1%). The **bar plots** make this easier. In the pie charts, the slices start at **different angles**, so it is hard to compare them from one pie to the next. The bars share **one baseline and one scale**.
+
+:::
+
+### What Did We Learn?
+
+1. **Most common response:** *leave* (38.5%), but no response has a majority.
+2. **Association:** yes. Support for *citizenship* rises from 15.3% of conservatives to 33.1% of moderates and 57.7% of liberals.
+3. **Best graph:** a **bar plot** for one variable and a **standardized bar plot** for two. Pie charts hide small differences and are hard to compare across groups.
+
+> **Scope of inference (Chapter 2)**
+>
+> - **Random sample:** the results generalize to registered voters in Tampa in 2012, not to all Americans.
+> - **Observational study:** we cannot conclude that ideology **causes** the response.
 
 ---
 
-## More Examples
+## More Practice
 
-#### Example 4.9: Views on Immigration {-}
-
-::: {.question}
-
-
-910 randomly sampled registered voters in Tampa, Florida were asked what should happen to workers who entered the US illegally. The results by political ideology are below.
-
-| Response | Conservative | Liberal | Moderate | Total |
-|:--|--:|--:|--:|--:|
-| Apply for citizenship | 57 | 101 | 120 | 278 |
-| Guest worker | 121 | 28 | 113 | 262 |
-| Leave the country | 179 | 45 | 126 | 350 |
-| Not sure | 15 | 1 | 4 | 20 |
-| **Total** | 372 | 175 | 363 | 910 |
-
-1. What percent of these voters identify as conservative?
-2. What percent are in favour of the citizenship option?
-3. What percent identify as conservative **and** are in favour of the citizenship option?
-4. What percent of conservatives are in favour of the citizenship option? Of moderates? Of liberals?
-5. Do political ideology and views on immigration appear to be associated?
-
-:::
-
-::: {.solution}
-
-
-1. $372/910 = 0.409$, about **40.9%**.
-2. $278/910 = 0.305$, about **30.5%**.
-3. $57/910 = 0.063$, about **6.3%**. (Both conditions: divide the cell by the **grand total**.)
-4. These are **column proportions**: conservatives $57/372 = 15.3\%$; moderates $120/363 = 33.1\%$; liberals $101/175 = 57.7\%$.
-5. **Yes.** Support for the citizenship option changes a lot across ideologies (15.3%, 33.1%, 57.7%).
-
-Parts 3 and 4 look similar but are very different: part 3 is a fraction of **all** voters, while part 4 is a fraction of **conservatives** only.
-
-:::
-
-#### Example 4.10: The Heart Transplant Study {-}
+#### Example 4.9: The Heart Transplant Study {-}
 
 ::: {.question}
 
@@ -1866,7 +1830,7 @@ The Stanford University Heart Transplant Study randomly assigned patients to a *
 
 :::
 
-#### Example 4.11: On-Time Arrivals {-}
+#### Example 4.10: On-Time Arrivals {-}
 
 ::: {.question}
 
@@ -1901,7 +1865,7 @@ Flights from New York City in 2013 to three destinations on two airlines, JetBlu
 
 :::
 
-#### Example 4.12: From Raw Data to a Contingency Table {-}
+#### Example 4.11: From Raw Data to a Contingency Table {-}
 
 ::: {.question}
 
@@ -1956,10 +1920,10 @@ Twelve students recorded their **year** (first or upper) and whether they **drin
 | Row proportions | Each count divided by its row total |
 | Column proportions | Each count divided by its column total |
 | Conditional proportions | Proportions within one level of another variable (row or column proportions) |
-| Pie chart / waffle chart | Displays of parts of a whole; best with only a few levels |
-| Side-by-side box plot | Box plots of a numerical variable for several groups, on the same scale |
-| Ridge plot | Density curves for several groups, stacked on the same scale |
-| Faceted plot | A plot split into panels, one per group, on the same scale |
+| Explanatory variable | The variable that may explain or predict the other; we usually divide by its totals |
+| Associated variables | Two variables for which the conditional proportions of one change across the levels of the other |
+| Pie chart | A circle split into slices that show parts of a whole; best with only a few levels |
+| Simpson's paradox | The direction of an association reverses once a third variable is taken into account |
 
 ---
 
@@ -1970,9 +1934,8 @@ Twelve students recorded their **year** (first or upper) and whether they **drin
 3. **Stacked**, **standardized** and **dodged** bar plots and **mosaic plots** display two categorical variables. Each shows some features more clearly than others.
 4. **Row proportions** divide by row totals; **column proportions** divide by column totals. Both are **conditional proportions**. It is usually most useful to condition on the **explanatory** variable.
 5. Two categorical variables are **associated** when the conditional proportions **change** across groups.
-6. **Pie charts** and **waffle charts** work only with a few levels; a **bar plot** is usually easier to read.
-7. To compare a **numerical variable across groups**, use colour-split histograms, **side-by-side box plots**, **ridge plots** or **faceted plots**.
+6. **Pie charts** work only with a few levels. A **bar plot** is usually better: we compare heights more accurately than angles, and bars share one baseline and one scale.
 
 ### Looking Ahead to Chapter 5
 
-Chapter 5, **Exploring numerical data**, studies the tools previewed at the end of this chapter: scatterplots, dot plots, the **mean**, **histograms** and shape, **variance and standard deviation**, and **box plots**, quartiles and the median.
+Chapter 5, **Exploring numerical data**, moves on to numerical variables: scatterplots, dot plots, the **mean**, **histograms** and shape, **variance and standard deviation**, and **box plots**, quartiles and the median.

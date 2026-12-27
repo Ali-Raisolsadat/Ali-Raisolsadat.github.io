@@ -1,8 +1,5 @@
 ---
 title: "STAT 1910: Chapter 4 Homework"
-subtitle: "Exploring Categorical Data<br>Introduction to Modern Statistics (2e)"
-author: "Instructor: Ali Raisolsadat"
-date: "Practice questions with solutions"
 output:
   html_document:
     self_contained: true
@@ -120,16 +117,6 @@ blockquote {
   border-bottom: 1px solid var(--line);
   border-radius: 0 8px 0 0;
   font-size: 1.2em;
-}
-
-.question-card h3 .topic {
-  float: right;
-  color: var(--muted);
-  font-size: 0.78em;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-top: 0.2em;
 }
 
 /* ---------- Solutions (collapsed) ---------- */
@@ -272,10 +259,8 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-> **How to use this homework.** Try every part on your own first, then open the solution to check your work. Questions marked **R** ask you to run a short piece of R code; the packages used are `tidyverse` and `openintro`.
-
 ::: {.question-card}
-### Question 1 <span class="topic">Contingency tables</span>
+### Question 1
 
 A polling firm asked $800$ randomly selected Maritime adults whether they would support a four-day work week. The results, by age group, are illustrative.
 
@@ -307,7 +292,7 @@ A polling firm asked $800$ randomly selected Maritime adults whether they would 
 :::
 
 ::: {.question-card}
-### Question 2 <span class="topic">R: frequency table and bar plot</span>
+### Question 2
 
 An energy advisor records the main heating source for $25$ homes she visited this month.
 
@@ -360,7 +345,7 @@ ggplot(heating, aes(x = fct_infreq(source))) +
 :::
 
 ::: {.question-card}
-### Question 3 <span class="topic">Choosing a bar plot</span>
+### Question 3
 
 The four plots below all show the work-week survey from Question 1.
 
@@ -416,7 +401,7 @@ gridExtra::grid.arrange(p1, p2, p3, p4, ncol = 2)
 :::
 
 ::: {.question-card}
-### Question 4 <span class="topic">Conditional proportions</span>
+### Question 4
 
 A rapid test for a respiratory virus is given to $1000$ people at a clinic. Later, a lab test confirms who was truly infected. The numbers are illustrative.
 
@@ -447,7 +432,7 @@ A rapid test for a respiratory virus is given to $1000$ people at a clinic. Late
 :::
 
 ::: {.question-card}
-### Question 5 <span class="topic">Pie or bar?</span>
+### Question 5
 
 The market shares of five (fictional) grocery chains are shown in two ways.
 
@@ -477,6 +462,38 @@ gridExtra::grid.arrange(pp, pb, ncol = 2)
 2. Give one reason why bar plots are usually preferred over pie charts.
 3. When could a pie chart be a reasonable choice?
 
+The next figure shows the market shares again, for two years in a row. The top row uses pie charts and the bottom row uses bar plots.
+
+```{r q5-years, fig.width=10, fig.height=6.4, out.width="100%"}
+years <- tibble(
+  year = rep(c("2025", "2026"), each = 5),
+  chain = rep(c("A", "B", "C", "D", "E"), times = 2),
+  share = c(23, 21, 20, 19, 17, 21, 22, 18, 21, 18)
+)
+
+yp <- ggplot(years, aes(x = "", y = share, fill = chain)) +
+  geom_col(width = 1, colour = "white") +
+  coord_polar(theta = "y") +
+  facet_wrap(~year) +
+  scale_fill_manual(values = pie_cols) +
+  labs(fill = "Chain") +
+  theme_void(base_size = 14) +
+  theme(strip.text = element_text(face = "bold", colour = navy))
+
+yb <- ggplot(years, aes(x = chain, y = share)) +
+  geom_col(fill = accent) +
+  geom_text(aes(label = share), vjust = -0.4, size = 4.2) +
+  facet_wrap(~year) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = "Chain", y = "Market share (%)") +
+  theme(strip.text = element_text(face = "bold", colour = navy))
+
+gridExtra::grid.arrange(yp, yb, ncol = 1)
+```
+
+4. Which chain had the largest share in each year? Which row of the figure did you use, and why?
+5. Which chains gained market share from 2025 to 2026? By how many percentage points?
+
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
@@ -484,54 +501,71 @@ gridExtra::grid.arrange(pp, pb, ncol = 2)
 1. From the pie chart it is very hard to tell, because the slices are nearly the same size and people judge angles poorly. The bar plot makes it clear that B ($21\%$) is slightly larger than C ($20\%$).
 2. People compare lengths on a common baseline much more accurately than angles or areas, so small differences are easier to see in a bar plot.
 3. When there are only a few categories and the main message is a part of a whole, especially when one category is much larger than the others (for example, "about three quarters of respondents said yes").
+4. Chain A in 2025 ($23\%$) and chain B in 2026 ($22\%$). The bar plots make this easy to see, because all the bars share one baseline and one scale. In the pie charts, the slices are similar in size and start at different angles in each year.
+5. Chain B gained $1$ percentage point ($21\%$ to $22\%$), chain D gained $2$ ($19\%$ to $21\%$) and chain E gained $1$ ($17\%$ to $18\%$). Chains A and C each lost $2$.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 6 <span class="topic">Numerical data across groups</span>
+### Question 6
 
-The `births14` data in `openintro` is a random sample of $1000$ births in the United States in 2014. We compare birth weight (in pounds) for babies of mothers who smoked and mothers who did not. The $19$ births with a missing smoking habit are removed.
+The `births14` data in `openintro` is a random sample of $1000$ births in the United States in 2014. We ask whether **premature birth** is associated with the mother's **smoking habit**. The $19$ births with a missing smoking habit are removed.
 
-```{r q6-births, echo=TRUE, fig.width=10, fig.height=4.2, out.width="100%"}
-births <- births14 %>% filter(!is.na(habit))
+```{r q6-births, echo=TRUE}
+births <- births14 %>%
+  filter(!is.na(habit))
 
-ggplot(births, aes(x = habit, y = weight, fill = habit)) +
-  geom_boxplot(show.legend = FALSE, alpha = 0.85) +
-  scale_fill_manual(values = c(nonsmoker = accent, smoker = gold)) +
-  labs(x = "Mother's smoking habit", y = "Birth weight (lb)")
+table(births$premie, births$habit)
 ```
 
-1. Compare the **centres** of the two groups using the box plots.
-2. Compare the **spreads** of the two groups.
-3. Both groups show points beyond the lower whisker. What do these points represent?
-4. **R.** Use `group_by()` and `summarise()` to calculate the number of births, the median and the IQR of birth weight for each group. Do the numbers agree with what you read from the plot?
-5. Can we conclude from these data that smoking during pregnancy *causes* lower birth weight? Explain.
+1. Copy the contingency table and add the row and column totals.
+2. What proportion of all the births were premature?
+3. Which variable is the explanatory variable? Should you use row or column proportions to compare the two groups of mothers?
+4. Calculate the proportion of premature births in each group. Do the variables appear to be associated?
+5. A classmate says: "There were $96$ premature babies among nonsmokers and only $25$ among smokers, so premature birth is more common among nonsmokers." What is wrong with this argument?
+6. **R.** Make a stacked bar plot and a standardized bar plot of these data. Which one answers the question in part 4?
+7. Can we conclude from these data that smoking *causes* premature birth? Explain.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. The median birth weight is lower for babies of smokers (about $7.0$ lb) than for babies of nonsmokers (about $7.35$ lb).
-2. The smoker group is more spread out: its box (IQR) is taller and its lower whisker reaches lower.
-3. They are potential **outliers**: babies with unusually low birth weights (many are premature). Both groups are skewed to the left.
-4.
-```{r q6-summary, echo=TRUE}
-births %>%
-  group_by(habit) %>%
-  summarise(n = n(), median = median(weight), IQR = IQR(weight))
-```
-Yes: the smokers' median ($7.03$ lb) is lower than the nonsmokers' ($7.35$ lb), and the smokers' IQR ($1.85$ lb) is larger than the nonsmokers' ($1.49$ lb). Note also that the smoker group is much smaller ($114$ vs $867$ births).
+1.
 
-5. No. These are observational data, since mothers were not randomly assigned to smoke. Smokers may differ from nonsmokers in other ways (such as diet, income or prenatal care) that also affect birth weight. The data show an association; other medical research gives strong evidence that smoking does harm birth weight, but this dataset alone cannot prove it.
+|  | Nonsmoker | Smoker | Total |
+|:--|--:|--:|--:|
+| Full term | $771$ | $89$ | $860$ |
+| Premature | $96$ | $25$ | $121$ |
+| Total | $867$ | $114$ | $981$ |
+
+2. $$\frac{121}{981}\approx0.123$$
+3. Smoking habit is the explanatory variable. It is in the columns, so we use **column proportions** (divide by the column totals).
+4. Nonsmokers: $$\frac{96}{867}\approx0.111$$ Smokers: $$\frac{25}{114}\approx0.219$$ Yes, they appear to be associated: the proportion of premature births is about twice as high for smokers ($21.9\%$) as for nonsmokers ($11.1\%$).
+5. The classmate compares **counts**, but the groups have very different sizes ($867$ nonsmokers and $114$ smokers). We must compare **proportions**, and these show the opposite.
+6.
+```{r q6-plots, echo=TRUE, fig.width=7, fig.height=4, out.width="75%"}
+ggplot(births, aes(x = habit, fill = premie)) +
+  geom_bar() +
+  scale_fill_manual(values = c("full term" = accent, "premie" = gold)) +
+  labs(title = "Stacked", x = "Mother's smoking habit", y = "Count", fill = NULL)
+
+ggplot(births, aes(x = habit, fill = premie)) +
+  geom_bar(position = "fill") +
+  scale_fill_manual(values = c("full term" = accent, "premie" = gold)) +
+  labs(title = "Standardized", x = "Mother's smoking habit", y = "Proportion", fill = NULL)
+```
+The **standardized** bar plot, because it shows the proportion of premature births in each group. The stacked bar plot mostly shows that there are many more nonsmokers.
+
+7. No. This is an observational study: mothers were not randomly assigned to smoke. Smokers may differ from nonsmokers in other ways (such as income or prenatal care) that also affect premature birth. These are possible confounding variables.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 7 <span class="topic">R: from raw data to a table</span>
+### Question 7
 
 An instructor records the section and final result (pass or fail) for $16$ students.
 
@@ -573,25 +607,25 @@ prop.table(tab, margin = 1)
 :::
 
 ::: {.question-card}
-### Question 8 <span class="topic">Choosing a display</span>
+### Question 8
 
-For each research question, choose the most appropriate display: **bar plot**, **standardized bar plot**, **side-by-side box plots**, **faceted histograms** or **pie chart**. Briefly explain each choice.
+For each situation, choose the most appropriate display: **bar plot**, **dodged bar plot**, **standardized bar plot**, **mosaic plot** or **pie chart**. Use each display once, and briefly explain each choice.
 
-1. How do the commute times of students who live on campus and off campus compare?
+1. How many students are enrolled in each of eight programs?
 2. What share of a city's budget goes to each of three departments, where one department takes about $70\%$?
 3. Is the proportion of patients who recover different for three treatments that had very different numbers of patients?
-4. How many students are enrolled in each of eight programs?
-5. Do the shapes of the salary distributions differ for four job categories?
+4. Exactly how many students are there in each combination of year (first, second, third, fourth) and residence (on campus, off campus)?
+5. How does the proportion of people who voted change across four age groups, and how large is each age group?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. **Side-by-side box plots**: one numerical variable compared across two groups.
-2. **Pie chart** (or a bar plot): few categories, a part-of-a-whole message, and one category is clearly dominant.
-3. **Standardized bar plot**: comparing proportions across groups of different sizes.
-4. **Bar plot**: counts for one categorical variable with many levels (sorted from largest to smallest).
-5. **Faceted histograms**: these show the full shape (skew, modes) of each distribution, which box plots hide.
+1. **Bar plot**: counts for one categorical variable with many levels (sorted from largest to smallest).
+2. **Pie chart** (a bar plot also works): few categories, a part-of-a-whole message, and one category is clearly dominant.
+3. **Standardized bar plot**: we compare proportions across groups of different sizes.
+4. **Dodged bar plot**: every combination has its own bar on a common baseline, so its count is easy to read.
+5. **Mosaic plot**: the heights show the proportion who voted and the column widths show the size of each age group.
 
 </div>
 </details>
