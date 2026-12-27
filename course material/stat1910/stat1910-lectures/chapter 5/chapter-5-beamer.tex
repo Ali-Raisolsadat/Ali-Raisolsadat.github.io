@@ -171,472 +171,370 @@
 % =============================================================
 
 % SLIDE 2
-\begin{frame}{From Categories to Numbers}
-  Chapter 4 explored \textbf{categorical} variables. Chapter 5 explores \textbf{numerical} variables: values where arithmetic makes sense.
-  \vspace{0.25cm}
-  \begin{enumerate}
-    \item \textbf{Scatterplots} for two numerical variables.
-    \item \textbf{Dot plots}, the \textbf{mean} and the \textbf{weighted mean}.
-    \item \textbf{Histograms}: shape, skew and modality.
-    \item \textbf{Variance} and \textbf{standard deviation}.
-    \item \textbf{Box plots}, the \textbf{median}, quartiles, IQR and outliers.
-    \item \textbf{Robust statistics}, \textbf{transformations} and \textbf{intensity maps}.
-  \end{enumerate}
-  \vspace{0.25cm}
-  \small\color{muted} Every calculation in this chapter can be done by hand with a \textbf{calculator}. Software draws the larger plots.
-\end{frame}
-
-% SLIDE 3
-\begin{frame}{The Data}
+\begin{frame}{The Data Sets}
+  Throughout this chapter, we will explore numerical data using two data sets from the \texttt{openintro} R package:
   \begin{center}
-    \begin{tabular}{l>{\raggedright\arraybackslash}p{9.2cm}}
+    \small
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.76\linewidth} @{}}
       \toprule
-      \textbf{Dataset} & \textbf{What it contains} \\
+      \textbf{Data Set} & \textbf{Description} \\
       \midrule
-      \texttt{loan50} & \textbf{50 loans} from Lending Club: \texttt{interest\_rate}, \texttt{loan\_amount}, \texttt{total\_income} \\
-      \texttt{county} & \textbf{3142 US counties}: population, poverty rate, median household income, \ldots \\
+      \texttt{loan50} & \textbf{50 loans} issued through Lending Club, including \texttt{interest\_rate}, \texttt{loan\_amount}, and \texttt{total\_income}. \\
+      \addlinespace[0.1cm]
+      \texttt{county} & \textbf{3142 US counties}, including population, poverty rate, median household income, and more. \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \vspace{0.3cm}
-  \texttt{loan\_amount} is numerical: the difference between two loan sizes makes sense.
-  \vspace{0.2cm}
-
-  Area codes and postal codes are \textbf{not} numerical, even though they are written with digits.
+    \begin{itemize}
+      \item \textbf{Meaningful arithmetic:} \texttt{loan\_amount} is numerical because taking the difference or average of loan sizes makes sense.
+      \vspace{0.05cm}
+      \item \textbf{Digits alone are not enough:} Area codes and postal codes are \textbf{categorical}, not numerical, even though they are written with digits.
+    \end{itemize}
 \end{frame}
 
 % =============================================================
 \section{Scatterplots}
 % =============================================================
 
-% SLIDE 4
+% SLIDE 3
 \begin{frame}{Scatterplots for Paired Data}
   \begin{figtext}[0.55]{fig_ch5_loan_scatter.png}
     \begin{itemize}
-      \item A \textbf{scatterplot} shows \textbf{two numerical variables}, case by case.
-      \item Each point is \textbf{one loan}: 50 loans, 50 points.
-      \item Most borrowers earn under \$100,000; a handful earn over \$250,000.
+      \item \textbf{Definition:} A \textbf{scatterplot} displays the relationship between \textbf{two numerical variables} plotting each observation as a point.
+      \item \textbf{One point per observation:} Each dot represents \textbf{one loan} in the \texttt{loan50} data set (50 loans = 50 points).
+      \item \textbf{Reading the plot:} Most borrowers earn under \$100000 while a handful earn over \$250000.
+    \end{itemize}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 4
+\begin{frame}{A Nonlinear Relationship}
+  \begin{figtext}[0.55]{fig_ch5_county_poverty.png}
+    \begin{itemize}
+      \item \textbf{Negative association:} Counties with higher poverty rates tend to have lower median household income.
+      \item \textbf{Curved (nonlinear) trend:} Median income drops sharply at lower poverty rates, then levels off as poverty increases.
+      \item \textbf{Fitted model:} The dashed curve represents a statistical \textbf{model} fit to the data (which we will study in Chapter 7).
     \end{itemize}
   \end{figtext}
 \end{frame}
 
 % SLIDE 5
-\begin{frame}{A Nonlinear Relationship}
-  \begin{figtext}[0.55]{fig_ch5_county_poverty.png}
-    \begin{itemize}
-      \item Counties with \textbf{higher poverty} rates tend to have \textbf{lower} median income.
-      \item The trend is \textbf{curved} (nonlinear): it drops quickly, then levels off.
-      \item The dashed line is a \textbf{model} fit to the data (Chapter 7).
-    \end{itemize}
-  \end{figtext}
-\end{frame}
-
-% SLIDE 6
 \begin{frame}{Example 5.1: Mammal Life Spans}
   \begin{figtext}[0.5]{fig_ch5_mammals.png}
     \footnotesize
     \begin{block}{Question}
       \begin{enumerate}
-        \item What type of association is shown?
-        \item What if the axes were reversed?
+        \item What type of association is shown between gestation and life span?
+        \item How would the association change if the axes were reversed?
         \item Are life span and gestation independent?
       \end{enumerate}
     \end{block}
     \begin{exampleblock}{Solution}
       \begin{enumerate}
-        \item \textbf{Positive}: longer gestation goes with longer life span.
-        \item Still \textbf{positive}; swapping axes does not change the direction.
-        \item \textbf{No}: they are associated.
+        \item \textbf{Positive association:} Longer gestation periods tend to go with longer life spans.
+        \item \textbf{Still positive:} Swapping the horizontal and vertical axes does not change the direction of the association.
+        \item \textbf{No:} Because the two variables are associated, they are \textbf{dependent} (not independent).
       \end{enumerate}
     \end{exampleblock}
   \end{figtext}
 \end{frame}
 
-% SLIDE 7
-\begin{frame}{Example 5.2: Sketching a Relationship}
-  \begin{block}{Question}
-    Describe the shape of each scatterplot.
-    \begin{enumerate}
-      \item Health (vertical) against daily water intake (horizontal).
-      \item Office productivity against stress level.
-      \item Number of bacteria in a dish (room for at most one million) against time.
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item A \textbf{horseshoe} ($\cap$): too little or too much water is harmful.
-      \item Also a \textbf{horseshoe}: no stress and too much stress both lower productivity.
-      \item An \textbf{S-shape}: slow growth, then fast growth, then levelling off near one million.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
 
 % =============================================================
 \section{Dot Plots and the Mean}
 % =============================================================
 
-% SLIDE 8
-\begin{frame}{Dot Plots}
-  \figfull{fig_ch5_dot_interest.png}
-\end{frame}
-
-% SLIDE 9
+% SLIDE 6
 \begin{frame}{The Mean}
-  A \textbf{dot plot} is a one-variable scatterplot: one dot per case. The \textbf{mean} (the triangle) is the \textbf{balancing point}.
-  \begin{block}{Sample mean}
+  The \textbf{mean} (\textbf{arithmetic average}) measures the center of a numerical variable and can be thought of as the \textbf{balancing point} of the distribution. For a sample of $n$ numerical observations $x_1, x_2, \ldots, x_n$, the \textbf{sample mean} is
     \[
-      \bar{x} = \frac{x_1 + x_2 + \cdots + x_n}{n} = \frac{\text{sum of the values}}{\text{number of values}}
+      \bar{x} = \frac{x_1 + x_2 + \cdots + x_n}{n} = \frac{1}{n}\sum_{i=1}^{n} x_i
     \]
-  \end{block}
   \begin{itemize}
-    \item $x_i$ is the value for the $i$th case; $n$ is the sample size.
-    \item $\bar{x}$ (``x-bar'') is a \textbf{sample} mean; $\mu$ (``mu'') is the \textbf{population} mean.
-    \item $\bar{x}$ is a \textbf{point estimate} of $\mu$. For the 50 loans, $\bar{x} = 11.57\%$.
+    \item \textbf{Notation:} $x_i$ denotes the value of the $i$th observation and $n$ is the sample size.
+    \item \textbf{Sample vs.\ population:} $\bar{x}$ (``x-bar'') is the \textbf{sample mean} (a statistic), whereas $\mu$ (``mu'') is the \textbf{population mean} (a parameter).
+    \item \textbf{Point estimate:} $\bar{x}$ serves as a \textbf{point estimate} of $\mu$. For \texttt{interest\_rate} in the \texttt{loan50} data set, $\bar{x} = 11.57\%$.
   \end{itemize}
 \end{frame}
 
-% SLIDE 10
+% SLIDE 7
 \begin{frame}{Example 5.3: Mean Height in PEI}
   \begin{block}{Question}
-    A random sample of 10 people in PEI had these heights (cm): 107, 132, 153, 165, 166, 168, 176, 181, 188, 194.
-    \vspace{0.1cm}
-    (1) What is $n$? \quad (2) Find the sample mean. \quad (3) What population quantity does it estimate?
-  \end{block}
-  \begin{exampleblock}{Solution}
+    A random sample of 10 residents of PEI had the following heights (in cm):
+    \[
+      107,\; 132,\; 153,\; 165,\; 166,\; 168,\; 176,\; 181,\; 188,\; 194
+    \]
     \begin{enumerate}
-      \item $n = 10$.
-      \item The sum is $1630$, so $\bar{x} = 1630 / 10 = \mathbf{163}$ \textbf{cm}.
-      \item The mean height $\mu$ of \textbf{all people in PEI}; $\bar{x}$ is a point estimate of $\mu$.
+      \item What is the sample size $n$?
+      \item Calculate the sample mean $\bar{x}$.
+      \item What population parameter does $\bar{x}$ estimate?
     \end{enumerate}
-  \end{exampleblock}
+  \end{block}
+  \begin{enumerate}
+    \item The sample size is $n = 10$.
+    \item The sum of the heights is $1630\text{ cm}$, so $\bar{x} = 1630 / 10 = \mathbf{163\text{ cm}}$.
+    \item $\bar{x}$ is a point estimate of $\mu$, the \textbf{population mean height} of all PEI residents.
+  \end{enumerate}
 \end{frame}
 
-% SLIDE 11
+% SLIDE 8
 \begin{frame}{Example 5.4: Comparing Two Asthma Drugs}
   \small
   \begin{block}{Question}
+    A clinical trial compared a new asthma drug against the standard treatment:
+    \vspace{0.1cm}
     \begin{center}
-      \begin{tabular}{lrr}
+      \begin{tabular}{@{} lrr @{}}
         \toprule
-        & \textbf{New drug} & \textbf{Standard drug} \\
+        & \textbf{New Drug} & \textbf{Standard Drug} \\
         \midrule
         Number of patients & 500 & 1000 \\
         Total asthma attacks & 200 & 300 \\
         \bottomrule
       \end{tabular}
     \end{center}
-    The new drug had fewer attacks (200 vs 300). Is it better?
+    \vspace{0.1cm}
+    Because the new drug had fewer total asthma attacks (200 vs.\ 300), can we conclude that it is more effective?
   \end{block}
-  \begin{exampleblock}{Solution}
-    \textbf{No.} The groups differ in size, so compare the \textbf{mean per patient}: new $200/500 = 0.4$, standard $300/1000 = 0.3$ attacks per patient.
-    The \textbf{standard drug} has fewer attacks per patient.
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 12
-\begin{frame}{Example 5.5: Is the Food Truck Worth It?}
-  \begin{block}{Question}
-    Emilio's food truck made \$11,000 over 3 months, and he worked 625 hours. How can he compare this with other jobs?
-  \end{block}
-  \begin{exampleblock}{Solution}
-    Find his mean hourly earnings:
-    \[
-      \frac{\$11{,}000}{625 \text{ hours}} = \$17.60 \text{ per hour}
-    \]
-    A mean puts the earnings in a \textbf{standard unit} (dollars per hour) that is easy to compare with any other job.
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 13
-\begin{frame}{The Weighted Mean}
-  Each county in \texttt{county} represents many people: some 5,000, some 5,000,000.
+	\textbf{No.} Because the two groups have different sizes, comparing raw totals is misleading. Instead compare the \textbf{mean number of attacks per patient}:
   \begin{itemize}
-    \item Simple mean of the 3142 county per-capita incomes: \textbf{\$26,093}.
-    \item True US per-capita income: \textbf{\$30,861}.
+    \item \textbf{New drug:} $200 / 500 = \mathbf{0.4}$ attacks per patient.
+    \item \textbf{Standard drug:} $300 / 1000 = \mathbf{0.3}$ attacks per patient.
   \end{itemize}
-  \vspace{0.2cm}
-  The simple mean treats a small county the same as a huge one. Instead:
-  \[
-    \text{weighted mean} = \frac{\text{total income of all counties}}{\text{total people in all counties}}
-  \]
-  \begin{alertblock}{Rule}
-    When the cases have \textbf{different sizes}, weight each one by its size.
-  \end{alertblock}
-\end{frame}
-
-% SLIDE 14
-\begin{frame}{Example 5.6: Combining Two Sections}
-  \begin{block}{Question}
-    Section A has 30 students with a mean grade of 72. Section B has 10 students with a mean of 88. What is the mean grade of all 40 students?
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \textbf{Not} $(72 + 88)/2 = 80$. Weight each mean by its section size:
-    \[
-      \bar{x} = \frac{30 \times 72 + 10 \times 88}{30 + 10} = \frac{2160 + 880}{40} = \frac{3040}{40} = \mathbf{76}
-    \]
-    The larger section pulls the overall mean towards 72.
-  \end{exampleblock}
+  On average the \textbf{standard drug} resulted in fewer asthma attacks per patient.
 \end{frame}
 
 % =============================================================
 \section{Histograms and Shape}
 % =============================================================
 
-% SLIDE 15
-\begin{frame}{Histograms}
-  \begin{figtext}[0.52]{fig_ch5_hist_interest.png}
-    \small
-    Group the values into \textbf{bins} and count each bin:
-    \vspace{0.15cm}
-
-    \centering
-    \begin{tabular}{lr}
-      \toprule
-      \textbf{Interest rate} & \textbf{Count} \\
-      \midrule
-      (5\%, 7.5\%] & 11 \\
-      (7.5\%, 10\%] & 15 \\
-      (10\%, 12.5\%] & 8 \\
-      (12.5\%, 15\%] & 4 \\
-      (15\%, 17.5\%] & 5 \\
-      (17.5\%, 20\%] & 4 \\
-      (20\%, 27.5\%] & 3 \\
-      \bottomrule
-    \end{tabular}
-
-    \raggedright
-    \vspace{0.15cm}
-    A value on a boundary (e.g., 10\%) goes in the \textbf{lower} bin.
-  \end{figtext}
+% SLIDE 9
+\begin{frame}{Histograms: Binning Numerical Data}
+  To summarize a numerical variable visually, we first group the values into contiguous intervals called \textbf{bins} and count how many observations fall into each bin. For \texttt{interest\_rate} in \texttt{loan50}:
+  \vspace{0.2cm}
+  \begin{columns}[c]
+    \begin{column}{0.48\linewidth}
+      \centering
+      \small
+      \begin{tabular}{@{} lr @{}}
+        \toprule
+        \textbf{Interest Rate Bin} & \textbf{Count} \\
+        \midrule
+        $(5\%,\, 7.5\%]$ & 11 \\
+        $(7.5\%,\, 10\%]$ & 15 \\
+        $(10\%,\, 12.5\%]$ & 8 \\
+        $(12.5\%,\, 15\%]$ & 4 \\
+        $(15\%,\, 17.5\%]$ & 5 \\
+        $(17.5\%,\, 20\%]$ & 4 \\
+        $(20\%,\, 27.5\%]$ & 3 \\
+        \midrule
+        \textbf{Total} & \textbf{50} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{block}{Boundary Convention}
+        With intervals of the form $(a, b]$, a value falling right on a boundary (such as $10\%$) is placed in the \textbf{lower} bin.
+      \end{block}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-% SLIDE 16
-\begin{frame}{Histograms and Density Plots}
-  \begin{figtext}[0.52]{fig_ch5_density_interest.png}
+% SLIDE 10
+\begin{frame}{Histograms}
+  \begin{figtext}[0.58]{fig_ch5_hist_interest.png}
     \begin{itemize}
-      \item Higher bars show where data are \textbf{more common} (the data density).
-      \item Unlike a bar plot, the bars \textbf{touch}: the bins cover a number line.
-      \item A \textbf{density plot} is a smoothed histogram, with the same shape.
-      \item A dot plot shows each exact value; a histogram does not.
+      \item \textbf{Definition:} A \textbf{histogram} plots the binned counts (or proportions) of a numerical variable as adjacent bars.
+      \item \textbf{No gaps between bars:} Unlike a bar plot for categorical data, adjacent bars touch to reflect a \textbf{continuous numerical scale}.
+      \item \textbf{Reading the shape:} Most loans in \texttt{loan50} have interest rates between $5\%$ and $12.5\%$, with a smaller tail of loans extending up to $27.5\%$.
     \end{itemize}
   \end{figtext}
 \end{frame}
 
-% SLIDE 17
+% SLIDE 11
 \begin{frame}{Shape: Skew}
   \figfull{fig_ch5_shapes.png}
 \end{frame}
 
-% SLIDE 18
+% SLIDE 12
 \begin{frame}{Shape: Skew}
-  The \textbf{tail} is where the data trail off thinly.
-  \vspace{0.2cm}
+  The \textbf{tail} of a distribution is the region where the data gradually trail off toward extreme values.
   \begin{itemize}
-    \item \textbf{Right skewed}: a long \textbf{right} tail (towards large values). Example: incomes, interest rates.
-    \item \textbf{Left skewed}: a long \textbf{left} tail (towards small values). Example: grades on an easy test.
-    \item \textbf{Symmetric}: the data trail off about equally in both directions. Example: adult heights.
+    \item \textbf{Right-skewed:} Has a longer \textbf{right} tail extending toward larger values (e.g., household incomes, loan interest rates).
+    \item \textbf{Left-skewed:} Has a longer \textbf{left} tail extending toward smaller values (e.g., scores on an easy exam).
+    \item \textbf{Symmetric:} Trails off roughly equally on both sides of the center (e.g., adult heights).
   \end{itemize}
-  \vspace{0.2cm}
   \begin{alertblock}{Remember}
-    The skew is named after the side of the \textbf{long tail}, not the side of the peak.
+    Skewness is always named for the direction of the longer tail not the side where the peak is located.
   \end{alertblock}
 \end{frame}
 
-% SLIDE 19
+% SLIDE 13
 \begin{frame}{Shape: Modality}
   \figfull{fig_ch5_modality.png}
 \end{frame}
 
-% SLIDE 20
+% SLIDE 14
 \begin{frame}{Shape: Modality}
-  A \textbf{mode} is a \textbf{prominent peak} in the distribution.
-  \vspace{0.2cm}
+  A \textbf{mode} is a \textbf{prominent peak} in the distribution of a numerical variable.
   \begin{itemize}
-    \item \textbf{Unimodal}: one prominent peak (uni = 1, think unicycle).
-    \item \textbf{Bimodal}: two prominent peaks (bi = 2, think bicycle).
-    \item \textbf{Multimodal}: more than two prominent peaks.
+    \item \textbf{Unimodal:} Has one prominent peak (\emph{uni} = 1, like a unicycle).
+    \item \textbf{Bimodal:} Has two prominent peaks (\emph{bi} = 2, like a bicycle).
+    \item \textbf{Multimodal:} Has more than two prominent peaks.
   \end{itemize}
-  \vspace{0.2cm}
-  Small bumps that differ from their neighbours by only a few cases do \textbf{not} count.
-  \vspace{0.2cm}
-
-  Two modes often mean \textbf{two groups} are mixed in the data.
+  \begin{alertblock}{Keep in Mind}
+    \begin{itemize}
+      \item Small bumps that differ from adjacent bars by only a few observations do \textbf{not} count as separate modes.
+      \item Multiple modes often suggest that \textbf{distinct subgroups} are mixed together in the data.
+    \end{itemize}
+  \end{alertblock}
 \end{frame}
 
-% SLIDE 21
+% SLIDE 15
 \begin{frame}{Example 5.7: Building a Histogram by Hand}
+  \small
   \begin{block}{Question}
-    Grades of 25 students on a statistics exam:
+    The exam scores (out of 100) for 25 statistics students are listed below:
     \begin{center}
+      \footnotesize
       23, 26, 47, 49, 56, 64, 66, 71, 72, 74, 75, 81, 82, 82, 82, 86, 88, 89, 90, 95, 98, 100, 100, 100, 100
     \end{center}
     \begin{enumerate}
-      \item Make a frequency table with bins 20--29, 30--39, \ldots, 90--100.
-      \item Draw the histogram and describe its shape.
+      \item Construct a frequency table using the bins 20--29, 30--39, \ldots, 90--100.
+      \item Sketch the histogram and describe the shape of the distribution.
     \end{enumerate}
   \end{block}
-\end{frame}
-
-% SLIDE 22
-\begin{frame}{Example 5.7: Solution}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item Count the grades in each bin:
-    \end{enumerate}
+  \begin{enumerate}
+    \item Count the number of scores in each bin:
     \begin{center}
-      \small
-      \begin{tabular}{lrrrrrrrr|r}
+      \footnotesize
+      \begin{tabular}{@{} lrrrrrrrrr @{}}
         \toprule
-        \textbf{Bin} & 20s & 30s & 40s & 50s & 60s & 70s & 80s & 90--100 & \textbf{Total} \\
+        \textbf{Bin} & 20--29 & 30--39 & 40--49 & 50--59 & 60--69 & 70--79 & 80--89 & 90--100 & \textbf{Total} \\
         \midrule
-        \textbf{Count} & 2 & 0 & 2 & 1 & 2 & 4 & 7 & 7 & 25 \\
+        \textbf{Count} & 2 & 0 & 2 & 1 & 2 & 4 & 7 & 7 & \textbf{25} \\
         \bottomrule
       \end{tabular}
     \end{center}
-    \begin{enumerate}
-      \setcounter{enumi}{1}
-      \item Most grades are high (80 and above), with a long tail down to 23: \textbf{left skewed} and \textbf{unimodal}.
-    \end{enumerate}
-  \end{exampleblock}
+    \item Most scores are clustered at the upper end (80 and above), with a long tail stretching down to 23. The distribution is \textbf{left-skewed} and \textbf{unimodal}.
+  \end{enumerate}
 \end{frame}
 
-% SLIDE 23
+% SLIDE 16
 \begin{frame}{Example 5.7: Solution}
   \figfull{fig_ch5_exam_hist.png}
-\end{frame}
-
-% SLIDE 24
-\begin{frame}{Example 5.8: Predicting the Shape}
-  \begin{block}{Question}
-    Predict the shape of each distribution: (1) heights of the students and teachers at an elementary school; (2) number of pets per household; (3) age at death; (4) heights of adult males.
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{center}
-      \small
-      \begin{tabular}{lll}
-        \toprule
-        \textbf{Variable} & \textbf{Shape} & \textbf{Why} \\
-        \midrule
-        School heights & Bimodal & One peak for children, one for adults \\
-        Pets per household & Right skewed & Most have 0--2; a few have many \\
-        Age at death & Left skewed & Most die old; a tail of early deaths \\
-        Adult male heights & Symmetric & Unimodal, trailing off evenly \\
-        \bottomrule
-      \end{tabular}
-    \end{center}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 25
-\begin{frame}{Break Time}
-  \begin{center}
-    \lectureimage[height=0.68\textheight]{meme_1.jpg}
-  \end{center}
 \end{frame}
 
 % =============================================================
 \section{Variance and Standard Deviation}
 % =============================================================
 
-% SLIDE 26
+% SLIDE 17
 \begin{frame}{Deviations}
-  The mean describes the \textbf{center}. We also need the \textbf{variability}: how spread out the data are.
-  \vspace{0.2cm}
-
-  The \textbf{deviation} of a value is its distance from the mean, $x_i - \bar{x}$. For the interest rates ($\bar{x} = 11.57$):
+  The mean summarizes the \textbf{center} of a distribution but we also need to measure its \textbf{variability} (or \textbf{spread}). This is how dispersed the observations are around the center.
+  \begin{block}{Definition: Deviation}
+    The \textbf{deviation} of an observation $x_i$ is its signed distance from the sample mean: $x_i - \bar{x}$.
+  \end{block}
+  For \texttt{interest\_rate} in \texttt{loan50} ($\bar{x} = 11.57\%$):
   \[
-    x_1 - \bar{x} = 10.90 - 11.57 = -0.67 \qquad x_3 - \bar{x} = 26.30 - 11.57 = 14.73
+    x_1 - \bar{x} = 10.90 - 11.57 = -0.67 \qquad\qquad x_3 - \bar{x} = 26.30 - 11.57 = 14.73
   \]
   \begin{itemize}
-    \item A negative deviation: below the mean. Positive: above the mean.
-    \item The deviations always add up to \textbf{0}, so we \textbf{square} them before averaging.
+    \item \textbf{Direction:} A negative deviation indicates an observation below the mean; a positive deviation indicates one above the mean.
+    \item \textbf{Why not average the deviations?} Because the deviations always sum to \textbf{0} ($\sum_{i=1}^{n}(x_i - \bar{x}) = 0$) we \textbf{square} them before averaging to measure overall spread.
   \end{itemize}
 \end{frame}
 
-% SLIDE 27
+% SLIDE 18
 \begin{frame}{Variance and Standard Deviation}
-  \begin{block}{Sample variance and standard deviation}
+  \begin{block}{Definition: Sample Variance and Standard Deviation}
     \[
-      s^2 = \frac{\sum_{i=1}^{n} (x_i - \bar{x})^2}{n - 1}
+      s^2 = \frac{1}{n - 1}\sum_{i=1}^{n} (x_i - \bar{x})^2
       \qquad\qquad
       s = \sqrt{s^2}
     \]
   \end{block}
   \begin{itemize}
-    \item Squaring removes the signs and makes large deviations count more.
-    \item We divide by $n - 1$, not $n$: this makes $s^2$ a slightly better estimate.
-    \item The \textbf{standard deviation} $s$ is in the \textbf{same units} as the data: roughly the \textbf{typical distance} from the mean.
-    \item Population versions: $\sigma^2$ and $\sigma$ (``sigma'').
+    \item \textbf{Why square?} Squaring eliminates negative signs and gives greater weight to observations farther from the mean.
+    \item \textbf{Why divide by $n - 1$?} Dividing by $n - 1$ (rather than $n$) makes $s^2$ an unbiased estimate of the population variance.
+    \item \textbf{Units and interpretation:} The \textbf{standard deviation} $s$ is in the \textbf{same units} as the original data and roughly measures the \textbf{typical distance} of an observation from the mean.
+    \item \textbf{Sample vs.\ population:} $s^2$ and $s$ are sample statistics; the corresponding population parameters are $\sigma^2$ and $\sigma$ (``sigma'').
   \end{itemize}
-  Interest rates: $s^2 = 25.52$, so $s = \sqrt{25.52} = 5.05$ percentage points.
 \end{frame}
 
-% SLIDE 28
-\begin{frame}{Example 5.9: Standard Deviation by Hand}
-  \small
-  \begin{block}{Question}
-    Five students' commute times (minutes): 10, 15, 20, 25, 30. Find the variance and standard deviation.
-  \end{block}
-  \begin{exampleblock}{Solution}
-    $\bar{x} = 100/5 = 20$. Build a table:
-    \begin{center}
-      \small
-      \begin{tabular}{lrrrrr|r}
-        \toprule
-        $x$ & 10 & 15 & 20 & 25 & 30 & \textbf{Sum} \\
-        $x - \bar{x}$ & $-10$ & $-5$ & 0 & 5 & 10 & 0 \\
-        $(x - \bar{x})^2$ & 100 & 25 & 0 & 25 & 100 & \textbf{250} \\
-        \bottomrule
-      \end{tabular}
-    \end{center}
+% SLIDE 19
+\begin{frame}{Variance and Standard Deviation}
+  \begin{block}{Definition: Sample Variance and Standard Deviation}
     \[
-      s^2 = \frac{250}{5 - 1} = 62.5 \qquad s = \sqrt{62.5} \approx \mathbf{7.91} \text{ minutes}
+      s^2 = \frac{1}{n - 1}\sum_{i=1}^{n} (x_i - \bar{x})^2
+      \qquad\qquad
+      s = \sqrt{s^2}
     \]
-  \end{exampleblock}
+  \end{block}
+  \begin{itemize}
+    \item \textbf{Why square?} Squaring eliminates negative signs and gives greater weight to observations farther from the mean.
+    \item \textbf{Why divide by $n - 1$?} Dividing by $n - 1$ (rather than $n$) makes $s^2$ an unbiased estimate of the population variance.
+    \item \textbf{Units and interpretation:} The \textbf{standard deviation} $s$ is in the \textbf{same units} as the original data and roughly measures the \textbf{typical distance} of an observation from the mean.
+    \item \textbf{Sample vs.\ population:} $s^2$ and $s$ are sample statistics; the corresponding population parameters are $\sigma^2$ and $\sigma$ (``sigma'').
+  \end{itemize}
 \end{frame}
 
-% SLIDE 29
+% SLIDE 20
+\begin{frame}{Example: Computing Variance and Standard Deviation}
+  \small
+  Consider a sample of $n = 6$ loan interest rates (in \%): $6.0,\; 9.0,\; 10.9,\; 12.1,\; 14.0,\; 20.0$.
+  \[
+    \bar{x} = \frac{6.0 + 9.0 + 10.9 + 12.1 + 14.0 + 20.0}{6} = \frac{72.0}{6} = 12.0\%
+  \]
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{@{} rrr @{}}
+      \toprule
+      $x_i$ & $x_i - \bar{x}$ & $(x_i - \bar{x})^2$ \\
+      \midrule
+      6.0 & $6.0 - 12.0 = -6.0$ & $(-6.0)^2 = 36.00$ \\
+      9.0 & $9.0 - 12.0 = -3.0$ & $(-3.0)^2 = 9.00$ \\
+      10.9 & $10.9 - 12.0 = -1.1$ & $(-1.1)^2 = 1.21$ \\
+      12.1 & $12.1 - 12.0 = 0.1$ & $(0.1)^2 = 0.01$ \\
+      14.0 & $14.0 - 12.0 = 2.0$ & $(2.0)^2 = 4.00$ \\
+      20.0 & $20.0 - 12.0 = 8.0$ & $(8.0)^2 = 64.00$ \\
+      \midrule
+      \textbf{Sum} & $\mathbf{0.0}$ & $\mathbf{114.22}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \[
+    s^2 = \frac{114.22}{6 - 1} = \frac{114.22}{5} = 22.844
+    \qquad\Rightarrow\qquad
+    s = \sqrt{22.844} \approx \mathbf{4.78}\text{ percentage points}
+  \]
+\end{frame}
+
+% SLIDE 21
 \begin{frame}{How Much Data Are Within 1 and 2 SDs?}
   \figfull{fig_ch5_sd_bands.png}
 \end{frame}
 
-% SLIDE 30
-\begin{frame}{How Much Data Are Within 1 and 2 SDs?}
-  For many distributions:
-  \begin{itemize}
-    \item about \textbf{68\%} of the data are within \textbf{1 SD} of the mean;
-    \item about \textbf{95\%} are within \textbf{2 SDs}.
-  \end{itemize}
-  \vspace{0.2cm}
-  Interest rates: 34 of 50 (68\%) within 1 SD, and 48 of 50 (96\%) within 2 SDs.
-  \vspace{0.2cm}
-  \begin{alertblock}{Not a strict rule}
-    These percentages are rough guides. They work best for unimodal, symmetric data.
-  \end{alertblock}
-\end{frame}
-
-% SLIDE 31
+% SLIDE 22
 \begin{frame}{The Mean and SD Do Not Tell the Whole Story}
   \figfull{fig_ch5_same_sd.png}
 \end{frame}
 
-% SLIDE 32
+% SLIDE 23
 \begin{frame}{The Mean and SD Do Not Tell the Whole Story}
-  The three distributions have the \textbf{same mean (0)} and \textbf{same SD (1)}, but look completely different.
-  \vspace{0.3cm}
-
-  A full description of a distribution includes:
+  The three distributions all share the \textbf{same mean (0)} and \textbf{same standard deviation (1)} yet their shapes are completely different. To fully describe a numerical distribution, always address four key features. 
   \begin{enumerate}
-    \item \textbf{Center}: mean or median.
-    \item \textbf{Variability}: SD or IQR.
-    \item \textbf{Shape}: modality, and symmetric or skewed.
-    \item \textbf{Unusual cases}: any outliers.
+    \item \textbf{Center:} A typical value summarized by the mean or median.
+    \item \textbf{Variability (spread):} How dispersed the observations are measured by the standard deviation or IQR.
+    \item \textbf{Shape:} Modality (unimodal, bimodal, multimodal) and symmetry or skewness.
+    \item \textbf{Unusual features:} Any potential outliers, clusters or notable gaps.
   \end{enumerate}
-  \vspace{0.2cm}
-  Always describe it \textbf{in context}: name the variable and its units.
+  \begin{alertblock}{Always Describe in Context}
+    Connect your description back to the data by explicitly naming the \textbf{variable} and including its \textbf{units}.
+  \end{alertblock}
 \end{frame}
 
-% SLIDE 33
+% SLIDE 24
 \begin{frame}{Example 5.10: Describing a Distribution}
   \begin{figtext}[0.5]{fig_ch5_hist_interest.png}
     \footnotesize
@@ -649,252 +547,194 @@
   \end{figtext}
 \end{frame}
 
-% SLIDE 34
-\begin{frame}{Example 5.11: Heights Within 1 and 3 SDs}
-  \begin{block}{Question}
-    The PEI heights (Example 5.3) have $\bar{x} = 163$ cm and $s = 26.49$ cm.
-    \begin{enumerate}
-      \item How many of the 10 heights are within 1 SD of the mean?
-      \item Is any height more than 3 SDs from the mean?
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $163 \pm 26.49$ gives 136.51 to 189.49. Only 107, 132 and 194 fall outside, so \textbf{7 of 10} (70\%) are within 1 SD.
-      \item $163 \pm 3(26.49)$ gives 83.53 to 242.47. All heights are inside: \textbf{no}.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 35
-\begin{frame}{Example 5.12: A Make-Up Exam}
+% SLIDE 25
+\begin{frame}{Example 5.13: Comparing Means and SDs}
   \small
   \begin{block}{Question}
-    24 students wrote an exam: mean 74, SD 8.9. One more student wrote it the next day and scored 64.
+    Without calculating, compare the means and standard deviations of data sets \textbf{A} and \textbf{B}:
     \begin{enumerate}
-      \item Does this score raise or lower the mean? Find the new mean.
-      \item Does it raise or lower the standard deviation?
+      \item \textbf{A:} 3, 5, 5, 5, 8, 11, 11, 11, 13 \\
+            \textbf{B:} 3, 5, 5, 5, 8, 11, 11, 11, 20
+      \item \textbf{A:} 0, 2, 4, 6, 8, 10 \\
+            \textbf{B:} 20, 22, 24, 26, 28, 30
+      \item \textbf{A:} 100, 200, 300, 400, 500 \\
+            \textbf{B:} 0, 50, 300, 550, 600
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item 64 is below 74, so the mean \textbf{decreases}: $\bar{x} = \dfrac{24 \times 74 + 64}{25} = \dfrac{1840}{25} = \mathbf{73.6}$.
-      \item 64 is about 10 points from the mean, \textbf{more} than a typical deviation (8.9), so the SD \textbf{increases} slightly.
+      \item  Replacing 13 with 20 pulls the center up and places that observation farther from the mean.
+      \item Adding a constant (20) to every observation shifts the center by 20 without changing the spread.
+      \item Both sets are symmetric around 300 but B's observations lie farther from the center.
     \end{enumerate}
-  \end{exampleblock}
 \end{frame}
 
-% SLIDE 36
-\begin{frame}{Example 5.13: Comparing Means and SDs}
-  \begin{block}{Question}
-    Without calculating, compare the means and the SDs of A and B.
-    \begin{enumerate}
-      \item A: 3, 5, 5, 5, 8, 11, 11, 11, 13 \quad B: 3, 5, 5, 5, 8, 11, 11, 11, 20
-      \item A: 0, 2, 4, 6, 8, 10 \quad B: 20, 22, 24, 26, 28, 30
-      \item A: 100, 200, 300, 400, 500 \quad B: 0, 50, 300, 550, 600
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item B has a \textbf{larger mean} and a \textbf{larger SD}: its 20 is farther out than A's 13.
-      \item B's mean is \textbf{20 higher}; the SDs are \textbf{equal}: adding 20 does not change the spread.
-      \item Both means are \textbf{300}; B has the \textbf{larger SD}: its values are farther from 300.
-    \end{enumerate}
-  \end{exampleblock}
+% SLIDE 26
+\begin{frame}{Break Time}
+  \begin{center}
+    \lectureimage[height=0.68\textheight]{meme_1.jpg}
+  \end{center}
 \end{frame}
 
 % =============================================================
 \section{Box Plots, Quartiles and the Median}
 % =============================================================
 
-% SLIDE 37
+% SLIDE 27
 \begin{frame}{The Median}
-  \begin{block}{Median}
-    Order the data from smallest to largest. The \textbf{median} is the value in the \textbf{middle}: 50\% of the data are below it and 50\% above.
+  \begin{block}{Definition: Median}
+    Sort the observations from smallest to largest. The \textbf{median} is the middle value that splits the ordered data into two equal halves: roughly 50\% of the observations fall below it and 50\% fall above it.
   \end{block}
   \begin{itemize}
-    \item $n$ \textbf{odd}: the median is the middle value, in position $(n + 1)/2$.
-    \item $n$ \textbf{even}: the median is the \textbf{average of the two middle values}.
+    \item \textbf{Odd sample size ($n$ odd):} The median is the single middle observation, located at position $(n + 1)/2$.
+    \item \textbf{Even sample size ($n$ even):} The median is the \textbf{average of the two middle observations}, located at positions $n/2$ and $(n/2) + 1$.
+    \item \textbf{Percentile view:} The median is also called the \textbf{50th percentile} (or second quartile, $Q_2$).
   \end{itemize}
-  \vspace{0.2cm}
-  PEI heights ($n = 10$): the 5th and 6th values are 166 and 168, so the median is $(166 + 168)/2 = 167$ cm.
-  \vspace{0.2cm}
-
-  Interest rates ($n = 50$): the 25th and 26th values are both 9.93, so the median is \textbf{9.93\%}.
 \end{frame}
 
-% SLIDE 38
+% SLIDE 28
 \begin{frame}{Quartiles and the IQR}
   \begin{itemize}
-    \item \textbf{First quartile} $Q_1$: 25\% of the data are below it (the 25th percentile).
-    \item \textbf{Third quartile} $Q_3$: 75\% of the data are below it (the 75th percentile).
-    \item \textbf{Interquartile range}: $\text{IQR} = Q_3 - Q_1$, the spread of the \textbf{middle 50\%}.
+    \item \textbf{First quartile ($Q_1$):} The 25th percentile; roughly 25\% of the observations fall below $Q_1$.
+    \item \textbf{Third quartile ($Q_3$):} The 75th percentile; roughly 75\% of the observations fall below $Q_3$.
+    \item \textbf{Interquartile range (IQR):} $\text{IQR} = Q_3 - Q_1$, which measures the spread of the \textbf{middle 50\%} of the data.
   \end{itemize}
-  \begin{block}{Finding the quartiles by hand}
+  \begin{block}{Finding Quartiles by Hand}
     \begin{enumerate}
-      \item Order the data and find the median.
-      \item $Q_1$ is the median of the \textbf{lower half}; $Q_3$ is the median of the \textbf{upper half}.
-      \item If $n$ is odd, leave the median itself out of both halves.
+      \item Order the observations from smallest to largest and find the median.
+      \item Find $Q_1$ as the median of the \textbf{lower half} and $Q_3$ as the median of the \textbf{upper half}.
+      \item If $n$ is odd, exclude the overall median from both halves.
     \end{enumerate}
   \end{block}
-  \small\color{muted} Software uses a slightly different rule, so its quartiles can differ a little from hand calculations.
+  {\small\color{muted} Note: Statistical software may use slightly different interpolation rules, so computed quartiles can differ slightly from hand calculations.}
 \end{frame}
 
-% SLIDE 39
-\begin{frame}{Outliers and the 1.5 $\times$ IQR Rule}
-  An \textbf{outlier} is a value that is extreme compared with the rest of the data.
-  \begin{block}{The 1.5 $\times$ IQR rule}
+% SLIDE 29
+\begin{frame}{Outliers and the $1.5 \times \text{IQR}$ Rule}
+  An \textbf{outlier} is an observation that appears unusually extreme relative to the rest of the distribution.
+  \begin{block}{The $1.5 \times \text{IQR}$ Rule}
     \[
-      \text{lower fence} = Q_1 - 1.5 \times \text{IQR}
-      \qquad
-      \text{upper fence} = Q_3 + 1.5 \times \text{IQR}
+      \text{Lower fence} = Q_1 - 1.5 \times \text{IQR}
+      \qquad\qquad
+      \text{Upper fence} = Q_3 + 1.5 \times \text{IQR}
     \]
-    Any value \textbf{outside the fences} is a potential outlier.
+    Any observation falling \textbf{below the lower fence} or \textbf{above the upper fence} is flagged as a potential outlier.
   \end{block}
-  Outliers can reveal:
+  Potential outliers can point to:
   \begin{itemize}
-    \item strong \textbf{skew} in the distribution;
-    \item data collection or data entry \textbf{errors};
-    \item \textbf{interesting} cases worth a closer look.
-  \end{itemize}
-  A long tail is not always a problem: some data are naturally skewed.
+    \item \textbf{Strong skewness:} Naturally heavy tails in the distribution (e.g., incomes).
+    \item \textbf{Data errors:} Mistakes in measurement, recording, or data entry.
+    \item \textbf{Interesting observations:} Genuine, unusual cases that warrant closer investigation.
+    \item \textbf{Keep in mind:} Never drop outliers automatically. Always investigate their cause first.
+\end{itemize}
 \end{frame}
 
-% SLIDE 40
+% SLIDE 30
+\begin{frame}{Drawing a Box Plot}
+  \begin{enumerate}
+    \item \textbf{Set up the scale:} Draw a number line and mark $Q_1$, the median and $Q_3$.
+    \item \textbf{Draw the box:} Construct a \textbf{box} spanning from $Q_1$ to $Q_3$ and draw a line inside it at the \textbf{median}.
+    \item \textbf{Compute the fences:} Calculate the lower fence ($Q_1 - 1.5 \times \text{IQR}$) and upper fence ($Q_3 + 1.5 \times \text{IQR}$).
+    \item \textbf{Extend the whiskers:} Draw each \textbf{whisker} from the box out to the most extreme observation still \textbf{inside} the fences.
+    \item \textbf{Plot potential outliers:} Mark every observation falling outside the fences individually with a \textbf{dot}.
+  \end{enumerate}
+\end{frame}
+
+% SLIDE 31
 \begin{frame}{The Box Plot}
   \figfull{fig_ch5_box_anatomy.png}
 \end{frame}
 
-% SLIDE 41
-\begin{frame}{Drawing a Box Plot}
-  \begin{enumerate}
-    \item Draw a number line and mark $Q_1$, the median and $Q_3$.
-    \item Draw a \textbf{box} from $Q_1$ to $Q_3$, with a thick line at the \textbf{median}.
-    \item Compute the fences: $Q_1 - 1.5 \times \text{IQR}$ and $Q_3 + 1.5 \times \text{IQR}$.
-    \item Draw each \textbf{whisker} out to the most extreme value \textbf{inside} the fences.
-    \item Mark every value outside the fences with a \textbf{dot}: these are the outliers.
-  \end{enumerate}
-  \vspace{0.2cm}
-  Interest rates: IQR $= 14.08 - 7.96 = 6.12$, upper fence $= 14.08 + 9.18 = 23.26$. The rates 24.85 and 26.30 are \textbf{outliers}; the upper whisker stops at 21.45.
-\end{frame}
-
-% SLIDE 42
+% SLIDE 32
 \begin{frame}{Example 5.14: Box Plot of the PEI Heights}
+  \small
   \begin{block}{Question}
-    Heights (cm): 107, 132, 153, 165, 166, 168, 176, 181, 188, 194.
-    Find $Q_1$, the median, $Q_3$, the IQR and the fences. Are there outliers? Draw the box plot.
+    Recall the random sample of $n = 10$ PEI heights (in cm):
+    \[
+      107,\; 132,\; 153,\; 165,\; 166,\; 168,\; 176,\; 181,\; 188,\; 194
+    \]
+    Find $Q_1$, the median, $Q_3$, the IQR, and the fences. Identify any potential outliers and sketch the box plot.
   \end{block}
-  \begin{exampleblock}{Solution}
     \begin{itemize}
-      \item Median $= (166 + 168)/2 = \mathbf{167}$.
-      \item Lower half 107, 132, \textbf{153}, 165, 166: $Q_1 = \mathbf{153}$. Upper half 168, 176, \textbf{181}, 188, 194: $Q_3 = \mathbf{181}$.
-      \item IQR $= 181 - 153 = 28$, and $1.5 \times 28 = 42$.
-      \item Fences: $153 - 42 = \mathbf{111}$ and $181 + 42 = \mathbf{223}$.
-      \item 107 is below 111: an \textbf{outlier}. Whiskers run from 132 to 194.
+      \item \textbf{Median:} Average of the 5th and 6th observations: $(166 + 168)/2 = \mathbf{167\text{ cm}}$.
+      \item \textbf{Quartiles:}
+        Lower half ($107, 132, \mathbf{153}, 165, 166$) gives $Q_1 = \mathbf{153\text{ cm}}$;
+        upper half ($168, 176, \mathbf{181}, 188, 194$) gives $Q_3 = \mathbf{181\text{ cm}}$.
+      \item \textbf{IQR:} $\text{IQR} = 181 - 153 = \mathbf{28\text{ cm}}$, so $1.5 \times \text{IQR} = 1.5(28) = 42\text{ cm}$.
+      \item \textbf{Fences:} Lower $= 153 - 42 = \mathbf{111\text{ cm}}$; upper $= 181 + 42 = \mathbf{223\text{ cm}}$.
+      \item \textbf{Outliers and whiskers:} $107\text{ cm}$ falls below the lower fence and is flagged as a \textbf{potential outlier}. The whiskers extend from $Q_1$ down to $132\text{ cm}$ and from $Q_3$ up to $194\text{ cm}$.
     \end{itemize}
-  \end{exampleblock}
 \end{frame}
 
-% SLIDE 43
+% SLIDE 33
 \begin{frame}{Example 5.14: Solution}
   \figfull{fig_ch5_heights_box.png}
 \end{frame}
 
-% SLIDE 44
+% SLIDE 34
 \begin{frame}{Example 5.15: Box Plot of the Exam Grades}
+  \small
   \begin{block}{Question}
-    The 25 exam grades from Example 5.7:
+    Recall the $n = 25$ exam scores (out of 100) from Example 5.7:
     \begin{center}
-      23, 26, 47, 49, 56, 64, 66, 71, 72, 74, 75, 81, \textbf{82}, 82, 82, 86, 88, 89, 90, 95, 98, 100, 100, 100, 100
+      \footnotesize
+      23, 26, 47, 49, 56, 64, 66, 71, 72, 74, 75, 81, 82, 82, 82, 86, 88, 89, 90, 95, 98, 100, 100, 100, 100
     \end{center}
-    Find the five numbers of the box plot, the fences and any outliers.
+    Find the five number summary, the fences and any potential outliers.
   \end{block}
-  \begin{exampleblock}{Solution}
     \begin{itemize}
-      \item $n = 25$ is odd: the median is the 13th value, \textbf{82}.
-      \item Lower half (12 values): $Q_1 = (64 + 66)/2 = \mathbf{65}$. Upper half: $Q_3 = (90 + 95)/2 = \mathbf{92.5}$.
-      \item IQR $= 27.5$, $1.5 \times 27.5 = 41.25$. Fences: \textbf{23.75} and \textbf{133.75}.
-      \item 23 is an \textbf{outlier}. Whiskers run from 26 to 100.
+      \item \textbf{Median:} Since $n = 25$ is odd, the median is the 13th observation: \textbf{82}.
+      \item \textbf{Quartiles:} Excluding the median leaves 12 observations in each half:
+        $Q_1 = (64 + 66)/2 = \mathbf{65}$ and $Q_3 = (90 + 95)/2 = \mathbf{92.5}$.
+      \item \textbf{Five-number summary:} $\text{min} = 23$, $Q_1 = 65$, $\text{median} = 82$, $Q_3 = 92.5$, $\text{max} = 100$.
+      \item \textbf{IQR and fences:} $\text{IQR} = 92.5 - 65 = 27.5$, so $1.5 \times \text{IQR} = 41.25$.
+        Lower fence $= 65 - 41.25 = \mathbf{23.75}$; upper fence $= 92.5 + 41.25 = \mathbf{133.75}$.
+      \item \textbf{Outliers and whiskers:} 23 falls below the lower fence and is flagged as a \textbf{potential outlier}. The whiskers extend from $Q_1$ down to 26 and from $Q_3$ up to 100.
     \end{itemize}
-  \end{exampleblock}
 \end{frame}
 
-% SLIDE 45
+% SLIDE 35
 \begin{frame}{Example 5.15: Solution}
   \figfull{fig_ch5_exam_box.png}
 \end{frame}
 
-% SLIDE 46
-\begin{frame}{Example 5.16: Who Gets an A?}
-  \small
-  \begin{block}{Question}
-    Final exam scores of 20 students, in order:
-    \begin{center}
-      57, 66, 69, 71, 72, 73, 74, 77, 78, 78, 79, 79, 81, 81, 82, 83, 83, 88, 89, 94
-    \end{center}
-    Students who score above the 75th percentile get an A. How many students get an A?
-  \end{block}
-  \begin{exampleblock}{Solution}
-    The 75th percentile is $Q_3$. The upper half is the 11th to 20th values:
-    \[
-      79,\ 79,\ 81,\ 81,\ \mathbf{82},\ \mathbf{83},\ 83,\ 88,\ 89,\ 94
-      \quad\Rightarrow\quad Q_3 = \frac{82 + 83}{2} = 82.5
-    \]
-    Scores above 82.5: 83, 83, 88, 89, 94. \textbf{Five students} get an A.
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 47
-\begin{frame}{Example 5.17: Comparing Medians and IQRs}
-  \begin{block}{Question}
-    Without calculating, compare the medians and the IQRs of A and B.
-    \begin{enumerate}
-      \item A: 1, 2, 3, 4, 5 \quad B: 6, 7, 8, 9, 10
-      \item A: 0, 10, 50, 60, 100 \quad B: 0, 100, 500, 600, 1000
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item B is A shifted up by 5: B's median is \textbf{5 higher}, and the IQRs are \textbf{equal}.
-      \item B is A multiplied by 10: B's median is \textbf{10 times larger} (500 vs 50), and so is its IQR.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 48
+% SLIDE 36
 \begin{frame}{Histogram or Box Plot?}
   \begin{center}
-    \begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.8cm}}
+    \small
+    \begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\linewidth} >{\raggedright\arraybackslash}p{0.35\linewidth} >{\raggedright\arraybackslash}p{0.35\linewidth} @{}}
       \toprule
-      & \textbf{Histogram} & \textbf{Box plot} \\
+      \textbf{Feature} & \textbf{Histogram} & \textbf{Box Plot} \\
       \midrule
-      Shape and skew & Clear & Visible from the whiskers \\
-      Modality & \textbf{Clear} & \textbf{Hidden}: one box for any number of peaks \\
-      Median and quartiles & Must be estimated & \textbf{Marked exactly} \\
-      Outliers & A gap or a lone bar & \textbf{Flagged} as dots \\
-      Comparing groups & Hard with many groups & Easy side by side \\
+      \textbf{Shape and skew} & Clearly visible. & Partially visible from box symmetry and whisker lengths. \\
+      \addlinespace[0.1cm]
+      \textbf{Modality} & \textbf{Clearly visible.} & \textbf{Hidden:} Always shows one box, regardless of how many peaks exist. \\
+      \textbf{Median and quartiles} & Must be estimated. & \textbf{Displayed directly.} \\
+      \textbf{Potential outliers} & Appear as gaps or isolated bars. & \textbf{Flagged explicitly} as individual dots. \\
+      \textbf{Comparing groups} & Cluttered with many groups. & \textbf{Easy} to compare side by side. \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \vspace{0.2cm}
-  The two plots work best \textbf{together}.
+    Histograms and box plots highlight different features of a distribution and work best \textbf{together}.
 \end{frame}
 
 % =============================================================
 \section{Robust Statistics}
 % =============================================================
 
-% SLIDE 49
+% SLIDE 37
 \begin{frame}{What Happens When an Extreme Value Changes?}
   \figfull{fig_ch5_robust.png}
 \end{frame}
 
-% SLIDE 50
+% SLIDE 38
 \begin{frame}{What Happens When an Extreme Value Changes?}
+  Consider how summary statistics for \texttt{interest\_rate} in \texttt{loan50} respond when the largest observation ($26.3\%$) is changed:
   \begin{center}
-    \begin{tabular}{lrr|rr}
+    \small
+    \begin{tabular}{@{} lrrrr @{}}
       \toprule
-      & \multicolumn{2}{c|}{\textbf{Robust}} & \multicolumn{2}{c}{\textbf{Not robust}} \\
+      & \multicolumn{2}{c}{\textbf{Robust}} & \multicolumn{2}{c}{\textbf{Not Robust}} \\
+      \cmidrule(lr){2-3} \cmidrule(lr){4-5}
       \textbf{Scenario} & \textbf{Median} & \textbf{IQR} & \textbf{Mean} & \textbf{SD} \\
       \midrule
       Original data & 9.93 & 6.12 & 11.57 & 5.05 \\
@@ -903,116 +743,79 @@
       \bottomrule
     \end{tabular}
   \end{center}
-  \vspace{0.2cm}
   \begin{itemize}
-    \item The \textbf{median} and \textbf{IQR} depend only on values near $Q_1$, the median and $Q_3$: they do not change.
-    \item The \textbf{mean} and \textbf{SD} use every value, so an extreme value pulls them.
-    \item Statistics that extreme values barely affect are called \textbf{robust}.
+    \item \textbf{Robust statistics:} Measures that are largely unaffected by extreme observations are called \textbf{robust}.
+    \item \textbf{Median and IQR:} Depend only on the middle positions ($Q_1$, median, $Q_3$), so moving an extreme observation does not change them.
+    \item \textbf{Mean and SD:} Incorporate every observation, so extreme values pull them noticeably.
   \end{itemize}
 \end{frame}
 
-% SLIDE 51
+% SLIDE 39
 \begin{frame}{Mean or Median?}
-  It depends on the question.
-  \vspace{0.2cm}
+  Choosing between the mean and the median depends on the \textbf{question} you want to answer.
   \begin{itemize}
-    \item \textbf{Profit per customer.} The \textbf{mean} shows whether the company is profitable overall. The \textbf{median} describes a typical customer.
-    \item \textbf{Time for an app to open.} The \textbf{mean} measures the total time wasted. The \textbf{median} describes the typical user. If a few users wait very long, an upper percentile (e.g., the 95th) may matter most.
-    \item \textbf{Skewed data with outliers:} the median and IQR describe a \textbf{typical} case better.
-    \item \textbf{Symmetric data without outliers:} the mean and SD work well.
+    \item \textbf{Profit per customer:} The \textbf{mean} tells you whether the company is profitable overall, whereas the \textbf{median} describes a typical customer.
+    \item \textbf{App launch time:} The \textbf{mean} reflects total wait time across all users, while the \textbf{median} describes a typical user's experience. If a few users experience long delays, an upper percentile (e.g., the 95th) may matter most.
   \end{itemize}
+  \begin{block}{General Guidelines}
+    \begin{itemize}
+      \item \textbf{Skewed distributions or outliers:} Use the \textbf{median} and \textbf{IQR} to describe a typical observation and its spread.
+      \item \textbf{Symmetric distributions without outliers:} The \textbf{mean} and \textbf{SD} provide a complete, effective summary.
+    \end{itemize}
+  \end{block}
 \end{frame}
 
-% SLIDE 52
+% SLIDE 40
 \begin{frame}{Example 5.18: Income at the Coffee Shop}
   \small
   \begin{block}{Question}
-    Incomes of 40 coffee shop customers, then of 42 after two people earning \$225,000 and \$250,000 arrive:
+    The table below summarizes the annual incomes of 40 coffee shop customers, before and after two additional customers earning \$225000 and \$250000 arrive. 
     \begin{center}
       \footnotesize
-      \begin{tabular}{lrrrrr}
+      \begin{tabular}{@{} lrrrrr @{}}
         \toprule
-        & $n$ & $Q_1$ & \textbf{Median} & \textbf{Mean} & \textbf{SD} \\[-1pt]
+        & $n$ & $Q_1$ & \textbf{Median} & \textbf{Mean} & \textbf{SD} \\
         \midrule
-        Before & 40 & \$60,818 & \$65,238 & \$65,089 & \$2,122 \\
-        After & 42 & \$60,838 & \$65,352 & \$73,299 & \$37,321 \\
+        Before & 40 & \$60818 & \$65238 & \$65089 & \$2122 \\
+        After & 42 & \$60838 & \$65352 & \$73299 & \$37321 \\
         \bottomrule
       \end{tabular}
     \end{center}
-    After they arrive, which statistics best describe a typical income and its spread?
+    After the two customers arrive, which statistics best describe a typical income and its spread?
   \end{block}
-  \begin{exampleblock}{Solution}
-    The \textbf{median} and the \textbf{IQR}. The mean jumped by \$8,000 and the SD grew 18-fold because of two people: \textbf{not robust}.
-  \end{exampleblock}
+    The \textbf{median} and \textbf{IQR}. Adding just two high earners barely moved the median (up \$114), whereas the mean jumped by \$8210 and the SD increased nearly 18-fold. This demonstrates that the mean and SD are \textbf{not robust} to extreme values.
 \end{frame}
 
-% SLIDE 53
+% SLIDE 41
 \begin{frame}{Example 5.19: Facebook Friends}
   \begin{block}{Question}
-    50\% of Facebook users have 100 or more friends, and the average friend count is 190. What does this suggest about the shape of the distribution?
+    Suppose 50\% of Facebook users have 100 or more friends, while the average number of friends is 190. What does this suggest about the shape of the distribution?
   \end{block}
-  \begin{exampleblock}{Solution}
-    The median is about 100, but the mean is 190: the \textbf{mean is much larger than the median}.
-    \vspace{0.15cm}
-
-    A few users with a very large number of friends pull the mean up: the distribution is \textbf{right skewed}.
-  \end{exampleblock}
-  \begin{alertblock}{Rule of thumb}
-    Right skew: mean $>$ median. Left skew: mean $<$ median. Symmetric: mean $\approx$ median.
+    The median is about 100, whereas the mean is 190 so the \textbf{mean is much larger than the median}. A small group of users with very large friend counts pulls the mean upward, indicating that the distribution is \textbf{right-skewed}.
+  \begin{alertblock}{Rule of Thumb: Mean vs.\ Median}
+	\begin{itemize}
+    \item \textbf{Right-skewed:} $\text{mean} > \text{median}$ 
+    \item \textbf{Left-skewed:} $\text{mean} < \text{median}$
+    \item \textbf{Symmetric:} $\text{mean} \approx \text{median}$
+\end{itemize}
   \end{alertblock}
 \end{frame}
 
-% SLIDE 54
-\begin{frame}{Example 5.20: Choosing Summaries}
+% SLIDE 42
+\begin{frame}{Example 5.21: Shape from the Mean and SD}
   \small
   \begin{block}{Question}
-    Predict each shape; choose the mean or median, and the SD or IQR.
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{center}
-      \small
-      \begin{tabular}{llll}
-        \toprule
-        \textbf{Variable} & \textbf{Shape} & \textbf{Center} & \textbf{Spread} \\
-        \midrule
-        Distance from home to work & Right skewed & Median & IQR \\
-        Heights of adult males & Symmetric & Mean & SD \\
-        Grades on an easy test & Left skewed & Median & IQR \\
-        Salaries at a company with a few executives & Right skewed & Median & IQR \\
-        Weekly drinks of students (most do not drink) & Right skewed & Median & IQR \\
-        \bottomrule
-      \end{tabular}
-    \end{center}
-  \end{exampleblock}
-  Skewed data: median and IQR. Symmetric data: mean and SD.
-\end{frame}
-
-% SLIDE 55
-\begin{frame}{Example 5.21: Shape from the Mean and SD}
-  \begin{block}{Question}
+    Use the mean and standard deviation to judge whether each distribution is likely symmetric:
     \begin{enumerate}
-      \item Students watch TV an average of 8.28 hours a week, SD 7.18 hours. Is the distribution symmetric?
-      \item A history exam (out of 100) has mean 85 and SD 15. Is the distribution symmetric?
+      \item Students watch an average of 8.28 hours of TV per week, with an SD of 7.18 hours.
+      \item A history exam (out of 100) has a mean of 85 and an SD of 15.
     \end{enumerate}
   \end{block}
   \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item Hours cannot be negative, but $8.28 - 2(7.18) < 0$. The data are squeezed against 0 with a long tail of heavy watchers: \textbf{right skewed}.
-      \item Scores cannot exceed 100, but $85 + 15 = 100$ already. Scores are squeezed against 100 with a tail of low scores: \textbf{left skewed}.
+      \item \textbf{No (right-skewed):} Watch time cannot be negative yet two SDs below the mean is $8.28 - 2(7.18) = -6.08 < 0$. The observations are bounded below at 0 with a long tail of heavy viewers.
+      \item \textbf{No (left-skewed):} Exam scores cannot exceed 100 but just one SD above the mean already hits the ceiling ($85 + 15 = 100$). The observations are clustered near 100 with a tail of lower scores.
     \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 56
-\begin{frame}{Example 5.22: Days Off at a Mining Plant}
-  \begin{block}{Question}
-    Workers at a mine get an average of 35 days of paid vacation. The manager wants to raise the reported average without giving anyone more days off, so he plans to fire 10 employees. Whom should he fire to raise the mean?
-  \end{block}
-  \begin{exampleblock}{Solution}
-    The employees with the \textbf{fewest} days off. Removing the smallest values raises the mean, even though no remaining worker gets an extra day.
-    \vspace{0.15cm}
-
-    A reminder that a single summary statistic can be \textbf{misleading}.
   \end{exampleblock}
 \end{frame}
 
@@ -1020,93 +823,40 @@
 \section{Transforming Data}
 % =============================================================
 
-% SLIDE 57
+% SLIDE 43
+\begin{frame}{Transforming a Strongly Skewed Variable}
+  \begin{itemize}
+    \item \textbf{The problem:} County populations (from the \texttt{county} dataset) are \textbf{extremely right-skewed}. Almost every county falls into the first bin obscuring the structure of the data.
+    \item \textbf{Transformation:} A \textbf{transformation} rescales a numerical variable by applying a mathematical function to each observation (here, $\log_{10}$).
+    \item \textbf{Interpreting the $\log_{10}$ scale:} A value of 3 corresponds to $10^3 = 1000$ people, and a value of 5 corresponds to $10^5 = 100000$ people.
+    \item \textbf{The effect:} On the log scale, the distribution becomes roughly \textbf{symmetric} and extreme outliers appear much less pronounced.
+  \end{itemize}
+  \begin{block}{Other Common Transformations}
+    Besides the logarithm ($\log_{10} x$ or $\ln x$), the \textbf{square root} ($\sqrt{x}$) and the \textbf{inverse} ($1/x$) are also commonly used to reduce skewness.
+  \end{block}
+\end{frame}
+
+% SLIDE 44
 \begin{frame}{Transforming a Strongly Skewed Variable}
   \figpair{fig_ch5_pop_hist.png}{fig_ch5_logpop_hist.png}
 \end{frame}
 
-% SLIDE 58
-\begin{frame}{Transforming a Strongly Skewed Variable}
+% SLIDE 45
+\begin{frame}{Transforming One Variable in a Scatterplot}
   \begin{itemize}
-    \item County populations are \textbf{extremely right skewed}: almost every county lands in the first bin, hiding the details.
-    \item A \textbf{transformation} rescales the data with a function. Here: $\log_{10}$.
-    \item On the log scale, 3 means $10^3 = 1{,}000$ people and 5 means $10^5 = 100{,}000$ people.
-    \item The transformed data are \textbf{symmetric}, and the outliers look much less extreme.
+    \item \textbf{Original scale (left):} County population is so strongly right-skewed that nearly all points pile up along the left edge, hiding any underlying pattern.
+    \item \textbf{Log scale (right):} Plotting $\log_{10}(\text{population})$ spreads out the observations and reveals a clear \textbf{positive association}. Larger counties tended to experience greater population growth.
   \end{itemize}
-  \vspace{0.2cm}
-  Other common transformations: the square root $\sqrt{x}$ and the inverse $1/x$.
+  \begin{block}{Why Transform a Variable?}
+    \begin{enumerate}
+      \item \textbf{Reveal structure:} Make patterns and associations easier to see visually.
+      \item \textbf{Reduce skewness:} Pull in extreme tails and lessen the visual impact of outliers.
+      \item \textbf{Support modelling:} Straighten curved relationships to prepare data for linear models (Chapter 7).
+    \end{enumerate}
+  \end{block}
 \end{frame}
 
-% SLIDE 59
+% SLIDE 46
 \begin{frame}{Transforming One Variable in a Scatterplot}
   \figpair{fig_ch5_popchange.png}{fig_ch5_popchange_log.png}
 \end{frame}
-
-% SLIDE 60
-\begin{frame}{Transforming One Variable in a Scatterplot}
-  \begin{itemize}
-    \item Left: population is so skewed that almost all the points pile up on the left. No pattern is visible.
-    \item Right: with $\log_{10}$ of population, a \textbf{positive association} appears: larger counties tended to grow more.
-  \end{itemize}
-  \vspace{0.2cm}
-  Goals of a transformation:
-  \begin{enumerate}
-    \item see the structure of the data more clearly;
-    \item reduce skew;
-    \item help with modelling, or straighten a curved relationship (Chapter 7).
-  \end{enumerate}
-\end{frame}
-
-% SLIDE 61
-\begin{frame}{Example 5.23: Working on the Log Scale}
-  \begin{block}{Question}
-    \begin{enumerate}
-      \item Find $\log_{10}$ of the populations 1,000, 50,000 and 2,000,000.
-      \item A county has $\log_{10}(\text{population}) = 4$. What is its population?
-      \item Why are the two largest counties less extreme on the log scale?
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $\log_{10}(1{,}000) = 3$, $\log_{10}(50{,}000) \approx 4.70$, $\log_{10}(2{,}000{,}000) \approx 6.30$.
-      \item $10^4 = \mathbf{10{,}000}$ people.
-      \item Each step of 1 on the log scale \textbf{multiplies} the population by 10, so very large values are pulled in towards the rest.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% =============================================================
-\section{Mapping Data}
-% =============================================================
-
-% SLIDE 62
-\begin{frame}{Intensity Maps}
-  \figpair{fig_ch5_map_poverty.png}{fig_ch5_map_income.png}
-\end{frame}
-
-% SLIDE 63
-\begin{frame}{Intensity Maps}
-  For \textbf{geographic} data, an \textbf{intensity map} colours each region by the value of a variable.
-  \vspace{0.2cm}
-  \begin{itemize}
-    \item The colour key shows which colours mean high and low values.
-    \item Not useful for reading a \textbf{precise} value for one county.
-    \item Very useful for spotting \textbf{geographic trends} and raising new research questions.
-  \end{itemize}
-\end{frame}
-
-% SLIDE 64
-\begin{frame}{Example 5.24: Reading the Maps}
-  \begin{block}{Question}
-    What features stand out in the poverty and median household income maps?
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{itemize}
-      \item Poverty is higher in the \textbf{Deep South}, much of \textbf{Arizona and New Mexico}, the \textbf{Mississippi} flood plains and parts of \textbf{Kentucky}.
-      \item High-income counties appear as \textbf{dark spots} around large \textbf{metropolitan areas} (e.g., near Washington, DC, and San Francisco).
-      \item The two maps roughly mirror each other: high-poverty regions tend to have low median income.
-    \end{itemize}
-  \end{exampleblock}
-\end{frame}
-
-\end{document}
