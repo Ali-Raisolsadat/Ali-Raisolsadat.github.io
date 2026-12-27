@@ -1,0 +1,1322 @@
+---
+title: "Chapter 6: Did Dream Cheat? A Minecraft Case Study"
+subtitle: "Companion to the Chapter 6 lecture slides: data, graphs and examples"
+author: "Instructor: Ali Raisolsadat"
+date: "Part II: Exploratory Data Analysis"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: false
+    toc_depth: 3
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+---
+
+<style>
+/* ============================================================
+   DREAM CASE STUDY — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* The single H1 only groups the sections; the banner already shows the title. */
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+
+/* R output: white box, so it is easy to tell apart from code */
+pre {
+  border: 1px solid #d6e2ee;
+  border-radius: 6px;
+  background: #f3f6f9;
+}
+
+pre:not(.r):not(.markdown) {
+  background: #ffffff;
+  color: #4a5b6c;
+}
+
+/* Collapsible boxes for the data and the R code */
+details.more {
+  margin: 1em 0;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+details.more > summary {
+  display: list-item;
+  padding: 0.6em 0.95em;
+  background: #eef3f8;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.more > pre,
+details.more > p {
+  margin: 0.9em;
+}
+
+.scroll-table {
+  overflow-y: auto;
+  padding: 0 0.9em;
+}
+
+.scroll-table table {
+  font-size: 0.9em;
+  overflow: visible;
+}
+
+.scroll-table thead th {
+  position: sticky;
+  top: 0;
+}
+
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
+
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
+
+/* The chapter sits on a white card, like the homework pages */
+.toc-content {
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+  margin-top: 28px;
+  margin-bottom: 48px;
+}
+
+@media screen and (min-width: 992px) {
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    padding: 10px 44px 44px !important;
+  }
+}
+
+@media print {
+  body { background: #ffffff; }
+  .toc-content { border: 0; box-shadow: none; }
+}
+/* Two graphs side by side (stacked on phones) */
+.graph-pair img { display: inline-block !important; width: 48% !important; margin: 8px 0.5% !important; }
+@media screen and (max-width: 600px) { .graph-pair img { width: 100% !important; } }
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                      fig.align = "center")
+# The graphs are the lecture-slide figures. This script draws them, and the
+# page shows its code.
+knitr::read_chunk("chapter-6-dream-figures.R")
+luck <- read.csv("dream_luck_by_run.csv")
+
+scroll_table <- function(data, height = 420) {
+  cat('<div class="scroll-table" style="max-height:', height, 'px;">\n\n', sep = "")
+  print(knitr::kable(data, row.names = FALSE))
+  cat("\n\n</div>\n")
+}
+```
+
+# Chapter 6: Did Dream Cheat? A Minecraft Case Study {.chapter-root .unlisted}
+
+## About This Page
+
+This page goes with the **Chapter 6 lecture slides**. It contains the case study, the worked examples, the **full data** and every **graph**, with the R code that made them. The [Challenger notes](challenger-case-study/chapter-6-markdown.html) are separate: they follow the textbook and use a second case study.
+
+1. **The data:** counts, proportions and averages.
+2. **The graphs:** how the same data can tell two different stories.
+3. **The question of luck:** could chance alone produce these numbers?
+
+> **Which numbers are real?**
+>
+> Dream's counts are real. They come from the report that the moderators published (see [Sources](#sources)). The 10000 players in [Could It Be Luck?](#could-it-be-luck) are **simulated**, and the graph says so.
+
+---
+
+## The Story
+
+**Speedrunning** means finishing a video game as fast as possible. The best times go on a public leaderboard, and volunteer **moderators** check every run.
+
+In October 2020, **Dream**, one of the biggest Minecraft creators on YouTube, streamed his attempts live and submitted a run that placed 5th in its category. Viewers noticed that the game kept giving him exactly the items he needed. In December 2020 the moderators published a 29-page statistics report and removed his run. Dream said that he did not cheat.
+
+> **Research question:** Can luck alone explain Dream's results?
+
+### Where Luck Enters the Game
+
+A runner needs two items to finish the game, and the game hands out both **at random**.
+
+| Item | How to get it | Chance each time |
+|:--|:--|--:|
+| Ender pearls | Trade a gold ingot | 20 in 423, or 4.7% |
+| Blaze rod | Defeat a monster called a blaze | 1 in 2, or 50% |
+
+Skill cannot change these chances. They are written in the game's code.
+
+---
+
+## The Data
+
+Members of the speedrunning community watched the recordings of **six livestreams in a row** and counted every trade and every blaze.
+
+```{r by_stream}
+a <- aggregate(cbind(attempts, successes) ~ stream + item, luck, sum)
+P <- a[a$item == "pearl", ]; B <- a[a$item == "blaze_rod", ]
+tab <- data.frame(Stream = c(P$stream, "**Total**"),
+  Trades = c(P$attempts, sum(P$attempts)), gp = c(P$successes, sum(P$successes)),
+  Blazes = c(B$attempts, sum(B$attempts)), dr = c(B$successes, sum(B$successes)))
+knitr::kable(tab, col.names = c("Stream", "Trades", "Gave pearls", "Blazes", "Dropped a rod"),
+             align = "crrrr", row.names = FALSE)
+```
+
+### Get the Data
+
+**Download:** [`dream_luck_by_run.csv`](dream_luck_by_run.csv). Each row is one item in one run. To use it in R, save the file in the same folder as your R script and run:
+
+```{r read_data, echo=TRUE, eval=FALSE}
+library(tidyverse)
+luck <- read_csv("dream_luck_by_run.csv")
+```
+
+| Variable | Description |
+|:--|:--|
+| `item` | `pearl` or `blaze_rod` |
+| `stream` | The livestream, from 1 to 6 |
+| `run` | The run within the stream, for that item |
+| `attempts` | Gold ingots traded, or blazes defeated |
+| `successes` | Trades that gave pearls, or blazes that dropped a rod |
+
+<details class="more">
+<summary>Show all the data</summary>
+
+```{r all_rows, results="asis"}
+scroll_table(luck)
+```
+
+</details>
+
+#### Example 6.1: Know Your Data {-}
+
+::: {.question}
+
+
+Think of the 262 trades as a dataset with one row for each trade.
+
+1. What is one observational unit?
+2. The variable is "Did the trade give pearls?" What type of variable is it?
+3. Is this an observational study or an experiment?
+
+:::
+
+::: {.solution}
+
+
+1. One observational unit is **one trade** of a gold ingot.
+2. It is a **categorical** variable with two levels, *yes* and *no*. We summarize it with a count or a proportion.
+3. It is an **observational study**. The counters recorded what had already happened, and they did not assign anything.
+
+:::
+
+---
+
+## Dream Compared With the Game
+
+#### Example 6.2: What Should We Expect? {-}
+
+::: {.question}
+
+
+The game gives pearls in 20 of every 423 trades, on average. How many should we expect in 262 trades? What proportion of Dream's trades gave pearls? Then do the same for the blaze rods.
+
+:::
+
+::: {.solution}
+
+
+The game's rate for pearls is $20/423 = 0.0473$, so in 262 trades we expect about
+
+$$262 \times 0.0473 = 12.4 \text{ pearl trades}$$
+
+Dream had 42, and his proportion was
+
+$$\hat{p} = \frac{42}{262} = 0.160$$
+
+For the rods we expect $305 \times 0.5 = 152.5$. Dream had 211, and his proportion was $211/305 = 0.692$.
+
+:::
+
+::: {.graph-pair}
+
+```{r fig_pearls, out.width="48%", fig.show="hold", fig.alt="Two bar plots. Trades that gave pearls: 4.7 percent for the game and 16.0 percent for Dream. Blazes that dropped a rod: 50.0 percent for the game and 69.2 percent for Dream."}
+knitr::include_graphics(c("fig_ch6_dream_pearls.png", "fig_ch6_dream_rods.png"))
+```
+
+:::
+
+Dream was above the game's rate for **both** items. The two graphs have different vertical axes, so read the numbers before you compare the bars across graphs.
+
+### Stream by Stream
+
+#### Example 6.3: Which Stream Was the Luckiest? {-}
+
+::: {.question}
+
+
+Stream 1 had 9 pearl trades and stream 2 had 8. Was stream 1 the luckier stream?
+
+:::
+
+::: {.solution}
+
+
+The streams had very different numbers of trades, so we compare **proportions**, not counts:
+
+$$\text{Stream 1: } \frac{9}{69} = 0.130 \qquad\qquad \text{Stream 2: } \frac{8}{24} = 0.333$$
+
+**No.** In stream 2, one trade in three gave pearls. Stream 1 has the higher count only because it had almost three times as many trades.
+
+:::
+
+::: {.graph-pair}
+
+```{r fig_stream_counts, out.width="48%", fig.show="hold", fig.alt="Two bar plots by stream. Counts of pearl trades are 9, 8, 7, 9, 5 and 4. Percentages are 13, 33, 18, 12, 15 and 19, all above a dashed line at the game's rate of 4.7 percent."}
+knitr::include_graphics(c("fig_ch6_dream_stream_counts.png", "fig_ch6_dream_stream_percent.png"))
+```
+
+:::
+
+In the counts, streams 1 and 4 look the luckiest. In the percentages, stream 2 stands out, and we see something more important: **all six streams are above the game's rate**.
+
+<details class="more">
+<summary>Show the R code for these graphs</summary>
+
+```{r code_streams, ref.label="streams", echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+#### Example 6.4: Two Different Averages {-}
+
+::: {.question}
+
+
+The mean of the six stream percentages is 18.4%. But 42 of 262 trades is 16.0%. Why are they different, and which one should we report?
+
+:::
+
+::: {.solution}
+
+
+$$\frac{13.0 + 33.3 + 17.9 + 11.8 + 15.2 + 19.0}{6} = 18.4\% \qquad\qquad \frac{42}{262} = 16.0\%$$
+
+The mean gives every **stream** the same weight, so stream 2 counts as much as stream 4, even though it had 24 trades and stream 4 had 76. The proportion gives every **trade** the same weight. We report **16.0%**, because our question is about trades.
+
+:::
+
+### Watching the Luck Add Up
+
+```{r fig_running, out.width="85%", fig.show="hold", fig.alt="Line graph of pearl trades against gold ingots traded, run by run. Dream's line climbs to 42 while the dashed expected line reaches 12.4."}
+knitr::include_graphics(c("fig_ch6_dream_running.png"))
+```
+
+One lucky run would be a single jump. Here the gap keeps growing through all six streams.
+
+<details class="more">
+<summary>Show the R code for this graph</summary>
+
+```{r code_running, ref.label="running", echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+---
+
+## Same Data, Different Story
+
+::: {.graph-pair}
+
+```{r fig_rods_cut, out.width="48%", fig.show="hold", fig.alt="Two bar plots of the same percentages, 50.0 and 69.2. In the first, the axis starts at 45 percent and the bars look very different. In the second, the axis starts at zero."}
+knitr::include_graphics(c("fig_ch6_dream_rods_cut.png", "fig_ch6_dream_rods_full.png"))
+```
+
+:::
+
+Both graphs show 50.0% and 69.2%. In the first one, the axis starts at 45%.
+
+#### Example 6.5: How Much Does the Axis Exaggerate? {-}
+
+::: {.question}
+
+
+How many times taller does Dream's bar **look** in the first graph? How many times larger is his percentage **really**?
+
+:::
+
+::: {.solution}
+
+
+We only see the part of each bar that is above 45%:
+
+$$\text{Looks like: } \frac{69.2 - 45}{50 - 45} = \frac{24.2}{5} = 4.8 \text{ times} \qquad\qquad \text{Really: } \frac{69.2}{50} = 1.4 \text{ times}$$
+
+We read a bar by its **length**, so the axis of a bar plot must **start at zero**.
+
+:::
+
+A Dream fan can bend the data the other way. In the next graph the axis starts at zero and every number is correct, but the axis runs to 100%, so both bars are squashed at the bottom.
+
+```{r fig_pearls_squashed, out.width="55%", fig.show="hold", fig.alt="Bar plot of the pearl percentages, 4.7 and 16.0, on an axis that runs from 0 to 100 percent, so both bars look small."}
+knitr::include_graphics(c("fig_ch6_dream_pearls_squashed.png"))
+```
+
+#### Example 6.6: Points or Times? {-}
+
+::: {.question}
+
+
+Compare Dream's pearl rate, 16.0%, with the game's rate, 4.7%, in two ways.
+
+:::
+
+::: {.solution}
+
+
+$$\text{Difference: } 16.0 - 4.7 = 11.3 \text{ percentage points} \qquad\qquad \text{Ratio: } \frac{16.0}{4.7} = 3.4 \text{ times}$$
+
+Both are **correct**, but they do not feel the same. "Only 11 points higher" sounds small, and "more than 3 times as often" sounds huge. Always give the two percentages themselves, so that readers can judge.
+
+:::
+
+<details class="more">
+<summary>Show the R code for the bar plots of pearls and rods</summary>
+
+```{r code_compare, ref.label="compare", echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+### An Honest Graph
+
+```{r fig_honest, out.width="85%", fig.show="hold", fig.alt="Horizontal bar plot. The game's rate is 4.7 percent and Dream's is 16.0 percent, 42 of 262 trades. The title says that Dream got pearls more than 3 times as often as the game's rate."}
+knitr::include_graphics(c("fig_ch6_dream_honest.png"))
+```
+
+The axis starts at zero and fits the data. The title states the message, the colour points to Dream, the counts are on the bars, and the source is at the bottom.
+
+<details class="more">
+<summary>Show the R code for this graph</summary>
+
+```{r code_honest, ref.label="honest", echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+---
+
+## Could It Be Luck?
+
+A computer played for 10000 imaginary players with an **unmodified** game. Each one made 262 trades, like Dream, and each trade had a 20 in 423 chance of giving pearls.
+
+```{r fig_simulation, out.width="85%", fig.show="hold", fig.alt="Histogram of pearl trades for 10000 simulated players, centred near 12, with a largest value of 27. An arrow marks Dream at 42, far to the right."}
+knitr::include_graphics(c("fig_ch6_dream_simulation.png"))
+```
+
+The luckiest of the 10000 simulated players had 27 pearl trades. Dream had 42.
+
+<details class="more">
+<summary>Show the R code for the simulation and its graph</summary>
+
+```{r code_simulation, ref.label="simulation", echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+#### Example 6.7: How Unusual Is 42? {-}
+
+::: {.question}
+
+
+The simulated players had a mean of 12.4 pearl trades and a standard deviation of 3.4. How many standard deviations above the mean is Dream?
+
+:::
+
+::: {.solution}
+
+
+$$\frac{42 - 12.4}{3.4} = \frac{29.6}{3.4} = 8.7 \text{ standard deviations above the mean}$$
+
+Two standard deviations on each side of the mean go from 5.6 to 19.2, and about 96% of the simulated players are in that range. Dream is **far outside** it.
+
+:::
+
+### Was It a Fair Sample?
+
+The moderators looked at 6 of Dream's 11 streams, and people looked at those six **because** they seemed lucky. That is **sampling bias** (Chapter 2). The moderators agreed. They corrected for it by asking how likely it is that **any** of 1000 runners would **ever** have a set of streams this lucky.
+
+### What 1 in 7.5 Trillion Means
+
+After the corrections, the moderators' answer was at most about **1 in 7.5 trillion**. An anonymous expert hired by Dream argued for about 1 in 10 million, which is still extremely rare.
+
+- **Wrong:** "There is a 1 in 7.5 trillion chance that Dream is innocent."
+- **Right:** "**If** the game was not modified, the chance of luck like this is at most about 1 in 7.5 trillion."
+
+The number is about the **data**, assuming a normal game. It is not about the **person**.
+
+---
+
+## What Happened Next
+
+In May 2021, Dream wrote that his game **had been modified** during those runs. He said that he did not know it at the time, and he apologized. The data were right about **what** happened, but they could never tell us whether it was **on purpose**.
+
+In December 2022, PC Gamer reported that MinecrAvenger, one of the two people credited with first collecting the data, had also been exposed as a cheater. This does not make the evidence about Dream wrong. The streams were public, so anyone could count the trades again. We judge the **data and the method**, not the messenger.
+
+### Lessons
+
+1. Ask "out of how many?" Compare proportions when the groups have different sizes.
+2. Ask "compared with what?" 42 pearl trades mean little until we know to expect 12.4.
+3. Read the axis before the bars. Correct numbers can still make a misleading graph.
+4. Give both percentages, not only the difference or the ratio.
+5. Ask how the data were chosen. A lucky sample is a biased sample.
+6. Say only what the data can say.
+
+---
+
+## R Code Used by Every Graph
+
+Run this part first. It loads the data and sets the colours and the style, and the code for each graph above uses it.
+
+<details class="more">
+<summary>Show the R code</summary>
+
+```{r code_prepare, ref.label="prepare", echo=TRUE, eval=FALSE}
+```
+
+</details>
+
+The complete script is [`chapter-6-dream-figures.R`](chapter-6-dream-figures.R).
+
+---
+
+## Sources
+
+- Minecraft Speedrunning Team (2020). [*Dream Investigation Results*](https://mcspeedrun.com/dream.pdf). The data are in Appendix A.
+- PC Gamer (January 7, 2021). [A brief summary of the cheating scandal surrounding YouTube's biggest Minecraft speedrunner](https://www.pcgamer.com/a-brief-summary-of-the-cheating-scandal-surrounding-youtubes-biggest-minecraft-speedrunner)
+- PC Gamer (June 1, 2021). [Minecraft speedrunner Dream admits to accidentally cheating in record-setting run](https://www.pcgamer.com/uk/minecraft-speedrunner-dream-admits-to-accidentally-cheating-in-record-setting-run)
+- PC Gamer (December 1, 2022). [Report on MinecrAvenger](https://www.pcgamer.com/minecraft-world-record-speedrunner-who-exposed-dream-as-a-cheat-is-exposed-as-a-cheat/)
+- Wikipedia. [Dream (YouTuber)](https://en.wikipedia.org/wiki/Dream_(YouTuber))

@@ -154,32 +154,13 @@
     \end{column}
   \end{columns}}
 
-% ---------- R code on slides ----------
-\usepackage{listings}
-\definecolor{codebg}{HTML}{F4F7F5}
-\lstdefinestyle{rcode}{
-  language=R,
-  basicstyle=\ttfamily\fontsize{7.2}{8.6}\selectfont\color{ink},
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{rule}, framesep=4pt,
-  xleftmargin=4pt, xrightmargin=4pt,
-  keywordstyle=\color{upeigreen}\bfseries,
-  stringstyle=\color{warn},
-  commentstyle=\color{muted}\itshape,
-  morekeywords={library,ggplot,aes,geom_col,geom_point,geom_vline,geom_boxplot,geom_text,
-    labs,theme_minimal,theme_void,coord_polar,annotate,scale_fill_manual,
-    scale_colour_manual,scale_x_continuous,scale_y_continuous,position_jitter,
-    mutate,filter,count,group_by,summarise,reorder,ifelse,glimpse,theme},
-  showstringspaces=false, columns=fullflexible, keepspaces=true,
-  literate={°}{{\textdegree}}1,
-  aboveskip=2pt, belowskip=2pt
-}
-\lstset{style=rcode}
-
-\title[Chapter 6: Applications: Explore]{Chapter 6: Applications: Explore}
+\title[Chapter 6: Did Dream Cheat? A Minecraft Case Study]{Chapter 6: Did Dream Cheat? \\ A Minecraft Case Study}
 \subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
 \author{Ali Raisolsadat}
 \date{Part II: Exploratory Data Analysis}
+
+% \source{text}: a small grey source line.
+\newcommand{\source}[1]{{\scriptsize\color{muted}Source: #1\par}}
 
 \begin{document}
 
@@ -189,434 +170,415 @@
 \end{frame}
 
 % =============================================================
-\section{Introduction}
+\section{The Story}
 % =============================================================
 
 % SLIDE 2
-\begin{frame}{A Picture Is Worth 1000 Words}
-  Graphs communicate ideas \textbf{directly and quickly}. But a graph can also send a message that is \textbf{inaccurate or misleading}, or hide the one thing that matters.
-  \vspace{0.3cm}
-  \begin{enumerate}
-    \item \textbf{Principles} of effective graphics, using the \texttt{loan50} data.
-    \item \textbf{Case study}: the \textbf{Space Shuttle Challenger disaster} (1986), where the right graph was never drawn.
-    \item The \textbf{R code} for every plot, so you can make them yourself in the lab.
-  \end{enumerate}
-  \vspace{0.3cm}
-  \begin{alertblock}{The fundamental principle}
-    A graph should give the reader as much information as possible, \textbf{succinctly and clearly}.
+\begin{frame}{The Luckiest Gamer in the World?}
+  \begin{itemize}
+    \item \textbf{Speedrunning} means finishing a video game as fast as possible. The best times go on a public leaderboard, and volunteer \textbf{moderators} check every run.
+    \item In October 2020, \textbf{Dream}, one of the biggest Minecraft creators on YouTube, streamed his attempts live and submitted a run that placed \textbf{5th} in its category.
+    \item Viewers noticed something odd. The game kept giving him exactly the items he needed, again and again.
+    \item In December 2020 the moderators published a \textbf{29-page statistics report} and removed his run. Dream said that he did not cheat.
+  \end{itemize}
+  \vspace{0.2cm}
+  \begin{alertblock}{Today's question}
+    There was no video of anyone cheating. There were only \textbf{data}. What can the data tell us?
   \end{alertblock}
 \end{frame}
 
-% =============================================================
-\section{Principles of Effective Graphics}
-% =============================================================
-
 % SLIDE 3
-\begin{frame}{Seven Principles}
-  \begin{center}\small
-    \begin{tabular}{@{}rl>{\raggedright\arraybackslash}p{6.9cm}@{}}
-      \toprule
-      & \textbf{Principle} & \textbf{In practice} \\
-      \midrule
-      1 & Keep it simple & No 3-D, no decoration; prefer bars to pies \\
-      2 & Use colour to draw attention & Colour only what you want the reader to see \\
-      3 & Tell a story & Add context: annotations, reference lines, events \\
-      4 & Order matters & Order by size or by a natural order, not alphabetically \\
-      5 & Make labels easy to read & Horizontal bars leave room for long labels \\
-      6 & Pick a purpose & Counts or percentages? Stacked or side by side? \\
-      7 & Select meaningful colours & Colour-blind-safe palettes (e.g.\ viridis, cividis) \\
-      \bottomrule
-    \end{tabular}
+\begin{frame}{Where Luck Enters the Game}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      card/.style={draw=upeigreen, line width=0.9pt, fill=softgreen, minimum width=2.6cm, minimum height=1.05cm, align=center, font=\small},
+      goal/.style={card, draw=gold, fill=softgold},
+      go/.style={->, line width=1.3pt, color=upeigreen}]
+    \node[card] (gold) at (0,1.5) {Trade a\\gold ingot};
+    \node[card] (pearl) at (5.2,1.5) {\textbf{Ender pearl}};
+    \node[card] (blaze) at (0,-0.3) {Defeat a\\blaze};
+    \node[card] (rod) at (5.2,-0.3) {\textbf{Blaze rod}};
+    \node[goal] (end) at (9.9,0.6) {Open the portal,\\finish the game};
+    \draw[go] (gold) -- node[above, font=\small\bfseries, text=warn] {4.7\% chance} (pearl);
+    \draw[go] (blaze) -- node[above, font=\small\bfseries, text=warn] {50\% chance} (rod);
+    \draw[go] (pearl.east) -- (end.170);
+    \draw[go] (rod.east) -- (end.190);
+  \end{tikzpicture}
   \end{center}
-  \vspace{0.1cm}
-  \small Always include a \textbf{title}, clear \textbf{axis labels} with units, and the \textbf{source} of the data.
+  \begin{itemize}
+    \item A runner needs up to 12 ender pearls and several blaze rods before they can finish.
+    \item The game decides each trade and each drop \textbf{at random}. The chances are written in its code: 20 in 423 for pearls, and 1 in 2 for rods.
+    \item Good luck saves minutes, and skill cannot change these chances.
+  \end{itemize}
 \end{frame}
 
 % SLIDE 4
-\begin{frame}{Keep It Simple: Pie Chart or Bar Chart?}
-  \figpair[0.58]{fig_ch6_pie.png}{fig_ch6_bar_sorted.png}
-  \small Can you tell from the pie which is larger, \texttt{home\_improvement} or \texttt{other}? The eye compares \textbf{lengths} much better than \textbf{angles}. The bar chart is also \textbf{sorted} and \textbf{horizontal}, so its labels are easy to read.
+\begin{frame}{The Accusation}
+  Over \textbf{six livestreams in a row}, every trade and every blaze was counted:
+  \vspace{0.35cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}\centering
+      {\fontsize{38}{42}\selectfont\bfseries\color{upeigreen}42}\\[0.1cm]
+      of \textbf{262} trades gave ender pearls
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering
+      {\fontsize{38}{42}\selectfont\bfseries\color{upeigreen}211}\\[0.1cm]
+      of \textbf{305} blazes dropped a rod
+    \end{column}
+  \end{columns}
+  \vspace{0.55cm}
+  \begin{block}{Think about it}
+    Do these numbers look suspicious to you? What else would you need to know before you could decide?
+  \end{block}
+  \vspace{0.1cm}
+  \source{Minecraft Speedrunning Team, \textit{Dream Investigation Results} (December 2020)}
 \end{frame}
 
 % SLIDE 5
-\begin{frame}[fragile]{R Code: A Sorted, Horizontal Bar Chart}
-\begin{lstlisting}
-library(tidyverse)
-library(openintro)
-
-# Count the loans for each purpose and drop the empty purposes
-purposes <- loan50 %>%
-  count(loan_purpose) %>%
-  filter(n > 0)
-
-# x = the count, y = the purpose sorted by its count
-ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
-  geom_col(fill = "#2A6FA8") +
-  labs(title = "Loan purpose (bar chart)",
-       x = "Number of loans", y = NULL) +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \small
-  \begin{itemize}
-    \item \texttt{reorder(loan\_purpose, n)} orders the bars by size (\textbf{order matters}).
-    \item Putting the categories on the \texttt{y} axis makes the bars horizontal (\textbf{readable labels}).
-  \end{itemize}
-\end{frame}
-
-% SLIDE 6
-\begin{frame}{Use Colour to Draw Attention}
-  \figpair[0.58]{fig_ch6_default_colors.png}{fig_ch6_highlight.png}
-  \small On the left, eight colours mean nothing, and the reader wonders whether they do. On the right, one colour points to the bar the \textbf{title} talks about.
-\end{frame}
-
-% SLIDE 7
-\begin{frame}[fragile]{R Code: Highlighting One Bar}
-\begin{lstlisting}
-# A new TRUE/FALSE variable: is this the bar we want to highlight?
-purposes <- purposes %>%
-  mutate(highlight = loan_purpose == "credit_card")
-
-ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
-                     fill = highlight)) +
-  geom_col(show.legend = FALSE) +
-  scale_fill_manual(values = c("grey75", "#B03A2E")) +
-  labs(title = "Credit cards: 13 of 50 loans",
-       x = "Number of loans", y = NULL) +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \small
-  \begin{itemize}
-    \item \texttt{fill = highlight} colours the bars by the TRUE/FALSE variable.
-    \item \texttt{scale\_fill\_manual()} chooses the colours: grey for FALSE, red for TRUE.
-    \item The \textbf{title states the message}; the colour points to it.
-  \end{itemize}
-\end{frame}
-
-% SLIDE 8
-\begin{frame}{Tell a Story, Pick a Purpose, Choose Colours Well}
-  \begin{itemize}
-    \item \textbf{Tell a story.} Add information that is \textbf{not in the dataset}: a reference line, the date of an event, a note on the plot. Context turns a plot into a message.
-    \item \textbf{Pick a purpose.} Every choice should have a reason. Comparing proportions across groups? Use percentages. Comparing group sizes too? Use counts.
-    \item \textbf{Select meaningful colours.} Default and rainbow palettes are hard to read for colour-blind readers. Palettes such as \textbf{viridis} and \textbf{cividis} are designed to be clear for everyone, and they work well for ordered categories.
-    \item \textbf{Labels.} Write clear titles and axis labels with \textbf{units}, keep text horizontal, and give the \textbf{source}.
-  \end{itemize}
-\end{frame}
-
-% SLIDE 9
-\begin{frame}{Example 6.1: Critique a Graph}
-  \begin{block}{Question}
-    \small A news website shows the populations of Canada's 13 provinces and territories as a \textbf{3-D pie chart} with a rainbow of colours and a legend in \textbf{alphabetical} order. Suggest three improvements.
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \small
+\begin{frame}{First Vote: You Are the Moderator}
+  \begin{block}{What is your verdict right now?}
     \begin{enumerate}
-      \item Use a \textbf{bar chart}, not a 3-D pie: 13 slices, some tiny (the territories), are impossible to compare by angle.
-      \item \textbf{Sort} the bars by population and make them \textbf{horizontal}, so names like ``Newfoundland and Labrador'' fit.
-      \item Use \textbf{one colour}, or highlight PEI if the story is about it. Add a \textbf{title}, units and the \textbf{source} (Statistics Canada).
+      \item[\textbf{A}] He was \textbf{lucky}. Somebody has to be the luckiest player in the world.
+      \item[\textbf{B}] The game was \textbf{modified}. Nobody is this lucky.
+      \item[\textbf{C}] I \textbf{cannot tell} yet.
+    \end{enumerate}
+  \end{block}
+  \vspace{0.2cm}
+  Write down your letter and \textbf{one reason}. We will vote again at the end of the lecture.
+  \vspace{0.3cm}
+  \begin{exampleblock}{Our plan}
+    \begin{enumerate}
+      \item Explore the data with counts, proportions, and graphs.
+      \item See how the same data can tell two different stories.
+      \item Ask whether luck alone could produce these numbers.
     \end{enumerate}
   \end{exampleblock}
 \end{frame}
 
 % =============================================================
-\section{Case Study: The Challenger Disaster}
+\section{Exploring the Data}
 % =============================================================
 
+% SLIDE 6
+\begin{frame}{The Data}
+  \begin{center}\small
+    \begin{tabular}{@{}ccccc@{}}
+      \toprule
+      & \multicolumn{2}{c}{\textbf{Ender pearls}} & \multicolumn{2}{c}{\textbf{Blaze rods}} \\
+      \cmidrule(lr){2-3}\cmidrule(l){4-5}
+      \textbf{Stream} & Trades & Gave pearls & Blazes & Dropped a rod \\
+      \midrule
+      1 & 69 & 9 & 49 & 28 \\
+      2 & 24 & 8 & 83 & 61 \\
+      3 & 39 & 7 & 35 & 25 \\
+      4 & 76 & 9 & 75 & 54 \\
+      5 & 33 & 5 & 45 & 28 \\
+      6 & 21 & 4 & 18 & 15 \\
+      \midrule
+      \textbf{Total} & \textbf{262} & \textbf{42} & \textbf{305} & \textbf{211} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \small Members of the speedrunning community watched the recordings and counted every trade and every blaze.
+
+  \vspace{0.1cm}
+  \source{\textit{Dream Investigation Results}, Appendix A, added up by stream}
+\end{frame}
+
+% SLIDE 7
+\begin{frame}{Example 6.1: Know Your Data}
+  \begin{block}{Question}
+    Think of the 262 trades as a dataset with one row for each trade.
+    \begin{enumerate}
+      \item What is one observational unit?
+      \item The variable is ``Did the trade give pearls?'' What type of variable is it?
+      \item Is this an observational study or an experiment?
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item One observational unit is \textbf{one trade} of a gold ingot.
+      \item It is a \textbf{categorical} variable with two levels, \textit{yes} and \textit{no}. We summarize it with a count or a proportion.
+      \item It is an \textbf{observational study}. The counters recorded what had already happened, and they did not assign anything.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 8
+\begin{frame}{Example 6.2: What Should We Expect?}
+  \begin{block}{Question}
+    The game gives pearls in 20 of every 423 trades, on average. How many should we expect in 262 trades? What proportion of Dream's trades gave pearls?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    The game's rate is $20/423 = 0.0473$, so in 262 trades we expect about
+    \[
+      262 \times 0.0473 = 12.4 \text{ pearl trades}
+    \]
+    Dream had 42, and his proportion was $\hat{p} = \dfrac{42}{262} = 0.160$. That is \textbf{16.0\%} of his trades, while the game's rate is \textbf{4.7\%}.
+  \end{exampleblock}
+  \vspace{0.1cm}
+  \small \textbf{Your turn:} do the same for the blaze rods. What do you expect in 305 blazes?
+\end{frame}
+
+% SLIDE 9
+\begin{frame}{Dream Compared With the Game's Rates}
+  \figpair[0.60]{fig_ch6_dream_pearls.png}{fig_ch6_dream_rods.png}
+  \small Dream was above the game's rate for \textbf{both} items. For the rods we expect $305 \times 0.5 = 152.5$, and he got 211. The two graphs have different vertical axes, so read the \textbf{numbers} before you compare the bars across graphs.
+\end{frame}
+
 % SLIDE 10
-\begin{frame}{January 28, 1986}
-  \begin{itemize}
-    \item The Space Shuttle \textbf{Challenger} broke apart \textbf{73 seconds} after launch from Florida. All \textbf{seven} crew members died, including Christa McAuliffe, the first teacher selected to fly in space. Millions of students were watching live.
-    \item The cause: an \textbf{O-ring}, a rubber seal in a joint of the right solid rocket booster, failed. Hot gas escaped through the joint.
-    \item Rubber becomes \textbf{stiff in the cold}, and a stiff O-ring seals slowly. The temperature at launch was about \textbf{36\textdegree F (2\textdegree C)}, much colder than any earlier shuttle launch.
-  \end{itemize}
-  \vspace{0.2cm}
-  \begin{alertblock}{The statistical question}
-    Was there evidence, \textbf{before the launch}, that cold temperatures damage O-rings?
+\begin{frame}{Example 6.3: Which Stream Was the Luckiest?}
+  \begin{block}{Question}
+    Stream 1 had 9 pearl trades and stream 2 had 8. Was stream 1 the luckier stream?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    The streams had very different numbers of trades, so we compare \textbf{proportions}, not counts:
+    \[
+      \text{Stream 1: } \frac{9}{69} = 0.130
+      \qquad\qquad
+      \text{Stream 2: } \frac{8}{24} = 0.333
+    \]
+    \textbf{No.} In stream 2, one trade in three gave pearls. Stream 1 has the higher count only because it had almost three times as many trades.
+  \end{exampleblock}
+  \vspace{0.1cm}
+  \begin{alertblock}{Remember}
+    A count means little until you know \textbf{out of how many}.
   \end{alertblock}
 \end{frame}
 
 % SLIDE 11
-\begin{frame}{The Night Before}
-  \begin{itemize}
-    \item On the evening of January 27, engineers at \textbf{Morton Thiokol}, the company that built the boosters, held a teleconference with NASA.
-    \item The engineers were worried about the cold forecast. They recommended \textbf{not launching below 53\textdegree F}, the coldest launch temperature so far.
-    \item They presented their evidence in hand-made charts. The charts did \textbf{not} show O-ring damage against temperature for \textbf{all} the flights.
-    \item NASA questioned the evidence. Thiokol managers reversed the recommendation, and the launch was approved.
-  \end{itemize}
-  \vspace{0.2cm}
-  \small\color{muted} The decision was not only about statistics, but a clear graph of the data that already existed would have made the danger hard to ignore. Let's draw it.
+\begin{frame}{Counts and Percentages Tell Different Stories}
+  \figpair[0.60]{fig_ch6_dream_stream_counts.png}{fig_ch6_dream_stream_percent.png}
+  \small On the left, streams 1 and 4 look the luckiest. On the right, stream 2 stands out, and we see something more important: \textbf{all six streams are above the game's rate}.
 \end{frame}
 
 % SLIDE 12
-\begin{frame}{The Data: 23 Shuttle Flights Before Challenger}
-  \centering\small
-  \begin{tabular}{rr@{\hspace{0.9cm}}rr@{\hspace{0.9cm}}rr@{\hspace{0.9cm}}rr}
-    \toprule
-    \textbf{Temp} & \textbf{Damaged} & \textbf{Temp} & \textbf{Damaged} & \textbf{Temp} & \textbf{Damaged} & \textbf{Temp} & \textbf{Damaged} \\
-    \midrule
-    53 & 5 & 67 & 0 & 70 & 1 & 75 & 1 \\
-    57 & 1 & 67 & 0 & 70 & 0 & 76 & 0 \\
-    58 & 1 & 67 & 0 & 70 & 1 & 76 & 0 \\
-    63 & 1 & 68 & 0 & 70 & 0 & 78 & 0 \\
-    66 & 0 & 69 & 0 & 72 & 0 & 79 & 0 \\
-       &   &    &   & 73 & 0 & 81 & 0 \\
-       &   &    &   & 75 & 0 &    &   \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.25cm}
-  \raggedright
-  \begin{itemize}
-    \item Each \textbf{case} is one flight. \texttt{temperature}: launch temperature (\textdegree F). \texttt{damaged}: number of the \textbf{6} O-rings that were damaged.
-    \item The data are in the \texttt{orings} dataset of the \texttt{openintro} R package.
-  \end{itemize}
+\begin{frame}{Example 6.4: Two Different Averages}
+  \begin{block}{Question}
+    The mean of the six stream percentages is 18.4\%. But 42 of 262 trades is 16.0\%. Why are they different, and which one should we report?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \[
+      \frac{13.0 + 33.3 + 17.9 + 11.8 + 15.2 + 19.0}{6} = 18.4\%
+      \qquad\qquad
+      \frac{42}{262} = 16.0\%
+    \]
+    The mean on the left gives every \textbf{stream} the same weight, so stream 2 counts as much as stream 4, even though it had 24 trades and stream 4 had 76. The proportion on the right gives every \textbf{trade} the same weight.
+
+    \vspace{0.15cm}
+    We report \textbf{16.0\%}, because our question is about trades.
+  \end{exampleblock}
 \end{frame}
 
 % SLIDE 13
-\begin{frame}[fragile]{R Code: Load and Prepare the Data}
-\begin{lstlisting}
-library(tidyverse)
-library(openintro)
-
-glimpse(orings)    # 23 rows: mission, temperature, damaged, undamaged
-
-orings <- orings %>%
-  mutate(
-    any_damage = ifelse(damaged > 0, "Yes", "No"),
-    temp_group = ifelse(temperature < 65, "Below 65°F", "65°F or warmer")
-  )
-
-damaged_only <- orings %>%
-  filter(damaged > 0)
-\end{lstlisting}
-  \small \texttt{mutate()} adds new variables; \texttt{filter()} keeps the rows that meet a condition (here: the flights with damage, for Graph 1).
+\begin{frame}{Watching the Luck Add Up}
+  \figfull[0.66]{fig_ch6_dream_running.png}
+  \small One lucky run would be a single jump. Here the gap keeps growing through all six streams. The report has a graph like this one. It shows \textbf{all the data}, run by run.
 \end{frame}
 
+% =============================================================
+\section{Same Data, Different Story}
+% =============================================================
+
 % SLIDE 14
-\begin{frame}{Graph 1: Only the Flights With Damage}
-  \begin{figtext}[0.58]{fig_ch6_damaged_only.png}
-    \small
-    This is the kind of view discussed before the launch: only the \textbf{7 flights} that had O-ring damage.
-    \vspace{0.2cm}
-
-    Damage happened at \textbf{cold and warm} temperatures alike: 53\textdegree F, but also 70\textdegree F and 75\textdegree F.
-    \vspace{0.2cm}
-
-    The conclusion drawn was that temperature did not seem to matter.
-  \end{figtext}
+\begin{frame}{Two Graphs, One Dataset}
+  \figpair[0.56]{fig_ch6_dream_rods_cut.png}{fig_ch6_dream_rods_full.png}
+  \begin{block}{Ask yourself}
+    Both graphs show 50.0\% and 69.2\%. Which one would Dream's critics share? What did they change?
+  \end{block}
 \end{frame}
 
 % SLIDE 15
-\begin{frame}{Graph 2: All 23 Flights}
-  \begin{figtext}[0.58]{fig_ch6_all_flights.png}
-    \small
-    Now add the \textbf{16 flights with no damage} (the points at 0).
-    \vspace{0.2cm}
-
-    Every one of them launched at \textbf{66\textdegree F or warmer}.
-    \vspace{0.2cm}
-
-    Every flight \textbf{below 65\textdegree F} had damage. The pattern is now obvious.
-    \vspace{0.2cm}
-
-    \color{muted} Jitter moves overlapping points slightly up or down so that we can see them all.
-  \end{figtext}
+\begin{frame}{Example 6.5: How Much Does the Axis Exaggerate?}
+  \begin{block}{Question}
+    In the first graph the vertical axis starts at 45\%. How many times taller does Dream's bar \textbf{look}? How many times larger is his percentage \textbf{really}?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    We only see the part of each bar that is above 45\%:
+    \[
+      \text{Looks like: } \frac{69.2 - 45}{50 - 45} = \frac{24.2}{5} = 4.8 \text{ times}
+      \qquad\quad
+      \text{Really: } \frac{69.2}{50} = 1.4 \text{ times}
+    \]
+    We read a bar by its \textbf{length}. If the axis does not start at zero, the length misleads us.
+  \end{exampleblock}
+  \vspace{0.1cm}
+  \begin{alertblock}{Rule}
+    The axis of a bar plot must \textbf{start at zero}.
+  \end{alertblock}
 \end{frame}
 
 % SLIDE 16
-\begin{frame}[fragile]{R Code: Graphs 1 and 2}
-\begin{lstlisting}
-# Graph 2: all 23 flights
-ggplot(orings, aes(x = temperature, y = damaged)) +
-  geom_point(size = 3, colour = "#2A6FA8",
-             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
-  scale_y_continuous(limits = c(-0.3, 6), breaks = 0:6) +
-  labs(title = "All 23 flights",
-       x = "Temperature at launch (°F)", y = "Damaged O-rings") +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \small
-  \begin{itemize}
-    \item \textbf{Graph 1 is the same code} with \texttt{damaged\_only} in place of \texttt{orings} (and a new title). Same code, different data, opposite conclusion.
-    \item \texttt{position\_jitter(width = 0, height = 0.1)} moves points only up or down; \texttt{seed = 1} gives the same jitter every time.
-  \end{itemize}
+\begin{frame}{The Other Side Can Play This Game Too}
+  \begin{figtext}[0.54]{fig_ch6_dream_pearls_squashed.png}
+    This axis starts at zero, and every number is correct.
+    \vspace{0.25cm}
+
+    But the axis runs to \textbf{100\%}, so both bars are squashed at the bottom, and the title tells us \textbf{not to look}.
+    \vspace{0.25cm}
+
+    A Dream fan could share this graph and say, ``It is only 11 points higher.''
+    \vspace{0.25cm}
+
+    \textbf{Is that statement wrong?}
+  \end{figtext}
 \end{frame}
 
 % SLIDE 17
-\begin{frame}{Example 6.2: What Went Wrong With Graph 1?}
+\begin{frame}{Example 6.6: Points or Times?}
   \begin{block}{Question}
-    Graph 1 and Graph 2 are drawn from the same dataset with the same code. Why do they lead to opposite conclusions? Which flights were left out of Graph 1, and why did they matter?
+    Compare Dream's pearl rate, 16.0\%, with the game's rate, 4.7\%, in two ways.
   \end{block}
   \begin{exampleblock}{Solution}
-    Graph 1 left out the \textbf{16 flights with zero damage}. Those flights are the evidence: they all launched in \textbf{warm} weather. Without them, we only see that damage happens at many temperatures, and we cannot compare cold launches with warm ones.
-    \vspace{0.15cm}
-
-    Leaving out cases because ``nothing happened'' is a form of \textbf{sampling bias} (Chapter 2): the cases we looked at were not representative of all flights.
+    \[
+      \text{Difference: } 16.0 - 4.7 = 11.3 \text{ percentage points}
+      \qquad\quad
+      \text{Ratio: } \frac{16.0}{4.7} = 3.4 \text{ times}
+    \]
+    Both are \textbf{correct}, but they do not feel the same. ``Only 11 points higher'' sounds small. ``More than 3 times as often'' sounds huge.
   \end{exampleblock}
+  \vspace{0.1cm}
+  \begin{alertblock}{Remember}
+    Always give the \textbf{two percentages themselves}. Then readers can judge for themselves, whichever comparison you choose.
+  \end{alertblock}
 \end{frame}
 
 % SLIDE 18
-\begin{frame}{Example 6.3: Cold and Warm Launches}
-  \begin{block}{Question}
-    For launches \textbf{below 65\textdegree F} and \textbf{65\textdegree F or warmer}, count the flights, the flights with damage, and the damaged O-rings. Compare the two groups.
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{center}\footnotesize
-      \begin{tabular}{lccc}
-        \toprule
-        \textbf{Launch temperature} & \textbf{Flights} & \textbf{With damage} & \textbf{Damaged O-rings} \\
-        \midrule
-        Below 65\textdegree F & 4 & 4 \; (\textbf{100\%}) & $5+1+1+1 = 8$ \; (mean \textbf{2.0} per flight) \\
-        65\textdegree F or warmer & 19 & 3 \; (\textbf{16\%}) & $1+1+1 = 3$ \; (mean \textbf{0.16} per flight) \\
-        \bottomrule
-      \end{tabular}
-    \end{center}
-    \footnotesize Cold launches had damage \textbf{every time}, and about \textbf{12 times} as many damaged O-rings per flight ($2.0 / 0.16 \approx 12.7$).
-  \end{exampleblock}
+\begin{frame}{An Honest Graph}
+  \figfull[0.56]{fig_ch6_dream_honest.png}
+  \small The axis starts at zero and fits the data. The \textbf{title states the message}, the \textbf{colour} points to Dream, the counts are on the bars, and the source is at the bottom. It takes a side, but only the side that the data support.
 \end{frame}
 
 % SLIDE 19
-\begin{frame}{Graph 3: Telling the Story}
-  \figfull[0.65]{fig_ch6_story.png}
-  \vspace{-0.15cm}\centering\small Grey band: where we \textbf{have data}. Dashed line: where Challenger \textbf{launched}.
-\end{frame}
-
-% SLIDE 20
-\begin{frame}[fragile]{R Code: Graph 3}
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.7}\selectfont\color{ink}]
-ggplot(orings, aes(x = temperature, y = damaged)) +
-  annotate("rect", xmin = 53, xmax = 81, ymin = -Inf, ymax = Inf,
-           fill = "grey92") +                        # range of the data
-  geom_vline(xintercept = 36, colour = "#B03A2E", linewidth = 1.2,
-             linetype = "dashed") +                  # the launch
-  annotate("text", x = 37, y = 5.6, hjust = 0, colour = "#B03A2E",
-           label = "Challenger launch\n36°F (2°C)") +
-  annotate("text", x = 67, y = 5.6, colour = "grey40",
-           label = "Range of the 23 earlier launches") +
-  geom_point(aes(colour = any_damage), size = 3,
-             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
-  scale_colour_manual(values = c(No = "grey55", Yes = "#B03A2E")) +
-  scale_x_continuous(limits = c(30, 85), breaks = seq(30, 85, by = 5)) +
-  scale_y_continuous(limits = c(-0.3, 6.3), breaks = 0:6) +
-  labs(title = "Every launch below 65°F had O-ring damage",
-       subtitle = "Damaged O-rings (out of 6) on the 23 earlier shuttle flights",
-       x = "Temperature at launch (°F)", y = "Damaged O-rings",
-       colour = "Any damage?",
-       caption = "Source: openintro::orings (UCI Machine Learning Repository)") +
-  theme_minimal(base_size = 14) + theme(legend.position = "bottom")
-\end{lstlisting}
-\end{frame}
-
-% SLIDE 21
-\begin{frame}{Two More Views of the Same Data}
-  \figpair[0.56]{fig_ch6_groups.png}{fig_ch6_box.png}
-  \small \textbf{Left:} percent of flights with damage; colour draws attention to the cold launches. \textbf{Right:} side-by-side box plots (Chapter 4): damage goes with \textbf{lower} temperatures.
-\end{frame}
-
-% SLIDE 22
-\begin{frame}[fragile]{R Code: Percent of Flights With Damage}
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.7}\selectfont\color{ink}]
-# One row per temperature group: flights, flights with damage, percent
-group_summary <- orings %>%
-  group_by(temp_group) %>%
-  summarise(flights = n(),
-            with_damage = sum(damaged > 0),
-            percent = 100 * with_damage / flights)
-
-ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
-  geom_col(width = 0.6, show.legend = FALSE) +
-  geom_text(aes(label = paste0(with_damage, " of ", flights)),
-            vjust = -0.4, size = 5) +                   # "4 of 4" labels
-  scale_fill_manual(values = c("grey70", "#B03A2E")) +
-  scale_y_continuous(limits = c(0, 110), breaks = seq(0, 100, by = 25)) +
-  labs(title = "Flights with O-ring damage",
-       x = NULL, y = "Percent of flights") +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \small The box plot: \texttt{ggplot(orings, aes(x = temperature, y = any\_damage)) + geom\_boxplot()}.
-\end{frame}
-
-% SLIDE 23
-\begin{frame}{Example 6.4: Outside the Data}
-  \begin{block}{Question}
-    The coldest launch in the data was 53\textdegree F. Challenger launched at about 36\textdegree F.
-    \begin{enumerate}
-      \item How far outside the data was the Challenger launch?
-      \item Can the data tell us how much damage to expect at 36\textdegree F?
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $53 - 36 = \mathbf{17}$\textdegree F colder than any flight in the data.
-      \item \textbf{Not precisely.} Predicting outside the range of the data is called \textbf{extrapolation} and is risky: we have no flights at those temperatures. But every trend in the data points the \textbf{same way}: the colder the launch, the more damage. The lack of data at 36\textdegree F was itself a reason for caution, not a reason to launch.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 24
-\begin{frame}{What Happened Next}
-  \begin{itemize}
-    \item President Reagan appointed the \textbf{Rogers Commission} to investigate. Its report showed the two plots we drew: the flights with damage only, and all the flights.
-    \item At a televised hearing, physicist \textbf{Richard Feynman} squeezed a piece of O-ring rubber in a clamp, dipped it in a glass of \textbf{ice water}, and showed that it did not spring back. A one-line demonstration of the problem.
-    \item The commission concluded that the O-ring failure was caused by the cold, and that the \textbf{decision process} was flawed: the engineers' concerns did not reach the people who made the decision.
-    \item The boosters were redesigned. The shuttle did not fly again until September 1988.
-  \end{itemize}
-  \vspace{0.15cm}
-  \small\color{muted} Statistician and designer Edward Tufte later used the Challenger charts as a classic example of how the way data are displayed can change a decision.
-\end{frame}
-
-% SLIDE 25
-\begin{frame}{Lessons for Communicating Data}
-  \begin{center}\footnotesize
-    \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\begin{frame}{Principles for an Honest Graph}
+  \begin{center}\small
+    \begin{tabular}{@{}rl>{\raggedright\arraybackslash}p{8.1cm}@{}}
       \toprule
-      \textbf{Principle} & \textbf{What the Challenger data teach us} \\[-1pt]
+      & \textbf{Principle} & \textbf{In the Dream graphs} \\
       \midrule
-      Show all the data & The flights with \textbf{zero damage} held the evidence \\
-      Pick a purpose & Ask ``\textbf{does temperature matter?}'': plot damage \textbf{against temperature} \\
-      Tell a story & Mark the \textbf{launch temperature} and the range of the data \\
-      Use colour to draw attention & Red for damage, grey for none \\
-      Title with the message & ``Every launch below 65\textdegree F had O-ring damage'' \\
-      Keep it simple & One clear plot beats 13 hand-made charts \\
+      1 & Keep it simple & Two flat bars are enough to compare Dream with the game \\
+      2 & Use colour with a purpose & Dream is blue, and the game's rate is grey \\
+      3 & Tell a story & The title gives the message, and a dashed line shows the game's rate \\
+      4 & Keep a sensible order & The streams stay in the order they happened, 1 to 6 \\
+      5 & Make it easy to read & Clear labels, percent signs, and numbers on the bars \\
+      6 & Pick the right number & Percentages, because the streams had different numbers of trades \\
       \bottomrule
     \end{tabular}
   \end{center}
   \vspace{0.05cm}
-  \begin{alertblock}{Takeaway}
-    Before you draw a graph, ask: \textbf{what question does it answer}, and is \textbf{every relevant case} on it?
+  \small For bar plots, always \textbf{start the axis at zero}, and always name the \textbf{source} of the data.
+\end{frame}
+
+% =============================================================
+\section{Could It Be Luck?}
+% =============================================================
+
+% SLIDE 20
+\begin{frame}{Let 10000 Players Try}
+  \figfull[0.66]{fig_ch6_dream_simulation.png}
+  \small A computer played for 10000 imaginary players with an \textbf{unmodified} game. Each one made 262 trades, like Dream. The luckiest of them all had 27 pearl trades.
+\end{frame}
+
+% SLIDE 21
+\begin{frame}{Example 6.7: How Unusual Is 42?}
+  \begin{block}{Question}
+    The simulated players had a mean of 12.4 pearl trades and a standard deviation of 3.4. How many standard deviations above the mean is Dream?
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \[
+      \frac{42 - 12.4}{3.4} = \frac{29.6}{3.4} = 8.7 \text{ standard deviations above the mean}
+    \]
+    Two standard deviations on each side of the mean go from 5.6 to 19.2, and about 96\% of the simulated players are in that range. Dream is \textbf{far outside} it.
+  \end{exampleblock}
+  \vspace{0.1cm}
+  \begin{alertblock}{What this does and does not tell us}
+    Luck alone is a very poor explanation for the data. The data do \textbf{not} tell us who changed the game, or why.
   \end{alertblock}
 \end{frame}
 
-% SLIDE 26
-\begin{frame}[fragile]{Example 6.5: Your Turn in R}
-  \begin{block}{Question}
-    Redraw Graph 2 in \textbf{Celsius}, $C = (F - 32) \times 5/9$, with a title that states the message, coloured by \texttt{any\_damage}.
+% SLIDE 22
+\begin{frame}{Was It a Fair Sample?}
+  Dream's side raised a good question: the moderators looked at 6 of his 11 streams, and people looked at those six \textbf{because} they seemed lucky. That is \textbf{sampling bias} (Chapter 2).
+  \vspace{0.15cm}
+  \begin{itemize}
+    \item \textbf{What the moderators did.} They agreed that the sample was biased. They then corrected for it, by asking how likely it is that \textbf{any} of 1000 runners would \textbf{ever} have a set of streams this lucky.
+    \item \textbf{What about other top players?} From the report's graph, another top runner, Illumina, had about 20 pearl trades in about 320, or roughly 6\%. That is close to the game's 4.7\%.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{block}{Think about it}
+    If a player makes 100 runs and posts only the best six, what will people think of that player's luck?
   \end{block}
-  \begin{exampleblock}{Solution}
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.7}\selectfont\color{ink}]
-orings <- orings %>%
-  mutate(temp_c = (temperature - 32) * 5 / 9)
-
-ggplot(orings, aes(x = temp_c, y = damaged, colour = any_damage)) +
-  geom_point(size = 3) +
-  scale_colour_manual(values = c(No = "grey55", Yes = "#B03A2E")) +
-  labs(title = "Every launch below 18°C had O-ring damage",
-       x = "Temperature at launch (°C)", y = "Damaged O-rings",
-       colour = "Any damage?") +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \end{exampleblock}
 \end{frame}
 
-% SLIDE 27
-\begin{frame}{Practice}
+% SLIDE 23
+\begin{frame}{1 in 7.5 Trillion}
   \begin{itemize}
-    \item \textbf{R tutorial} (self-paced, in your browser): Tutorial 2, \textit{Exploratory data analysis}, lessons 1--4.\\
-      {\small\color{upeigreen}\texttt{openintrostat.github.io/ims-tutorials/02-explore}}
-    \item \textbf{R lab}: \textit{Intro to data: flight delays}.
-    \item \textbf{Try it}: take any plot from Chapters 4 and 5 and improve it with the seven principles. What is its \textbf{message}? Does the title say it? Is every case shown? Would a colour-blind reader understand it?
+    \item After their corrections, the moderators' answer was \textbf{1 in 7.5 trillion}.
+    \item Dream hired an anonymous expert, whose report argued for about \textbf{1 in 10 million}. The moderators replied that the report had errors.
+    \item The two sides disagreed by a factor of 750000. Yet even Dream's own number describes something \textbf{extremely rare}.
   \end{itemize}
+  \vspace{0.15cm}
+  \begin{alertblock}{Read it carefully}
+    \textbf{Wrong:} ``There is a 1 in 7.5 trillion chance that Dream is innocent.''
+
+    \vspace{0.1cm}
+    \textbf{Right:} ``\textbf{If} the game was not modified, the chance of luck like this is at most about 1 in 7.5 trillion.''
+  \end{alertblock}
+  \vspace{0.1cm}
+  \small The number is about the \textbf{data}, assuming a normal game. It is not about the \textbf{person}.
+\end{frame}
+
+% =============================================================
+\section{The Verdict}
+% =============================================================
+
+% SLIDE 24
+\begin{frame}{Final Vote}
+  \begin{block}{You have seen the data. What is your verdict now?}
+    \begin{enumerate}
+      \item[\textbf{A}] He was \textbf{lucky}.
+      \item[\textbf{B}] The game was \textbf{modified}.
+      \item[\textbf{C}] I still \textbf{cannot tell}.
+    \end{enumerate}
+  \end{block}
   \vspace{0.3cm}
-  \begin{alertblock}{Remember}
-    The best graph is the one that answers the question \textbf{honestly}, with \textbf{all} the relevant data, as \textbf{clearly} as possible.
+  Talk to the person next to you for two minutes:
+  \begin{itemize}
+    \item Did you change your letter? Which \textbf{number or graph} changed your mind?
+    \item If you are still not sure, what other data would you ask for?
+  \end{itemize}
+\end{frame}
+
+% SLIDE 25
+\begin{frame}{What Happened Next}
+  \begin{itemize}
+    \item \textbf{May 2021.} About five months after the report, Dream wrote that his game \textbf{had been modified} during those runs. He said that he did not know it at the time, and he apologized.
+    \item The data were right about \textbf{what} happened. They could never tell us whether it was \textbf{on purpose}.
+  \end{itemize}
+  \vspace{0.15cm}
+  \begin{alertblock}{One more twist}
+    The report credits two community members with first collecting the data. One of them, a record holder called MinecrAvenger, was \textbf{also exposed as a cheater} in 2022, according to PC Gamer.
+  \end{alertblock}
+  \vspace{0.15cm}
+  Does that make the evidence about Dream wrong? \textbf{No.} The streams were public, so anyone could count the trades again. We judge the \textbf{data and the method}, not the messenger.
+
+  \vspace{0.15cm}
+  \source{PC Gamer (June 1, 2021, and December 1, 2022)}
+\end{frame}
+
+% SLIDE 26
+\begin{frame}{Lessons From the Dream Case}
+  \begin{enumerate}
+    \item \textbf{Ask ``out of how many?''} Compare proportions when the groups have different sizes.
+    \item \textbf{Ask ``compared with what?''} 42 pearl trades mean little until we know to expect 12.4.
+    \item \textbf{Read the axis before the bars.} Correct numbers can still make a misleading graph.
+    \item \textbf{Give both percentages.} ``11 points'' and ``3.4 times'' describe the same data.
+    \item \textbf{Ask how the data were chosen.} A lucky sample is a biased sample.
+    \item \textbf{Say only what the data can say.} Data can make luck hard to believe, but they cannot read minds.
+  \end{enumerate}
+  \vspace{0.15cm}
+  \begin{alertblock}{Try it yourself}
+    Sketch an honest graph for the \textbf{blaze rods}: 50.0\% for the game and 69.2\% for Dream. What is your title?
   \end{alertblock}
 \end{frame}
 

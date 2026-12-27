@@ -864,6 +864,29 @@ code span.al { color: #a40000; }
   body { background: #ffffff; }
   .toc-content { border: 0; box-shadow: none; }
 }
+
+/* Drop-down for optional code */
+details.more {
+  margin: 1em 0;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+details.more > summary {
+  display: list-item;
+  padding: 0.6em 0.95em;
+  background: #eef3f8;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.more > pre,
+details.more > p {
+  margin: 0.9em;
+}
 </style>
 
 <button id="toc-toggle"
@@ -1383,7 +1406,7 @@ Chapter 4 explored **categorical** variables. This chapter explores **numerical*
 > **In this chapter we will learn to**
 >
 > 1. Read **scatterplots** of two numerical variables, including nonlinear relationships.
-> 2. Draw **dot plots** and compute the **mean** and the **weighted mean**.
+> 2. Compute and interpret the **mean** and the **weighted mean**.
 > 3. Build **histograms** and describe the **shape** of a distribution: skew and modality.
 > 4. Compute the **variance** and **standard deviation** by hand.
 > 5. Find the **median**, **quartiles** and **IQR**, identify **outliers**, and draw a **box plot** by hand.
@@ -1427,8 +1450,8 @@ Data were collected on the life span (years) and gestation length (days) of 62 m
 
 <img src="fig_ch5_mammals.png" alt="Scatterplot of life span against gestation length for mammals" />
 
-1. What type of association is shown?
-2. What type of association would you expect if the axes were reversed?
+1. What type of association is shown between gestation and life span?
+2. How would the association change if the axes were reversed?
 3. Are life span and gestation length independent?
 
 :::
@@ -1437,41 +1460,15 @@ Data were collected on the life span (years) and gestation length (days) of 62 m
 
 1. A **positive** association: mammals with a longer gestation tend to live longer.
 2. Still **positive**. Swapping the axes does not change the direction of an association.
-3. **No.** The variables are associated, so they are not independent.
-
-:::
-
-#### Example 5.2: Sketching a Relationship {-}
-
-::: {.question}
-
-Describe the shape you would expect in each scatterplot.
-
-1. Health (vertical axis) against daily water intake (horizontal axis).
-2. Office productivity against stress level.
-3. Number of bacteria in a petri dish against time, when the dish has room for at most one million cells.
-
-:::
-
-::: {.solution}
-
-1. A **horseshoe** shape ($\cap$). We need some water to survive, but far too much is toxic.
-2. Also a **horseshoe**. With no stress productivity is low, and with too much stress it is low again.
-3. An **S-shape**. Growth is slow at first, then very fast, and then levels off as the dish approaches one million cells.
+3. **No.** The variables are associated, so they are **dependent** (not independent).
 
 :::
 
 ---
 
-## Dot Plots and the Mean
+## The Mean
 
-A **dot plot** is a one-variable scatterplot: each case is a dot on a number line. Here are the interest rates of the 50 loans, rounded to the nearest percent.
-
-<img src="fig_ch5_dot_interest.png" alt="Stacked dot plot of interest rates of 50 loans, with the mean 11.57 marked by a red triangle" />
-
-### The Mean
-
-The **mean**, or average, describes the **center** of a distribution. It is the **balancing point** of the dot plot (the red triangle).
+The **mean**, or average, describes the **center** of a distribution.
 
 > **Sample mean**
 >
@@ -1482,7 +1479,11 @@ The **mean**, or average, describes the **center** of a distribution. It is the 
 - $\bar{x}$ ("x-bar") is the **sample mean**. For the 50 loans, $\bar{x} = 11.57\%$.
 - The mean of the whole **population** is written $\mu$ ("mu"). It is usually unknown, so we use $\bar{x}$ as a **point estimate** of $\mu$. Larger samples tend to give more accurate estimates.
 
-#### Example 5.3: Mean Height in PEI {-}
+The mean is the **balancing point** of the data. The figure below shows the interest rates of the 50 loans, rounded to the nearest percent. Each dot is one loan, and the red triangle marks the mean. If the dots were weights on a ruler, the ruler would balance at the triangle.
+
+<img src="fig_ch5_dot_interest.png" alt="Stacked dots showing the interest rates of 50 loans, with the mean 11.57 marked by a red triangle" />
+
+#### Example 5.2: Mean Height in PEI {-}
 
 ::: {.question}
 
@@ -1508,7 +1509,7 @@ $$107,\ 132,\ 153,\ 165,\ 166,\ 168,\ 176,\ 181,\ 188,\ 194$$
 
 A mean puts results on a common scale, which makes comparisons fair when groups have different sizes.
 
-#### Example 5.4: Comparing Two Asthma Drugs {-}
+#### Example 5.3: Comparing Two Asthma Drugs {-}
 
 ::: {.question}
 
@@ -1534,24 +1535,6 @@ The **standard drug** has fewer attacks per patient. The raw counts were mislead
 
 :::
 
-#### Example 5.5: Is the Food Truck Worth It? {-}
-
-::: {.question}
-
-Emilio opened a food truck. Over the last 3 months he made \$11,000 and worked 625 hours. How can he compare this with other jobs he might take?
-
-:::
-
-::: {.solution}
-
-Compute his mean hourly earnings:
-
-$$\frac{\$11{,}000}{625 \text{ hours}} = \$17.60 \text{ per hour}$$
-
-The mean puts his earnings in a **standard unit**, dollars per hour, which is easy to compare with the wage of any other job.
-
-:::
-
 ### The Weighted Mean
 
 Each case in the `county` data is a county, and each county represents many people: some have 5,000 residents, others 5,000,000.
@@ -1563,31 +1546,13 @@ The simple mean treats a small county exactly the same as a huge one. The correc
 
 $$\text{weighted mean} = \frac{\text{total income of all counties}}{\text{total number of people in all counties}}$$
 
-This is a **weighted mean**: each county counts in proportion to its size. Use a weighted mean whenever the cases represent groups of **different sizes**.
-
-#### Example 5.6: Combining Two Sections {-}
-
-::: {.question}
-
-Section A has 30 students with a mean grade of 72. Section B has 10 students with a mean grade of 88. What is the mean grade of all 40 students?
-
-:::
-
-::: {.solution}
-
-It is **not** $(72 + 88)/2 = 80$, because the sections have different sizes. Weight each mean by its section size:
-
-$$\bar{x} = \frac{30 \times 72 + 10 \times 88}{30 + 10} = \frac{2160 + 880}{40} = \frac{3040}{40} = \mathbf{76}$$
-
-The larger section pulls the overall mean towards its own mean of 72.
-
-:::
+This is a **weighted mean**: each county counts in proportion to its size. Use a weighted mean whenever the cases represent groups of **different sizes** (see Example 5.16 in More Practice).
 
 ---
 
 ## Histograms and Shape
 
-Dot plots show every value, which is useful for small datasets but hard to read for large ones. A **histogram** instead groups the values into **bins** and draws a bar for the count in each bin.
+Showing every single value is hard to read for a large dataset. A **histogram** instead groups the values into **bins** and draws a bar for the count in each bin.
 
 | Interest rate | Count |
 |:--|--:|
@@ -1615,7 +1580,7 @@ A value that falls exactly on a boundary, such as 10%, is placed in the **lower*
 - Higher bars show where the data are **more common**: the histogram shows the **data density**.
 - Unlike a bar plot, the bars **touch**, because the bins cover a continuous number line.
 - A **density plot** (right) is a smoothed-out histogram. It shows the same shape.
-- A dot plot shows each exact value; a histogram does not.
+- A histogram does not show the exact values, only how many fall in each bin.
 
 ### Shape: Skew
 
@@ -1643,7 +1608,7 @@ Small bumps that differ from neighbouring bins by only a few cases do not count.
 
 In some math classes, the mode is defined as the value that occurs most often. In real data, often no two values are exactly equal, so we use the idea of a prominent peak instead.
 
-#### Example 5.7: Building a Histogram by Hand {-}
+#### Example 5.4: Building a Histogram by Hand {-}
 
 ::: {.question}
 
@@ -1669,30 +1634,6 @@ The grades of 25 students on a statistics exam are:
 <img src="fig_ch5_exam_hist.png" alt="Histogram of 25 exam grades: counts 2, 0, 2, 1, 2, 4, 7 and 7 in bins from 20 to 100" />
 
 Most grades are high (80 and above), and there is a long tail of low grades down to 23. The distribution is **left skewed** and **unimodal**.
-
-:::
-
-#### Example 5.8: Predicting the Shape {-}
-
-::: {.question}
-
-Predict the shape of each distribution.
-
-1. Heights of the students and teachers at an elementary school.
-2. Number of pets per household.
-3. Age at death.
-4. Heights of adult males.
-
-:::
-
-::: {.solution}
-
-| Variable | Shape | Why |
-|:--|:--|:--|
-| School heights | Bimodal | One peak for the children and one for the adults |
-| Pets per household | Right skewed | Most households have 0, 1 or 2 pets; a few have many |
-| Age at death | Left skewed | Most people die at an old age; a tail of early deaths |
-| Adult male heights | Symmetric | Unimodal, trailing off evenly in both directions |
 
 :::
 
@@ -1723,30 +1664,45 @@ A negative deviation means the value is below the mean; a positive deviation mea
 
 For the interest rates, $s^2 = 25.52$ and $s = \sqrt{25.52} = 5.05$ percentage points.
 
-#### Example 5.9: Standard Deviation by Hand {-}
+#### Example 5.5: Computing Variance and Standard Deviation {-}
 
 ::: {.question}
 
-Five students' commute times (minutes) are 10, 15, 20, 25 and 30. Find the variance and the standard deviation.
+A sample of $n = 6$ loans has these interest rates (in %):
+
+$$6.0,\ 9.0,\ 10.9,\ 12.1,\ 14.0,\ 20.0$$
+
+Find the variance and the standard deviation.
+
+:::
+
+::: {.explanation}
+
+Work in four steps: find the mean, subtract it from every value, square the deviations, and then divide the sum of the squares by $n - 1$. The standard deviation is the square root of the result.
 
 :::
 
 ::: {.solution}
 
-First, $\bar{x} = (10 + 15 + 20 + 25 + 30)/5 = 100/5 = 20$. Then build a table of deviations and squared deviations.
+The mean is
 
-| $x$ | $x - \bar{x}$ | $(x - \bar{x})^2$ |
+$$\bar{x} = \frac{6.0 + 9.0 + 10.9 + 12.1 + 14.0 + 20.0}{6} = \frac{72.0}{6} = 12.0\%$$
+
+The table shows the deviations and the squared deviations.
+
+| $x_i$ | $x_i - \bar{x}$ | $(x_i - \bar{x})^2$ |
 |--:|--:|--:|
-| 10 | $-10$ | 100 |
-| 15 | $-5$ | 25 |
-| 20 | 0 | 0 |
-| 25 | 5 | 25 |
-| 30 | 10 | 100 |
-| **Sum** | **0** | **250** |
+| 6.0 | $6.0 - 12.0 = -6.0$ | $(-6.0)^2 = 36.00$ |
+| 9.0 | $9.0 - 12.0 = -3.0$ | $(-3.0)^2 = 9.00$ |
+| 10.9 | $10.9 - 12.0 = -1.1$ | $(-1.1)^2 = 1.21$ |
+| 12.1 | $12.1 - 12.0 = 0.1$ | $(0.1)^2 = 0.01$ |
+| 14.0 | $14.0 - 12.0 = 2.0$ | $(2.0)^2 = 4.00$ |
+| 20.0 | $20.0 - 12.0 = 8.0$ | $(8.0)^2 = 64.00$ |
+| **Sum** | **0.0** | **114.22** |
 
-$$s^2 = \frac{250}{5 - 1} = 62.5 \text{ minutes}^2 \qquad s = \sqrt{62.5} \approx \mathbf{7.91} \text{ minutes}$$
+$$s^2 = \frac{114.22}{6 - 1} = \frac{114.22}{5} = 22.844 \qquad\Rightarrow\qquad s = \sqrt{22.844} \approx \mathbf{4.78} \text{ percentage points}$$
 
-Notice that the deviations add up to 0, as they always do.
+The deviations add up to 0, as they always do.
 
 :::
 
@@ -1769,7 +1725,7 @@ All three distributions have mean 0 and standard deviation 1, yet they look comp
 
 always **in context**, naming the variable and its units.
 
-#### Example 5.10: Describing a Distribution {-}
+#### Example 5.6: Describing a Distribution {-}
 
 ::: {.question}
 
@@ -1783,46 +1739,7 @@ The distribution of interest rates is **unimodal** and **right skewed**. Many of
 
 :::
 
-#### Example 5.11: Heights Within 1 and 3 SDs {-}
-
-::: {.question}
-
-The PEI heights from Example 5.3 have $\bar{x} = 163$ cm and $s = 26.49$ cm.
-
-1. How many of the 10 heights are within 1 SD of the mean?
-2. Is any height more than 3 SDs from the mean?
-
-:::
-
-::: {.solution}
-
-1. Within 1 SD means between $163 - 26.49 = 136.51$ and $163 + 26.49 = 189.49$. Only 107, 132 and 194 are outside, so **7 of the 10** heights (70%) are within 1 SD.
-2. Within 3 SDs means between $163 - 3(26.49) = 83.53$ and $163 + 3(26.49) = 242.47$. Every height is inside this range, so **no** height is more than 3 SDs from the mean.
-
-(A calculator's "population" SD button divides by $n$ instead of $n - 1$ and gives 25.13. In this course we divide by $n - 1$.)
-
-:::
-
-#### Example 5.12: A Make-Up Exam {-}
-
-::: {.question}
-
-In a class of 25 students, 24 wrote an exam in class: the mean was 74 points and the standard deviation was 8.9 points. The last student wrote a make-up exam the next day and scored 64.
-
-1. Does this score raise or lower the mean? What is the new mean?
-2. Does it raise or lower the standard deviation?
-
-:::
-
-::: {.solution}
-
-1. The new score is below the mean, so the mean **decreases**. The total of the first 24 scores is $24 \times 74 = 1776$, so
-$$\bar{x} = \frac{1776 + 64}{25} = \frac{1840}{25} = \mathbf{73.6}.$$
-2. The new score is about 10 points from the mean, which is **more** than a typical deviation (8.9 points), so the standard deviation **increases** slightly (to about 8.94).
-
-:::
-
-#### Example 5.13: Comparing Means and SDs {-}
+#### Example 5.7: Comparing Means and SDs {-}
 
 ::: {.question}
 
@@ -1863,7 +1780,7 @@ For the PEI heights ($n = 10$), the 5th and 6th values are 166 and 168, so the m
 - The **third quartile** $Q_3$ is the 75th percentile: 75% of the data fall below it.
 - The **interquartile range** is $\text{IQR} = Q_3 - Q_1$. It measures the spread of the **middle 50%** of the data. Like the standard deviation, it is a measure of variability.
 
-In general, the $p$th percentile is the value with $p\%$ of the observations below it.
+In general, the $p$th percentile is the value with $p\%$ of the observations below it. The median is the 50th percentile, and it is also called the second quartile, $Q_2$.
 
 > **Finding the quartiles by hand**
 >
@@ -1885,11 +1802,11 @@ Examining outliers is useful for:
 - finding data collection or data entry **errors**;
 - discovering **interesting** properties of the data.
 
-Some datasets are naturally skewed, and an outlier is not necessarily a mistake.
+Some datasets are naturally skewed, and an outlier is not necessarily a mistake. Never drop outliers automatically: always investigate their cause first.
 
 ### The Box Plot
 
-A **box plot** summarizes a dataset with five numbers and flags the outliers.
+A **box plot** is drawn from the **five-number summary** (the minimum, $Q_1$, the median, $Q_3$ and the maximum) and flags the potential outliers.
 
 <img src="fig_ch5_box_anatomy.png" alt="Box plot of interest rates showing Q1 7.96, median 9.93, Q3 14.08, whiskers and two outliers" />
 
@@ -1903,13 +1820,13 @@ To draw a box plot by hand:
 
 For the interest rates, $Q_1 = 7.96$, $Q_3 = 14.08$ and $\text{IQR} = 6.12$. The upper fence is $14.08 + 1.5 \times 6.12 = 23.26$, so the rates 24.85 and 26.30 are outliers and the upper whisker stops at 21.45.
 
-#### Example 5.14: Box Plot of the PEI Heights {-}
+#### Example 5.8: Box Plot of the PEI Heights {-}
 
 ::: {.question}
 
 The heights (cm) of 10 people in PEI are 107, 132, 153, 165, 166, 168, 176, 181, 188, 194.
 
-Find $Q_1$, the median, $Q_3$, the IQR and the fences. Are there any outliers? Draw the box plot.
+Find $Q_1$, the median, $Q_3$, the IQR and the fences. Identify any potential outliers and draw the box plot.
 
 :::
 
@@ -1925,11 +1842,11 @@ Find $Q_1$, the median, $Q_3$, the IQR and the fences. Are there any outliers? D
 
 :::
 
-#### Example 5.15: Box Plot of the Exam Grades {-}
+#### Example 5.9: Box Plot of the Exam Grades {-}
 
 ::: {.question}
 
-Draw the box plot of the 25 exam grades from Example 5.7:
+Find the five-number summary, the fences and any potential outliers for the 25 exam grades from Example 5.4, and draw the box plot:
 
 23, 26, 47, 49, 56, 64, 66, 71, 72, 74, 75, 81, 82, 82, 82, 86, 88, 89, 90, 95, 98, 100, 100, 100, 100
 
@@ -1940,52 +1857,13 @@ Draw the box plot of the 25 exam grades from Example 5.7:
 - $n = 25$ is odd, so the median is the 13th value: **82**.
 - Lower half (the 12 values below the median): 23, 26, 47, 49, 56, **64, 66**, 71, 72, 74, 75, 81, so $Q_1 = (64 + 66)/2 = \mathbf{65}$.
 - Upper half (the 12 values above the median): 82, 82, 86, 88, 89, **90, 95**, 98, 100, 100, 100, 100, so $Q_3 = (90 + 95)/2 = \mathbf{92.5}$.
+- The **five-number summary** is: minimum 23, $Q_1 = 65$, median 82, $Q_3 = 92.5$, maximum 100.
 - $\text{IQR} = 92.5 - 65 = 27.5$, and $1.5 \times 27.5 = 41.25$. The fences are $65 - 41.25 = \mathbf{23.75}$ and $92.5 + 41.25 = \mathbf{133.75}$.
 - 23 is below 23.75, so it is an **outlier**. The whiskers run from 26 to 100.
 
 <img src="fig_ch5_exam_box.png" alt="Box plot of 25 exam grades with Q1 65, median 82, Q3 92.5, and an outlier at 23" />
 
 The long lower whisker and the outlier show the **left skew** we saw in the histogram.
-
-:::
-
-#### Example 5.16: Who Gets an A? {-}
-
-::: {.question}
-
-The final exam scores of twenty students, in order, are:
-
-57, 66, 69, 71, 72, 73, 74, 77, 78, 78, 79, 79, 81, 81, 82, 83, 83, 88, 89, 94
-
-Students who score above the 75th percentile get an A. How many students get an A?
-
-:::
-
-::: {.solution}
-
-The 75th percentile is $Q_3$, the median of the upper half (the 11th to 20th values):
-
-$$79,\ 79,\ 81,\ 81,\ \mathbf{82},\ \mathbf{83},\ 83,\ 88,\ 89,\ 94 \quad\Rightarrow\quad Q_3 = \frac{82 + 83}{2} = 82.5$$
-
-The scores above 82.5 are 83, 83, 88, 89 and 94, so **five students** get an A.
-
-:::
-
-#### Example 5.17: Comparing Medians and IQRs {-}
-
-::: {.question}
-
-Without calculating, compare the medians and the IQRs of distributions A and B.
-
-1. A: 1, 2, 3, 4, 5 and B: 6, 7, 8, 9, 10
-2. A: 0, 10, 50, 60, 100 and B: 0, 100, 500, 600, 1000
-
-:::
-
-::: {.solution}
-
-1. B is A with 5 added to every value. B's median is **5 higher**, and the IQRs are **equal**.
-2. B is A with every value multiplied by 10. B's median is **10 times larger** (500 against 50), and so is its IQR.
 
 :::
 
@@ -2031,7 +1909,7 @@ Which is better depends on the question.
 
 Whichever we choose, a single number is never the full story: also report a measure of variability, and look at a plot.
 
-#### Example 5.18: Income at the Coffee Shop {-}
+#### Example 5.10: Income at the Coffee Shop {-}
 
 ::: {.question}
 
@@ -2049,14 +1927,14 @@ The yearly incomes of 40 customers at a college coffee shop were recorded. Then 
 
 ::: {.solution}
 
-1. The **median**. It barely moved (\$65,238 to \$65,352), while the mean jumped by more than \$8,000 because of just two people. No one in the original group earns as much as \$73,299, so the mean no longer describes a typical customer.
+1. The **median**. It barely moved (\$65,238 to \$65,352, up \$114), while the mean jumped by \$8,210 because of just two people. No one in the original group earns as much as \$73,299, so the mean no longer describes a typical customer.
 2. The **IQR**. The standard deviation grew from \$2,122 to \$37,321, about 18 times larger, because of the two new incomes, while the quartiles barely changed.
 
 The median and IQR are **robust**; the mean and SD are **not**.
 
 :::
 
-#### Example 5.19: Facebook Friends {-}
+#### Example 5.11: Facebook Friends {-}
 
 ::: {.question}
 
@@ -2074,35 +1952,7 @@ The median is about 100, but the mean is 190: the **mean is much larger than the
 
 :::
 
-#### Example 5.20: Choosing Summaries {-}
-
-::: {.question}
-
-For each variable, predict the shape of the distribution. Then decide whether the mean or the median better describes a typical value, and whether the SD or the IQR better describes the variability.
-
-1. Distance from home to work.
-2. Heights of adult males.
-3. Grades on an easy test.
-4. Annual salaries at a company where a few executives earn much more than everyone else.
-5. Number of alcoholic drinks per week of college students, when most do not drink and a few drink heavily.
-
-:::
-
-::: {.solution}
-
-| Variable | Shape | Center | Spread |
-|:--|:--|:--|:--|
-| Distance to work | Right skewed | Median | IQR |
-| Adult male heights | Symmetric | Mean | SD |
-| Easy test grades | Left skewed | Median | IQR |
-| Salaries with a few executives | Right skewed | Median | IQR |
-| Weekly drinks | Right skewed | Median | IQR |
-
-For **skewed** data, the robust median and IQR are better. For **symmetric** data, the mean and SD work well.
-
-:::
-
-#### Example 5.21: Shape from the Mean and SD {-}
+#### Example 5.12: Shape from the Mean and SD {-}
 
 ::: {.question}
 
@@ -2115,20 +1965,6 @@ For **skewed** data, the robust median and IQR are better. For **symmetric** dat
 
 1. Hours cannot be negative, yet $8.28 - 2(7.18) = -6.08$. A symmetric distribution with this mean and SD would put many students below 0 hours. The data are squeezed against 0 with a long tail of heavy watchers: the distribution is **right skewed**.
 2. Scores cannot exceed 100, yet $85 + 15 = 100$ already. The scores are squeezed against 100 with a tail of low scores: the distribution is **left skewed**.
-
-:::
-
-#### Example 5.22: Days Off at a Mining Plant {-}
-
-::: {.question}
-
-Workers at a mine receive an average of 35 days of paid vacation, which is below the national average. A union wants more paid time off. The manager does not want to give anyone more days, so he decides to fire 10 employees in a way that raises the reported average. Should he fire the employees with the most days off, the fewest days off, or about the average number?
-
-:::
-
-::: {.solution}
-
-The employees with the **fewest** days off. Removing the smallest values raises the mean, even though no remaining worker gets a single extra day. This is a reminder that one summary statistic can be **misleading**, and that we should always ask how the data were produced.
 
 :::
 
@@ -2169,7 +2005,316 @@ On the left, population is so skewed that nearly all the points are piled up aga
 
 Common goals of a transformation are to see the structure of the data differently, to reduce skew, to help with modelling, or to straighten a curved relationship in a scatterplot (Chapter 7).
 
-#### Example 5.23: Working on the Log Scale {-}
+---
+
+## Mapping Data
+
+When data are **geographic**, histograms and box plots miss an important feature: where the cases are. An **intensity map** colours each region by the value of a variable.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch5_map_poverty.png" alt="Intensity map of US counties coloured by poverty rate" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch5_map_income.png" alt="Intensity map of US counties coloured by median household income" />
+</div>
+</div>
+
+- The colour key shows which colours correspond to high and low values.
+- Intensity maps are **not** good for reading a precise value for one county.
+- They are very good for seeing **geographic trends** and for generating new research questions.
+
+<details class="more">
+<summary>Show the R code for the maps</summary>
+
+This code is optional. It needs the `tidyverse`, `usdata` and `maps` packages.
+
+```{r map-code, echo=TRUE, eval=FALSE}
+library(tidyverse)
+library(usdata)   # the county data
+library(maps)     # the outlines of the counties
+
+# 1. Make a matching key, such as "ohio adams", for every county in the data
+county_values <- county %>%
+  mutate(
+    county_name = str_remove(tolower(name), " (county|parish)$"),
+    county_name = str_remove_all(county_name, "[.']"),
+    key = paste(tolower(state), county_name),
+    income_thousands = median_hh_income / 1000
+  ) %>%
+  select(key, poverty, income_thousands)
+
+# 2. Get the county outlines and attach the data to them
+county_map <- map_data("county") %>%
+  mutate(key = paste(region, str_remove_all(subregion, "[.']"))) %>%
+  left_join(county_values, by = "key")
+
+# 3. Map of the poverty rate: a darker colour means a higher rate
+ggplot(county_map, aes(x = long, y = lat, group = group, fill = poverty)) +
+  geom_polygon() +
+  coord_quickmap() +
+  scale_fill_distiller(palette = "Reds", direction = 1, na.value = "grey85") +
+  labs(title = "Poverty Rate by County", fill = "Poverty (%)") +
+  theme_void()
+
+# 4. Map of the median household income
+ggplot(county_map, aes(x = long, y = lat, group = group, fill = income_thousands)) +
+  geom_polygon() +
+  coord_quickmap() +
+  scale_fill_distiller(palette = "Blues", direction = 1, na.value = "grey85") +
+  labs(title = "Median Household Income by County", fill = "Income ($1000s)") +
+  theme_void()
+```
+
+</details>
+
+#### Example 5.13: Reading the Maps {-}
+
+::: {.question}
+
+What interesting features are evident in the poverty rate and median household income maps?
+
+:::
+
+::: {.solution}
+
+- Poverty rates are higher in the **Deep South**, in much of **Arizona and New Mexico**, in the **Mississippi** flood plains north of New Orleans, and in a large part of **Kentucky**.
+- High-income counties appear as **dark spots**, often around large **metropolitan areas**, such as near Washington, DC, and San Francisco.
+- The two maps roughly mirror each other: regions with high poverty rates tend to have low median household incomes.
+
+:::
+
+---
+
+## More Practice
+
+#### Example 5.14: Sketching a Relationship {-}
+
+::: {.question}
+
+Describe the shape you would expect in each scatterplot.
+
+1. Health (vertical axis) against daily water intake (horizontal axis).
+2. Office productivity against stress level.
+3. Number of bacteria in a petri dish against time, when the dish has room for at most one million cells.
+
+:::
+
+::: {.solution}
+
+1. A **horseshoe** shape ($\cap$). We need some water to survive, but far too much is toxic.
+2. Also a **horseshoe**. With no stress productivity is low, and with too much stress it is low again.
+3. An **S-shape**. Growth is slow at first, then very fast, and then levels off as the dish approaches one million cells.
+
+:::
+
+#### Example 5.15: Is the Food Truck Worth It? {-}
+
+::: {.question}
+
+Emilio opened a food truck. Over the last 3 months he made \$11,000 and worked 625 hours. How can he compare this with other jobs he might take?
+
+:::
+
+::: {.solution}
+
+Compute his mean hourly earnings:
+
+$$\frac{\$11{,}000}{625 \text{ hours}} = \$17.60 \text{ per hour}$$
+
+The mean puts his earnings in a **standard unit**, dollars per hour, which is easy to compare with the wage of any other job.
+
+:::
+
+#### Example 5.16: Combining Two Sections {-}
+
+::: {.question}
+
+Section A has 30 students with a mean grade of 72. Section B has 10 students with a mean grade of 88. What is the mean grade of all 40 students?
+
+:::
+
+::: {.solution}
+
+It is **not** $(72 + 88)/2 = 80$, because the sections have different sizes. Weight each mean by its section size:
+
+$$\bar{x} = \frac{30 \times 72 + 10 \times 88}{30 + 10} = \frac{2160 + 880}{40} = \frac{3040}{40} = \mathbf{76}$$
+
+The larger section pulls the overall mean towards its own mean of 72.
+
+:::
+
+#### Example 5.17: Predicting the Shape {-}
+
+::: {.question}
+
+Predict the shape of each distribution.
+
+1. Heights of the students and teachers at an elementary school.
+2. Number of pets per household.
+3. Age at death.
+4. Heights of adult males.
+
+:::
+
+::: {.solution}
+
+| Variable | Shape | Why |
+|:--|:--|:--|
+| School heights | Bimodal | One peak for the children and one for the adults |
+| Pets per household | Right skewed | Most households have 0, 1 or 2 pets; a few have many |
+| Age at death | Left skewed | Most people die at an old age; a tail of early deaths |
+| Adult male heights | Symmetric | Unimodal, trailing off evenly in both directions |
+
+:::
+
+#### Example 5.18: Standard Deviation by Hand {-}
+
+::: {.question}
+
+Five students' commute times (minutes) are 10, 15, 20, 25 and 30. Find the variance and the standard deviation.
+
+:::
+
+::: {.solution}
+
+First, $\bar{x} = (10 + 15 + 20 + 25 + 30)/5 = 100/5 = 20$. Then build a table of deviations and squared deviations.
+
+| $x$ | $x - \bar{x}$ | $(x - \bar{x})^2$ |
+|--:|--:|--:|
+| 10 | $-10$ | 100 |
+| 15 | $-5$ | 25 |
+| 20 | 0 | 0 |
+| 25 | 5 | 25 |
+| 30 | 10 | 100 |
+| **Sum** | **0** | **250** |
+
+$$s^2 = \frac{250}{5 - 1} = 62.5 \text{ minutes}^2 \qquad s = \sqrt{62.5} \approx \mathbf{7.91} \text{ minutes}$$
+
+:::
+
+#### Example 5.19: Heights Within 1 and 3 SDs {-}
+
+::: {.question}
+
+The PEI heights from Example 5.2 have $\bar{x} = 163$ cm and $s = 26.49$ cm.
+
+1. How many of the 10 heights are within 1 SD of the mean?
+2. Is any height more than 3 SDs from the mean?
+
+:::
+
+::: {.solution}
+
+1. Within 1 SD means between $163 - 26.49 = 136.51$ and $163 + 26.49 = 189.49$. Only 107, 132 and 194 are outside, so **7 of the 10** heights (70%) are within 1 SD.
+2. Within 3 SDs means between $163 - 3(26.49) = 83.53$ and $163 + 3(26.49) = 242.47$. Every height is inside this range, so **no** height is more than 3 SDs from the mean.
+
+(A calculator's "population" SD button divides by $n$ instead of $n - 1$ and gives 25.13. In this course we divide by $n - 1$.)
+
+:::
+
+#### Example 5.20: A Make-Up Exam {-}
+
+::: {.question}
+
+In a class of 25 students, 24 wrote an exam in class: the mean was 74 points and the standard deviation was 8.9 points. The last student wrote a make-up exam the next day and scored 64.
+
+1. Does this score raise or lower the mean? What is the new mean?
+2. Does it raise or lower the standard deviation?
+
+:::
+
+::: {.solution}
+
+1. The new score is below the mean, so the mean **decreases**. The total of the first 24 scores is $24 \times 74 = 1776$, so
+$$\bar{x} = \frac{1776 + 64}{25} = \frac{1840}{25} = \mathbf{73.6}$$
+2. The new score is about 10 points from the mean, which is **more** than a typical deviation (8.9 points), so the standard deviation **increases** slightly (to about 8.94).
+
+:::
+
+#### Example 5.21: Who Gets an A? {-}
+
+::: {.question}
+
+The final exam scores of twenty students, in order, are:
+
+57, 66, 69, 71, 72, 73, 74, 77, 78, 78, 79, 79, 81, 81, 82, 83, 83, 88, 89, 94
+
+Students who score above the 75th percentile get an A. How many students get an A?
+
+:::
+
+::: {.solution}
+
+The 75th percentile is $Q_3$, the median of the upper half (the 11th to 20th values):
+
+$$79,\ 79,\ 81,\ 81,\ \mathbf{82},\ \mathbf{83},\ 83,\ 88,\ 89,\ 94 \quad\Rightarrow\quad Q_3 = \frac{82 + 83}{2} = 82.5$$
+
+The scores above 82.5 are 83, 83, 88, 89 and 94, so **five students** get an A.
+
+:::
+
+#### Example 5.22: Comparing Medians and IQRs {-}
+
+::: {.question}
+
+Without calculating, compare the medians and the IQRs of distributions A and B.
+
+1. A: 1, 2, 3, 4, 5 and B: 6, 7, 8, 9, 10
+2. A: 0, 10, 50, 60, 100 and B: 0, 100, 500, 600, 1000
+
+:::
+
+::: {.solution}
+
+1. B is A with 5 added to every value. B's median is **5 higher**, and the IQRs are **equal**.
+2. B is A with every value multiplied by 10. B's median is **10 times larger** (500 against 50), and so is its IQR.
+
+:::
+
+#### Example 5.23: Choosing Summaries {-}
+
+::: {.question}
+
+For each variable, predict the shape of the distribution. Then decide whether the mean or the median better describes a typical value, and whether the SD or the IQR better describes the variability.
+
+1. Distance from home to work.
+2. Heights of adult males.
+3. Grades on an easy test.
+4. Annual salaries at a company where a few executives earn much more than everyone else.
+5. Number of alcoholic drinks per week of college students, when most do not drink and a few drink heavily.
+
+:::
+
+::: {.solution}
+
+| Variable | Shape | Center | Spread |
+|:--|:--|:--|:--|
+| Distance to work | Right skewed | Median | IQR |
+| Adult male heights | Symmetric | Mean | SD |
+| Easy test grades | Left skewed | Median | IQR |
+| Salaries with a few executives | Right skewed | Median | IQR |
+| Weekly drinks | Right skewed | Median | IQR |
+
+For **skewed** data, the robust median and IQR are better. For **symmetric** data, the mean and SD work well.
+
+:::
+
+#### Example 5.24: Days Off at a Mining Plant {-}
+
+::: {.question}
+
+Workers at a mine receive an average of 35 days of paid vacation, which is below the national average. A union wants more paid time off. The manager does not want to give anyone more days, so he decides to fire 10 employees in a way that raises the reported average. Should he fire the employees with the most days off, the fewest days off, or about the average number?
+
+:::
+
+::: {.solution}
+
+The employees with the **fewest** days off. Removing the smallest values raises the mean, even though no remaining worker gets a single extra day. This is a reminder that one summary statistic can be **misleading**, and that we should always ask how the data were produced.
+
+:::
+
+#### Example 5.25: Working on the Log Scale {-}
 
 ::: {.question}
 
@@ -2189,48 +2334,12 @@ Common goals of a transformation are to see the structure of the data differentl
 
 ---
 
-## Mapping Data
-
-When data are **geographic**, dot plots and histograms miss an important feature: where the cases are. An **intensity map** colours each region by the value of a variable.
-
-<div style="display:flex; gap:1.2em; align-items:flex-start;">
-<div style="flex:1;">
-<img src="fig_ch5_map_poverty.png" alt="Intensity map of US counties coloured by poverty rate" />
-</div>
-<div style="flex:1;">
-<img src="fig_ch5_map_income.png" alt="Intensity map of US counties coloured by median household income" />
-</div>
-</div>
-
-- The colour key shows which colours correspond to high and low values.
-- Intensity maps are **not** good for reading a precise value for one county.
-- They are very good for seeing **geographic trends** and for generating new research questions.
-
-#### Example 5.24: Reading the Maps {-}
-
-::: {.question}
-
-What interesting features are evident in the poverty rate and median household income maps?
-
-:::
-
-::: {.solution}
-
-- Poverty rates are higher in the **Deep South**, in much of **Arizona and New Mexico**, in the **Mississippi** flood plains north of New Orleans, and in a large part of **Kentucky**.
-- High-income counties appear as **dark spots**, often around large **metropolitan areas**, such as near Washington, DC, and San Francisco.
-- The two maps roughly mirror each other: regions with high poverty rates tend to have low median household incomes.
-
-:::
-
----
-
 ## Key Terminology Review
 
 | Term | Meaning |
 |:--|:--|
 | Scatterplot | A plot of two numerical variables; each point is one case |
 | Nonlinear | A relationship that follows a curve rather than a straight line |
-| Dot plot | A one-variable scatterplot: one dot per case on a number line |
 | Mean ($\bar{x}$, $\mu$) | The sum of the values divided by the number of values; the balancing point |
 | Point estimate | A sample statistic used to estimate a population parameter, such as $\bar{x}$ for $\mu$ |
 | Weighted mean | A mean in which each case counts in proportion to its size |
@@ -2247,6 +2356,7 @@ What interesting features are evident in the poverty rate and median household i
 | First / third quartile ($Q_1$, $Q_3$) | The 25th / 75th percentile |
 | Interquartile range (IQR) | $Q_3 - Q_1$, the spread of the middle 50% |
 | Outlier | An observation that is extreme compared with the rest of the data |
+| Five-number summary | The minimum, $Q_1$, the median, $Q_3$ and the maximum |
 | Box plot | A plot of $Q_1$, the median and $Q_3$ (the box), whiskers, and outliers as dots |
 | Whiskers | The lines from the box out to the most extreme values inside the fences |
 | Robust statistic | A statistic barely affected by extreme values, such as the median and IQR |
