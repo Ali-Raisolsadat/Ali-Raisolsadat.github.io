@@ -313,48 +313,51 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-> **Case study: the sinking of the Titanic.** On the night of April 14–15, 1912, the RMS *Titanic* struck an iceberg on her first voyage, from Southampton to New York, and sank in less than three hours. Ships sailing from Halifax recovered many of the victims, and more than $100$ of them are buried in Halifax cemeteries. The ship carried lifeboats for only about half of the people on board.
+<style>
+/* Optional R code inside a solution */
+details.r-code { margin: 1.1em 0 0.4em; border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 7px; background: #ffffff; overflow: hidden; }
+details.r-code > summary { display: list-item; padding: 0.5em 0.9em; background: #eef3f8; color: var(--navy); font-weight: 600; cursor: pointer; }
+details.r-code > *:not(summary) { margin: 0.9em; }
+</style>
+
+```{r hw-data, include=FALSE}
+rods <- tibble(stream = 1:6,
+               blazes = c(49, 83, 35, 75, 45, 18),
+               dropped = c(28, 61, 25, 54, 28, 15))
+sam <- tibble(item = c("Gravel", "Obsidian", "String", "Leather",
+                       "Nether brick", "Fire charge", "Ender pearls"),
+              trades = c(24, 18, 16, 14, 12, 11, 5))
+set.seed(1910)
+sim_rods <- tibble(rods = rbinom(10000, size = 305, prob = 0.5))
+```
+
+> **Case study: did Dream cheat?** In October 2020, the Minecraft creator Dream submitted a speedrun, an attempt to finish the game as fast as possible. Viewers thought that his luck was too good. Volunteer moderators counted two things over **six livestreams in a row**: how often a gold trade gave **ender pearls**, and how often a defeated monster called a **blaze** dropped a **blaze rod**. The game decides both at random. The chance is $4.7\%$ for pearls and $50\%$ for rods.
 >
-> R includes a dataset, `Titanic`, that records the class, sex, age group (child or adult) and survival of the $2201$ people on board (passengers and crew). In this homework you will explore the data and practise communicating what you find, as in Chapter 6.
+> The lecture looked mostly at the pearls. In this homework, you investigate the **rods**. Dream's counts are real (Minecraft Speedrunning Team, 2020, Appendix A). A player called **Sam** also appears, and Sam's data are **invented** for practice. You only need a pen, paper and a calculator.
 
 ::: {.question-card}
 ### Question 1
 
-`Titanic` is stored as a four-way table. The code below turns it into a data frame.
+The table shows how many blazes Dream defeated in each stream, and how many of them dropped a rod.
 
-```{r q1-data, echo=TRUE}
-titanic_counts <- as.data.frame(Titanic)
-head(titanic_counts)
-nrow(titanic_counts)
-```
+| Stream | 1 | 2 | 3 | 4 | 5 | 6 | Total |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Blazes defeated | $49$ | $83$ | $35$ | $75$ | $45$ | $18$ | $305$ |
+| Dropped a rod | $28$ | $61$ | $25$ | $54$ | $28$ | $15$ | $211$ |
 
-1. How many rows does `titanic_counts` have? What does one row represent? (Hint: look at the `Freq` column.)
-2. Classify the variables `Class`, `Sex`, `Age` and `Survived`.
-3. The code below uses `uncount()` to make one row per person. How many rows does `titanic` have, and what is a case now?
-
-```{r q1-uncount, echo=TRUE}
-titanic <- titanic_counts %>% uncount(Freq)
-```
-
-4. **R.** What proportion of all people on board survived?
+1. Imagine the full dataset with one row for each blaze. What is one observational unit, and how many rows are there?
+2. The variable is "Did the blaze drop a rod?" Is it numerical or categorical? How should we summarize it?
+3. Is this an observational study or an experiment? Explain.
+4. The game's chance of $0.50$ and Dream's proportion $211/305$ are both proportions. Which one is a statistic? What does the other one describe?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. $32$ rows. Each row is one **combination** of class, sex, age and survival ($4\times2\times2\times2=32$). `Freq` gives the number of people with that combination, so a row is not a person.
-2. All four are categorical. `Class` (1st, 2nd, 3rd, Crew) is nominal; you could argue that 1st, 2nd and 3rd are ordered, but Crew does not fit that order. `Sex`, `Age` (Child or Adult) and `Survived` (No or Yes) are nominal.
-3.
-```{r q1-rows, echo=TRUE}
-nrow(titanic)
-```
-There are $2201$ rows, one for each person on board. A case is now one **person**.
-
-4.
-```{r q1-overall, echo=TRUE}
-titanic %>% count(Survived) %>% mutate(proportion = n / sum(n))
-```
-$711$ of $2201$ people survived: $711/2201\approx0.323$, or about $32\%$.
+1. One observational unit is **one defeated blaze**. There are $305$ rows.
+2. It is **categorical**, with the two levels *yes* and *no*. We summarize it with a count or a proportion. The number $211$ is a summary of $305$ answers. It is not the value for one blaze.
+3. It is an **observational study**. The counters watched recordings of games that had already been played. They did not assign anything to anyone.
+4. Dream's proportion, $211/305$, is a **statistic**, because it is calculated from observed data. The value $0.50$ is a **parameter**. It describes how the unmodified game works in the long run, over all possible blazes.
 
 </div>
 </details>
@@ -363,34 +366,44 @@ $711$ of $2201$ people survived: $711/2201\approx0.323$, or about $32\%$.
 ::: {.question-card}
 ### Question 2
 
-A student made the graph below to answer the question *"Which group of people on the Titanic was most likely to survive?"*
+Use the table from Question 1.
 
-```{r q2-bad, fig.width=8, fig.height=4.6}
-titanic_counts <- as.data.frame(Titanic)
-titanic <- titanic_counts %>% uncount(Freq)
-
-titanic %>%
-  filter(Survived == "Yes") %>%
-  ggplot(aes(x = Class, fill = Class)) +
-  geom_bar() +
-  labs(title = "Survivors", x = "Class", y = "count") +
-  theme_grey(base_size = 14)
-```
-
-1. Based on this graph alone, which group appears to have done best? Why is that conclusion misleading?
-2. List at least **three** ways the graph could be improved, using the principles from Chapter 6.
+1. How many rods do we expect from $305$ blazes in an unmodified game? How many did Dream get?
+2. Calculate the proportion of blazes that dropped a rod in each stream, and in all six streams together.
+3. Which stream has the largest **count** of rods? Which one has the largest **proportion**? Explain why the answers are different.
+4. A friend says, "Stream 6 proves that he cheated." Why should we be careful with stream 6? What pattern in the table is more convincing?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. The Crew bar is tallest, so the crew appears to have done best. But the graph shows **counts** of survivors, not **rates**. The crew was by far the largest group ($885$ people), so it had many survivors even though a small proportion of crew members survived. To compare how *likely* survival was, we need the proportion who survived in each class.
-2. Possible improvements:
-    - Plot the **proportion** who survived in each class instead of the number of survivors.
-    - Remove the rainbow fill: colour adds nothing because the classes are already labelled on the axis. Use one colour, or use colour only to **highlight** the main point.
-    - Write a **title that tells the story** (for example, "First-class passengers were the most likely to survive") instead of "Survivors".
-    - Use clear axis labels with units, such as "Proportion who survived".
-    - Remove the grey background and the redundant legend to keep it simple.
+1. We expect $$305\times0.50=152.5 \text{ rods}$$ Dream got $211$, which is $58.5$ more than expected.
+2.
+
+    | Stream | 1 | 2 | 3 | 4 | 5 | 6 | All |
+    |:--|--:|--:|--:|--:|--:|--:|--:|
+    | Proportion | $0.571$ | $0.735$ | $0.714$ | $0.720$ | $0.622$ | $0.833$ | $0.692$ |
+
+    For example, stream 1 is $28/49=0.571$, and all six streams together are $211/305=0.692$.
+3. Stream 2 has the largest count ($61$), and stream 6 has the largest proportion ($0.833$). Stream 2 had many more blazes ($83$ compared with $18$), so it had more chances to get rods. When groups have different sizes, we compare **proportions**.
+4. Stream 6 has only $18$ blazes, and a proportion based on few observations can change a lot by chance. With two fewer rods, it would be $13/18=0.722$. It is more convincing that **all six streams** are above $0.50$.
+
+<details class="r-code">
+<summary>Optional: practise in R</summary>
+
+```{r q2-r, echo=TRUE}
+library(tidyverse)
+rods <- tibble(stream = 1:6,
+               blazes = c(49, 83, 35, 75, 45, 18),
+               dropped = c(28, 61, 25, 54, 28, 15))
+
+rods %>%
+  mutate(proportion = dropped / blazes)
+
+sum(rods$dropped) / sum(rods$blazes)
+```
+
+</details>
 
 </div>
 </details>
@@ -399,35 +412,26 @@ titanic %>%
 ::: {.question-card}
 ### Question 3
 
-1. **R.** Use `group_by()` and `summarise()` to calculate the number of people and the proportion who survived in each class.
-2. Rank the classes from most to least likely to survive.
-3. **R.** Make an improved bar plot of the proportion who survived by class. Sort the bars, use one colour, and highlight the class with the highest survival rate.
+Sam (invented data) also streamed for two evenings.
+
+| Evening | Blazes defeated | Dropped a rod |
+|:--|--:|--:|
+| 1 | $4$ | $4$ |
+| 2 | $96$ | $46$ |
+
+1. Calculate the percentage of blazes that dropped a rod on each evening.
+2. Calculate the **mean of the two percentages**.
+3. Calculate the **overall percentage** for the two evenings together.
+4. Which number would a fan use to show that Sam is very lucky? Which one describes Sam's luck fairly? Explain.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1.
-```{r q3-class, echo=TRUE}
-class_rates <- titanic %>%
-  group_by(Class) %>%
-  summarise(n = n(), survived = mean(Survived == "Yes"))
-class_rates
-```
-
-2. 1st ($203/325\approx0.625$), 2nd ($118/285\approx0.414$), 3rd ($178/706\approx0.252$), Crew ($212/885\approx0.240$).
-3.
-```{r q3-plot, echo=TRUE, fig.width=8, fig.height=4.6}
-class_rates %>%
-  mutate(highlight = Class == "1st") %>%
-  ggplot(aes(x = fct_reorder(Class, survived, .desc = TRUE),
-             y = survived, fill = highlight)) +
-  geom_col(show.legend = FALSE) +
-  scale_fill_manual(values = c(`TRUE` = accent, `FALSE` = grey)) +
-  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
-  labs(title = "First-class passengers were the most likely to survive",
-       x = NULL, y = "Survived")
-```
+1. Evening 1: $4/4=100\%$. Evening 2: $46/96=47.9\%$.
+2. $$\frac{100+47.9}{2}=74.0\%$$
+3. $$\frac{4+46}{4+96}=\frac{50}{100}=50.0\%$$
+4. The fan would use $74.0\%$. The mean of the percentages gives both evenings the same weight, so $4$ lucky blazes count as much as the other $96$. The overall percentage gives every **blaze** the same weight. It shows that Sam's luck is exactly what the game promises, so $50.0\%$ is the fair summary.
 
 </div>
 </details>
@@ -436,33 +440,64 @@ class_rates %>%
 ::: {.question-card}
 ### Question 4
 
-The order given that night was "women and children first."
+Sam made $100$ trades (invented data) and drew this graph for a class project.
 
-```{r q4-sex, echo=TRUE}
-titanic %>%
-  group_by(Class, Sex) %>%
-  summarise(n = n(), survived = mean(Survived == "Yes"), .groups = "drop")
+```{r q4-pie, fig.width=8, fig.height=4.8, fig.alt="Pie chart titled Trades with seven rainbow-coloured slices of similar size and a legend in alphabetical order."}
+ggplot(sam, aes(x = "", y = trades, fill = item)) +
+  geom_col(width = 1) +
+  coord_polar(theta = "y") +
+  scale_fill_manual(values = rainbow(7)) +
+  labs(title = "Trades", fill = NULL) +
+  theme_void(base_size = 14)
 ```
 
-1. Calculate the survival rate for all women and for all men. Do the data support the claim that women were given priority?
-2. Using the output above, compare women across the classes. Did the priority given to women apply equally in every class?
-3. Compare men in 2nd class with men in 3rd class. What is surprising?
-4. **R.** Calculate the survival rate for children and adults. Do the data support "children first"?
+The counts are: gravel $24$, obsidian $18$, string $16$, leather $14$, nether brick $12$, fire charge $11$ and ender pearls $5$.
+
+1. Look only at the graph. Can you tell whether Sam received more nether bricks or more fire charges? Why is this hard?
+2. Name **four** things you would change, and give the principle from Chapter 6 behind each one.
+3. Sam wants the graph to answer the question *"How rare were the ender pearls?"* Sketch a better graph by hand. Include a title that states the message, axis labels, and one highlighted bar.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Women: $344/470\approx0.732$. Men: $367/1731\approx0.212$. Women were more than three times as likely to survive as men, which strongly supports the claim.
-2. No. Almost all 1st-class women survived ($141/145\approx0.972$), and about $88\%$ of 2nd-class women and $87\%$ of crew women did, but fewer than half of 3rd-class women ($90/196\approx0.459$) survived. Many 3rd-class passengers were in the lower decks, farther from the lifeboats.
-3. Men in 2nd class had the **lowest** survival rate of any group ($25/179\approx0.140$), lower even than men in 3rd class ($88/510\approx0.173$). This shows how important it is to look at more than one variable at a time; class alone does not tell the whole story.
-4.
-```{r q4-age, echo=TRUE}
-titanic %>%
-  group_by(Age) %>%
-  summarise(n = n(), survived = mean(Survived == "Yes"))
+1. It is very hard. The counts are $12$ and $11$, so the two slices have almost the same **angle**, and our eyes compare angles poorly. We compare **lengths** much better.
+2. Any four of these:
+    - **Keep it simple.** Use a bar plot instead of a pie chart with seven slices.
+    - **Use colour to draw attention.** The seven rainbow colours carry no meaning. Use grey, and one colour for the pearls.
+    - **Order matters.** The legend is in alphabetical order. Sort the bars by size.
+    - **Make labels easy to read.** Write the item names beside horizontal bars, so the reader does not need a legend.
+    - **Tell a story.** "Trades" does not say anything. Put the message in the title.
+    - **Select meaningful colours.** Some rainbow colours look alike to colour-blind readers.
+    - **Pick a purpose.** Decide which question the graph answers before you draw it.
+3. Your sketch should look something like this:
+
+```{r q4-bar, fig.width=8, fig.height=4.4, fig.alt="Horizontal bar plot of Sam's 100 trades sorted from gravel, 24, to ender pearls, 5. Only the pearls bar is coloured."}
+ggplot(sam, aes(x = trades, y = reorder(item, trades),
+                fill = item == "Ender pearls")) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = trades), hjust = -0.3) +
+  scale_fill_manual(values = c("grey70", "#B03A2E")) +
+  scale_x_continuous(limits = c(0, 27)) +
+  labs(title = "Only 5 of Sam's 100 trades gave ender pearls",
+       x = "Number of trades", y = NULL,
+       caption = "Invented data for STAT 1910")
 ```
-Children: $57/109\approx0.523$. Adults: $654/2092\approx0.313$. Children were more likely to survive than adults, but about half of the children still died, so the order was far from fully carried out.
+
+<details class="r-code">
+<summary>Optional: practise in R</summary>
+
+```{r q4-sam-code, echo=TRUE, eval=FALSE}
+library(tidyverse)
+sam <- tibble(item = c("Gravel", "Obsidian", "String", "Leather",
+                       "Nether brick", "Fire charge", "Ender pearls"),
+              trades = c(24, 18, 16, 14, 12, 11, 5))
+```
+
+```{r q4-bar-code, ref.label="q4-bar", echo=TRUE, eval=FALSE}
+```
+
+</details>
 
 </div>
 </details>
@@ -471,34 +506,32 @@ Children: $57/109\approx0.523$. Adults: $654/2092\approx0.313$. Children were mo
 ::: {.question-card}
 ### Question 5
 
-The graph shows survival rate by class and sex.
+A video about the case shows this graph of the **pearls**.
 
-```{r q5-story, echo=TRUE, fig.width=9, fig.height=5}
-titanic %>%
-  group_by(Class, Sex) %>%
-  summarise(survived = mean(Survived == "Yes"), .groups = "drop") %>%
-  ggplot(aes(x = Class, y = survived, fill = Sex)) +
-  geom_col(position = "dodge") +
-  scale_fill_manual(values = c(Male = grey, Female = accent)) +
-  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
-  labs(title = "Women survived at much higher rates than men in every class",
-       x = NULL, y = "Survived", fill = NULL) +
-  theme(legend.position = "top")
+```{r q5-cut, fig.width=6.5, fig.height=4.4, out.width="65%", fig.alt="Bar plot of pearl percentages, 4.7 for the game and 16.0 for Dream, with a vertical axis that starts at 4 percent."}
+tibble(who = c("Game's rate", "Dream"), p = c(4.7, 16.0)) %>%
+  mutate(who = fct_inorder(who)) %>%
+  ggplot(aes(who, p)) +
+  geom_col(fill = accent, width = 0.6) +
+  geom_text(aes(label = sprintf("%.1f%%", p)), vjust = -0.5, size = 5) +
+  coord_cartesian(ylim = c(4, 17.5), expand = FALSE, xlim = c(0.4, 2.6)) +
+  scale_y_continuous(breaks = seq(4, 16, 2), labels = function(x) paste0(x, "%")) +
+  labs(title = "IMPOSSIBLE luck!", x = NULL, y = "Trades that gave pearls")
 ```
 
-1. Identify two choices in this graph that follow the principles of effective graphics from Chapter 6.
-2. Why were blue for women and grey for men a sensible colour choice, given the title?
-3. Write a two- or three-sentence caption for this graph that a newspaper reader could understand.
-4. Suggest a different title that tells a **different** story using the same graph.
+1. How many times taller does Dream's bar **look** than the other bar?
+2. How many times larger is Dream's percentage **really**?
+3. Which feature of the graph causes the difference? How would you fix it?
+4. Is any number in the graph wrong? Can a graph with correct numbers still mislead?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Examples: the **title states the main finding**; proportions (not counts) are plotted, so groups of different sizes can be compared; the y-axis starts at $0$ and is shown as a percentage; there is little clutter (no 3-D, no extra colours).
-2. The title is about women, so women are drawn in the strong accent colour and men in a muted grey. The reader's eye goes straight to the group the story is about.
-3. Example: *"On the Titanic, women in every class survived at higher rates than men. Nearly all first-class women survived, but fewer than half of third-class women did. Men in second class fared worst of all: only about one in seven survived."*
-4. Example: *"For women, survival depended strongly on class"* or *"Second-class men had the lowest survival rate on board."*
+1. The axis starts at $4\%$, so we only see the part of each bar above $4\%$: $$\frac{16.0-4}{4.7-4}=\frac{12.0}{0.7}\approx17 \text{ times}$$
+2. $$\frac{16.0}{4.7}\approx3.4 \text{ times}$$
+3. The vertical axis does **not start at zero**. We read a bar by its length, so the length must match the number. To fix the graph, start the axis at $0\%$. A calmer title that states the finding would also help, for example "Dream got pearls more than 3 times as often as the game's rate".
+4. No number is wrong, but the graph still misleads, because most people remember the **picture** and not the numbers.
 
 </div>
 </details>
@@ -507,27 +540,21 @@ titanic %>%
 ::: {.question-card}
 ### Question 6
 
-A website shows the following graph of survival rate by class.
+Now compare Dream's **rods** with the game: $69.2\%$ and $50.0\%$.
 
-```{r q6-trunc, fig.width=8, fig.height=4.6}
-class_rates %>%
-  ggplot(aes(x = Class, y = survived)) +
-  geom_col(fill = accent) +
-  coord_cartesian(ylim = c(0.22, 0.65)) +
-  labs(title = "Survival by class", x = NULL, y = "Proportion survived")
-```
-
-1. Looking only at the bar heights, roughly how many times taller is the 1st-class bar than the Crew bar?
-2. Using the actual proportions from Question 3, how many times larger is the 1st-class rate than the Crew rate?
-3. Explain what feature of the graph creates the difference, and how to fix it.
+1. Calculate the difference in **percentage points**.
+2. Calculate the **ratio** of the two percentages.
+3. For the pearls ($16.0\%$ and $4.7\%$), the difference is $11.3$ percentage points and the ratio is $3.4$. A critic wants Dream's luck to sound as extreme as possible. For each item, would the critic report the difference or the ratio?
+4. Write one fair sentence about the rods that a reader who has never played Minecraft could understand.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. The axis starts at $0.22$, so the Crew bar reaches only about $0.02$ above the baseline while the 1st-class bar reaches about $0.40$ above it. The 1st-class bar looks about **$20$ times** taller.
-2. $$\frac{0.625}{0.240}\approx2.6$$ The 1st-class survival rate is about $2.6$ times the crew's rate.
-3. The y-axis does **not start at zero**. The length of a bar should be proportional to the value it represents, so bar plots should always start at $0$. The fix is to remove the truncated axis (use limits from $0$ to $1$, as in Question 3).
+1. $69.2-50.0=19.2$ percentage points.
+2. $$\frac{69.2}{50.0}\approx1.4$$ Dream's rate was about $1.4$ times the game's rate.
+3. For the **pearls**, the critic would use the **ratio**: "more than 3 times" sounds stronger than "11 points". For the **rods**, the critic would use the **difference**: "19 points higher" sounds stronger than "1.4 times". Both measures are correct. The choice changes how the result feels.
+4. Example: *"In a normal game, about half of the blazes drop a rod, but $69\%$ of Dream's $305$ blazes did."* A fair sentence gives **both percentages**, and it says how many blazes were counted.
 
 </div>
 </details>
@@ -536,22 +563,124 @@ class_rates %>%
 ::: {.question-card}
 ### Question 7
 
-The Titanic's lifeboats could hold about $1178$ people. (The ship met the safety rules of the time, which based the number of lifeboats on a ship's size, not on how many people it carried.)
+The graph shows the percentage of blazes that dropped a rod in each of Dream's six streams.
 
-1. Using the $2201$ people in the dataset, what proportion of people on board could have fit in the lifeboats?
-2. Only $711$ people survived. What proportion of the lifeboat capacity does this represent? What does that suggest about how the evacuation was carried out?
-3. These data describe everyone on board, not a sample. Is the $32\%$ survival rate a parameter or a statistic?
-4. Is the `Titanic` dataset from an observational study or an experiment? Can we say that being in 1st class *caused* a higher chance of survival? Discuss briefly.
+```{r q7-streams, fig.width=8, fig.height=4.4, fig.alt="Bar plot of the percentage of blazes that dropped a rod by stream: 57, 73, 71, 72, 62 and 83. A dashed line marks the game's rate of 50 percent."}
+ggplot(rods, aes(factor(stream), 100 * dropped / blazes)) +
+  geom_col(fill = accent, width = 0.7) +
+  geom_hline(yintercept = 50, colour = red, linewidth = 1.1, linetype = "dashed") +
+  geom_text(aes(label = paste0(round(100 * dropped / blazes), "%")), vjust = -0.4, size = 5) +
+  scale_y_continuous(limits = c(0, 100), labels = function(x) paste0(x, "%")) +
+  labs(title = "Rods by stream", x = "Stream", y = "Blazes that dropped a rod",
+       caption = "Dashed line: the game's rate, 50%. Data: Minecraft Speedrunning Team (2020)")
+```
+
+1. Which part of the graph tells a **story** by adding information that is not in Dream's data?
+2. Write a better title that states the main message.
+3. A classmate wants to sort the bars from tallest to shortest. Do you agree? Explain.
+4. Another classmate wants the bars in **red** and **green**: green for streams under $70\%$ and red for the others. Give one reason why this is a poor choice.
+5. For each question, choose the best graph: a **histogram**, a **line graph**, or a **bar plot**.
+    (a) How did Dream's total number of rods grow from one run to the next?
+    (b) Which of the six streams had the highest percentage of rods?
+    (c) How many rods would $10000$ different players get from $305$ blazes each?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. $$\frac{1178}{2201}\approx0.535$$ Even if every seat had been filled, only about $54\%$ of the people on board could have been in a lifeboat.
-2. $$\frac{711}{1178}\approx0.60$$ The number of survivors was only about $60\%$ of the lifeboat capacity. (A few survivors were pulled from the water, so the boats held even fewer.) Many lifeboats left the ship partly empty, especially early in the evacuation.
-3. A **parameter**: it describes the whole population of people on board, not a sample.
-4. **Observational**: nobody was randomly assigned to a class. Class went together with other factors such as cabin location (1st-class cabins were on the upper decks, close to the lifeboats), language and the information passengers received. Class was clearly associated with survival, but the data alone cannot separate the effect of class from these related factors.
+1. The **dashed line** at $50\%$. It shows what a normal game gives, so the reader can compare each stream with it.
+2. Example: *"Dream was above the game's rate in all six streams."*
+3. **No.** The streams have a **natural order**, because they happened one after the other. In that order, we can see whether the luck changed over time. Sorting by size is better for categories with no natural order, such as Sam's items in Question 4.
+4. Many colour-blind readers cannot tell red from green. The cut-off of $70\%$ is also arbitrary, and the colours suggest "innocent" and "guilty", which the data do not show.
+5.
+    (a) **Line graph**: it shows a total that changes over time.
+    (b) **Bar plot**: it compares categories.
+    (c) **Histogram**: it shows the distribution of one numerical variable.
 
 </div>
 </details>
 :::
+
+::: {.question-card}
+### Question 8
+
+A computer simulated $10000$ players with an **unmodified** game. Each player defeated $305$ blazes. The histogram shows how many rods they got. The mean is $152.5$ rods and the standard deviation is $8.8$ rods.
+
+```{r q8-sim, fig.width=8.5, fig.height=4.4, fig.alt="Symmetric histogram of rods for 10000 simulated players, centred at about 152, with almost all players between 125 and 180."}
+ggplot(sim_rods, aes(rods)) +
+  geom_histogram(binwidth = 3, fill = grey, colour = "white") +
+  scale_x_continuous(breaks = seq(120, 220, 10)) +
+  coord_cartesian(xlim = c(118, 220)) +
+  labs(title = "Rods for 10000 simulated players", x = "Rods from 305 blazes",
+       y = "Number of players", caption = "Simulated data")
+```
+
+1. Describe the shape and the centre of the distribution.
+2. Find the interval from two standard deviations below the mean to two standard deviations above it.
+3. Sam got $165$ rods from $305$ blazes (invented). How many standard deviations above the mean is Sam? Is Sam's luck unusual?
+4. Dream got $211$ rods. How many standard deviations above the mean is Dream? Mark Sam and Dream on a sketch of the histogram.
+5. What does your answer say about luck as an explanation? What does it **not** tell us?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The distribution is **symmetric** and **unimodal** (bell-shaped). Its centre is about $152$ rods, close to the expected $152.5$.
+2. $152.5-2(8.8)=134.9$ and $152.5+2(8.8)=170.1$, so the interval goes from about $135$ to $170$ rods. Most of the simulated players are inside it.
+3. $$\frac{165-152.5}{8.8}=\frac{12.5}{8.8}\approx1.4$$ Sam is $1.4$ standard deviations above the mean, inside the interval from part 2. Sam was a little lucky, but this is **not unusual**.
+4. $$\frac{211-152.5}{8.8}=\frac{58.5}{8.8}\approx6.6$$ Dream is $6.6$ standard deviations above the mean. On your sketch, Sam should be inside the right half of the histogram. Dream should be far to the right, where there are no players at all. The luckiest of the $10000$ simulated players got `r max(sim_rods$rods)` rods.
+5. Luck alone is a very poor explanation for $211$ rods. The result does **not** tell us who changed the game, or whether it was done on purpose.
+
+<details class="r-code">
+<summary>Optional: practise in R</summary>
+
+```{r q8-r, echo=TRUE}
+set.seed(1910)
+sim_rods <- rbinom(10000, size = 305, prob = 0.5)
+
+mean(sim_rods)
+sd(sim_rods)
+max(sim_rods)
+mean(sim_rods >= 211)   # nobody reached 211 rods
+```
+
+</details>
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 9
+
+1. The moderators studied $6$ of Dream's $11$ streams. People noticed those six **because** the pearls looked lucky. What type of bias is this, and in which direction does it push the results?
+2. Sam makes $100$ runs and posts a video of the best $6$. Viewers conclude that Sam is the luckiest player in the world. What is wrong with their reasoning? What should they ask for?
+3. Dream got pearls in $42$ of $262$ trades. A fan writes, "After $10000$ trades he would have $1600$ pearl trades." How did the fan get this number? Why is it risky?
+4. After correcting for bias, the moderators reported a probability of at most about $1$ in $7.5$ trillion. Decide whether each statement is a correct reading. Fix the ones that are not.
+    (a) "There is a $1$ in $7.5$ trillion chance that Dream is innocent."
+    (b) "If the game was not modified, luck like this would be extremely rare."
+    (c) "The data prove that Dream changed the game on purpose."
+5. You are the moderator. Write your verdict in **three or four sentences**. Use at least two numbers from this homework, and include one thing that the data cannot tell us.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. This is **sampling bias**. The streams were chosen because of their results, so they are not representative of all his streams. It makes Dream look **luckier** than he would look over all $11$ streams. This is why the moderators corrected for it.
+2. The six runs were chosen **because** they were lucky, and the other $94$ are missing. Viewers should ask for **all $100$ runs**, or for a random sample of them.
+3. The fan used Dream's proportion, rounded to $0.16$: $10000\times0.16=1600$. This is **extrapolation**. It goes far outside the $262$ trades that were observed, and it assumes that nothing changes. The game could be updated, or he could play without the modification.
+4.
+    (a) **Not correct.** The number is about the **data**, not about the person. Fixed: "**If** the game was not modified, the chance of luck like this is at most about $1$ in $7.5$ trillion."
+    (b) **Correct.**
+    (c) **Not correct.** Fixed: "The data are strong evidence that the game was modified." They do not show who did it, or why. In May 2021, Dream wrote that the game had been modified, but that he did not know it at the time.
+5. Example: *"In a normal game, about $50\%$ of blazes drop a rod, but Dream got rods from $69.2\%$ of his $305$ blazes. That is $6.6$ standard deviations above what we expect, and all six streams were above $50\%$. Luck is a very poor explanation, so I conclude that the game was modified. The data cannot tell us whether Dream knew about it."*
+
+    A good answer compares Dream's result with what is expected, uses proportions or standard deviations, and separates **what happened** from **why it happened**.
+
+</div>
+</details>
+:::
+
+---
+
+**Source of Dream's data:** Minecraft Speedrunning Team (2020), [*Dream Investigation Results*](https://mcspeedrun.com/dream.pdf), Appendix A.

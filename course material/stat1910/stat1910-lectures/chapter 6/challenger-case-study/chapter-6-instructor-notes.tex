@@ -10,9 +10,8 @@
 \usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage{listings}
 \usepackage[most]{tcolorbox}
-\usepackage{needspace}           % keeps headings and code together
+\usepackage{needspace}           % keeps headings with their text
 \usepackage{hyperref}
 
 % UPEI green and gold: the same palette as the slides
@@ -27,7 +26,6 @@
 \definecolor{softred}{HTML}{FBEEEC}
 \definecolor{muted}{HTML}{6E7B74}
 \definecolor{rule}{HTML}{D5DDD8}
-\definecolor{codebg}{HTML}{F4F7F5}
 
 \hypersetup{colorlinks=true, linkcolor=upeigreen, urlcolor=upeigreen}
 \color{ink}
@@ -39,22 +37,6 @@
 \renewcommand\section{\@startsection{section}{1}{\z@}{-3ex plus -1ex minus -.2ex}{1.6ex plus .2ex}{\Large\bfseries\color{upeigreen}}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex plus -1ex minus -.2ex}{1ex plus .2ex}{\large\bfseries\color{leafgreen}}}
 \makeatother
-
-\lstset{
-  language=R,
-  basicstyle=\ttfamily\small\color{ink},
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{rule}, framesep=5pt,
-  keywordstyle=\color{upeigreen}\bfseries,
-  stringstyle=\color{warn},
-  commentstyle=\color{muted}\itshape,
-  morekeywords={library,ggplot,aes,geom_col,geom_point,geom_vline,geom_boxplot,geom_text,
-    labs,theme_minimal,annotate,scale_fill_manual,scale_colour_manual,
-    scale_x_continuous,scale_y_continuous,position_jitter,mutate,filter,count,
-    group_by,summarise,reorder,ifelse,glimpse,theme},
-  showstringspaces=false, columns=fullflexible, keepspaces=true,
-  literate={°}{{\textdegree}}1
-}
 
 \newtcolorbox{say}[1][Say]{colback=softgreen, colframe=upeigreen, fonttitle=\bfseries,
   title=#1, boxrule=0.6pt, arc=0pt, left=6pt, right=6pt}
@@ -99,15 +81,15 @@ By the end of the lecture, students should be able to:
   \item explain how leaving out the flights with \textbf{no damage} changed the conclusion about temperature;
   \item compute and compare simple proportions and means for two groups;
   \item define \textbf{extrapolation} and explain why it calls for caution;
-  \item read and modify the \texttt{ggplot2} code that produced each graph.
+  \item sketch a graph by hand, with a title that states the message.
 \end{itemize}
 
 \subsection*{Files}
 \begin{center}
 \begin{tabular}{@{}ll@{}}
   \toprule
-  \texttt{chapter-6-challenger-beamer.pdf} & Slides (27 pages, no overlays) \\
-  \texttt{chapter-6-markdown.html} & Student notes, with all the R code \\
+  \texttt{chapter-6-challenger-beamer.pdf} & Slides (21 pages, no overlays, no R code) \\
+  \texttt{chapter-6-markdown.html} & Student notes, with optional R code in drop-downs \\
   \texttt{chapter-6-markdown.Rmd} & Source of the notes; knitting it regenerates every figure \\
   \texttt{fig\_ch6\_*.png} & The nine figures \\
   \bottomrule
@@ -118,7 +100,7 @@ By the end of the lecture, students should be able to:
 \section{Lesson plan}
 % =============================================================
 
-The plan below is for a \textbf{75-minute} class. For a \textbf{50-minute} class, skip the two R-code slides for the bar charts (slides 5 and 7), go quickly through slide 8, and set Example 6.5 as homework.
+The plan below is for a \textbf{75-minute} class. For a \textbf{50-minute} class, go quickly through slides 5 and 6 and set Example 6.5 as homework. The whole lecture works with pen and paper. The R code is optional, and it is in the drop-downs of the student notes.
 
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}l l X r@{}}
@@ -126,34 +108,34 @@ The plan below is for a \textbf{75-minute} class. For a \textbf{50-minute} class
   \textbf{Slides} & \textbf{Part} & \textbf{What happens} & \textbf{Min} \\
   \midrule
   1--2 & Introduction & Hook: ``a graph can hide the one thing that matters'' & 3 \\
-  3--8 & Principles & Seven principles; pie vs bar; highlight colour; R code & 15 \\
-  9 & Example 6.1 & Students critique a 3-D pie chart in pairs & 5 \\
-  10--12 & Case study: the event & The launch, the night before, the data & 10 \\
-  13--17 & Graphs 1 and 2 & The reveal; Example 6.2 (sampling bias) & 12 \\
-  18 & Example 6.3 & Students count cold and warm launches & 7 \\
-  19--22 & Graph 3 and more & Telling the story; bar chart and box plots; code & 8 \\
-  23 & Example 6.4 & Extrapolation & 4 \\
-  24--25 & Aftermath and lessons & Rogers Commission, Feynman, the principles revisited & 6 \\
-  26--27 & Your turn & Example 6.5 in R; practice & 5 \\
+  3--6 & Principles & Seven principles; pie vs bar; highlight colour & 11 \\
+  7 & Example 6.1 & Students critique a 3-D pie chart in pairs & 6 \\
+  8--10 & Case study: the event & The launch, the night before, the data & 10 \\
+  11--13 & Graphs 1 and 2 & The reveal; Example 6.2 (sampling bias) & 12 \\
+  14 & Example 6.3 & Students count cold and warm launches & 8 \\
+  15--16 & Graph 3 and more & Telling the story; bar chart and box plots & 6 \\
+  17 & Example 6.4 & Extrapolation & 4 \\
+  18--19 & Aftermath and lessons & Rogers Commission, Feynman, the principles revisited & 6 \\
+  20--21 & Your turn & Example 6.5 by hand; practice & 9 \\
   \bottomrule
 \end{tabularx}
 \end{center}
 
 \begin{caution}[Before class]
 \begin{itemize}
-  \item If you plan to run the code live, open RStudio with \texttt{tidyverse} and \texttt{openintro} loaded and the code from the notes in a script. Test it on the classroom machine: the degree sign \texttt{°} in labels can fail on some Windows locales. If it does, write \texttt{"deg F"} instead.
+  \item Ask students to bring a calculator and a ruler. They will count from the data table (slide 10) and sketch a graph (slide 20).
   \item The topic is a real disaster in which seven people died. Present it with respect; some students may know of it from family members who watched it live.
 \end{itemize}
 \end{caution}
 
 % =============================================================
-\section{Part 1: Principles of effective graphics (slides 3--9)}
+\section{Part 1: Principles of effective graphics (slides 3--7)}
 % =============================================================
 
 \subsection{Seven principles (slide 3)}
 The table follows Section 6.1 of the textbook. Do not read the table aloud; point out that the rest of the lecture will show each principle in action, and that the case study will show what is at stake.
 
-\subsection{Pie chart or bar chart (slides 4--5)}
+\subsection{Pie chart or bar chart (slide 4)}
 \fig[0.62]{fig_ch6_bar_sorted.png}
 
 \begin{ask}
@@ -165,21 +147,21 @@ Look at the pie chart: which is larger, \texttt{home\_improvement} or \texttt{ot
 We judge \textbf{lengths} accurately and \textbf{angles and areas} poorly. That is why bar charts usually beat pie charts, especially with more than a few categories. Sorting the bars (order matters) and making them horizontal (readable labels) are two more principles at once.
 \end{say}
 
-On slide 5, walk through the code line by line. The two ideas to emphasize are \texttt{reorder(loan\_purpose, n)} for sorting and putting the categories on the \texttt{y} axis for horizontal bars. Students saw \texttt{count()} and \texttt{filter()} in the labs.
+Ask students how the bars are ordered, and why the bars are horizontal: sorting makes the comparison easy, and horizontal bars leave room for long labels.
 
-\subsection{Colour to draw attention (slides 6--7)}
+\subsection{Colour to draw attention (slide 5)}
 \fig[0.62]{fig_ch6_highlight.png}
 
 \begin{say}
 In the default version, every bar has a colour, so the reader starts looking for a meaning that isn't there. In the highlighted version, the title states a fact and the single red bar shows where it is. Colour should \textbf{carry information}.
 \end{say}
 
-\subsection{Example 6.1: Critique a graph (slide 9)}
+\subsection{Example 6.1: Critique a graph (slide 7)}
 Give students two minutes in pairs. Collect answers and connect each one to a principle. Good answers beyond the solution on the slide: start the axis at zero; use population in thousands or millions so the numbers are readable; consider per-capita rates if the story is about comparing provinces of different sizes (``pick a purpose'').
 
 % =============================================================
 \needspace{12\baselineskip}
-\section{Part 2: Case study: the Challenger disaster (slides 10--27)}
+\section{Part 2: Case study: the Challenger disaster (slides 8--21)}
 % =============================================================
 
 \subsection{Background for the instructor}
@@ -198,7 +180,7 @@ Give students two minutes in pairs. Collect answers and connect each one to a pr
 Published versions of this dataset count O-ring problems in slightly different ways (erosion, blow-by, heating of the primary or secondary O-rings), so the number of damaged O-rings on some flights differs between sources. The lecture uses the \texttt{orings} data from the \texttt{openintro} package (originally from the UCI Machine Learning Repository) throughout. The pattern, \textbf{damage on every cold launch and on few warm ones}, is the same in every version. If a student finds a different count online, this is the reason.
 \end{caution}
 
-\subsection{The data (slides 12--13)}
+\subsection{The data (slide 10)}
 
 \begin{center}\small
 \begin{tabular}{@{}l*{12}{r}@{}}
@@ -217,23 +199,7 @@ What is a \textbf{case} here? What are the variables, and what type is each? \\
 \textit{Expected answer:} each case is a shuttle flight; \texttt{temperature} is numerical (continuous), \texttt{damaged} is numerical (discrete, 0 to 6).
 \end{ask}
 
-\begin{lstlisting}
-library(tidyverse)
-library(openintro)
-
-glimpse(orings)
-
-orings <- orings %>%
-  mutate(
-    any_damage = ifelse(damaged > 0, "Yes", "No"),
-    temp_group = ifelse(temperature < 65, "Below 65°F", "65°F or warmer")
-  )
-
-damaged_only <- orings %>%
-  filter(damaged > 0)
-\end{lstlisting}
-
-\subsection{Graph 1: only the flights with damage (slide 14)}
+\subsection{Graph 1: only the flights with damage (slide 11)}
 \fig[0.62]{fig_ch6_damaged_only.png}
 
 \begin{say}
@@ -245,23 +211,23 @@ Based on this graph, would you be worried about launching in cold weather? Take 
 \textit{Most students say ``not really'' or ``not sure''. That is the point: the graph is honest about the flights it shows, but it does not show the right flights.}
 \end{ask}
 
-\subsection{Graph 2: all 23 flights (slides 15--16)}
+\subsection{Graph 2: all 23 flights (slide 12)}
 \fig[0.62]{fig_ch6_all_flights.png}
 
 \begin{say}
-Now add the 16 flights where nothing happened. Every one of them is on the warm side. Every flight below 65\textdegree F had damage. Same data source, same code; the only difference is which rows we kept.
+Now add the 16 flights where nothing happened. Every one of them is on the warm side. Every flight below 65\textdegree F had damage. The data source is the same. The only difference is which rows we kept.
 \end{say}
 
-On the code slide, stress that Graph 1 is the same code with \texttt{damaged\_only} instead of \texttt{orings}. Explain the jitter: several flights have the same temperature and damage (for example, three flights at 67\textdegree F with 0 damage). \texttt{position\_jitter(width = 0, height = 0.1)} moves points only vertically, so the temperatures stay exact.
+If a student asks why some points are not exactly on a whole number, explain the jitter: several flights have the same temperature and damage (for example, three flights at 67\textdegree F with 0 damage), so the points are moved slightly up or down to make them all visible. The temperatures stay exact.
 
-\subsection{Example 6.2: sampling bias (slide 17)}
+\subsection{Example 6.2: sampling bias (slide 13)}
 \textbf{Answer.} Graph 1 left out the flights with no damage, and those flights are where the comparison comes from. You cannot tell whether cold launches are worse unless you can see how warm launches turned out. This is \textbf{sampling bias}: the cases examined were chosen because of their outcome.
 
 \begin{say}[Connect to everyday life]
 The same mistake appears whenever only ``interesting'' cases are studied: looking only at successful companies to find the secret of success, or only at patients who came back with complaints. Always ask: \textbf{what cases are missing from this picture?}
 \end{say}
 
-\subsection{Example 6.3: cold and warm launches (slide 18)}
+\subsection{Example 6.3: cold and warm launches (slide 14)}
 Let students count from the data table (2--3 minutes). Answer key:
 
 \begin{center}
@@ -277,7 +243,7 @@ Let students count from the data table (2--3 minutes). Answer key:
 
 Cold launches had damage every time; the mean number of damaged O-rings per flight was about 12 times larger ($2.0/0.158 \approx 12.7$). This is a \textbf{two-way table} (Chapter 4): temperature group against any damage. A good follow-up question: \textit{Why 65\textdegree F?} It is where the data split naturally (no launches between 63\textdegree F and 66\textdegree F). Point out that the cutoff was chosen after looking at the data, so the 100\% vs 16\% contrast is somewhat flattering. The scatterplot shows the full picture without needing a cutoff.
 
-\subsection{Graph 3: telling the story (slides 19--20)}
+\subsection{Graph 3: telling the story (slide 15)}
 \fig[0.85]{fig_ch6_story.png}
 
 Walk through each principle that this graph uses:
@@ -292,9 +258,7 @@ Walk through each principle that this graph uses:
 Put yourself in the room on January 27. If this single graph had been on the table, how hard would it have been to argue for launching at 36\textdegree F?
 \end{say}
 
-\textbf{Code points:} \texttt{annotate("rect", ...)} and \texttt{annotate("text", ...)} add things that are not in the data; \texttt{geom\_vline()} draws the reference line; layers are drawn in the order they are written, so the band goes first and the points are drawn on top.
-
-\subsection{Two more views (slides 21--22)}
+\subsection{Two more views (slide 16)}
 \begin{center}
   \includegraphics[width=0.48\linewidth]{fig_ch6_groups.png}\hfill
   \includegraphics[width=0.48\linewidth]{fig_ch6_box.png}
@@ -307,29 +271,29 @@ Which of the three views (scatterplot, bar chart, box plots) would you show a ma
 \textit{Any answer is fine if it is justified. Many students pick the bar chart (simple) or Graph 3 (shows the launch temperature). This is the principle ``pick a purpose''.}
 \end{ask}
 
-\subsection{Example 6.4: extrapolation (slide 23)}
+\subsection{Example 6.4: extrapolation (slide 17)}
 \textbf{Answer.} The launch was $53 - 36 = 17$\textdegree F colder than any flight in the data. The data cannot say precisely what happens at 36\textdegree F; predicting outside the observed range is \textbf{extrapolation}. But the absence of data is not reassurance. The trend in the data points towards more damage at lower temperatures, and the launch was far outside the experience base. Mention that students will meet extrapolation formally in Chapter 7 (linear regression), and that the statistical model fitted to these data after the accident (logistic regression, Chapter 9) predicted a high probability of O-ring damage at the launch temperature.
 
-\subsection{What happened next and lessons (slides 24--25)}
+\subsection{What happened next and lessons (slides 18--19)}
 If time permits, show a short video clip of Feynman's ice-water demonstration (widely available from news archives). It takes under a minute and students remember it.
 
 The ``Lessons'' table maps the case study back to the principles from Part 1. End with the takeaway: \textbf{what question does the graph answer, and is every relevant case on it?}
 
-\needspace{18\baselineskip}
-\subsection{Example 6.5: your turn in R (slide 26)}
-\begin{lstlisting}
-orings <- orings %>%
-  mutate(temp_c = (temperature - 32) * 5 / 9)
+\needspace{14\baselineskip}
+\subsection{Example 6.5: your turn, by hand (slide 20)}
+Give students about five minutes. The four conversions are on the slide. For the sketch, these are the points they need:
 
-ggplot(orings, aes(x = temp_c, y = damaged, colour = any_damage)) +
-  geom_point(size = 3) +
-  scale_colour_manual(values = c(No = "grey55", Yes = "#C44E52")) +
-  labs(title = "Every launch below 18°C had O-ring damage",
-       x = "Temperature at launch (°C)", y = "Damaged O-rings",
-       colour = "Any damage?") +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-$65$\textdegree F $= (65-32)\times 5/9 \approx 18.3$\textdegree C; the launch at 36\textdegree F was about 2.2\textdegree C; the coldest earlier launch, 53\textdegree F, was about 11.7\textdegree C.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+  \toprule
+  Flights with damage (\textdegree F) & 53 & 57 & 58 & 63 & 70 & 70 & 75 \\
+  In \textdegree C & 11.7 & 13.9 & 14.4 & 17.2 & 21.1 & 21.1 & 23.9 \\
+  Damaged O-rings & 5 & 1 & 1 & 1 & 1 & 1 & 1 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+The 16 flights with no damage lie along 0, from 18.9\textdegree C to 27.2\textdegree C. The Challenger launch, at 2.2\textdegree C, is far to the left of every point. Two mistakes are common: starting the temperature axis at 10\textdegree C, which leaves no room for the launch, and leaving out the zeros, which brings back Graph 1.
 
 % =============================================================
 \section{Common student misconceptions}
@@ -349,8 +313,8 @@ $65$\textdegree F $= (65-32)\times 5/9 \approx 18.3$\textdegree C; the launch at
 
 \begin{enumerate}
   \item \textbf{Quiz question.} Show Graph 1 only and ask: ``An engineer concludes that temperature does not affect O-ring damage. What is wrong with the reasoning?'' (Answer: the flights with no damage were left out; sampling bias.)
-  \item \textbf{Lab extension.} Plot the \textbf{proportion} of O-rings damaged, \texttt{damaged / 6}, against temperature, and add \texttt{geom\_smooth(se = FALSE)}. Discuss what the curve suggests at 36\textdegree F and why we should not trust it there.
-  \item \textbf{Graph makeover assignment.} Students find a graph in the news, identify which of the seven principles it breaks, and redraw it in R with a one-paragraph justification.
+  \item \textbf{Optional R extension.} Plot the \textbf{proportion} of O-rings damaged, \texttt{damaged / 6}, against temperature, and add \texttt{geom\_smooth(se = FALSE)}. Discuss what the curve suggests at 36\textdegree F and why we should not trust it there.
+  \item \textbf{Graph makeover assignment.} Students find a graph in the news, identify which of the seven principles it breaks, and redraw it by hand with a one-paragraph justification.
   \item \textbf{Ethics discussion.} The engineers raised concerns but could not convince the managers. Ask: what responsibility does the person presenting data have to make the message clear? (This connects well with the ethics discussion in Chapter 2.)
   \item \textbf{Looking ahead.} Return to these data in Chapter 9 (logistic regression), where students can model the probability of damage as a function of temperature.
 \end{enumerate}

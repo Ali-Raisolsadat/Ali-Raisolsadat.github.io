@@ -2230,6 +2230,27 @@ padding: 10px 44px 44px !important;
 body { background: #ffffff; }
 .toc-content { border: 0; box-shadow: none; }
 }
+
+details.more {
+margin: 1em 0;
+border: 1px solid #d6e2ee;
+border-left: 5px solid var(--accent);
+border-radius: 7px;
+overflow: hidden;
+}
+details.more > summary {
+display: list-item;
+padding: 0.6em 0.95em;
+background: #eef3f8;
+color: var(--navy);
+font-weight: 600;
+cursor: pointer;
+}
+details.more > pre,
+details.more > p,
+details.more > ul {
+margin: 0.9em;
+}
 </style>
 <button id="toc-toggle" type="button" aria-label="Toggle table of contents" aria-expanded="true">
 <span class="menu-icon" aria-hidden="true">☰</span> <span class="close-icon" aria-hidden="true">×</span> <span class="sr-only">Toggle table of contents</span>
@@ -2277,8 +2298,9 @@ illustrated with the <code>loan50</code> data.</li>
 <li>Work through a <strong>case study</strong>: the <strong>Space
 Shuttle Challenger disaster</strong> of 1986, where the right graph of
 data that already existed was never drawn.</li>
-<li>See the <strong>R code</strong> for every plot, so you can make each
-one yourself in the lab.</li>
+<li>Practise with <strong>pen and paper</strong>. The <strong>R
+code</strong> for every plot is optional, and you can open it in the
+drop-downs.</li>
 </ol>
 </blockquote>
 <blockquote>
@@ -2367,6 +2389,10 @@ there are more than a few categories. The colours in the pie carry no
 meaning, and a 3-D effect would only make the slices harder to compare.
 The bar chart is also <strong>sorted</strong> (order matters) and
 <strong>horizontal</strong> (readable labels).</p>
+<details class="more">
+<summary>
+Optional: the R code for the bar chart
+</summary>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(openintro)</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
@@ -2387,6 +2413,7 @@ size.</li>
 <li>Putting the categories on the <code>y</code> axis makes the bars
 horizontal, which leaves room for long labels.</li>
 </ul>
+</details>
 </div>
 <div id="use-colour-to-draw-attention" class="section level3" number="6.2.2">
 <h3><span class="header-section-number">6.2.2</span> Use Colour to Draw
@@ -2405,6 +2432,10 @@ bars? On the right, a single colour points to the bar that the
 <strong>title</strong> talks about. Not everyone sees colour in the same
 way, so it helps to say the message in words too (here, in the
 title).</p>
+<details class="more">
+<summary>
+Optional: the R code for the highlighted bar chart
+</summary>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># A new TRUE/FALSE variable: is this the bar we want to highlight?</span></span>
 <span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>purposes <span class="ot">&lt;-</span> purposes <span class="sc">%&gt;%</span></span>
 <span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">highlight =</span> loan_purpose <span class="sc">==</span> <span class="st">&quot;credit_card&quot;</span>)</span>
@@ -2416,6 +2447,7 @@ title).</p>
 <span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Credit cards: 13 of 50 loans&quot;</span>,</span>
 <span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Number of loans&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
 <span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code></pre></div>
+</details>
 </div>
 <div id="tell-a-story-pick-a-purpose-choose-colours-well" class="section level3" number="6.2.3">
 <h3><span class="header-section-number">6.2.3</span> Tell a Story, Pick
@@ -2631,6 +2663,10 @@ damaged</td>
 </tr>
 </tbody>
 </table>
+<details class="more">
+<summary>
+Optional: load the data in R
+</summary>
 <p>First we load the data and create two new variables that we will use
 in the plots.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
@@ -2649,6 +2685,7 @@ in the plots.</p>
 <p><code>mutate()</code> adds new variables, and <code>filter()</code>
 keeps only the rows that meet a condition: here, the 7 flights that had
 some damage.</p>
+</details>
 </div>
 <div id="graph-1-only-the-flights-with-damage" class="section level3" number="6.3.4">
 <h3><span class="header-section-number">6.3.4</span> Graph 1: Only the
@@ -2668,6 +2705,10 @@ Flights</h3>
 0). Every one of them launched at <strong>66°F or warmer</strong>, and
 every flight <strong>below 65°F</strong> had damage. The pattern is now
 obvious.</p>
+<details class="more">
+<summary>
+Optional: the R code for Graphs 1 and 2
+</summary>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">ggplot</span>(orings, <span class="fu">aes</span>(<span class="at">x =</span> temperature, <span class="at">y =</span> damaged)) <span class="sc">+</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> <span class="st">&quot;#2A6FA8&quot;</span>,</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>             <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">width =</span> <span class="dv">0</span>, <span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">seed =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
@@ -2687,12 +2728,13 @@ little <strong>up or down</strong> (never left or right, so the
 temperatures stay exact). <code>seed = 1</code> gives the same jitter
 every time the code runs.</li>
 </ul>
+</details>
 <div id="example-6.2-what-went-wrong-with-graph-1" class="section level4 unnumbered">
 <h4 class="unnumbered">Example 6.2: What Went Wrong With Graph 1?</h4>
 <div class="question">
-<p>Graph 1 and Graph 2 are drawn from the same dataset with the same
-code. Why do they lead to opposite conclusions? Which flights were left
-out of Graph 1, and why did they matter?</p>
+<p>Graph 1 and Graph 2 are drawn from the same dataset. Why do they lead
+to opposite conclusions? Which flights were left out of Graph 1, and why
+did they matter?</p>
 </div>
 <div class="solution">
 <p>Graph 1 left out the <strong>16 flights with zero damage</strong>.
@@ -2771,6 +2813,10 @@ the dataset: the shaded band shows the range of temperatures where we
 <strong>launched</strong>, far outside it.</li>
 <li>It gives the <strong>source</strong> of the data.</li>
 </ul>
+<details class="more">
+<summary>
+Optional: the R code for Graph 3
+</summary>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">ggplot</span>(orings, <span class="fu">aes</span>(<span class="at">x =</span> temperature, <span class="at">y =</span> damaged)) <span class="sc">+</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">&quot;rect&quot;</span>, <span class="at">xmin =</span> <span class="dv">53</span>, <span class="at">xmax =</span> <span class="dv">81</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>,</span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">&quot;grey92&quot;</span>) <span class="sc">+</span>                        <span class="co"># range of the data</span></span>
@@ -2800,6 +2846,7 @@ temperature.</li>
 <li>The layers are drawn in order, so the band comes first and the
 points are drawn on top of it.</li>
 </ul>
+</details>
 </div>
 <div id="two-more-views-of-the-same-data" class="section level3" number="6.3.7">
 <h3><span class="header-section-number">6.3.7</span> Two More Views of
@@ -2818,6 +2865,10 @@ counts written on the bars; colour draws attention to the cold launches.
 On the right, side-by-side box plots (Chapter 4) compare the launch
 temperatures of flights with and without damage: the flights with damage
 launched at <strong>lower</strong> temperatures.</p>
+<details class="more">
+<summary>
+Optional: the R code for these two graphs
+</summary>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># One row per temperature group: flights, flights with damage, percent</span></span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>group_summary <span class="ot">&lt;-</span> orings <span class="sc">%&gt;%</span></span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="fu">group_by</span>(temp_group) <span class="sc">%&gt;%</span></span>
@@ -2843,6 +2894,7 @@ launched at <strong>lower</strong> temperatures.</p>
 <span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Launch temperature by O-ring damage&quot;</span>,</span>
 <span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Temperature at launch (°F)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Any damage?&quot;</span>) <span class="sc">+</span></span>
 <span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code></pre></div>
+</details>
 <div id="example-6.4-outside-the-data" class="section level4 unnumbered">
 <h4 class="unnumbered">Example 6.4: Outside the Data</h4>
 <div class="question">
@@ -2938,15 +2990,74 @@ range of the data</td>
 <p>Before you draw a graph, ask: <strong>what question does it
 answer</strong>, and is <strong>every relevant case</strong> on it?</p>
 </blockquote>
-<div id="example-6.5-your-turn-in-r" class="section level4 unnumbered">
-<h4 class="unnumbered">Example 6.5: Your Turn in R</h4>
+<div id="example-6.5-your-turn-by-hand" class="section level4 unnumbered">
+<h4 class="unnumbered">Example 6.5: Your Turn, by Hand</h4>
 <div class="question">
-<p>Redraw Graph 2 with the temperature in <strong>Celsius</strong>,
-<span class="math inline">\(C = (F - 32) \times 5/9\)</span>, with a
-title that states the message, and with the points coloured by
-<code>any_damage</code>.</p>
+<p>Most Canadians think in <strong>Celsius</strong>. The formula is
+<span class="math inline">\(C = (F - 32) \times 5/9\)</span>.</p>
+<ol style="list-style-type: decimal">
+<li>Convert these temperatures to Celsius: the Challenger launch (36°F),
+the coldest earlier launch (53°F), the 65°F cut-off, and the warmest
+launch (81°F).</li>
+<li>Sketch Graph 2 by hand with a Celsius axis. Plot the four cold
+launches (53, 57, 58 and 63°F) and the three warm launches with damage
+(70, 70 and 75°F), and draw a band along 0 for the 16 flights with no
+damage. Mark the Challenger launch.</li>
+<li>Write a title that states the message.</li>
+</ol>
 </div>
 <div class="solution">
+<ol style="list-style-type: decimal">
+<li><p>The converted temperatures are:</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="right">°F</th>
+<th align="right">°C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Challenger launch</td>
+<td align="right">36</td>
+<td align="right"><span class="math inline">\((36-32) \times 5/9 =
+2.2\)</span></td>
+</tr>
+<tr class="even">
+<td align="left">Coldest earlier launch</td>
+<td align="right">53</td>
+<td align="right"><span class="math inline">\((53-32) \times 5/9 =
+11.7\)</span></td>
+</tr>
+<tr class="odd">
+<td align="left">Cut-off</td>
+<td align="right">65</td>
+<td align="right"><span class="math inline">\((65-32) \times 5/9 =
+18.3\)</span></td>
+</tr>
+<tr class="even">
+<td align="left">Warmest launch</td>
+<td align="right">81</td>
+<td align="right"><span class="math inline">\((81-32) \times 5/9 =
+27.2\)</span></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>The cold launches are at 11.7, 13.9, 14.4 and 17.2°C, with 5, 1,
+1 and 1 damaged O-rings. The warm launches with damage are at 21.1°C
+(two flights) and 23.9°C, with 1 damaged O-ring each. The flights with
+no damage run from 18.9°C (66°F) to 27.2°C (81°F). The Challenger
+launch, at 2.2°C, is far to the left of every point. The pattern is the
+same as in Graph 2, because changing the units does not change the
+shape.</p></li>
+<li><p>Example: <em>“Every launch below 18°C had O-ring
+damage”</em>.</p></li>
+</ol>
+<details class="more">
+<summary>
+Optional: the R code for this graph
+</summary>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>orings <span class="ot">&lt;-</span> orings <span class="sc">%&gt;%</span></span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">temp_c =</span> (temperature <span class="sc">-</span> <span class="dv">32</span>) <span class="sc">*</span> <span class="dv">5</span> <span class="sc">/</span> <span class="dv">9</span>)</span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
@@ -2957,8 +3068,7 @@ title that states the message, and with the points coloured by
 <span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Temperature at launch (°C)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Damaged O-rings&quot;</span>,</span>
 <span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">&quot;Any damage?&quot;</span>) <span class="sc">+</span></span>
 <span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code></pre></div>
-<p>65°F is <span class="math inline">\((65 - 32) \times 5/9 \approx
-18.3\)</span>°C, and the Challenger launch at 36°F was about 2°C.</p>
+</details>
 </div>
 <hr />
 </div>
@@ -2967,13 +3077,14 @@ title that states the message, and with the points coloured by
 <div id="practice" class="section level2" number="6.4">
 <h2><span class="header-section-number">6.4</span> Practice</h2>
 <ul>
-<li><strong>R tutorial</strong> (self-paced, in your browser): Tutorial
-2, <em>Exploratory data analysis</em>, lessons 1–4, at <a href="https://openintrostat.github.io/ims-tutorials/02-explore" class="uri">https://openintrostat.github.io/ims-tutorials/02-explore</a>.</li>
-<li><strong>R lab</strong>: <em>Intro to data: flight delays</em>.</li>
-<li><strong>Try it</strong>: take any plot from Chapters 4 and 5 and
-improve it using the seven principles. What is its
-<strong>message</strong>? Does the title say it? Is every relevant case
-shown? Would a colour-blind reader understand it?</li>
+<li><strong>Optional R tutorial</strong> (self-paced, in your browser):
+Tutorial 2, <em>Exploratory data analysis</em>, lessons 1–4, at <a href="https://openintrostat.github.io/ims-tutorials/02-explore" class="uri">https://openintrostat.github.io/ims-tutorials/02-explore</a>.</li>
+<li><strong>Optional R lab</strong>: <em>Intro to data: flight
+delays</em>.</li>
+<li><strong>Try it with pen and paper</strong>: take any plot from
+Chapters 4 and 5 and sketch a better version using the seven principles.
+What is its <strong>message</strong>? Does the title say it? Is every
+relevant case shown? Would a colour-blind reader understand it?</li>
 </ul>
 <hr />
 </div>

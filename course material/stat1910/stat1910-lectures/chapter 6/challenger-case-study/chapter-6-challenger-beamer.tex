@@ -154,28 +154,6 @@
     \end{column}
   \end{columns}}
 
-% ---------- R code on slides ----------
-\usepackage{listings}
-\definecolor{codebg}{HTML}{F4F7F5}
-\lstdefinestyle{rcode}{
-  language=R,
-  basicstyle=\ttfamily\fontsize{7.2}{8.6}\selectfont\color{ink},
-  backgroundcolor=\color{codebg},
-  frame=single, rulecolor=\color{rule}, framesep=4pt,
-  xleftmargin=4pt, xrightmargin=4pt,
-  keywordstyle=\color{upeigreen}\bfseries,
-  stringstyle=\color{warn},
-  commentstyle=\color{muted}\itshape,
-  morekeywords={library,ggplot,aes,geom_col,geom_point,geom_vline,geom_boxplot,geom_text,
-    labs,theme_minimal,theme_void,coord_polar,annotate,scale_fill_manual,
-    scale_colour_manual,scale_x_continuous,scale_y_continuous,position_jitter,
-    mutate,filter,count,group_by,summarise,reorder,ifelse,glimpse,theme},
-  showstringspaces=false, columns=fullflexible, keepspaces=true,
-  literate={°}{{\textdegree}}1,
-  aboveskip=2pt, belowskip=2pt
-}
-\lstset{style=rcode}
-
 \title[Chapter 6: Applications: Explore]{Chapter 6: Applications: Explore}
 \subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
 \author{Ali Raisolsadat}
@@ -199,7 +177,7 @@
   \begin{enumerate}
     \item \textbf{Principles} of effective graphics, using the \texttt{loan50} data.
     \item \textbf{Case study}: the \textbf{Space Shuttle Challenger disaster} (1986), where the right graph was never drawn.
-    \item The \textbf{R code} for every plot, so you can make them yourself in the lab.
+    \item \textbf{Practice} with pen and paper.
   \end{enumerate}
   \vspace{0.3cm}
   \begin{alertblock}{The fundamental principle}
@@ -239,60 +217,12 @@
 \end{frame}
 
 % SLIDE 5
-\begin{frame}[fragile]{R Code: A Sorted, Horizontal Bar Chart}
-\begin{lstlisting}
-library(tidyverse)
-library(openintro)
-
-# Count the loans for each purpose and drop the empty purposes
-purposes <- loan50 %>%
-  count(loan_purpose) %>%
-  filter(n > 0)
-
-# x = the count, y = the purpose sorted by its count
-ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
-  geom_col(fill = "#2A6FA8") +
-  labs(title = "Loan purpose (bar chart)",
-       x = "Number of loans", y = NULL) +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \small
-  \begin{itemize}
-    \item \texttt{reorder(loan\_purpose, n)} orders the bars by size (\textbf{order matters}).
-    \item Putting the categories on the \texttt{y} axis makes the bars horizontal (\textbf{readable labels}).
-  \end{itemize}
-\end{frame}
-
-% SLIDE 6
 \begin{frame}{Use Colour to Draw Attention}
   \figpair[0.58]{fig_ch6_default_colors.png}{fig_ch6_highlight.png}
   \small On the left, eight colours mean nothing, and the reader wonders whether they do. On the right, one colour points to the bar the \textbf{title} talks about.
 \end{frame}
 
-% SLIDE 7
-\begin{frame}[fragile]{R Code: Highlighting One Bar}
-\begin{lstlisting}
-# A new TRUE/FALSE variable: is this the bar we want to highlight?
-purposes <- purposes %>%
-  mutate(highlight = loan_purpose == "credit_card")
-
-ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
-                     fill = highlight)) +
-  geom_col(show.legend = FALSE) +
-  scale_fill_manual(values = c("grey75", "#B03A2E")) +
-  labs(title = "Credit cards: 13 of 50 loans",
-       x = "Number of loans", y = NULL) +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \small
-  \begin{itemize}
-    \item \texttt{fill = highlight} colours the bars by the TRUE/FALSE variable.
-    \item \texttt{scale\_fill\_manual()} chooses the colours: grey for FALSE, red for TRUE.
-    \item The \textbf{title states the message}; the colour points to it.
-  \end{itemize}
-\end{frame}
-
-% SLIDE 8
+% SLIDE 6
 \begin{frame}{Tell a Story, Pick a Purpose, Choose Colours Well}
   \begin{itemize}
     \item \textbf{Tell a story.} Add information that is \textbf{not in the dataset}: a reference line, the date of an event, a note on the plot. Context turns a plot into a message.
@@ -302,7 +232,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \end{itemize}
 \end{frame}
 
-% SLIDE 9
+% SLIDE 7
 \begin{frame}{Example 6.1: Critique a Graph}
   \begin{block}{Question}
     \small A news website shows the populations of Canada's 13 provinces and territories as a \textbf{3-D pie chart} with a rainbow of colours and a legend in \textbf{alphabetical} order. Suggest three improvements.
@@ -321,7 +251,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
 \section{Case Study: The Challenger Disaster}
 % =============================================================
 
-% SLIDE 10
+% SLIDE 8
 \begin{frame}{January 28, 1986}
   \begin{itemize}
     \item The Space Shuttle \textbf{Challenger} broke apart \textbf{73 seconds} after launch from Florida. All \textbf{seven} crew members died, including Christa McAuliffe, the first teacher selected to fly in space. Millions of students were watching live.
@@ -334,7 +264,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \end{alertblock}
 \end{frame}
 
-% SLIDE 11
+% SLIDE 9
 \begin{frame}{The Night Before}
   \begin{itemize}
     \item On the evening of January 27, engineers at \textbf{Morton Thiokol}, the company that built the boosters, held a teleconference with NASA.
@@ -346,7 +276,7 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \small\color{muted} The decision was not only about statistics, but a clear graph of the data that already existed would have made the danger hard to ignore. Let's draw it.
 \end{frame}
 
-% SLIDE 12
+% SLIDE 10
 \begin{frame}{The Data: 23 Shuttle Flights Before Challenger}
   \centering\small
   \begin{tabular}{rr@{\hspace{0.9cm}}rr@{\hspace{0.9cm}}rr@{\hspace{0.9cm}}rr}
@@ -366,31 +296,11 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
   \raggedright
   \begin{itemize}
     \item Each \textbf{case} is one flight. \texttt{temperature}: launch temperature (\textdegree F). \texttt{damaged}: number of the \textbf{6} O-rings that were damaged.
-    \item The data are in the \texttt{orings} dataset of the \texttt{openintro} R package.
+    \item Source: the \texttt{orings} dataset in the \texttt{openintro} package (UCI Machine Learning Repository).
   \end{itemize}
 \end{frame}
 
-% SLIDE 13
-\begin{frame}[fragile]{R Code: Load and Prepare the Data}
-\begin{lstlisting}
-library(tidyverse)
-library(openintro)
-
-glimpse(orings)    # 23 rows: mission, temperature, damaged, undamaged
-
-orings <- orings %>%
-  mutate(
-    any_damage = ifelse(damaged > 0, "Yes", "No"),
-    temp_group = ifelse(temperature < 65, "Below 65°F", "65°F or warmer")
-  )
-
-damaged_only <- orings %>%
-  filter(damaged > 0)
-\end{lstlisting}
-  \small \texttt{mutate()} adds new variables; \texttt{filter()} keeps the rows that meet a condition (here: the flights with damage, for Graph 1).
-\end{frame}
-
-% SLIDE 14
+% SLIDE 11
 \begin{frame}{Graph 1: Only the Flights With Damage}
   \begin{figtext}[0.58]{fig_ch6_damaged_only.png}
     \small
@@ -404,7 +314,7 @@ damaged_only <- orings %>%
   \end{figtext}
 \end{frame}
 
-% SLIDE 15
+% SLIDE 12
 \begin{frame}{Graph 2: All 23 Flights}
   \begin{figtext}[0.58]{fig_ch6_all_flights.png}
     \small
@@ -421,29 +331,10 @@ damaged_only <- orings %>%
   \end{figtext}
 \end{frame}
 
-% SLIDE 16
-\begin{frame}[fragile]{R Code: Graphs 1 and 2}
-\begin{lstlisting}
-# Graph 2: all 23 flights
-ggplot(orings, aes(x = temperature, y = damaged)) +
-  geom_point(size = 3, colour = "#2A6FA8",
-             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
-  scale_y_continuous(limits = c(-0.3, 6), breaks = 0:6) +
-  labs(title = "All 23 flights",
-       x = "Temperature at launch (°F)", y = "Damaged O-rings") +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \small
-  \begin{itemize}
-    \item \textbf{Graph 1 is the same code} with \texttt{damaged\_only} in place of \texttt{orings} (and a new title). Same code, different data, opposite conclusion.
-    \item \texttt{position\_jitter(width = 0, height = 0.1)} moves points only up or down; \texttt{seed = 1} gives the same jitter every time.
-  \end{itemize}
-\end{frame}
-
-% SLIDE 17
+% SLIDE 13
 \begin{frame}{Example 6.2: What Went Wrong With Graph 1?}
   \begin{block}{Question}
-    Graph 1 and Graph 2 are drawn from the same dataset with the same code. Why do they lead to opposite conclusions? Which flights were left out of Graph 1, and why did they matter?
+    Graph 1 and Graph 2 are drawn from the same dataset. Why do they lead to opposite conclusions? Which flights were left out of Graph 1, and why did they matter?
   \end{block}
   \begin{exampleblock}{Solution}
     Graph 1 left out the \textbf{16 flights with zero damage}. Those flights are the evidence: they all launched in \textbf{warm} weather. Without them, we only see that damage happens at many temperatures, and we cannot compare cold launches with warm ones.
@@ -453,7 +344,7 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 18
+% SLIDE 14
 \begin{frame}{Example 6.3: Cold and Warm Launches}
   \begin{block}{Question}
     For launches \textbf{below 65\textdegree F} and \textbf{65\textdegree F or warmer}, count the flights, the flights with damage, and the damaged O-rings. Compare the two groups.
@@ -473,68 +364,19 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 19
+% SLIDE 15
 \begin{frame}{Graph 3: Telling the Story}
   \figfull[0.65]{fig_ch6_story.png}
   \vspace{-0.15cm}\centering\small Grey band: where we \textbf{have data}. Dashed line: where Challenger \textbf{launched}.
 \end{frame}
 
-% SLIDE 20
-\begin{frame}[fragile]{R Code: Graph 3}
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.7}\selectfont\color{ink}]
-ggplot(orings, aes(x = temperature, y = damaged)) +
-  annotate("rect", xmin = 53, xmax = 81, ymin = -Inf, ymax = Inf,
-           fill = "grey92") +                        # range of the data
-  geom_vline(xintercept = 36, colour = "#B03A2E", linewidth = 1.2,
-             linetype = "dashed") +                  # the launch
-  annotate("text", x = 37, y = 5.6, hjust = 0, colour = "#B03A2E",
-           label = "Challenger launch\n36°F (2°C)") +
-  annotate("text", x = 67, y = 5.6, colour = "grey40",
-           label = "Range of the 23 earlier launches") +
-  geom_point(aes(colour = any_damage), size = 3,
-             position = position_jitter(width = 0, height = 0.1, seed = 1)) +
-  scale_colour_manual(values = c(No = "grey55", Yes = "#B03A2E")) +
-  scale_x_continuous(limits = c(30, 85), breaks = seq(30, 85, by = 5)) +
-  scale_y_continuous(limits = c(-0.3, 6.3), breaks = 0:6) +
-  labs(title = "Every launch below 65°F had O-ring damage",
-       subtitle = "Damaged O-rings (out of 6) on the 23 earlier shuttle flights",
-       x = "Temperature at launch (°F)", y = "Damaged O-rings",
-       colour = "Any damage?",
-       caption = "Source: openintro::orings (UCI Machine Learning Repository)") +
-  theme_minimal(base_size = 14) + theme(legend.position = "bottom")
-\end{lstlisting}
-\end{frame}
-
-% SLIDE 21
+% SLIDE 16
 \begin{frame}{Two More Views of the Same Data}
   \figpair[0.56]{fig_ch6_groups.png}{fig_ch6_box.png}
   \small \textbf{Left:} percent of flights with damage; colour draws attention to the cold launches. \textbf{Right:} side-by-side box plots (Chapter 4): damage goes with \textbf{lower} temperatures.
 \end{frame}
 
-% SLIDE 22
-\begin{frame}[fragile]{R Code: Percent of Flights With Damage}
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.7}\selectfont\color{ink}]
-# One row per temperature group: flights, flights with damage, percent
-group_summary <- orings %>%
-  group_by(temp_group) %>%
-  summarise(flights = n(),
-            with_damage = sum(damaged > 0),
-            percent = 100 * with_damage / flights)
-
-ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
-  geom_col(width = 0.6, show.legend = FALSE) +
-  geom_text(aes(label = paste0(with_damage, " of ", flights)),
-            vjust = -0.4, size = 5) +                   # "4 of 4" labels
-  scale_fill_manual(values = c("grey70", "#B03A2E")) +
-  scale_y_continuous(limits = c(0, 110), breaks = seq(0, 100, by = 25)) +
-  labs(title = "Flights with O-ring damage",
-       x = NULL, y = "Percent of flights") +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
-  \small The box plot: \texttt{ggplot(orings, aes(x = temperature, y = any\_damage)) + geom\_boxplot()}.
-\end{frame}
-
-% SLIDE 23
+% SLIDE 17
 \begin{frame}{Example 6.4: Outside the Data}
   \begin{block}{Question}
     The coldest launch in the data was 53\textdegree F. Challenger launched at about 36\textdegree F.
@@ -551,7 +393,7 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 24
+% SLIDE 18
 \begin{frame}{What Happened Next}
   \begin{itemize}
     \item President Reagan appointed the \textbf{Rogers Commission} to investigate. Its report showed the two plots we drew: the flights with damage only, and all the flights.
@@ -563,7 +405,7 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
   \small\color{muted} Statistician and designer Edward Tufte later used the Challenger charts as a classic example of how the way data are displayed can change a decision.
 \end{frame}
 
-% SLIDE 25
+% SLIDE 19
 \begin{frame}{Lessons for Communicating Data}
   \begin{center}\footnotesize
     \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{8.6cm}@{}}
@@ -585,34 +427,34 @@ ggplot(group_summary, aes(x = temp_group, y = percent, fill = temp_group)) +
   \end{alertblock}
 \end{frame}
 
-% SLIDE 26
-\begin{frame}[fragile]{Example 6.5: Your Turn in R}
+% SLIDE 20
+\begin{frame}{Example 6.5: Your Turn, by Hand}
   \begin{block}{Question}
-    Redraw Graph 2 in \textbf{Celsius}, $C = (F - 32) \times 5/9$, with a title that states the message, coloured by \texttt{any\_damage}.
+    \small Most Canadians think in \textbf{Celsius}: $C = (F - 32) \times 5/9$. Convert 36\textdegree F, 53\textdegree F, 65\textdegree F and 81\textdegree F. Then sketch Graph 2 with a Celsius axis, mark the Challenger launch, and write a title that states the message.
   \end{block}
   \begin{exampleblock}{Solution}
-\begin{lstlisting}[basicstyle=\ttfamily\fontsize{6.6}{7.7}\selectfont\color{ink}]
-orings <- orings %>%
-  mutate(temp_c = (temperature - 32) * 5 / 9)
-
-ggplot(orings, aes(x = temp_c, y = damaged, colour = any_damage)) +
-  geom_point(size = 3) +
-  scale_colour_manual(values = c(No = "grey55", Yes = "#B03A2E")) +
-  labs(title = "Every launch below 18°C had O-ring damage",
-       x = "Temperature at launch (°C)", y = "Damaged O-rings",
-       colour = "Any damage?") +
-  theme_minimal(base_size = 14)
-\end{lstlisting}
+    \begin{center}\footnotesize
+      \begin{tabular}{lrl}
+        \toprule
+        & \textbf{\textdegree F} & \textbf{\textdegree C} \\
+        \midrule
+        Challenger launch & 36 & $(36-32)\times 5/9 = 2.2$ \\
+        Coldest earlier launch & 53 & $(53-32)\times 5/9 = 11.7$ \\
+        Cut-off & 65 & $(65-32)\times 5/9 = 18.3$ \\
+        Warmest launch & 81 & $(81-32)\times 5/9 = 27.2$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    \small The pattern does not change, because new units do not change the shape. Title: ``Every launch below 18\textdegree C had O-ring damage.''
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 27
+% SLIDE 21
 \begin{frame}{Practice}
   \begin{itemize}
-    \item \textbf{R tutorial} (self-paced, in your browser): Tutorial 2, \textit{Exploratory data analysis}, lessons 1--4.\\
-      {\small\color{upeigreen}\texttt{openintrostat.github.io/ims-tutorials/02-explore}}
-    \item \textbf{R lab}: \textit{Intro to data: flight delays}.
-    \item \textbf{Try it}: take any plot from Chapters 4 and 5 and improve it with the seven principles. What is its \textbf{message}? Does the title say it? Is every case shown? Would a colour-blind reader understand it?
+    \item \textbf{Try it}: take any plot from Chapters 4 and 5 and sketch a better version with the seven principles. What is its \textbf{message}? Does the title say it? Is every case shown? Would a colour-blind reader understand it?
+    \item \textbf{Look for one}: find a graph in the news. Which cases might be \textbf{missing} from it? How would you find out?
+    \item \textbf{Explain it}: in three sentences, tell a friend why Graph 1 was misleading even though every point on it was correct.
   \end{itemize}
   \vspace{0.3cm}
   \begin{alertblock}{Remember}

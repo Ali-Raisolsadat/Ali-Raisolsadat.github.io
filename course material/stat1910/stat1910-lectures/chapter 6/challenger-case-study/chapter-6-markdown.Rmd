@@ -864,6 +864,30 @@ code span.al { color: #a40000; }
   body { background: #ffffff; }
   .toc-content { border: 0; box-shadow: none; }
 }
+
+/* Drop-down for optional code */
+details.more {
+  margin: 1em 0;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+details.more > summary {
+  display: list-item;
+  padding: 0.6em 0.95em;
+  background: #eef3f8;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.more > pre,
+details.more > p,
+details.more > ul {
+  margin: 0.9em;
+}
 </style>
 
 <button id="toc-toggle"
@@ -1084,7 +1108,7 @@ Graphs communicate ideas directly and quickly: "a picture is worth 1000 words." 
 >
 > 1. Learn **seven principles** of effective graphics, illustrated with the `loan50` data.
 > 2. Work through a **case study**: the **Space Shuttle Challenger disaster** of 1986, where the right graph of data that already existed was never drawn.
-> 3. See the **R code** for every plot, so you can make each one yourself in the lab.
+> 3. Practise with **pen and paper**. The **R code** for every plot is optional, and you can open it in the drop-downs.
 
 > **The fundamental principle**
 >
@@ -1121,6 +1145,9 @@ The two graphs below show the same information: the purposes of the 50 loans in 
 
 Can you tell from the pie which is larger, `home_improvement` or `other`? The eye compares **lengths** much better than **angles**, so a bar chart is usually easier to read than a pie chart, especially when there are more than a few categories. The colours in the pie carry no meaning, and a 3-D effect would only make the slices harder to compare. The bar chart is also **sorted** (order matters) and **horizontal** (readable labels).
 
+<details class="more">
+<summary>Optional: the R code for the bar chart</summary>
+
 ```{r bar-sorted-code, echo=TRUE, eval=FALSE}
 library(tidyverse)
 library(openintro)
@@ -1141,6 +1168,8 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
 - `reorder(loan_purpose, n)` orders the bars by their size.
 - Putting the categories on the `y` axis makes the bars horizontal, which leaves room for long labels.
 
+</details>
+
 ### Use Colour to Draw Attention
 
 <div style="display:flex; gap:1.2em; align-items:flex-start;">
@@ -1153,6 +1182,9 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n))) +
 </div>
 
 On the left, eight colours mean nothing, and the reader wonders whether they do: is there something similar about the pink and purple bars? On the right, a single colour points to the bar that the **title** talks about. Not everyone sees colour in the same way, so it helps to say the message in words too (here, in the title).
+
+<details class="more">
+<summary>Optional: the R code for the highlighted bar chart</summary>
 
 ```{r highlight-code, echo=TRUE, eval=FALSE}
 # A new TRUE/FALSE variable: is this the bar we want to highlight?
@@ -1167,6 +1199,8 @@ ggplot(purposes, aes(x = n, y = reorder(loan_purpose, n),
        x = "Number of loans", y = NULL) +
   theme_minimal(base_size = 14)
 ```
+
+</details>
 
 ### Tell a Story, Pick a Purpose, Choose Colours Well
 
@@ -1230,6 +1264,9 @@ The `orings` dataset in the `openintro` R package has one row for each of the **
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | **Damaged** | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 
+<details class="more">
+<summary>Optional: load the data in R</summary>
+
 First we load the data and create two new variables that we will use in the plots.
 
 ```{r load-code, echo=TRUE, eval=FALSE}
@@ -1250,6 +1287,8 @@ damaged_only <- orings %>%
 
 `mutate()` adds new variables, and `filter()` keeps only the rows that meet a condition: here, the 7 flights that had some damage.
 
+</details>
+
 ### Graph 1: Only the Flights With Damage
 
 <img src="fig_ch6_damaged_only.png" alt="Scatterplot of damaged O-rings against temperature for the 7 flights with damage only, showing no clear trend" />
@@ -1261,6 +1300,9 @@ This is the kind of view that was discussed before the launch: only the **7 flig
 <img src="fig_ch6_all_flights.png" alt="Scatterplot of damaged O-rings against temperature for all 23 flights; all flights with no damage launched at 66 degrees F or warmer" />
 
 Now add the **16 flights with no damage** (the points at 0). Every one of them launched at **66°F or warmer**, and every flight **below 65°F** had damage. The pattern is now obvious.
+
+<details class="more">
+<summary>Optional: the R code for Graphs 1 and 2</summary>
 
 ```{r graph2-code, echo=TRUE, eval=FALSE}
 ggplot(orings, aes(x = temperature, y = damaged)) +
@@ -1275,11 +1317,13 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
 - **Graph 1 is the same code** with `damaged_only` in place of `orings`, a new title, and `limits = c(0, 6)`. Same code, different data, opposite conclusion.
 - Several flights share the same temperature and damage count, so their points would sit on top of each other. `position_jitter(width = 0, height = 0.1)` moves each point a little **up or down** (never left or right, so the temperatures stay exact). `seed = 1` gives the same jitter every time the code runs.
 
+</details>
+
 #### Example 6.2: What Went Wrong With Graph 1? {-}
 
 ::: {.question}
 
-Graph 1 and Graph 2 are drawn from the same dataset with the same code. Why do they lead to opposite conclusions? Which flights were left out of Graph 1, and why did they matter?
+Graph 1 and Graph 2 are drawn from the same dataset. Why do they lead to opposite conclusions? Which flights were left out of Graph 1, and why did they matter?
 
 :::
 
@@ -1321,6 +1365,9 @@ This graph uses the principles from the first half of the chapter:
 - It **tells a story** with information that is not in the dataset: the shaded band shows the range of temperatures where we **have data**, and the dashed line shows where Challenger **launched**, far outside it.
 - It gives the **source** of the data.
 
+<details class="more">
+<summary>Optional: the R code for Graph 3</summary>
+
 ```{r graph3-code, echo=TRUE, eval=FALSE}
 ggplot(orings, aes(x = temperature, y = damaged)) +
   annotate("rect", xmin = 53, xmax = 81, ymin = -Inf, ymax = Inf,
@@ -1348,6 +1395,8 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
 - `geom_vline()` draws a vertical line at the launch temperature.
 - The layers are drawn in order, so the band comes first and the points are drawn on top of it.
 
+</details>
+
 ### Two More Views of the Same Data
 
 <div style="display:flex; gap:1.2em; align-items:flex-start;">
@@ -1360,6 +1409,9 @@ ggplot(orings, aes(x = temperature, y = damaged)) +
 </div>
 
 On the left, a bar chart shows the **percent** of flights with damage in each temperature group (Example 6.3), with the counts written on the bars; colour draws attention to the cold launches. On the right, side-by-side box plots (Chapter 4) compare the launch temperatures of flights with and without damage: the flights with damage launched at **lower** temperatures.
+
+<details class="more">
+<summary>Optional: the R code for these two graphs</summary>
 
 ```{r groups-code, echo=TRUE, eval=FALSE}
 # One row per temperature group: flights, flights with damage, percent
@@ -1388,6 +1440,8 @@ ggplot(orings, aes(x = temperature, y = any_damage)) +
        x = "Temperature at launch (°F)", y = "Any damage?") +
   theme_minimal(base_size = 14)
 ```
+
+</details>
 
 #### Example 6.4: Outside the Data {-}
 
@@ -1431,15 +1485,34 @@ The statistician and designer Edward Tufte later used the Challenger charts as a
 >
 > Before you draw a graph, ask: **what question does it answer**, and is **every relevant case** on it?
 
-#### Example 6.5: Your Turn in R {-}
+#### Example 6.5: Your Turn, by Hand {-}
 
 ::: {.question}
 
-Redraw Graph 2 with the temperature in **Celsius**, $C = (F - 32) \times 5/9$, with a title that states the message, and with the points coloured by `any_damage`.
+Most Canadians think in **Celsius**. The formula is $C = (F - 32) \times 5/9$.
+
+1. Convert these temperatures to Celsius: the Challenger launch (36°F), the coldest earlier launch (53°F), the 65°F cut-off, and the warmest launch (81°F).
+2. Sketch Graph 2 by hand with a Celsius axis. Plot the four cold launches (53, 57, 58 and 63°F) and the three warm launches with damage (70, 70 and 75°F), and draw a band along 0 for the 16 flights with no damage. Mark the Challenger launch.
+3. Write a title that states the message.
 
 :::
 
 ::: {.solution}
+
+1. The converted temperatures are:
+
+    | | °F | °C |
+    |:--|--:|--:|
+    | Challenger launch | 36 | $(36-32) \times 5/9 = 2.2$ |
+    | Coldest earlier launch | 53 | $(53-32) \times 5/9 = 11.7$ |
+    | Cut-off | 65 | $(65-32) \times 5/9 = 18.3$ |
+    | Warmest launch | 81 | $(81-32) \times 5/9 = 27.2$ |
+
+2. The cold launches are at 11.7, 13.9, 14.4 and 17.2°C, with 5, 1, 1 and 1 damaged O-rings. The warm launches with damage are at 21.1°C (two flights) and 23.9°C, with 1 damaged O-ring each. The flights with no damage run from 18.9°C (66°F) to 27.2°C (81°F). The Challenger launch, at 2.2°C, is far to the left of every point. The pattern is the same as in Graph 2, because changing the units does not change the shape.
+3. Example: *"Every launch below 18°C had O-ring damage"*.
+
+<details class="more">
+<summary>Optional: the R code for this graph</summary>
 
 ```{r celsius-code, echo=TRUE, eval=FALSE}
 orings <- orings %>%
@@ -1454,17 +1527,18 @@ ggplot(orings, aes(x = temp_c, y = damaged, colour = any_damage)) +
   theme_minimal(base_size = 14)
 ```
 
-65°F is $(65 - 32) \times 5/9 \approx 18.3$°C, and the Challenger launch at 36°F was about 2°C.
+</details>
 
 :::
+
 
 ---
 
 ## Practice
 
-- **R tutorial** (self-paced, in your browser): Tutorial 2, *Exploratory data analysis*, lessons 1--4, at <https://openintrostat.github.io/ims-tutorials/02-explore>.
-- **R lab**: *Intro to data: flight delays*.
-- **Try it**: take any plot from Chapters 4 and 5 and improve it using the seven principles. What is its **message**? Does the title say it? Is every relevant case shown? Would a colour-blind reader understand it?
+- **Optional R tutorial** (self-paced, in your browser): Tutorial 2, *Exploratory data analysis*, lessons 1--4, at <https://openintrostat.github.io/ims-tutorials/02-explore>.
+- **Optional R lab**: *Intro to data: flight delays*.
+- **Try it with pen and paper**: take any plot from Chapters 4 and 5 and sketch a better version using the seven principles. What is its **message**? Does the title say it? Is every relevant case shown? Would a colour-blind reader understand it?
 
 ---
 
