@@ -1,0 +1,2018 @@
+---
+title: "Chapters 8 and 9: Multiple and Logistic Regression"
+subtitle: "Introduction to Modern Statistics (2e)<br>by Mine Çetinkaya-Rundel and Johanna Hardin"
+author: "Instructor: Ali Raisolsadat"
+date: "Part III: Regression Modelling"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    toc_depth: 4
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+    pandoc_args:
+      - "--number-offset=7"
+---
+
+<style>
+/* ============================================================
+   CHAPTER 3 — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER TITLE FROM THE MAIN CONTENT
+   ============================================================ */
+
+/*
+   Chapter 7 is the visible chapter heading. Pandoc applies a section-number offset of 6 so that its subsections begin at 7.1.
+
+   Hide the visible "Chapter 7" H1 because the document title
+   already says Chapter 7, but KEEP the section itself so that
+   H2 headings are numbered 4.1, 4.2, 4.3, ...
+*/
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER 3 PARENT FROM THE TABLE OF CONTENTS
+   ============================================================ */
+
+
+/*
+   Hide the Chapter 7 parent entry itself so that only the numbered subsections appear in the floating table of contents.
+
+   Its children — 4.1, 4.2, 4.3, ... — remain visible.
+*/
+#TOC li:has(> a[href="#chapter-7-linear-regression-with-a-single-predictor"]) >
+  a[href="#chapter-7-linear-regression-with-a-single-predictor"] {
+  display: none !important;
+}
+
+
+/*
+   tocify may place the Chapter 7 subsections inside the same
+   list item. Remove spacing belonging to the hidden parent.
+*/
+#TOC li:has(> a[href="#chapter-7-linear-regression-with-a-single-predictor"]) {
+  margin-top: 0 !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
+
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
+
+/* The chapter sits on a white card, like the homework pages */
+.toc-content {
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+  margin-top: 28px;
+  margin-bottom: 48px;
+}
+
+@media screen and (min-width: 992px) {
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    padding: 10px 44px 44px !important;
+  }
+}
+
+@media print {
+  body { background: #ffffff; }
+  .toc-content { border: 0; box-shadow: none; }
+}
+
+/* Drop-down for optional code */
+details.more {
+  margin: 1em 0;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+details.more > summary {
+  display: list-item;
+  padding: 0.6em 0.95em;
+  background: #eef3f8;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.more > pre,
+details.more > p {
+  margin: 0.9em;
+}
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+
+<style>
+/* Chapters 8 and 9 only: keep wide tables inside the question and solution boxes */
+.question table, .solution table { font-size: 0.9em; }
+.question table th, .question table td,
+.solution table th, .solution table td { padding: 0.5em 0.55em !important; }
+.question, .solution { overflow-x: auto; }
+/* Show the title of Chapter 9 in the middle of the page */
+.section.chapter-root#chapter-9 > h1 {
+  display: block !important; margin: 2.5em 0 1em; padding: 0.7em 0.9em; border-radius: 6px;
+  background: #1F3A5F; color: #FFFFFF !important; font-size: 1.9em;
+}
+#chapter-9 > h1 .header-section-number { display: none; }
+</style>
+
+```{r generate_all_lecture_figures, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  error = FALSE
+)
+
+# ggplot2 draws the figures, which are saved as PNG files.
+# The openintro package supplies the mariokart, loans_full_schema and resume data.
+for (pkg in c("ggplot2", "openintro")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("Install the ", pkg, " package before knitting this chapter.")
+  }
+}
+suppressPackageStartupMessages(library(ggplot2))
+
+lecture_theme <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10, colour = "#333333"),
+    strip.text = element_text(size = 11.5, face = "bold"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", colour = NA),
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(8, 10, 8, 10)
+  )
+
+blue <- "#2A6FA8"; green <- "#2FA084"; red <- "#B03A2E"
+purple <- "#BC94CC"; gold <- "#D9961F"; grey <- "#A7B3BF"; navy <- "#1F3A5F"
+
+# The notes and the lecture slides use the same image files, so changing a
+# figure here also changes the slides the next time they are compiled.
+figure_scale <- 0.75
+save_plot <- function(filename, plot, width, height, scale = figure_scale) {
+  ggsave(filename, plot, width = width * scale, height = height * scale,
+         units = "in", dpi = 300 / scale, bg = "white")
+}
+
+# =============================================================
+# Data
+# =============================================================
+games <- subset(as.data.frame(openintro::mariokart), total_pr < 100)
+games$new <- as.numeric(games$cond == "new")
+games$condition <- factor(ifelse(games$new == 1, "New", "Used"), c("New", "Used"))
+loans <- as.data.frame(openintro::loans_full_schema)
+loans$income <- factor(as.character(loans$verified_income),
+                       c("Not Verified", "Source Verified", "Verified"))
+resume <- as.data.frame(openintro::resume)
+# Invented data: hours studied and pass (1) or fail (0)
+test20 <- data.frame(hours = seq(0.5, 10, 0.5),
+                     pass = c(0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1))
+
+# =============================================================
+# Chapter 8
+# =============================================================
+set.seed(3)
+save_plot("fig_ch8_recap.png", ggplot(games, aes(new, total_pr)) +
+  geom_jitter(width = 0.07, height = 0, size = 2, colour = blue, alpha = 0.5) +
+  geom_abline(intercept = 42.87, slope = 10.90, colour = red, linewidth = 1) +
+  annotate("point", x = 0:1, y = c(42.87, 53.77), size = 4, shape = 18, colour = navy) +
+  annotate("text", x = c(0.12, 0.88), y = c(40.9, 56.6), label = c("42.87", "53.77"),
+           hjust = c(0, 1), size = 4.4, colour = navy, fontface = "bold") +
+  scale_x_continuous(breaks = 0:1, labels = c("0 (used)", "1 (new)"), limits = c(-0.25, 1.25)) +
+  labs(title = "141 Mario Kart auctions", x = "Indicator: is the game new?", y = "Price ($)") +
+  lecture_theme, 6, 4.8)
+
+rates <- data.frame(income = factor(c("Not\nverified", "Source\nverified", "Verified"),
+                                    c("Not\nverified", "Source\nverified", "Verified")),
+                    rate = c(11.10, 12.52, 14.35))
+save_plot("fig_ch8_loans.png", ggplot(rates, aes(income, rate)) +
+  geom_col(width = 0.62, fill = c(grey, blue, blue)) +
+  geom_hline(yintercept = 11.10, linetype = "dashed", colour = navy, linewidth = 0.7) +
+  geom_text(aes(label = sprintf("%.2f%%", rate)), vjust = -0.5, size = 4.4, colour = navy, fontface = "bold") +
+  annotate("text", x = 2:3, y = c(11.81, 12.72), label = c("+1.42", "+3.25"), colour = "white", size = 4.4, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 16), expand = c(0, 0)) +
+  labs(title = "Average interest rate", x = "Was the income verified?", y = "Interest rate (%)") +
+  lecture_theme, 5.4, 5)
+
+wheel_means <- aggregate(wheels ~ condition, games, mean)
+save_plot("fig_ch8_wheels.png", ggplot(wheel_means, aes(condition, wheels, fill = condition)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = sprintf("%.2f", wheels)), vjust = -0.5, size = 4.8, colour = navy, fontface = "bold") +
+  scale_fill_manual(values = c(New = blue, Used = gold)) +
+  scale_y_continuous(limits = c(0, 1.85), expand = c(0, 0)) +
+  labs(title = "Average number of wheels", x = "Condition", y = "Wheels per game") + lecture_theme, 5.6, 4.8)
+
+set.seed(5)
+save_plot("fig_ch8_two_lines.png", ggplot(games, aes(wheels, total_pr, colour = condition, shape = condition)) +
+  geom_jitter(width = 0.1, height = 0, size = 2.1, alpha = 0.6) +
+  geom_abline(intercept = 36.78, slope = 7.23, colour = gold, linewidth = 1.1) +
+  geom_abline(intercept = 42.36, slope = 7.23, colour = blue, linewidth = 1.1) +
+  annotate("text", x = 3.55, y = c(72.6, 58.2), label = c("New", "Used"), colour = navy, fontface = "bold", size = 4.6) +
+  scale_colour_manual(values = c(New = blue, Used = gold)) + scale_shape_manual(values = c(New = 16, Used = 17)) +
+  labs(title = "Same slope, different starting point", x = "Number of steering wheels", y = "Price ($)", colour = NULL, shape = NULL) +
+  lecture_theme + theme(legend.position = "bottom", legend.text = element_text(size = 11)), 6, 5)
+
+# R-squared when useless predictors are added: averages of 300 simulations
+set.seed(1910)
+n_games <- nrow(games)
+base_x <- cbind(1, games$new, games$wheels)
+sst <- sum((games$total_pr - mean(games$total_pr))^2)
+extra <- 0:20
+r2_sims <- replicate(300, {
+  noise <- matrix(rnorm(n_games * 20), n_games)
+  sapply(extra, function(k) 1 - sum(lm.fit(cbind(base_x, noise[, seq_len(k)]), games$total_pr)$residuals^2) / sst)
+})
+r2_mean <- rowMeans(r2_sims)
+adj_mean <- 1 - (1 - r2_mean) * (n_games - 1) / (n_games - (extra + 2) - 1)
+r2_data <- data.frame(extra = rep(extra, 2), value = c(r2_mean, adj_mean),
+                      type = rep(c("R2", "Adjusted R2"), each = length(extra)))
+save_plot("fig_ch8_adjusted_r2.png", ggplot(r2_data, aes(extra, value, colour = type, linetype = type)) +
+  geom_line(linewidth = 1.2, show.legend = FALSE) +
+  annotate("text", x = 12, y = c(0.757, 0.704), label = c("R^2", "Adjusted~R^2"), parse = TRUE, colour = navy, size = 5) +
+  scale_colour_manual(values = c(R2 = red, `Adjusted R2` = blue)) +
+  scale_linetype_manual(values = c(R2 = "dashed", `Adjusted R2` = "solid")) +
+  scale_y_continuous(limits = c(0.68, 0.78)) +
+  labs(title = "Adding useless predictors", x = "Number of random columns added", y = "Value",
+       caption = "Average of 300 simulations") + lecture_theme, 6, 4.8)
+
+# =============================================================
+# Chapter 9
+# =============================================================
+pass_plot <- ggplot(test20, aes(hours, pass)) +
+  scale_x_continuous(breaks = seq(0, 10, 2), limits = c(0, 10.5)) +
+  labs(x = "Hours studied", y = "Pass (1) or fail (0)") + lecture_theme
+line_fit <- coef(lm(pass ~ hours, data = test20))
+save_plot("fig_ch9_line.png", pass_plot +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = c(-0.25, 1), ymax = c(0, 1.25), fill = red, alpha = 0.13) +
+  annotate("text", x = c(3.5, 3.5), y = c(-0.13, 1.13), label = "impossible", colour = red, size = 4.6, fontface = "bold") +
+  geom_abline(intercept = line_fit[1], slope = line_fit[2], colour = red, linewidth = 1.1) +
+  geom_point(size = 2.8, colour = blue) +
+  scale_y_continuous(breaks = seq(0, 1, 0.25), limits = c(-0.25, 1.25), expand = c(0, 0)) +
+  labs(title = "A straight line", caption = "Invented data"), 6, 4.8)
+curve9 <- data.frame(hours = seq(0, 10.5, 0.05))
+curve9$p <- predict(glm(pass ~ hours, family = binomial, data = test20), curve9, type = "response")
+save_plot("fig_ch9_curve.png", pass_plot +
+  geom_line(data = curve9, aes(y = p), colour = red, linewidth = 1.2) +
+  geom_point(size = 2.8, colour = blue) +
+  scale_y_continuous(breaks = seq(0, 1, 0.25), limits = c(-0.25, 1.25), expand = c(0, 0)) +
+  labs(title = "Logistic regression", caption = "Invented data"), 6, 4.8)
+
+logit <- data.frame(L = seq(-5, 5, 0.05)); logit$p <- plogis(logit$L)
+marks <- data.frame(L = qlogis(c(0.1, 0.5, 0.75)), p = c(0.1, 0.5, 0.75), label = c("p = 0.1", "p = 0.5", "p = 0.75"))
+save_plot("fig_ch9_logit.png", ggplot(logit, aes(L, p)) +
+  geom_hline(yintercept = c(0, 1), linetype = "dashed", colour = grey, linewidth = 0.8) +
+  geom_line(colour = red, linewidth = 1.2) + geom_point(data = marks, size = 3.4, colour = navy) +
+  geom_text(data = marks, aes(label = label), hjust = 0, nudge_x = 0.4, nudge_y = -0.03, size = 4.4, colour = navy) +
+  scale_x_continuous(breaks = seq(-4, 4, 2)) + scale_y_continuous(breaks = seq(0, 1, 0.25)) +
+  labs(title = "From log-odds to probability", x = "Log-odds", y = "Probability") + lecture_theme, 5.4, 5)
+
+calls <- data.frame(name = factor(c("\"White name\"", "\"Black name\""), c("\"White name\"", "\"Black name\"")),
+                    rate = 100 * c(235, 157) / 2435)
+save_plot("fig_ch9_callbacks.png", ggplot(calls, aes(name, rate, fill = name)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = sprintf("%.1f%%", rate)), vjust = -0.5, size = 4.8, colour = navy, fontface = "bold") +
+  scale_fill_manual(values = c(gold, blue)) + scale_y_continuous(limits = c(0, 11.5), expand = c(0, 0)) +
+  labs(title = "Résumés with a callback", x = "Name on the résumé", y = "Callback rate (%)") + lecture_theme, 5.4, 5)
+```
+
+# Chapter 8: Linear Regression with Multiple Predictors {.chapter-root .unlisted}
+
+In Chapter 7, one predictor gave us a line: $\hat{y} = b_0 + b_1 x$. In these two chapters, we change two things, **one at a time**.
+
+| | Predictors | Outcome |
+|:--|:--|:--|
+| Chapter 7: simple regression | One | A number |
+| Chapter 8: **multiple** regression | **Several** | A number |
+| Chapter 9: **logistic** regression | One or several | **Yes or no** |
+
+Software does the fitting for us. Our work is to choose the right model, read the output, predict with it and explain what it says.
+
+> **In these two chapters we will learn to**
+>
+> 1. Use a **categorical** predictor with more than two levels.
+> 2. Predict and **interpret slopes** in a multiple regression model.
+> 3. Explain why a slope changes when another predictor is added.
+> 4. Compare models with the **adjusted $R^2$**, and remove predictors that do not help.
+> 5. Recognize when **logistic regression** is the right model.
+> 6. Move between **probability**, **odds** and **log-odds**.
+> 7. Predict a **probability** from a logistic regression model, and interpret the sign of a slope.
+
+Every calculation can be done by hand with a **calculator**. The R code is optional, and you can open it in the drop-downs.
+
+| Dataset | What it contains |
+|:--|:--|
+| `mariokart` | **141 eBay auctions** of the game Mario Kart Wii, the same data as in Chapter 7 |
+| `loans_full_schema` | **10,000 loans** from the company Lending Club: interest rate and facts about the borrower |
+| `resume` | **4,870 fake résumés** that were sent to real employers: did the employer call back? |
+| Twenty students | Hours studied, and whether the student passed. These data are **invented** |
+
+---
+
+## Indicator and Categorical Predictors
+
+### Two Categories: A Reminder
+
+At the end of Chapter 7, we predicted the price of a game from its condition:
+
+$$\widehat{\text{price}} = 42.87 + 10.90 \times \text{new}$$
+
+The **indicator** is 1 for a new game and 0 for a used game. **Used** is the baseline, and its average price is \$42.87. New games cost \$10.90 more, on average.
+
+<img src="fig_ch8_recap.png" alt="Price of used and new games, with a line that connects the two averages" />
+
+### More Than Two Categories
+
+What if there are three categories? A lender may check a borrower's income. There are three levels:
+
+- **Not verified:** the income was not checked.
+- **Source verified:** only the source of the income was checked.
+- **Verified:** the source and the amount were checked.
+
+One indicator can only separate two groups, so three levels need **two** indicators.
+
+| Level | source | verified |
+|:--|:-:|:-:|
+| Not verified (baseline) | 0 | 0 |
+| Source verified | 1 | 0 |
+| Verified | 0 | 1 |
+
+> **Categorical predictors with several levels**
+>
+> The number of indicators is **one less** than the number of levels. The level without an indicator is the **baseline**, also called the **reference level**. Each slope compares one level with the baseline.
+
+#### Example 8.1: Income and Interest Rates {-}
+
+::: {.question}
+
+For the 10,000 loans, software gives the interest rate in percent:
+
+$$\widehat{\text{rate}} = 11.10 + 1.42 \times \text{source} + 3.25 \times \text{verified}$$
+
+1. Find the average rate at each level.
+2. How much higher is the average rate for "verified" than for "source verified"?
+3. Does checking the income cause higher rates?
+
+:::
+
+::: {.solution}
+
+1. Put the values of the two indicators into the equation.
+    - Not verified: $11.10 + 1.42(0) + 3.25(0) = \mathbf{11.10}\%$
+    - Source verified: $11.10 + 1.42(1) + 3.25(0) = \mathbf{12.52}\%$
+    - Verified: $11.10 + 1.42(0) + 3.25(1) = \mathbf{14.35}\%$
+2. The difference is $3.25 - 1.42 = \mathbf{1.83}$ percentage points. Both slopes are compared with the baseline, so we subtract them.
+3. **Not necessarily.** The data are observational. Lenders may ask for proof of income when they are already worried about a borrower. This worry is a **confounding variable**.
+
+<img src="fig_ch8_loans.png" alt="Average interest rate for three levels: 11.10, 12.52 and 14.35 percent" />
+
+:::
+
+#### Example 8.2: Four Seasons {-}
+
+::: {.question}
+
+A gym predicts its daily number of visits from the season (invented data).
+
+$$\widehat{\text{visits}} = 240 - 30 \times \text{spring} - 85 \times \text{summer} + 15 \times \text{fall}$$
+
+1. Which season is the baseline? Why are there only three indicators?
+2. Predict the number of visits on a winter day and on a summer day.
+3. How many more visits do we expect on a fall day than on a spring day?
+
+:::
+
+::: {.solution}
+
+1. **Winter** is the baseline. When all three indicators are 0, the season must be winter, so a fourth indicator is not needed.
+2. Winter: **240** visits. Summer: $240 - 85 = \mathbf{155}$ visits.
+3. Fall: $240 + 15 = 255$. Spring: $240 - 30 = 210$. The difference is $255 - 210 = \mathbf{45}$ visits.
+
+:::
+
+<details class="more">
+<summary>Optional: a predictor with three levels in R</summary>
+
+R makes the indicators for us. The first level becomes the baseline.
+
+```{r loans-code, echo=TRUE, eval=TRUE}
+library(tidyverse)
+library(openintro)
+
+loans <- loans_full_schema %>%
+  mutate(income = factor(verified_income,
+                         levels = c("Not Verified", "Source Verified", "Verified")))
+
+round(coef(lm(interest_rate ~ income, data = loans)), 2)
+```
+
+</details>
+
+---
+
+## Many Predictors in a Model
+
+### Is the Condition the Whole Story?
+
+New games cost \$10.90 more than used games, on average. But many games were sold with **steering wheels**, and a wheel adds value. New games came with almost twice as many wheels as used games.
+
+<img src="fig_ch8_wheels.png" alt="Average number of wheels: 1.58 for new games and 0.84 for used games" />
+
+So, when we compare new games with used games, we also compare games with more wheels to games with fewer wheels. How much of the \$10.90 is for the condition, and how much is for the wheels? To answer, we put **both** predictors in one model.
+
+> **The multiple regression model**
+>
+> $$\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + \cdots + b_k x_k$$
+>
+> Here, $k$ is the number of predictors. Each predictor has its own slope.
+
+The idea is the same as in Chapter 7. We choose the numbers $b_0, b_1, \ldots, b_k$ that make the **SSE** as small as possible, so this is still **least squares**. There is no short formula for several predictors, so we use software. For the Mario Kart data, software gives
+
+$$\widehat{\text{price}} = 36.78 + 5.58 \times \text{new} + 7.23 \times \text{wheels}$$
+
+### Two Predictors, Two Parallel Lines
+
+We can draw this model. Put 0 or 1 in the place of *new*:
+
+- **Used games:** $\hat{y} = 36.78 + 7.23 \times \text{wheels}$
+- **New games:** $\hat{y} = (36.78 + 5.58) + 7.23 \times \text{wheels} = 42.36 + 7.23 \times \text{wheels}$
+
+<img src="fig_ch8_two_lines.png" alt="Price against the number of wheels, with two parallel lines for new and used games" />
+
+The two lines have the same slope, so they are **parallel**. When we move along a line, one more wheel adds \$7.23. When we move from the lower line to the upper line, a new game adds \$5.58.
+
+### Interpreting a Slope
+
+> **The sentence to learn**
+>
+> **Holding the number of wheels constant**, we predict that a new game sells for \$5.58 more than a used game, on average.
+
+"Holding constant" means that we compare games with the **same number of wheels**. Only the condition is different. In every multiple regression model, name the predictors that you hold constant. As in Chapter 7, do not claim a cause from observational data.
+
+#### Example 8.3: Predicting a Price {-}
+
+::: {.question}
+
+Use $\widehat{\text{price}} = 36.78 + 5.58 \times \text{new} + 7.23 \times \text{wheels}$.
+
+1. Predict the price of a **new** game with **2** wheels.
+2. A **used** game with **1** wheel sold for \$47.00. Find its residual.
+
+:::
+
+::: {.solution}
+
+1. $\widehat{\text{price}} = 36.78 + 5.58(1) + 7.23(2) = 36.78 + 5.58 + 14.46 = \mathbf{56.82}$ dollars
+2. $\widehat{\text{price}} = 36.78 + 5.58(0) + 7.23(1) = 44.01$ dollars. The residual is $e = 47.00 - 44.01 = \mathbf{2.99}$, so the game sold for \$2.99 **more** than the model predicts.
+
+:::
+
+### Why Did the Slope Change?
+
+| Predictors in the model | Slope for new | Slope for wheels |
+|:--|:-:|:-:|
+| New only | **10.90** | – |
+| New and wheels | **5.58** | 7.23 |
+
+When *new* is alone in the model, it also gets the credit for the extra wheels. When both predictors are in the model, each one gets its own part. This means that a slope depends on **which other predictors** are in the model.
+
+> **Collinear predictors**
+>
+> Two predictors are **collinear** when they are **correlated** with each other. When the correlation is strong, it is hard to separate their effects, and we should interpret the slopes carefully.
+
+In the Mario Kart data, the correlation between *new* and *wheels* is 0.43. Collinear predictors are common in observational data. In an experiment, researchers can choose the values of the predictors so that they are not correlated.
+
+#### Example 8.4: The Rent of an Apartment {-}
+
+::: {.question}
+
+A model predicts monthly rent in dollars (invented data). Size is in square feet, distance is in kilometres from campus, and parking is 1 for yes and 0 for no.
+
+$$\widehat{\text{rent}} = 600 + 1.10 \times \text{size} - 45 \times \text{distance} + 120 \times \text{parking}$$
+
+1. Interpret the slope for distance.
+2. Predict the rent for 800 square feet, 2 km from campus, with parking.
+3. Does the intercept have a practical meaning?
+
+:::
+
+::: {.solution}
+
+1. **Holding size and parking constant**, each extra kilometre from campus lowers the predicted rent by **\$45**, on average.
+2. $\widehat{\text{rent}} = 600 + 1.10(800) - 45(2) + 120(1)$. This is $600 + 880 - 90 + 120 = \mathbf{1510}$ dollars.
+3. **No.** The intercept is the predicted rent when every predictor is 0. An apartment of 0 square feet does not exist.
+
+:::
+
+<details class="more">
+<summary>Optional: multiple regression in R</summary>
+
+Put a `+` between the predictors.
+
+```{r mario-code, echo=TRUE, eval=TRUE}
+games <- mariokart %>%
+  filter(total_pr < 100) %>%
+  mutate(new = if_else(cond == "new", 1, 0),
+         photo = if_else(stock_photo == "yes", 1, 0),
+         days = duration)
+
+two_predictors <- lm(total_pr ~ new + wheels, data = games)
+round(coef(two_predictors), 2)
+
+# A new game with 2 wheels
+predict(two_predictors, data.frame(new = 1, wheels = 2))
+```
+
+The prediction is slightly different from 56.82, because R does not round the slopes. As in Chapter 7, we leave out two auctions that sold several items together.
+
+</details>
+
+---
+
+## Adjusted R-squared
+
+### The Full Model
+
+We also know whether the auction used a **stock photo** (1 for yes) and how many **days** it lasted. A model with all of the predictors is called the **full model**.
+
+| | Estimate | Std. Error | t value | p-value |
+|:--|--:|--:|--:|--:|
+| (Intercept) | 36.21 | 1.51 | 23.92 | < 0.001 |
+| new | 5.13 | 1.05 | 4.88 | < 0.001 |
+| wheels | 7.29 | 0.55 | 13.13 | < 0.001 |
+| photo | 1.08 | 1.06 | 1.02 | 0.309 |
+| days | −0.03 | 0.19 | −0.14 | 0.888 |
+
+As in Chapter 7, the intercept and the slopes are in the **Estimate** column:
+
+$$\widehat{\text{price}} = 36.21 + 5.13 \times \text{new} + 7.29 \times \text{wheels} + 1.08 \times \text{photo} - 0.03 \times \text{days}$$
+
+### Why $R^2$ Is Not Enough
+
+Do we need all of these predictors? We cannot use $R^2$ to decide. To see why, we added columns of **random numbers** to the Mario Kart model. They have nothing to do with the price.
+
+<img src="fig_ch8_adjusted_r2.png" alt="When random columns are added, R-squared goes up and the adjusted R-squared stays flat" />
+
+$R^2$ still goes up, because a new predictor can never make it go down. So $R^2$ always prefers the biggest model, even when the predictors are useless. The **adjusted $R^2$** stays flat. It is not fooled.
+
+> **Adjusted $R^2$**
+>
+> $$R^2_{\text{adj}} = 1 - (1 - R^2) \times \frac{n - 1}{n - k - 1}$$
+>
+> - $n$ is the number of observations, and $k$ is the number of predictors.
+> - A categorical predictor with 3 levels adds 2 to $k$, because it has two indicators.
+> - The number $n - k - 1$ is called the **degrees of freedom**.
+
+The fraction is a **penalty** that grows with the number of predictors. A predictor must be useful enough to pay for its place in the model. The adjusted $R^2$ is a little smaller than $R^2$. We use it to **compare** models, and a **higher** value is better.
+
+#### Example 8.5: Two or Four Predictors? {-}
+
+::: {.question}
+
+There are $n = 141$ auctions. Which model is better?
+
+- **Model A** (new, wheels): $R^2 = 0.7165$
+- **Model B** (new, wheels, photo, days): $R^2 = 0.7190$
+
+:::
+
+::: {.solution}
+
+**Model A** has $k = 2$ predictors, so $n - k - 1 = 138$:
+
+$$R^2_{\text{adj}} = 1 - (1 - 0.7165) \times \frac{140}{138} = \mathbf{0.712}$$
+
+**Model B** has $k = 4$ predictors, so $n - k - 1 = 136$:
+
+$$R^2_{\text{adj}} = 1 - (1 - 0.7190) \times \frac{140}{136} = \mathbf{0.711}$$
+
+Model B has a higher $R^2$, as a bigger model always does. But **Model A** has the higher **adjusted** $R^2$, and it is simpler. We prefer Model A.
+
+:::
+
+---
+
+## Model Selection
+
+We want a model that is **as simple as possible** but still predicts well. There are two common ways to find one.
+
+> **Choosing predictors step by step**
+>
+> - **Backward elimination** starts with the **full model**. We remove one predictor at a time, the one that improves the adjusted $R^2$ the most. We stop when no removal improves it.
+> - **Forward selection** starts with **no predictors**. We add one predictor at a time, the one that improves the adjusted $R^2$ the most. We stop when no addition improves it.
+
+The **p-value** column gives a quick guide. We will study p-values in Chapter 11. For now, a **large** p-value means that there is **little evidence** that the predictor helps when the others are in the model. So the predictor with the **largest** p-value is the first one to consider removing.
+
+#### Example 8.6: Which Predictor Goes First? {-}
+
+::: {.question}
+
+The table shows the adjusted $R^2$ when we remove one predictor from the full Mario Kart model. The p-value is for the predictor that we remove, in the full model.
+
+| Model | Adjusted $R^2$ | p-value |
+|:--|:-:|:-:|
+| Full model | 0.7108 | |
+| Without new | 0.6626 | < 0.001 |
+| Without wheels | 0.3487 | < 0.001 |
+| Without photo | 0.7107 | 0.309 |
+| Without days | 0.7128 | 0.888 |
+
+1. Which predictor should we remove first?
+2. Which predictor matters the most?
+3. In the next step, removing photo gives an adjusted $R^2$ of 0.7124. What do we do?
+
+:::
+
+::: {.solution}
+
+1. Remove **days**. The adjusted $R^2$ goes up from 0.7108 to 0.7128. This predictor also has the largest p-value, so both guides agree.
+2. **Wheels** matters the most. Without it, the adjusted $R^2$ falls to 0.3487.
+3. The adjusted $R^2$ would go down from 0.7128 to 0.7124, so **we stop** and keep new, wheels and photo. The difference is tiny, so some people would still choose the simpler model with only new and wheels. Model selection needs judgement, not only a rule.
+
+:::
+
+#### Example 8.7: Forward Selection {-}
+
+::: {.question}
+
+The table shows the adjusted $R^2$ for models that add one predictor at a time to the Mario Kart model. Use forward selection to choose a model.
+
+| Step | new | wheels | photo | days |
+|:--|:-:|:-:|:-:|:-:|
+| 1. One predictor | 0.346 | 0.639 | 0.033 | 0.134 |
+| 2. Wheels, plus ... | 0.7124 | – | 0.6587 | 0.6528 |
+| 3. Wheels and new, plus ... | – | – | 0.7128 | 0.7107 |
+| 4. Wheels, new and photo, plus ... | – | – | – | 0.7108 |
+
+:::
+
+::: {.solution}
+
+- **Step 1:** add **wheels**, which has the highest value, 0.639.
+- **Step 2:** add **new**. The value goes up to 0.7124.
+- **Step 3:** add **photo**. The value goes up a little, to 0.7128.
+- **Step 4:** adding days gives 0.7108, which is lower, so **we stop**.
+
+The final model has wheels, new and photo. This is the same model as in Example 8.6. The two methods agree here, but they do not always agree.
+
+:::
+
+<details class="more">
+<summary>Optional: adjusted R-squared in R</summary>
+
+```{r select-code, echo=TRUE, eval=TRUE}
+full <- lm(total_pr ~ new + wheels + photo + days, data = games)
+without_days <- lm(total_pr ~ new + wheels + photo, data = games)
+
+summary(full)$adj.r.squared
+summary(without_days)$adj.r.squared
+```
+
+</details>
+
+---
+
+## More Practice
+
+#### Example 8.8: One Borrower {-}
+
+::: {.question}
+
+A model for the interest rate (in %) of the 10,000 loans is
+
+$$\begin{aligned}\widehat{\text{rate}} = {}& 1.90 + 1.00 \times \text{source} + 2.56 \times \text{verified} + 0.02 \times \text{debt} \\ & + 4.90 \times \text{credit use} + 0.39 \times \text{bankruptcy} \\ & + 0.15 \times \text{term} + 0.23 \times \text{checks}\end{aligned}$$
+
+Here, debt is a percentage of income, credit use is the fraction of the available credit that is used, term is the length of the loan in months, and checks is the number of credit checks in the last year.
+
+1. Interpret the slope for term.
+2. The first borrower has a verified income, a debt of 18.01, a credit use of 0.548, no bankruptcy, a term of 60 months and 6 credit checks. Predict the rate.
+3. The real rate was 14.07%. Find the residual.
+4. When bankruptcy is the only predictor, its slope is 0.74. Why is it 0.39 here?
+
+:::
+
+::: {.solution}
+
+1. **Holding the other predictors constant**, each extra month adds **0.15 percentage points** to the predicted rate, on average.
+2. Put each value into the equation. The indicators for source and bankruptcy are 0, so they add nothing. This gives $1.90 + 2.56 + 0.02(18.01) + 4.90(0.548) + 0.15(60) + 0.23(6)$, which is $\mathbf{17.89}\%$.
+3. $e = 14.07 - 17.89 = \mathbf{-3.82}$. The real rate was 3.82 percentage points **lower** than predicted.
+4. The predictors are **correlated**. Alone, bankruptcy also gets credit for other facts about the borrower. The larger model separates these effects.
+
+:::
+
+#### Example 8.9: A Useless Predictor {-}
+
+::: {.question}
+
+A model has $n = 50$ observations, $k = 3$ predictors and $R^2 = 0.600$. We add one more predictor, and $R^2$ becomes 0.602. Should we keep the new predictor?
+
+:::
+
+::: {.solution}
+
+**Before**, with $k = 3$:
+
+$$R^2_{\text{adj}} = 1 - (1 - 0.600) \times \frac{49}{46} = \mathbf{0.574}$$
+
+**After**, with $k = 4$:
+
+$$R^2_{\text{adj}} = 1 - (1 - 0.602) \times \frac{49}{45} = \mathbf{0.567}$$
+
+$R^2$ went up, but the adjusted $R^2$ went **down**. The new predictor does not pay for its place, so we **leave it out**.
+
+:::
+
+---
+
+# Chapter 9: Logistic Regression {#chapter-9 .chapter-root .unlisted}
+
+In Chapters 7 and 8, the outcome was always a **number**. In this chapter, we keep everything we know about predictors, and we change only the outcome: now it has two values, such as **yes** or **no**.
+
+## When the Outcome Is Yes or No
+
+Many questions have only two answers. Will the student pass the course? Will the patient recover? Will the employer call back? We use an indicator again, but this time it is for the **outcome**:
+
+$$y = \begin{cases} 1 & \text{if the answer is yes (a “success”)} \\ 0 & \text{if the answer is no} \end{cases}$$
+
+We cannot predict "0.7 of a pass". Instead, we predict the **probability** $p$ that the answer is yes.
+
+### Can We Use a Straight Line?
+
+Twenty students studied for a test (invented data). Each point in the graph is one student: 1 is a pass, and 0 is a fail. The least squares line is
+
+$$\hat{p} = -0.13 + 0.12 \times \text{hours}$$
+
+<img src="fig_ch9_line.png" alt="Pass or fail against hours studied, with a straight line that goes below 0 and above 1" />
+
+For a student who studies 0.5 hours, the line predicts $-0.07$. For a student who studies 10 hours, it predicts $1.07$. These are **impossible**, because a probability must be between 0 and 1.
+
+### An S-Shaped Curve
+
+**Logistic regression** fits a curve that stays between 0 and 1.
+
+<img src="fig_ch9_curve.png" alt="The same data with an S-shaped curve that stays between 0 and 1" />
+
+With few hours, the probability is close to 0. With many hours, it is close to 1. In the middle, the probability changes quickly, so one more hour helps the most there.
+
+> **When do we use logistic regression?**
+>
+> We use it when the **outcome** has two categories. The **predictors** can be numbers or categories, and there can be one or several.
+
+#### Example 9.1: Which Model? {-}
+
+::: {.question}
+
+Choose **simple**, **multiple** or **logistic** regression.
+
+1. Predict whether a customer cancels a phone plan, from their age and monthly cost.
+2. Predict the height of a tree from its diameter.
+3. Predict the price of a house from its size, age and neighbourhood.
+4. Predict whether an email is spam from the number of links in it.
+
+:::
+
+::: {.solution}
+
+1. **Logistic:** the outcome is yes or no.
+2. **Simple:** the outcome is a number, and there is one predictor.
+3. **Multiple:** the outcome is a number, and there are several predictors.
+4. **Logistic:** the outcome is yes or no, even with only one predictor.
+
+Always look at the **outcome** first. The number of predictors does not tell us whether we need logistic regression.
+
+:::
+
+---
+
+## Modelling the Probability of an Event
+
+### Probability, Odds and Log-Odds
+
+Where does the curve come from? The right side of our model, $b_0 + b_1 x$, can be **any number**. A probability cannot. So we change the **left side**, in two steps.
+
+| Step | Quantity | Possible values |
+|:--|:--|:--|
+| Start | Probability $p$ | From 0 to 1 |
+| 1. Remove the upper limit | Odds $= \dfrac{p}{1 - p}$ | From 0 to $\infty$ |
+| 2. Remove the lower limit | Log-odds $= \log_e\!\left(\dfrac{p}{1 - p}\right)$ | Any number, from $-\infty$ to $\infty$ |
+
+**Odds** compare "yes" with "no". Odds of 3 mean 3 yeses for every 1 no. The **log-odds** are also called the **logit**. On your calculator, $\log_e$ is the **ln** button.
+
+#### Example 9.2: Probability, Odds and Log-Odds {-}
+
+::: {.question}
+
+Find the odds and the log-odds when $p$ is 0.75, 0.5 and 0.1. What do you notice?
+
+:::
+
+::: {.solution}
+
+| $p$ | Odds | Log-odds |
+|:-:|:--|--:|
+| 0.75 | $0.75 / 0.25 = 3$ | $1.10$ |
+| 0.5 | $0.5 / 0.5 = 1$ | $0$ |
+| 0.1 | $0.1 / 0.9 = 0.11$ | $-2.20$ |
+
+- **Positive** log-odds mean that $p$ is more than 0.5.
+- Log-odds of **zero** mean that $p$ is exactly 0.5.
+- **Negative** log-odds mean that $p$ is less than 0.5.
+
+<img src="fig_ch9_logit.png" alt="An S-shaped curve of probability against log-odds, with points at 0.1, 0.5 and 0.75" />
+
+:::
+
+### The Logistic Regression Model
+
+> **The model**
+>
+> $$\log_e\!\left(\frac{\hat{p}}{1 - \hat{p}}\right) = b_0 + b_1 x_1 + b_2 x_2 + \cdots + b_k x_k$$
+>
+> **Back to a probability:** first, find the right side, and call it $L$ (the log-odds). Then
+>
+> $$\hat{p} = \frac{e^{L}}{1 + e^{L}}$$
+
+The right side is the same as in Chapter 8. Only the left side is new. On your calculator, use the $e^x$ button. The answer is always between 0 and 1.
+
+<details class="more">
+<summary>Optional: where does the second formula come from?</summary>
+
+Start with $\log_e\!\left(\dfrac{p}{1 - p}\right) = L$. Undo the logarithm:
+
+$$\frac{p}{1 - p} = e^{L}$$
+
+Multiply both sides by $1 - p$, and move every $p$ to the left:
+
+$$p = e^{L} - p\, e^{L} \qquad \text{so} \qquad p\,(1 + e^{L}) = e^{L}$$
+
+Divide by $1 + e^{L}$:
+
+$$p = \frac{e^{L}}{1 + e^{L}}$$
+
+</details>
+
+#### Example 9.3: The Chance of Passing {-}
+
+::: {.question}
+
+For the twenty students, software gives
+
+$$\log_e\!\left(\frac{\hat{p}}{1 - \hat{p}}\right) = -3.98 + 0.76 \times \text{hours}$$
+
+Find the probability of passing for a student who studies **2 hours** and one who studies **8 hours**.
+
+:::
+
+::: {.solution}
+
+**2 hours:** $L = -3.98 + 0.76(2) = -2.46$
+
+$$\hat{p} = \frac{e^{-2.46}}{1 + e^{-2.46}} = \frac{0.085}{1.085} = \mathbf{0.08}$$
+
+**8 hours:** $L = -3.98 + 0.76(8) = 2.10$
+
+$$\hat{p} = \frac{e^{2.10}}{1 + e^{2.10}} = \frac{8.17}{9.17} = \mathbf{0.89}$$
+
+The predicted chance of passing is about 8% with 2 hours and about 89% with 8 hours. We can check the signs: when $L$ is negative, $\hat{p}$ is less than 0.5, and when $L$ is positive, $\hat{p}$ is more than 0.5.
+
+:::
+
+### What Does a Slope Tell Us?
+
+The **sign** of the slope is the easiest part to read:
+
+- **Positive slope:** when $x$ increases, the probability of "yes" goes **up**.
+- **Negative slope:** when $x$ increases, the probability of "yes" goes **down**.
+
+With several predictors, we still say "holding the others constant".
+
+A common mistake is to say that each hour adds 0.76 to the probability. It adds 0.76 to the **log-odds**. One more hour does not always change the probability by the same amount:
+
+| Hours | 1 → 2 | 5 → 6 | 9 → 10 |
+|:--|:-:|:-:|:-:|
+| Probability | 0.04 → 0.08 | 0.46 → 0.64 | 0.95 → 0.97 |
+
+#### Example 9.4: Spam or Not? {-}
+
+::: {.question}
+
+A company predicts whether an email is spam (invented data):
+
+$$L = -2.0 + 0.5 \times \text{links} - 1.5 \times \text{known sender}$$
+
+Known sender is 1 if the sender is in your contacts and 0 if not.
+
+1. Find the probability of spam for an email with 6 links from an unknown sender.
+2. Find the probability of spam for the same email from a known sender.
+3. With an unknown sender, how many links give a probability of exactly 0.5?
+
+:::
+
+::: {.solution}
+
+1. $L = -2.0 + 0.5(6) - 1.5(0) = 1.0$, so $\hat{p} = \dfrac{e^{1.0}}{1 + e^{1.0}} = \dfrac{2.718}{3.718} = \mathbf{0.73}$
+2. $L = -2.0 + 0.5(6) - 1.5(1) = -0.5$, so $\hat{p} = \dfrac{e^{-0.5}}{1 + e^{-0.5}} = \dfrac{0.607}{1.607} = \mathbf{0.38}$
+3. A probability of 0.5 means $L = 0$. So $-2.0 + 0.5 \times \text{links} = 0$, which gives **4 links**.
+
+:::
+
+<details class="more">
+<summary>Optional: logistic regression in R</summary>
+
+Use `glm()` with `family = binomial`. With `type = "response"`, R gives a probability instead of the log-odds.
+
+```{r pass-code, echo=TRUE, eval=TRUE}
+test20 <- data.frame(
+  hours = seq(0.5, 10, by = 0.5),
+  pass = c(0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1)
+)
+
+pass_model <- glm(pass ~ hours, data = test20, family = binomial)
+round(coef(pass_model), 2)
+
+predict(pass_model, data.frame(hours = c(2, 8)), type = "response")
+```
+
+</details>
+
+---
+
+## Discrimination in Hiring
+
+### The Experiment
+
+Researchers sent **4,870 fake résumés** to real job ads in Boston and Chicago (Bertrand and Mullainathan, 2003). Each résumé got a **random** first name. A survey showed that people connect some of these names with Black people, such as Lakisha and Jamal, and others with White people, such as Emily and Greg.
+
+- The **outcome** is whether the employer called back: yes or no.
+- The **predictors** are the race and sex suggested by the name, the city, the years of experience, honours, military experience, an email address and a college degree.
+
+<img src="fig_ch9_callbacks.png" alt="Callback rate: 9.7 percent for White names and 6.4 percent for Black names" />
+
+The names were **randomly assigned**, so this is an **experiment**. It can show a **cause**.
+
+#### Example 9.5: Do Honours Help? {-}
+
+::: {.question}
+
+With one predictor, software gives
+
+$$\log_e\!\left(\frac{\hat{p}}{1 - \hat{p}}\right) = -2.50 + 0.87 \times \text{honours}$$
+
+where honours is 1 if the résumé lists an honour, such as employee of the month. Find the probability of a callback with and without honours.
+
+:::
+
+::: {.solution}
+
+**Without honours:** $L = -2.50$
+
+$$\hat{p} = \frac{e^{-2.50}}{1 + e^{-2.50}} = \frac{0.082}{1.082} = \mathbf{0.076}$$
+
+**With honours:** $L = -2.50 + 0.87 = -1.63$
+
+$$\hat{p} = \frac{e^{-1.63}}{1 + e^{-1.63}} = \frac{0.196}{1.196} = \mathbf{0.164}$$
+
+With honours, the chance of a callback is about **twice** as large: 16% instead of 8%.
+
+We can check this with the data. Without honours, 350 of 4,613 résumés got a callback, which is 0.076. With honours, it was 42 of 257, which is 0.163. As in Chapter 7, a model with one indicator gives the value of each group, except for rounding.
+
+:::
+
+### The Model with Several Predictors
+
+| | Estimate | p-value |
+|:--|--:|--:|
+| (Intercept) | −2.72 | < 0.001 |
+| Chicago | −0.44 | < 0.001 |
+| years | 0.02 | 0.043 |
+| honours | 0.76 | < 0.001 |
+| military | −0.34 | 0.111 |
+| email | 0.22 | 0.049 |
+| **White** | **0.44** | < 0.001 |
+| man | −0.20 | 0.147 |
+
+We read this table as in Chapter 8. Every predictor except *years* is a 0 or 1 indicator. The slope for *White* is **positive**. Holding the other predictors constant, a "White name" has a higher chance of a callback.
+
+> **Choosing predictors with AIC**
+>
+> Logistic regression uses the **AIC** (Akaike information criterion) instead of the adjusted $R^2$. It also has a penalty for each predictor. A **lower** AIC is better.
+
+The full model also had *college degree*, and its AIC was 2,677. Without this predictor, the AIC is 2,676, which is lower. This is why college degree is not in the table.
+
+#### Example 9.6: Two Identical Résumés {-}
+
+::: {.question}
+
+Two résumés are for a job in **Chicago**. Both list **14 years** of experience, an **email** address and a **man's** name, with no honours and no military experience. One has a "White name" and the other has a "Black name". Find the probability of a callback for each one.
+
+:::
+
+::: {.solution}
+
+**White name:**
+
+$$L = -2.72 - 0.44(1) + 0.02(14) + 0.22(1) + 0.44(1) - 0.20(1) = -2.42$$
+
+$$\hat{p} = \frac{e^{-2.42}}{1 + e^{-2.42}} = \frac{0.0889}{1.0889} = \mathbf{0.082}$$
+
+**Black name:** the only change is $0.44(0)$, so $L = -2.42 - 0.44 = -2.86$
+
+$$\hat{p} = \frac{e^{-2.86}}{1 + e^{-2.86}} = \frac{0.0573}{1.0573} = \mathbf{0.054}$$
+
+The textbook uses more decimals and gets 0.0835 and 0.0553.
+
+:::
+
+### What Does This Mean?
+
+The two résumés are the same, except for the name. To get **one** callback, on average, a person needs about
+
+$$\frac{1}{0.082} \approx 12 \text{ applications} \qquad \text{or} \qquad \frac{1}{0.054} \approx 18.5 \text{ applications}$$
+
+The person with the "Black name" must send about **50% more** applications.
+
+We can say that this is **because of the name**. The names were randomly assigned, so there is no confounding variable. Compare this with the loans in Example 8.1, where the data were only observed.
+
+The model also has a limit. It shows discrimination **overall**, but it cannot tell us **which** employers discriminated.
+
+<details class="more">
+<summary>Optional: the résumé model in R</summary>
+
+```{r resume-code, echo=TRUE, eval=TRUE}
+resume_model <- glm(
+  received_callback ~ job_city + years_experience + honors +
+    military + has_email_address + race + gender,
+  data = resume, family = binomial
+)
+
+round(coef(resume_model), 2)
+AIC(resume_model)
+```
+
+</details>
+
+---
+
+## Groups of Different Sizes
+
+Discrimination can also affect two groups differently because of their **sizes**. Imagine a large company with 20% women and 80% men. Suppose that 10% of the men are prejudiced against women, and 10% of the women are prejudiced against men. When a person asks for a promotion, 5 random colleagues give their opinion.
+
+Take 100 men and 100 women who ask for a promotion. Each group gets $5 \times 100 = 500$ opinions.
+
+| | Opinions from the other sex | Prejudiced opinions | Share of all 500 opinions |
+|:--|:--|:--|:-:|
+| 100 men | 20% of 500 = 100 women | 10% of 100 = 10 | **2%** |
+| 100 women | 80% of 500 = 400 men | 10% of 400 = 40 | **8%** |
+
+Both groups have the **same** level of prejudice, but the women meet it **four times** as often. The smaller group is affected more, only because it is smaller. This is an imaginary company, and real discrimination is more complex.
+
+---
+
+## Putting It All Together
+
+| | Simple | Multiple | Logistic |
+|:--|:--|:--|:--|
+| **Outcome** | A number | A number | Yes or no |
+| **Predictors** | One | Several | One or several |
+| **Left side** | $\hat{y}$ | $\hat{y}$ | $\log_e\!\left(\frac{\hat{p}}{1 - \hat{p}}\right)$ |
+| **A slope is** | A change in $\hat{y}$ | A change in $\hat{y}$, holding the others constant | A change in the log-odds, holding the others constant |
+| **Compare with** | $R^2$ | Adjusted $R^2$ (higher is better) | AIC (lower is better) |
+
+#### Example 9.7: True or False? {-}
+
+::: {.question}
+
+Decide whether each sentence is true or false. If it is false, correct it.
+
+1. Adding a useless predictor to a multiple regression model lowers $R^2$.
+2. The first predictor to consider removing is the one with the largest p-value.
+3. Logistic regression can predict a probability of 1.2.
+4. The log-odds must be between 0 and 1.
+
+:::
+
+::: {.solution}
+
+1. **False.** $R^2$ never goes down. The **adjusted** $R^2$ can go down.
+2. **True.** A large p-value means that there is little evidence that the predictor helps.
+3. **False.** The S-shaped curve always stays between 0 and 1.
+4. **False.** The **probability** is between 0 and 1. The log-odds can be any number.
+
+:::
+
+---
+
+## More Practice {#more-practice-9}
+
+#### Example 9.8: Removing a Predictor with AIC {-}
+
+::: {.question}
+
+The full résumé model has an AIC of 2677.2. The table shows the AIC when we remove one predictor.
+
+| Removed predictor | AIC | | Removed predictor | AIC |
+|:--|:-:|:-:|:--|:-:|
+| city | 2690.1 | | military | 2677.9 |
+| college degree | 2675.5 | | email | 2678.9 |
+| years | 2678.9 | | race | 2692.3 |
+| honours | 2690.3 | | sex | 2677.0 |
+
+1. Which predictor should we remove first?
+2. Which predictor matters the most?
+
+:::
+
+::: {.solution}
+
+1. Remove **college degree**. It gives the lowest AIC, 2675.5, which is below the full model's 2677.2.
+2. **Race** matters the most. Without it, the AIC goes up to 2692.3, the highest value in the table. Remember that a **higher** AIC is **worse**.
+
+:::
+
+#### Example 9.9: Where Does the Possum Live? {-}
+
+::: {.question}
+
+Scientists use body measurements to predict whether a brushtail possum is from the state of Victoria (1) or from another part of Australia (0):
+
+$$L = 33.51 - 1.42 \times \text{male} - 0.28 \times \text{skull} + 0.57 \times \text{total} - 1.81 \times \text{tail}$$
+
+Here, skull is the skull width in millimetres. Total and tail are the total length and the tail length in centimetres.
+
+1. Is a possum with a longer tail more likely or less likely to be from Victoria?
+2. A **female** has a skull width of 57 mm, a total length of 90 cm and a tail length of 36 cm. Find the probability that she is from Victoria.
+
+:::
+
+::: {.solution}
+
+1. **Less likely.** The slope for tail length is **negative**, so the probability goes down when the tail is longer, holding the other predictors constant.
+2. First, find $L = 33.51 - 1.42(0) - 0.28(57) + 0.57(90) - 1.81(36)$. This is $33.51 - 15.96 + 51.30 - 65.16 = 3.69$. Then
+
+$$\hat{p} = \frac{e^{3.69}}{1 + e^{3.69}} = \frac{40.0}{41.0} = \mathbf{0.98}$$
+
+She is very likely to be from Victoria.
+
+:::
+
+---
+
+## Key Terminology Review
+
+| Term | Meaning |
+|:--|:--|
+| Multiple regression | A linear model with several predictors and a numerical outcome |
+| Baseline (reference level) | The category without an indicator. The other categories are compared with it |
+| Holding the others constant | Changing one predictor while the other predictors stay the same |
+| Collinear predictors | Predictors that are correlated with each other |
+| Full model | The model with all of the predictors |
+| Adjusted $R^2$ | A version of $R^2$ with a penalty for each predictor. Higher is better |
+| Degrees of freedom | $n - k - 1$ in a multiple regression model |
+| Backward elimination | Start with the full model and remove one predictor at a time |
+| Forward selection | Start with no predictors and add one at a time |
+| Logistic regression | A model for the probability of a yes or no outcome |
+| Odds | $p / (1 - p)$, which compares "yes" with "no" |
+| Log-odds (logit) | The natural logarithm of the odds. It can be any number |
+| AIC | A number for comparing models, with a penalty for each predictor. Lower is better |
+
+---
+
+## Summary of Chapters 8 and 9
+
+1. A categorical predictor needs **one indicator less** than its number of levels. Each slope compares a level with the **baseline**.
+2. **Multiple regression** uses several predictors: $\hat{y} = b_0 + b_1 x_1 + \cdots + b_k x_k$.
+3. Interpret each slope with "**holding the other predictors constant**". A slope can change when other predictors enter the model, because predictors can be **collinear**.
+4. $R^2$ never goes down when we add a predictor. Use the **adjusted $R^2$** to compare models with different numbers of predictors.
+5. Keep the model simple. Consider removing the predictor with the **largest** p-value first.
+6. When the outcome is **yes or no**, use **logistic regression**. It models the **log-odds**, so the predicted probability is always between 0 and 1.
+7. To predict, find $L$ first, and then use $\hat{p} = \dfrac{e^{L}}{1 + e^{L}}$.
+8. The résumé study was an **experiment** with random names, so it shows that the name **caused** the difference in callbacks.
+
+### Looking Ahead to Part IV
+
+How sure can we be about these estimates? In Part IV, we learn how to answer this question, and what a **p-value** really is.

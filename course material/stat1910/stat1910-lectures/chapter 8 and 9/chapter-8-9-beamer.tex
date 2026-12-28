@@ -1,0 +1,961 @@
+% !TEX program = lualatex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% =============================================================
+% STAT 1910 LECTURE THEME: UPEI green and gold
+% Compile with LuaLaTeX (MiKTeX or TeX Live).
+% =============================================================
+\usepackage{fontspec}            % Lato (ships with MiKTeX's lato package)
+\setsansfont{Lato}[Scale=0.94, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\usepackage{amsmath}             % \text in displayed maths
+\usepackage{booktabs}            % \toprule, \midrule, \cmidrule
+\usepackage{array}               % keeps \celllist rows apart in p{} columns
+\usepackage{tikz}                % title page and \celllist
+
+% Colours
+\definecolor{upeigreen}{HTML}{0B5A3A}   % main green
+\definecolor{deepgreen}{HTML}{07402A}   % title page, text in gold headers
+\definecolor{leafgreen}{HTML}{2E7D4F}   % lighter green
+\definecolor{gold}{HTML}{E8B230}        % accent gold
+\definecolor{ink}{HTML}{1E2B25}         % body text
+\definecolor{softgreen}{HTML}{EDF4EF}   % question block body
+\definecolor{softgold}{HTML}{FCF6E4}    % solution block body
+\definecolor{warn}{HTML}{A83A2C}
+\definecolor{softred}{HTML}{FBEEEC}
+\definecolor{muted}{HTML}{6E7B74}
+\definecolor{rule}{HTML}{D5DDD8}
+\definecolor{soft}{HTML}{F4F7F5}
+
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=upeigreen}
+\setbeamercolor{alerted text}{fg=warn}
+\setbeamercolor{frametitle}{fg=white,bg=upeigreen}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\raisebox{0.18ex}{\color{upeigreen}\rule{0.42em}{0.42em}}}
+\setbeamertemplate{itemize subitem}{\color{leafgreen}\textendash}
+\setbeamertemplate{enumerate items}[circle]
+\setbeamercolor{item projected}{bg=upeigreen,fg=white}
+\setlength{\leftmargini}{1.4em}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
+
+% Frame title: green band across the page, section name in gold,
+% thin gold line underneath.
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{frametitle}
+    \vskip0.11cm
+    {\scriptsize\bfseries\color{gold}\MakeUppercase{\insertsectionhead}}\par
+    \vskip-0.02cm
+    {\usebeamerfont{frametitle}\insertframetitle\strut}\par
+    \vskip0.02cm
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \hbox to \textwidth{\color{gold}\rule{\paperwidth}{1.6pt}\hss}%
+  \vskip-0.16cm
+}
+
+% Footline: course and chapter on the left, slide number on the right,
+% with a gold bar along the bottom that grows as the lecture goes on.
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox to \paperwidth{%
+    \hspace*{0.5cm}{\tiny\color{muted}STAT 1910 \,\textbar\, \insertshorttitle}%
+    \hfill
+    {\tiny\color{upeigreen}\bfseries\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}%
+  \vskip0.08cm
+  \hbox to \paperwidth{%
+    \color{gold}\rule{\ifnum\insertframenumber>\inserttotalframenumber\space\paperwidth
+      \else\dimexpr\paperwidth*\insertframenumber/\inserttotalframenumber\relax\fi}{2pt}%
+    \color{rule}\leaders\hrule height 2pt\hfill}%
+}
+
+% Title page: deep green with a gold bar on the left.
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[deepgreen] (current page.south west) rectangle (current page.north east);
+    \fill[upeigreen] (current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \fill[gold] ([yshift=1.2cm]current page.south west) rectangle ([yshift=1.26cm]current page.south east);
+    \fill[gold] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+    \node[anchor=north west, text width=13.2cm, align=left, inner sep=0pt]
+      at ([xshift=1.3cm,yshift=-2.1cm]current page.north west) {%
+        {\small\bfseries\color{gold}\MakeUppercase{\insertdate}}\\[0.35cm]
+        {\fontsize{26}{31}\selectfont\bfseries\color{white}\inserttitle}\\[0.25cm]
+        {\color{gold}\rule{2.2cm}{2pt}}\\[0.45cm]
+        {\normalsize\color{white}\insertauthor}\\[0.15cm]
+        {\footnotesize\color{white!75!upeigreen}\insertsubtitle}};
+  \end{tikzpicture}%
+}
+
+% Blocks: Question (green), Solution (gold), Alert (red). Flat corners.
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{fg=white,bg=upeigreen}
+\setbeamercolor{block body}{fg=ink,bg=softgreen}
+\setbeamercolor{block title example}{fg=deepgreen,bg=gold}
+\setbeamercolor{block body example}{fg=ink,bg=softgold}
+\setbeamercolor{block title alerted}{fg=white,bg=warn}
+\setbeamercolor{block body alerted}{fg=ink,bg=softred}
+
+% Tables
+\renewcommand{\arraystretch}{1.12}
+\setlength{\aboverulesep}{0.3ex}
+\setlength{\belowrulesep}{0.4ex}
+
+% Looks for figures in the current directory or in a figures/ subfolder.
+\graphicspath{{./}{figures/}}
+
+% \lectureimage[<includegraphics options>]{file}
+% Shows a figure, or a placeholder box if the file does not exist yet.
+\newcommand{\lectureimage}[2][width=0.9\linewidth]{%
+  \IfFileExists{#2}{%
+    \includegraphics[#1]{#2}%
+  }{%
+    \fcolorbox{rule}{soft}{\parbox[c][0.30\textheight][c]{0.55\linewidth}{%
+      \centering\small\color{muted}
+      Missing figure: \texttt{\detokenize{#2}}
+    }}%
+  }%
+}
+
+% \celllist{start}{First, Second, Third}: a numbered list for a table cell,
+% using the same circle numbers as enumerate. Items are comma-separated
+% (wrap an item in braces if it contains a comma).
+\newcommand{\celllist}[2]{%
+  \vtop{\foreach \cellitem [count=\cellnum from #1] in {#2}{%
+    \hbox{\def\insertenumlabel{\cellnum}%
+      {\usebeamertemplate{enumerate item}}\enspace\cellitem\strut}}}}
+
+% ---------- Figure layouts ----------
+% \figfull[height]{file}: one figure, as large as the slide allows.
+\newcommand{\figfull}[2][0.69]{%
+  \begin{center}
+    \lectureimage[width=\textwidth,height=#1\textheight,keepaspectratio]{#2}
+  \end{center}}
+
+% \figpair[height]{left}{right}: two figures side by side.
+\newcommand{\figpair}[3][0.69]{%
+  \begin{center}
+    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#2}\hfill
+    \lectureimage[width=0.485\textwidth,height=#1\textheight,keepaspectratio]{#3}
+  \end{center}}
+
+% figtext environment: figure on the left, text on the right.
+%   \begin{figtext}[figure share of width]{file} ... text ... \end{figtext}
+\newenvironment{figtext}[2][0.56]{%
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{#1\textwidth}\centering
+      \lectureimage[width=\linewidth,height=0.72\textheight,keepaspectratio]{#2}
+    \end{column}\hfill
+    \begin{column}{\dimexpr0.95\textwidth-#1\textwidth\relax}\raggedright\ignorespaces
+}{%
+    \end{column}
+  \end{columns}}
+
+\title[Chapters 8 and 9: Multiple and Logistic Regression]{Chapters 8 and 9: Multiple\\ and Logistic Regression}
+\subtitle{School of Mathematical and Computational Sciences \\ University of Prince Edward Island}
+\author{Ali Raisolsadat}
+\date{Part III: Regression Modelling}
+
+\begin{document}
+
+% SLIDE 1
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% =============================================================
+\section{Introduction}
+% =============================================================
+
+% SLIDE 2
+\begin{frame}{From One Predictor to Many}
+  In Chapter 7, one predictor gave us a line: $\hat{y} = b_0 + b_1 x$. Today, we change two things, \textbf{one at a time}.
+  \begin{center}
+    \begin{tabular}{@{} l l l @{}}
+      \toprule
+      & \textbf{Predictors} & \textbf{Outcome} \\
+      \midrule
+      Chapter 7: simple regression & One & A number \\
+      Chapter 8: \textbf{multiple} regression & \textbf{Several} & A number \\
+      Chapter 9: \textbf{logistic} regression & One or several & \textbf{Yes or no} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{block}{Our Goal}
+    Software does the fitting. We need to \textbf{choose} the right model, \textbf{read} the output, \textbf{predict} with it and \textbf{explain} what it says.
+  \end{block}
+\end{frame}
+
+% SLIDE 3
+\begin{frame}{The Data Sets}
+  \begin{center}
+    \small
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.72\linewidth} @{}}
+      \toprule
+      \textbf{Data Set} & \textbf{Description} \\
+      \midrule
+      \texttt{mariokart} & \textbf{141 eBay auctions} of the game Mario Kart Wii, the same data as in Chapter 7 \\
+      \addlinespace[0.1cm]
+      \texttt{loans} & \textbf{10000 loans} from the company Lending Club: interest rate and facts about the borrower \\
+      \addlinespace[0.1cm]
+      \texttt{resume} & \textbf{4870 fake r\'esum\'es} that were sent to real employers: did the employer call back? \\
+      \addlinespace[0.1cm]
+      Twenty students & Hours studied, and whether the student passed. These data are \textbf{invented} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+% =============================================================
+\section{Chapter 8: From Two Categories to Three}
+% =============================================================
+
+% SLIDE 4
+\begin{frame}{Where We Stopped: Two Categories}
+  \begin{figtext}[0.52]{fig_ch8_recap.png}
+    In Chapter 7, we predicted the price of a game from its condition:
+    \[
+      \widehat{\text{price}} = 42.87 + 10.90 \times \text{new}
+    \]
+    \begin{itemize}
+      \item The \textbf{indicator} is 1 for a new game and 0 for a used game.
+      \item \textbf{Used} is the baseline. Its average price is \$42.87.
+      \item New games cost \$10.90 \textbf{more}, on average.
+    \end{itemize}
+    What if there are \textbf{three} categories?
+  \end{figtext}
+\end{frame}
+
+% SLIDE 5
+\begin{frame}{Three Categories Need Two Indicators}
+  A lender may check a borrower's income. There are three levels: \textbf{not verified}, \textbf{source verified} (only the source of the income was checked) and \textbf{verified} (the source and the amount were checked).
+  \begin{center}
+    \begin{tabular}{@{} l cc @{}}
+      \toprule
+      \textbf{Level} & \textbf{source} & \textbf{verified} \\
+      \midrule
+      Not verified (baseline) & 0 & 0 \\
+      Source verified & 1 & 0 \\
+      Verified & 0 & 1 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{block}{The Rule}
+    The number of \textbf{indicators} is \textbf{one less} than the number of levels. The level without an indicator is the \textbf{baseline}, also called the \textbf{reference level}.
+  \end{block}
+\end{frame}
+
+% SLIDE 6
+\begin{frame}{Example 8.1: Income and Interest Rates}
+  \begin{figtext}[0.42]{fig_ch8_loans.png}
+    \small
+    \begin{block}{Question}
+      Software gives $\widehat{\text{rate}} = 11.10 + 1.42 \times \text{source} + 3.25 \times \text{verified}$, in \%. Find the average rate at each level.
+    \end{block}
+    \begin{exampleblock}{Solution}
+      \begin{itemize}
+        \item Not verified: $11.10 + 0 + 0 = \mathbf{11.10}$
+        \item Source verified: $11.10 + 1.42 = \mathbf{12.52}$
+        \item Verified: $11.10 + 3.25 = \mathbf{14.35}$
+      \end{itemize}
+    \end{exampleblock}
+    Each slope is a difference from the \textbf{baseline}. \\
+    Does checking \textbf{cause} higher rates? Not necessarily: lenders may check risky borrowers more often (\textbf{confounding}).
+  \end{figtext}
+\end{frame}
+
+% SLIDE 7
+\begin{frame}{Example 8.2: Four Seasons}
+  \begin{block}{Question}
+    A gym predicts its daily visits from the season (invented data): \\[0.1cm]
+    $\widehat{\text{visits}} = 240 - 30 \times \text{spring} - 85 \times \text{summer} + 15 \times \text{fall}$
+    \begin{enumerate}
+      \item Which season is the baseline?
+      \item Predict the visits on a winter day and on a summer day.
+      \item How many more visits do we expect in fall than in spring?
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item \textbf{Winter.} It has no indicator. Four levels need three indicators.
+      \item Winter: $\mathbf{240}$ visits. Summer: $240 - 85 = \mathbf{155}$ visits.
+      \item Fall: $240 + 15 = 255$. Spring: $240 - 30 = 210$. The difference is $\mathbf{45}$ visits.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% =============================================================
+\section{Chapter 8: Several Predictors}
+% =============================================================
+
+% SLIDE 8
+\begin{frame}{Is the Condition the Whole Story?}
+  \begin{figtext}[0.50]{fig_ch8_wheels.png}
+    Many games were sold with \textbf{steering wheels}, and a wheel adds value.
+    \begin{itemize}
+      \item New games came with almost \textbf{twice} as many wheels as used games.
+      \item So, when we compare new and used games, we also compare \textbf{more wheels} with \textbf{fewer wheels}.
+    \end{itemize}
+    How much of the \$10.90 is for the \textbf{condition}, and how much is for the \textbf{wheels}? \\[0.15cm]
+    To answer, we need \textbf{both predictors in one model}.
+  \end{figtext}
+\end{frame}
+
+% SLIDE 9
+\begin{frame}{The Multiple Regression Model}
+  A \textbf{multiple regression} model has one outcome and \textbf{several} predictors:
+  \[
+    \hat{y} = b_0 + b_1 x_1 + b_2 x_2 + \cdots + b_k x_k
+  \]
+  \begin{itemize}
+    \item $k$ is the number of predictors. Each one has its own slope.
+    \item The idea is the same as before: choose the numbers that make the \textbf{SSE} as small as possible. This is still \textbf{least squares}.
+    \item There is no short formula, so we use \textbf{software}.
+  \end{itemize}
+  \begin{block}{Mario Kart with Two Predictors}
+    \[
+      \widehat{\text{price}} = 36.78 + 5.58 \times \text{new} + 7.23 \times \text{wheels}
+    \]
+  \end{block}
+\end{frame}
+
+% SLIDE 10
+\begin{frame}{Two Predictors, Two Parallel Lines}
+  \begin{figtext}[0.55]{fig_ch8_two_lines.png}
+    \small
+    Put 0 or 1 in the place of \textit{new}:
+    \begin{itemize}
+      \item \textbf{Used:} $\hat{y} = 36.78 + 7.23 \times \text{wheels}$
+      \item \textbf{New:} $\hat{y} = 42.36 + 7.23 \times \text{wheels}$
+    \end{itemize}
+    The slopes are the same, so the lines are \textbf{parallel}.
+    \begin{itemize}
+      \item \textbf{Along a line:} one more wheel adds \$7.23.
+      \item \textbf{Between the lines:} a new game adds \$5.58.
+    \end{itemize}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 11
+\begin{frame}{Interpreting a Slope: ``Holding the Others Constant''}
+  \[
+    \widehat{\text{price}} = 36.78 + \mathbf{5.58} \times \text{new} + 7.23 \times \text{wheels}
+  \]
+  \begin{block}{The Sentence to Learn}
+    \textbf{Holding the number of wheels constant}, we predict that a new game sells for \$5.58 more than a used game, on average.
+  \end{block}
+  \begin{itemize}
+    \item We compare games with the \textbf{same number of wheels}. Only the condition is different.
+    \item Always name the predictors that you hold constant.
+    \item As in Chapter 7, do not claim a \textbf{cause} from observational data.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 12
+\begin{frame}{Example 8.3: Predicting a Price}
+  \begin{block}{Question}
+    Use $\widehat{\text{price}} = 36.78 + 5.58 \times \text{new} + 7.23 \times \text{wheels}$.
+    \begin{enumerate}
+      \item Predict the price of a \textbf{new} game with \textbf{2} wheels.
+      \item A \textbf{used} game with \textbf{1} wheel sold for \$47.00. Find its residual.
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item $\widehat{\text{price}} = 36.78 + 5.58(1) + 7.23(2) = 36.78 + 5.58 + 14.46 = \mathbf{56.82}$ dollars
+      \item $\widehat{\text{price}} = 36.78 + 5.58(0) + 7.23(1) = 44.01$ dollars, so
+        \[
+          e = y - \hat{y} = 47.00 - 44.01 = \mathbf{2.99}
+        \]
+        The game sold for \$2.99 \textbf{more} than the model predicts.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 13
+\begin{frame}{Why Did the Slope Change?}
+  \begin{center}
+    \begin{tabular}{@{} l cc @{}}
+      \toprule
+      \textbf{Predictors in the Model} & \textbf{Slope for new} & \textbf{Slope for wheels} \\
+      \midrule
+      New only & \textbf{10.90} & -- \\
+      New and wheels & \textbf{5.58} & 7.23 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Alone, \textit{new} also got the credit for the \textbf{extra wheels}. Together, each predictor gets its own part.
+    \item So a slope depends on \textbf{which other predictors} are in the model.
+  \end{itemize}
+  \begin{alertblock}{Collinear Predictors}
+    Two predictors are \textbf{collinear} when they are \textbf{correlated} with each other. When the correlation is strong, it is hard to separate their effects, and we should interpret the slopes carefully.
+  \end{alertblock}
+\end{frame}
+
+% SLIDE 14
+\begin{frame}{Example 8.4: The Rent of an Apartment}
+  \small
+  \begin{block}{Question}
+    A model predicts monthly rent in dollars (invented data). Size is in square feet, distance is in kilometres from campus, and parking is 1 for yes and 0 for no: $\widehat{\text{rent}} = 600 + 1.10 \times \text{size} - 45 \times \text{distance} + 120 \times \text{parking}$
+    \begin{enumerate}
+      \item Interpret the slope for distance.
+      \item Predict the rent for 800 square feet, 2 km from campus, with parking.
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item \textbf{Holding size and parking constant}, each extra kilometre from campus lowers the predicted rent by \textbf{\$45}, on average.
+      \item $\widehat{\text{rent}} = 600 + 1.10(800) - 45(2) + 120(1) = 600 + 880 - 90 + 120 = \mathbf{1510}$ dollars
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% =============================================================
+\section{Chapter 8: Choosing a Model}
+% =============================================================
+
+% SLIDE 15
+\begin{frame}{More Predictors: The Full Model}
+  We also know whether the auction used a \textbf{stock photo} (1 for yes) and how many \textbf{days} it lasted. A model with all of the predictors is called the \textbf{full model}.
+  \begin{center}
+    \begin{tabular}{@{} l rrrr @{}}
+      \toprule
+      & \textbf{Estimate} & \textbf{Std. Error} & \textbf{t value} & \textbf{p-value} \\
+      \midrule
+      (Intercept) & 36.21 & 1.51 & 23.92 & $<0.001$ \\
+      new & 5.13 & 1.05 & 4.88 & $<0.001$ \\
+      wheels & 7.29 & 0.55 & 13.13 & $<0.001$ \\
+      photo & 1.08 & 1.06 & 1.02 & 0.309 \\
+      days & $-0.03$ & 0.19 & $-0.14$ & 0.888 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  As in Chapter 7, the intercept and the slopes are in the \textbf{Estimate} column:
+  \[
+    \widehat{\text{price}} = 36.21 + 5.13 \times \text{new} + 7.29 \times \text{wheels} + 1.08 \times \text{photo} - 0.03 \times \text{days}
+  \]
+\end{frame}
+
+% SLIDE 16
+\begin{frame}{Do We Need All of Them?}
+  \begin{figtext}[0.52]{fig_ch8_adjusted_r2.png}
+    \small
+    We added columns of \textbf{random numbers} to the Mario Kart model. They have nothing to do with the price.
+    \begin{itemize}
+      \item $R^2$ still goes \textbf{up}. A new predictor can never make it go down.
+      \item So $R^2$ always prefers the \textbf{biggest} model, even when the predictors are useless.
+      \item The \textbf{adjusted} $R^2$ stays flat. It is not fooled.
+    \end{itemize}
+    We want a model that is \textbf{as simple as possible} but still predicts well.
+  \end{figtext}
+\end{frame}
+
+% SLIDE 17
+\begin{frame}{Adjusted $R^2$}
+  \begin{block}{Adjusted $R^2$}
+    \[
+      R^2_{\text{adj}} = 1 - (1 - R^2) \times \frac{n - 1}{n - k - 1}
+    \]
+    Here, $n$ is the number of observations and $k$ is the number of predictors.
+  \end{block}
+  \begin{itemize}
+    \item It has a \textbf{penalty} for each predictor. A predictor must be useful enough to pay for its place.
+    \item It is always a little \textbf{smaller} than $R^2$.
+    \item Use it to \textbf{compare} models: a \textbf{higher} adjusted $R^2$ is better.
+    \item The number $n - k - 1$ is called the \textbf{degrees of freedom}.
+    \item Count \textbf{indicators}: a categorical predictor with 3 levels adds 2 to $k$.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 18
+\begin{frame}{Example 8.5: Two or Four Predictors?}
+  \begin{block}{Question}
+    There are $n = 141$ auctions. Which model is better?
+    \begin{itemize}
+      \item \textbf{Model A} (new, wheels): $R^2 = 0.7165$
+      \item \textbf{Model B} (new, wheels, photo, days): $R^2 = 0.7190$
+    \end{itemize}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{itemize}
+      \item \textbf{Model A}, with $k = 2$: \; $R^2_{\text{adj}} = 1 - (1 - 0.7165) \times \dfrac{140}{138} = \mathbf{0.712}$
+      \item \textbf{Model B}, with $k = 4$: \; $R^2_{\text{adj}} = 1 - (1 - 0.7190) \times \dfrac{140}{136} = \mathbf{0.711}$
+    \end{itemize}
+    \vspace{0.1cm}
+    Model B has a higher $R^2$, as a bigger model always does. But \textbf{Model A} has the higher \textbf{adjusted} $R^2$, and it is simpler. We prefer Model A.
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 19
+\begin{frame}{Choosing Predictors Step by Step}
+  \begin{block}{Backward Elimination: Start Big}
+    Start with the \textbf{full model}. Remove one predictor at a time, the one that improves the adjusted $R^2$ the most. Stop when no removal improves it.
+  \end{block}
+  \begin{block}{Forward Selection: Start Small}
+    Start with \textbf{no predictors}. Add one predictor at a time, the one that improves the adjusted $R^2$ the most. Stop when no addition improves it.
+  \end{block}
+  \begin{alertblock}{A Quick Guide: The p-value Column}
+    We will study p-values in Chapter 11. For now, a \textbf{large} p-value means there is \textbf{little evidence} that the predictor helps when the others are in the model. So the predictor with the \textbf{largest} p-value is the first one to consider removing.
+  \end{alertblock}
+\end{frame}
+
+% SLIDE 20
+\begin{frame}{Example 8.6: Which Predictor Goes First?}
+  \small
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}\centering
+      \begin{tabular}{@{} l cc @{}}
+        \toprule
+        \textbf{Model} & \textbf{Adj.} $R^2$ & \textbf{p-value} \\
+        \midrule
+        Full model & 0.7108 & \\
+        Without new & 0.6626 & $<0.001$ \\
+        Without wheels & 0.3487 & $<0.001$ \\
+        Without photo & 0.7107 & 0.309 \\
+        Without days & \textbf{0.7128} & \textbf{0.888} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Question}
+        The p-value is for the predictor that we remove, in the full model. Which predictor should we remove first? Which one matters the most?
+      \end{block}
+    \end{column}
+  \end{columns}
+  \begin{exampleblock}{Solution}
+    \begin{itemize}
+      \item Remove \textbf{days}. The adjusted $R^2$ goes up to 0.7128. It also has the \textbf{largest p-value}, so both guides agree.
+      \item \textbf{Wheels} matters the most. Without it, the adjusted $R^2$ falls to 0.3487.
+      \item Next, removing photo gives 0.7124, which is lower than 0.7128, so \textbf{we stop}.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 21
+\begin{frame}{Example 8.7: Forward Selection}
+  \begin{center}
+    \begin{tabular}{@{} l cccc @{}}
+      \toprule
+      \textbf{Adjusted} $R^2$ \textbf{after Adding} & \textbf{new} & \textbf{wheels} & \textbf{photo} & \textbf{days} \\
+      \midrule
+      Step 1: one predictor & 0.3459 & \textbf{0.6390} & 0.0332 & 0.1338 \\
+      Step 2: wheels, plus \ldots & \textbf{0.7124} & -- & 0.6587 & 0.6528 \\
+      Step 3: wheels and new, plus \ldots & -- & -- & \textbf{0.7128} & 0.7107 \\
+      Step 4: wheels, new and photo, plus \ldots & -- & -- & -- & 0.7108 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{block}{Question}
+    Use forward selection to choose a model for the price of a game.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    Add \textbf{wheels}, then \textbf{new}, then \textbf{photo}. Adding days would lower the value from 0.7128 to 0.7108, so \textbf{we stop}. This is the same model as in Example 8.6, but the two methods do not always agree.
+  \end{exampleblock}
+\end{frame}
+
+% =============================================================
+\section{Chapter 9: When the Answer Is Yes or No}
+% =============================================================
+
+% SLIDE 22
+\begin{frame}{A New Kind of Outcome}
+  In Chapters 7 and 8, the outcome was a \textbf{number}, such as a price. Many questions have only \textbf{two} answers:
+  \begin{itemize}
+    \item Will the student \textbf{pass} the course?
+    \item Will the patient \textbf{recover}?
+    \item Will the employer \textbf{call back}?
+  \end{itemize}
+  \begin{block}{Use an Indicator Again, This Time for the Outcome}
+    \[
+      y = \begin{cases} 1 & \text{if the answer is yes (a ``success'')} \\ 0 & \text{if the answer is no} \end{cases}
+    \]
+  \end{block}
+  We cannot predict ``0.7 of a pass''. Instead, we predict the \textbf{probability} $p$ that the answer is yes.
+\end{frame}
+
+% SLIDE 23
+\begin{frame}{Can We Use a Straight Line?}
+  \begin{figtext}[0.54]{fig_ch9_line.png}
+    \small
+    Twenty students studied for a test. Each point is one student: \textbf{1} is a pass and \textbf{0} is a fail.
+    \[
+      \hat{p} = -0.13 + 0.12 \times \text{hours}
+    \]
+    \begin{itemize}
+      \item 0.5 hours: $\hat{p} = -0.07$
+      \item 10 hours: $\hat{p} = 1.07$
+    \end{itemize}
+    \begin{alertblock}{Impossible Probabilities}
+      A probability must be between 0 and 1. A straight line does not know this, so it goes \textbf{below 0} and \textbf{above 1}.
+    \end{alertblock}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 24
+\begin{frame}{The Solution: An S-Shaped Curve}
+  \begin{figtext}[0.54]{fig_ch9_curve.png}
+    \textbf{Logistic regression} fits a curve that stays between 0 and 1.
+    \begin{itemize}
+      \item \textbf{Few hours:} close to 0
+      \item \textbf{Many hours:} close to 1
+      \item \textbf{In the middle:} one more hour helps the most
+    \end{itemize}
+    \begin{block}{When Do We Use It?}
+      When the \textbf{outcome} has two categories. The \textbf{predictors} can be numbers or categories.
+    \end{block}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 25
+\begin{frame}{Example 9.1: Which Model?}
+  \begin{block}{Question: Simple, Multiple or Logistic Regression?}
+    \begin{enumerate}
+      \item Predict whether a customer cancels a phone plan, from their age and monthly cost.
+      \item Predict the height of a tree from its diameter.
+      \item Predict the price of a house from its size, age and neighbourhood.
+      \item Predict whether an email is spam from the number of links in it.
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item \textbf{Logistic:} the outcome is yes or no.
+      \item \textbf{Simple:} the outcome is a number, and there is one predictor.
+      \item \textbf{Multiple:} the outcome is a number, and there are several predictors.
+      \item \textbf{Logistic:} the outcome is yes or no, even with only one predictor.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% =============================================================
+\section{Chapter 9: The Logistic Model}
+% =============================================================
+
+% SLIDE 26
+\begin{frame}{Where Does the Curve Come From?}
+  The right side of our model, $b_0 + b_1 x$, can be \textbf{any number}. A probability cannot. So we change the \textbf{left side}, in two steps.
+  \begin{center}
+    \begin{tabular}{@{} l l l @{}}
+      \toprule
+      \textbf{Step} & \textbf{Quantity} & \textbf{Possible Values} \\
+      \midrule
+      Start & Probability $p$ & From 0 to 1 \\
+      \addlinespace[0.1cm]
+      1. Remove the upper limit & Odds $= \dfrac{p}{1 - p}$ & From 0 to $\infty$ \\
+      \addlinespace[0.15cm]
+      2. Remove the lower limit & Log-odds $= \log_e\!\left(\dfrac{p}{1 - p}\right)$ & \textbf{Any number}, from $-\infty$ to $\infty$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Odds} compare ``yes'' with ``no''. Odds of 3 mean 3 yeses for every 1 no.
+    \item The \textbf{log-odds} are also called the \textbf{logit}. On your calculator, $\log_e$ is the \textbf{ln} button.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 27
+\begin{frame}{Example 9.2: Probability, Odds and Log-Odds}
+  \begin{figtext}[0.44]{fig_ch9_logit.png}
+    \small
+    \begin{block}{Question}
+      Find the odds and the log-odds when $p$ is 0.75, 0.5 and 0.1. What do you notice?
+    \end{block}
+    \begin{exampleblock}{Solution}
+      \begin{center}
+        \begin{tabular}{@{} c l r @{}}
+          \toprule
+          $p$ & \textbf{Odds} & \textbf{Log-odds} \\
+          \midrule
+          0.75 & $0.75 / 0.25 = 3$ & $1.10$ \\
+          0.5 & $0.5 / 0.5 = 1$ & $0$ \\
+          0.1 & $0.1 / 0.9 = 0.11$ & $-2.20$ \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+      \begin{itemize}
+        \item \textbf{Positive} log-odds: $p > 0.5$
+        \item \textbf{Negative} log-odds: $p < 0.5$
+      \end{itemize}
+    \end{exampleblock}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 28
+\begin{frame}{The Logistic Regression Model}
+  \begin{block}{The Model}
+    The right side is the same as in Chapter 8. Only the left side is new:
+    \[
+      \log_e\!\left(\frac{\hat{p}}{1 - \hat{p}}\right) = b_0 + b_1 x_1 + b_2 x_2 + \cdots + b_k x_k
+    \]
+  \end{block}
+  \begin{block}{Back to a Probability}
+    First, find the right side, and call it $L$ (the log-odds). Then \; $\hat{p} = \dfrac{e^{L}}{1 + e^{L}}$
+  \end{block}
+  \begin{itemize}
+    \item On your calculator, use the $\mathbf{e^x}$ button. The answer is \textbf{always} between 0 and 1.
+    \item Software finds $b_0, b_1, \ldots, b_k$ for us.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 29
+\begin{frame}{Example 9.3: The Chance of Passing}
+  \small
+  \begin{block}{Question}
+    For the twenty students, software gives $\log_e\!\left(\dfrac{\hat{p}}{1 - \hat{p}}\right) = -3.98 + 0.76 \times \text{hours}$. \\[0.1cm]
+    Find the probability of passing for a student who studies \textbf{2 hours} and one who studies \textbf{8 hours}.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.47\textwidth}
+        \textbf{2 hours:}
+        \[
+          L = -3.98 + 0.76(2) = -2.46
+        \]
+        \[
+          \hat{p} = \frac{e^{-2.46}}{1 + e^{-2.46}} = \frac{0.085}{1.085} = \mathbf{0.08}
+        \]
+      \end{column}
+      \begin{column}{0.47\textwidth}
+        \textbf{8 hours:}
+        \[
+          L = -3.98 + 0.76(8) = 2.10
+        \]
+        \[
+          \hat{p} = \frac{e^{2.10}}{1 + e^{2.10}} = \frac{8.17}{9.17} = \mathbf{0.89}
+        \]
+      \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    The predicted chance of passing is about \textbf{8\%} with 2 hours and about \textbf{89\%} with 8 hours. \\
+    \textbf{Check the signs:} $L$ is negative, so $\hat{p} < 0.5$. $L$ is positive, so $\hat{p} > 0.5$.
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 30
+\begin{frame}{What Does a Slope Tell Us?}
+  In logistic regression, the \textbf{sign} of the slope is the easiest part to read:
+  \begin{itemize}
+    \item \textbf{Positive slope:} when $x$ increases, the probability of ``yes'' goes \textbf{up}.
+    \item \textbf{Negative slope:} when $x$ increases, the probability of ``yes'' goes \textbf{down}.
+    \item With several predictors, we still say \textbf{``holding the others constant''}.
+  \end{itemize}
+  \begin{alertblock}{A Common Mistake}
+    The slope 0.76 does \textbf{not} mean that each hour adds 0.76 to the probability. It adds 0.76 to the \textbf{log-odds}.
+  \end{alertblock}
+  One more hour does not always change the probability by the same amount:
+  \begin{center}
+    \small
+    \begin{tabular}{@{} l ccc @{}}
+      \toprule
+      \textbf{Hours} & $1 \to 2$ & $5 \to 6$ & $9 \to 10$ \\
+      \textbf{Probability} & $0.04 \to 0.08$ & $0.46 \to 0.64$ & $0.95 \to 0.97$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+% SLIDE 31
+\begin{frame}{Example 9.4: Spam or Not?}
+  \begin{block}{Question}
+    A company predicts whether an email is spam with $L = -2.0 + 0.5 \times \text{links} - 1.5 \times \text{known}$ (invented data). Known is 1 if the sender is in your contacts and 0 if not.
+    \begin{enumerate}
+      \item What do the signs of the two slopes tell us?
+      \item An email has 6 links. Find $\hat{p}$ for an unknown sender and for a known sender.
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item More links make spam \textbf{more} likely. A known sender makes it \textbf{less} likely.
+      \item Unknown: $L = -2.0 + 0.5(6) = 1.0$, so $\hat{p} = \dfrac{e^{1.0}}{1 + e^{1.0}} = \dfrac{2.718}{3.718} = \mathbf{0.73}$ \\[0.1cm]
+        Known: $L = 1.0 - 1.5 = -0.5$, so $\hat{p} = \dfrac{e^{-0.5}}{1 + e^{-0.5}} = \dfrac{0.607}{1.607} = \mathbf{0.38}$
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% =============================================================
+\section{Chapter 9: Does Your Name Matter?}
+% =============================================================
+
+% SLIDE 32
+\begin{frame}{An Experiment on Hiring}
+  \begin{figtext}[0.46]{fig_ch9_callbacks.png}
+    \small
+    Researchers sent \textbf{4870 fake r\'esum\'es} to real job ads in Boston and Chicago.
+    \begin{itemize}
+      \item Each r\'esum\'e got a \textbf{random} first name. In a survey, people linked some names with Black people (Lakisha, Jamal) and others with White people (Emily, Greg).
+      \item \textbf{Outcome:} was there a callback?
+      \item \textbf{Predictors:} race and sex (from the name), city, experience, honours and more
+    \end{itemize}
+    The names were \textbf{randomly assigned}, so this is an \textbf{experiment}. It can show a \textbf{cause}.
+    \\[0.1cm]
+    {\footnotesize\color{muted} Bertrand and Mullainathan (2003)}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 33
+\begin{frame}{Example 9.5: Do Honours Help?}
+  \begin{block}{Question}
+    With one predictor, software gives $\log_e\!\left(\dfrac{\hat{p}}{1 - \hat{p}}\right) = -2.50 + 0.87 \times \text{honours}$, where honours is 1 if the r\'esum\'e lists an honour, such as employee of the month. Find the probability of a callback with and without honours.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{itemize}
+      \item \textbf{Without:} $L = -2.50$, so $\hat{p} = \dfrac{e^{-2.50}}{1 + e^{-2.50}} = \dfrac{0.082}{1.082} = \mathbf{0.076}$
+      \item \textbf{With:} $L = -2.50 + 0.87 = -1.63$, so $\hat{p} = \dfrac{e^{-1.63}}{1 + e^{-1.63}} = \dfrac{0.196}{1.196} = \mathbf{0.164}$
+    \end{itemize}
+    \vspace{0.1cm}
+    With honours, the chance of a callback is about \textbf{twice} as large: 16\% instead of 8\%.
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 34
+\begin{frame}{The Model with Several Predictors}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.46\textwidth}\centering
+      \small
+      \begin{tabular}{@{} l rr @{}}
+        \toprule
+        & \textbf{Estimate} & \textbf{p-value} \\
+        \midrule
+        (Intercept) & $-2.72$ & $<0.001$ \\
+        Chicago & $-0.44$ & $<0.001$ \\
+        years & 0.02 & 0.043 \\
+        honours & 0.76 & $<0.001$ \\
+        military & $-0.34$ & 0.111 \\
+        email & 0.22 & 0.049 \\
+        \textbf{White} & \textbf{0.44} & $<0.001$ \\
+        man & $-0.20$ & 0.147 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}
+        \item We read this table as in Chapter 8. Every predictor except \textit{years} is a 0 or 1 indicator.
+        \item \textbf{White} has a \textbf{positive} slope. Holding the others constant, a ``White name'' has a higher chance of a callback.
+      \end{itemize}
+      \begin{block}{Choosing Predictors: AIC}
+        Logistic regression uses \textbf{AIC} instead of the adjusted $R^2$. A \textbf{lower} AIC is better. Removing \textit{college degree} lowered it from 2677 to 2676, so that predictor is not in the table.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 35
+\begin{frame}{Example 9.6: Two Identical R\'esum\'es}
+  \small
+  \begin{block}{Question}
+    Two r\'esum\'es for a job in \textbf{Chicago} list \textbf{14 years} of experience, an \textbf{email} address, a \textbf{man's} name, no honours and no military experience. One has a ``White name'', the other a ``Black name''. Find each probability of a callback.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \textbf{White name:}
+    \[
+      L = -2.72 - 0.44(1) + 0.02(14) + 0.22(1) + 0.44(1) - 0.20(1) = -2.42
+    \]
+    \[
+      \hat{p} = \frac{e^{-2.42}}{1 + e^{-2.42}} = \frac{0.0889}{1.0889} = \mathbf{0.082}
+    \]
+    \textbf{Black name:} the only change is $0.44(0)$, so $L = -2.42 - 0.44 = -2.86$ and
+    $\hat{p} = \dfrac{e^{-2.86}}{1 + e^{-2.86}} = \dfrac{0.0573}{1.0573} = \mathbf{0.054}$
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 36
+\begin{frame}{What Does This Mean?}
+  \begin{itemize}
+    \item The two r\'esum\'es are the same, except for the \textbf{name}. The chances are 8.2\% and 5.4\%.
+    \item To get \textbf{one} callback, on average, a person needs about
+      \[
+        \frac{1}{0.082} \approx 12 \text{ applications} \qquad \text{or} \qquad \frac{1}{0.054} \approx 18.5 \text{ applications}
+      \]
+    \item The person with the ``Black name'' must send about \textbf{50\% more} applications.
+  \end{itemize}
+  \begin{block}{Why Can We Say ``Because of the Name''?}
+    The names were \textbf{randomly assigned}, so there is no confounding variable. Compare this with the loans in Example 8.1, where the data were only observed.
+  \end{block}
+  \begin{alertblock}{What the Model Cannot Tell Us}
+    It shows discrimination \textbf{overall}. It cannot tell us \textbf{which} employers discriminated.
+  \end{alertblock}
+\end{frame}
+
+% SLIDE 37
+\begin{frame}{Groups of Different Sizes}
+  Imagine a company with \textbf{20\% women} and \textbf{80\% men}. In \textbf{both} groups, 10\% of the people are prejudiced against the other sex. For a promotion, 5 random colleagues give their opinion.
+  \begin{center}
+    \begin{tabular}{@{} l l l c @{}}
+      \toprule
+      \textbf{500 Opinions about} & \textbf{From the Other Sex} & \textbf{Prejudiced} & \textbf{Share of 500} \\
+      \midrule
+      100 men & 20\% of 500 = 100 & 10\% of 100 = 10 & \textbf{2\%} \\
+      100 women & 80\% of 500 = 400 & 10\% of 400 = 40 & \textbf{8\%} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \begin{alertblock}{The Smaller Group Is Affected More}
+    The level of prejudice is the \textbf{same}, but the women meet it \textbf{four times} as often. This happens only because their group is smaller.
+  \end{alertblock}
+  This company is imaginary, and real discrimination is more complex.
+\end{frame}
+
+% =============================================================
+\section{Putting It All Together}
+% =============================================================
+
+% SLIDE 38
+\begin{frame}{Three Models, Side by Side}
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.27\linewidth} @{}}
+      \toprule
+      & \textbf{Simple} & \textbf{Multiple} & \textbf{Logistic} \\
+      \midrule
+      \textbf{Outcome} & A number & A number & Yes or no \\
+      \textbf{Predictors} & One & Several & One or several \\
+      \textbf{Left side} & $\hat{y}$ & $\hat{y}$ & $\log_e\!\left(\frac{\hat{p}}{1 - \hat{p}}\right)$ \\
+      \textbf{Right side} & $b_0 + b_1 x$ & $b_0 + b_1 x_1 + \cdots + b_k x_k$ & $b_0 + b_1 x_1 + \cdots + b_k x_k$ \\
+      \textbf{A slope is} & A change in $\hat{y}$ & A change in $\hat{y}$, holding the others constant & A change in the log-odds, holding the others constant \\
+      \textbf{Compare with} & $R^2$ & Adjusted $R^2$ (higher is better) & AIC (lower is better) \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+% SLIDE 39
+\begin{frame}{Example 9.7: True or False?}
+  \begin{block}{Question: Correct the False Sentences}
+    \begin{enumerate}
+      \item Adding a useless predictor to a multiple regression model lowers $R^2$.
+      \item The first predictor to consider removing is the one with the largest p-value.
+      \item Logistic regression can predict a probability of 1.2.
+      \item The log-odds must be between 0 and 1.
+    \end{enumerate}
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{enumerate}
+      \item \textbf{False.} $R^2$ never goes down. The \textbf{adjusted} $R^2$ can go down.
+      \item \textbf{True.} A large p-value means little evidence that the predictor helps.
+      \item \textbf{False.} The S-shaped curve always stays between 0 and 1.
+      \item \textbf{False.} The \textbf{probability} is between 0 and 1. The log-odds can be any number.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 40
+\begin{frame}{A Checklist for Chapters 8 and 9}
+  \begin{enumerate}
+    \item Look at the \textbf{outcome} first. Is it a number, or yes or no?
+    \item Find the \textbf{baseline} of each categorical predictor.
+    \item Write the \textbf{equation} from the Estimate column.
+    \item \textbf{Predict:} put the values into the equation. For logistic regression, change $L$ into $\hat{p}$.
+    \item \textbf{Interpret} each slope with ``holding the others constant''.
+    \item Keep the model \textbf{simple}: remove predictors that do not help.
+    \item Ask about \textbf{cause}: was it an experiment or an observational study?
+  \end{enumerate}
+  \begin{block}{What Comes Next?}
+    How sure can we be about these estimates? In Part IV, we learn how to answer this question, and what a \textbf{p-value} really is.
+  \end{block}
+\end{frame}
+
+\end{document}
