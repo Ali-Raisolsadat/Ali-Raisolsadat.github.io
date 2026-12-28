@@ -10,345 +10,99 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 
-  <style>
-    :root {
-      --text: #17212b;
-      --muted: #3f4c59;
-      --heading: #142c4c;
-      --accent: #0a4fa0;
-      --border: #b3c1cf;
-      --background: #eef2f6; 
-      --surface: #ffffff;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      background: var(--background);
-      color: var(--text);
-      font-family: "Inter", Arial, sans-serif;
-      font-size: 15px; 
-      line-height: 1.7;
-    }
-
-    a {
-      color: var(--accent);
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    a:hover,
-    a:focus {
-      text-decoration: underline;
-      color: #142c4c;
-    }
-
-    /* Underlines and a clear focus ring: links do not rely on colour alone */
-    .main-content a,
-    .sidebar a,
-    .nav-links a.active {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    a:focus-visible,
-    summary:focus-visible {
-      outline: 3px solid #0a4fa0;
-      outline-offset: 2px;
-    }
-
-    .nav-links a:focus-visible {
-      outline-color: #ffffff;
-    }
-
-    .site-header {
-      background: #142c4c;
-      border-bottom: 1px solid #2a6fa8;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
-    }
-
-    .nav-container {
-      width: min(1100px, calc(100% - 32px));
-      margin: 0 auto;
-      min-height: 62px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 20px;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .nav-links a {
-      color: #e6eef6;
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    .nav-links a.active {
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .page {
-      width: min(1100px, calc(100% - 32px));
-      margin: 48px auto 60px;
-      display: grid;
-      grid-template-columns: minmax(0, 2.25fr) minmax(250px, 0.75fr);
-      gap: 36px;
-      align-items: start;
-    }
-
-    .main-content {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 42px 48px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.03);
-    }
-
-    .sidebar {
-      position: sticky;
-      top: 32px;
-    }
-
-    .sidebar-card {
-      padding: 28px;
-      margin-bottom: 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.03);
-    }
-
-    h2 {
-      margin: 0 0 18px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      color: var(--heading);
-      font-family: "Source Serif 4", Georgia, serif;
-      font-size: 1.45rem; 
-      font-weight: 600;
-    }
-
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 280px; /* Increased image space to 280px */
-      gap: 36px;
-      align-items: start;
-      padding-bottom: 30px;
-      margin-bottom: 36px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .intro p:last-child {
-      margin-bottom: 0;
-    }
-
-    .profile-photo {
-      width: 100%;
-      max-width: 280px; /* Increased image size */
-      aspect-ratio: 4 / 5;
-      object-fit: cover;
-      border-radius: 8px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
-    }
-
-    section {
-      margin-bottom: 36px;
-    }
-
-    section:last-child {
-      margin-bottom: 0;
-    }
-
-    h3 {
-      margin: 0 0 4px;
-      color: var(--heading);
-      font-size: 1rem; 
-      font-weight: 600;
-    }
-
-    p {
-      margin: 0 0 15px;
-    }
-
-    .entry {
-      margin-bottom: 25px;
-    }
-
-    .entry:last-child {
-      margin-bottom: 0;
-    }
-
-    .entry-meta {
-      margin: 0 0 10px;
-      color: var(--muted);
-      font-size: 0.89rem;
-      font-weight: 500;
-    }
-
-    .education-item {
-      margin-bottom: 10px; 
-    }
-
-    .education-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .sidebar-name {
-      margin: 0 0 18px;
-      color: var(--heading);
-      font-family: "Source Serif 4", Georgia, serif;
-      font-size: 1.75rem; 
-      font-weight: 600;
-      line-height: 1.2;
-    }
-
-    .sidebar-email-label {
-      display: block;
-      margin-bottom: 2px;
-      color: var(--heading);
-      font-weight: 600;
-    }
-
-    .sidebar-location {
-      margin: 13px 0 0;
-      line-height: 1.55;
-    }
-
-    .sidebar-links a {
-      display: block;
-      margin-bottom: 10px;
-      font-weight: 500;
-    }
-
-    .sidebar-card hr {
-      margin: 20px 0;
-      border: 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .footer {
-      width: min(1100px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 0 0 32px;
-      color: var(--muted);
-      font-size: 0.82rem;
-      text-align: center;
-    }
-
-    @media (max-width: 850px) {
-      .page {
-        grid-template-columns: 1fr;
-      }
-
-      .sidebar {
-        position: static;
-      }
-    }
-
-    @media (max-width: 620px) {
-      .nav-container {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 14px 0;
-      }
-
-      .main-content {
-        padding: 26px 22px;
-      }
-
-      .intro {
-        grid-template-columns: 1fr;
-      }
-
-      .profile-photo {
-        max-width: 240px; /* Made responsive size bigger too */
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
 </head>
 
 <body>
 
   <header class="site-header">
     <nav class="nav-container" aria-label="Primary navigation">
-      <div class="nav-links">
-        <a class="active" href="index.html">Home</a>
-        <a href="projects.html">Projects</a>
-        <a href="courses.html">Courses</a>
+      <a class="brand" href="index.html">Ali Raisolsadat</a>
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a class="active" href="index.html">Home</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="courses.html">Courses</a></li>
+        </ul>
+        <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false">
+          <span class="visually-hidden">Dark mode</span>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
       </div>
     </nav>
   </header>
 
-  <div class="page">
+  <main id="main" class="home">
 
-    <main class="main-content">
+    <div class="intro">
+      <div class="intro-inner">
+        <div>
+          <h1>Ali Raisolsadat</h1>
+          <section>
+            <h2>About Me</h2>
+              <p>
+                Hi, I am Ali. I am a project manager with background in financial mathematics and data analysis with a deep passion for solving complex problems through data visualization and statistical methods. Over the course of my career, I have had the opportunity to wear several different hats; ranging from climate research and statistical programming to academic teaching and technical project management.
+              </p>
 
-      <section>
-        <h2>About Me</h2>
-        <div class="intro">
-          <div>
-            <p>
-              Hi, I am Ali. I am a project manager with background in financial mathematics and data analysis with a deep passion for solving complex problems through data visualization and statistical methods. Over the course of my career, I have had the opportunity to wear several different hats; ranging from climate research and statistical programming to academic teaching and technical project management.
-            </p>
+              <p>
+                I hold a Master of Mathematics in Computational Mathematics from the University of Waterloo, as well as undergraduate degrees in Actuarial Science and Financial Mathematics from the University of Prince Edward Island. Whether I am managing the launch of a web application platform or diving deep into data analysis, I love bringing clarity, structure and reliable solutions to challenging technical environments.
+              </p>
 
-            <p>
-              I hold a Master of Mathematics in Computational Mathematics from the University of Waterloo, as well as undergraduate degrees in Actuarial Science and Financial Mathematics from the University of Prince Edward Island. Whether I am managing the launch of a web application platform or diving deep into data analysis, I love bringing clarity, structure and reliable solutions to challenging technical environments.
-            </p>
-
-            <p>
-              In my free time, I enjoy going on motorcycle adventures, watching movies, playing the guitar and playing board games with friends.
-            </p>
-          </div>
-
-          <img class="profile-photo" src="ali-motorbike.JPG" alt="Portrait of Ali Raisolsadat">
+              <p>
+                In my free time, I enjoy going on motorcycle adventures, watching movies, playing the guitar and playing board games with friends.
+              </p>
+          </section>
         </div>
-      </section>
+        <img class="profile-photo" src="ali-motorbike.JPG" alt="Portrait of Ali Raisolsadat">
+      </div>
+    </div>
+
+    <div class="page">
+
+      <div class="main-content">
 
       <section>
         <h2>Recent Experiences</h2>
 
+        <div class="timeline">
         <div class="entry">
-          <h3>Project Manager, Viewbid Auctions</h3>
-          <p class="entry-meta">September 2025 to Present · Remote</p>
-          <p>
-            As a Project Manager for the Viewbid online auction platform, I coordinate project milestones, take on product ownership responsibilities and collaborate closely with developers and stakeholders. My core focus is on maintaining high platform reliability and data integrity. To achieve this, I handle comprehensive quality assurance, performing both functional testing and automated end to end testing using Playwright. I actively work to identify and resolve design, logic and usability issues before they can impact our users in production.
-          </p>
+          <div class="card">
+            <h3>Project Manager, Viewbid Auctions</h3>
+            <p class="entry-meta">September 2025 to Present · Remote</p>
+            <p>
+              As a Project Manager for the Viewbid online auction platform, I coordinate project milestones, take on product ownership responsibilities and collaborate closely with developers and stakeholders. My core focus is on maintaining high platform reliability and data integrity. To achieve this, I handle comprehensive quality assurance, performing both functional testing and automated end to end testing using Playwright. I actively work to identify and resolve design, logic and usability issues before they can impact our users in production.
+            </p>
+          </div>
         </div>
 
         <div class="entry">
-          <h3>Sessional Instructor, University of Prince Edward Island</h3>
-          <p class="entry-meta">January 2026 to April 2026</p>
-          <p>
-            During the winter 2026 semester, I had the rewarding opportunity to teach STAT 4110, an advanced course covering random number generation, Monte Carlo methods, Markov chains and Markov Chain Monte Carlo (MCMC) methods. Because my students came from diverse mathematical and programming backgrounds, I specifically tailored my teaching approach to break down complex computational and statistical concepts into clear, accessible and engaging lessons.
-          </p>
+          <div class="card">
+            <h3>Sessional Instructor, University of Prince Edward Island</h3>
+            <p class="entry-meta">January 2026 to April 2026</p>
+            <p>
+              During the winter 2026 semester, I had the rewarding opportunity to teach STAT 4110, an advanced course covering random number generation, Monte Carlo methods, Markov chains and Markov Chain Monte Carlo (MCMC) methods. Because my students came from diverse mathematical and programming backgrounds, I specifically tailored my teaching approach to break down complex computational and statistical concepts into clear, accessible and engaging lessons.
+            </p>
+          </div>
         </div>
 
         <div class="entry">
-          <h3>Research Assistant, Canadian Centre for Climate Change and Adaptation</h3>
-          <p class="entry-meta">Summers 2021, 2022 and 2024</p>
-          <p>
-            During the summers of 2021, 2022 and 2024, I worked as a Research Assistant focusing on international cooperation among G7 countries. By analyzing United Nations Sustainable Development Goal data, I applied a variety of quantitative techniques such as LASSO, Ridge regression and principal component analysis to draw meaningful insights. It was highly rewarding to present our findings at the 25th International Congress on Insurance: Mathematics and Economics, and to have our resulting research published in <em>Nature Communications</em>.
-          </p>
+          <div class="card">
+            <h3>Research Assistant, Canadian Centre for Climate Change and Adaptation</h3>
+            <p class="entry-meta">Summers 2021, 2022 and 2024</p>
+            <p>
+              During the summers of 2021, 2022 and 2024, I worked as a Research Assistant focusing on international cooperation among G7 countries. By analyzing United Nations Sustainable Development Goal data, I applied a variety of quantitative techniques such as LASSO, Ridge regression and principal component analysis to draw meaningful insights. It was highly rewarding to present our findings at the 25th International Congress on Insurance: Mathematics and Economics, and to have our resulting research published in <em>Nature Communications</em>.
+            </p>
+          </div>
+        </div>
         </div>
       </section>
 
       <section>
         <h2>Education</h2>
 
+        <div class="card edu-list">
         <div class="education-item">
           <h3>Master of Mathematics in Computational Mathematics</h3>
           <p class="entry-meta">University of Waterloo · 4.0 GPA · 2022 to 2023</p>
@@ -363,6 +117,7 @@
           <h3>Bachelor of Science in Financial Mathematics</h3>
           <p class="entry-meta">University of Prince Edward Island · 2014 to 2019</p>
         </div>
+        </div>
       </section>
 
       <section id="resume">
@@ -370,56 +125,80 @@
         <p>
           A brief resume and an extended resume are available below.
         </p>
-        <p>
-          <a href="Resume-Ali-Raisolsadat-2025-11-07-short.pdf">Brief Resume</a><br>
-          <a href="Resume-Ali-Raisolsadat-2025-11-07.pdf">Extended Resume</a>
-        </p>
+        <div class="resume-grid">
+          <a class="card resume-card" href="Resume-Ali-Raisolsadat-2025-11-07-short.pdf"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><strong>Brief Resume</strong></a>
+          <a class="card resume-card" href="Resume-Ali-Raisolsadat-2025-11-07.pdf"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><strong>Extended Resume</strong></a>
+        </div>
       </section>
 
-    </main>
+      </div>
 
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="Contact and links">
 
       <div class="sidebar-card">
-        <p class="sidebar-name">Ali Raisolsadat</p>
+        <ul class="contact-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            <p><span class="sidebar-email-label visually-hidden">Email:</span>
+            <a href="mailto:arraisolsadat@uwaterloo.ca"><strong>arraisolsadat@uwaterloo.ca</strong></a></p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <p class="sidebar-location">
+              Centre of Computational Mathematics<br>
+              University of Waterloo<br>
+              200 University Ave W<br>
+              Waterloo, Ontario<br>
+              Canada
+            </p>
+          </li>
+        </ul>
+      </div>
 
-        <p>
-          <span class="sidebar-email-label">Email:</span>
-          <a href="mailto:arraisolsadat@uwaterloo.ca"><strong>arraisolsadat@uwaterloo.ca</strong></a>
-        </p>
-
-        <p>
-          Centre of Computational Mathematics<br>
-          University of Waterloo<br>
-          200 University Ave W<br>
-          Waterloo, Ontario<br>
-          Canada
-        </p>
-
-        <hr>
-
-        <div class="sidebar-links">
-          <a href="https://www.linkedin.com/in/ali-raisolsadat/" target="_blank" rel="noopener">
-            LinkedIn Profile
-          </a>
-          <a href="https://github.com/Ali-Raisolsadat" target="_blank" rel="noopener">
-            GitHub Repository
-          </a>
-          <a href="https://ali-raisolsadat.shinyapps.io/east-coast-climate-dash/" target="_blank" rel="noopener">
-            East Coast Climate Dashboard
-          </a>
-          <a href="https://ali-raisolsadat.shinyapps.io/sample-movie-dash/" target="_blank" rel="noopener">
-            Movie Data Analysis Dashboard
-          </a>
-          <a href="Resume-Ali-Raisolsadat-2025-11-07-short.pdf">
-            Brief Resume
-          </a>
-        </div>
+      <div class="sidebar-card">
+        <ul class="link-list">
+            <li>
+              <a href="https://www.linkedin.com/in/ali-raisolsadat/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+                <span>LinkedIn Profile</span><span class="visually-hidden"> (opens in a new tab)</span>
+                <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/Ali-Raisolsadat" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>
+                <span>GitHub Repository</span><span class="visually-hidden"> (opens in a new tab)</span>
+                <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://ali-raisolsadat.shinyapps.io/east-coast-climate-dash/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
+                <span>East Coast Climate Dashboard</span><span class="visually-hidden"> (opens in a new tab)</span>
+                <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://ali-raisolsadat.shinyapps.io/sample-movie-dash/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>
+                <span>Movie Data Analysis Dashboard</span><span class="visually-hidden"> (opens in a new tab)</span>
+                <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="Resume-Ali-Raisolsadat-2025-11-07-short.pdf">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Brief Resume</span>
+                
+              </a>
+            </li>
+        </ul>
       </div>
 
     </aside>
 
-  </div>
+    </div>
+  </main>
 
   <footer class="footer">
     © 2026 Ali Raisolsadat

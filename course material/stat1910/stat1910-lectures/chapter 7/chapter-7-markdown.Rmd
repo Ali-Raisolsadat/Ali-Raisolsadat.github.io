@@ -1,0 +1,2858 @@
+---
+title: "Chapter 7: Linear Regression with a Single Predictor"
+subtitle: "Introduction to Modern Statistics (2e)<br>by Mine Çetinkaya-Rundel and Johanna Hardin"
+author: "Instructor: Ali Raisolsadat"
+date: "Part III: Regression Modelling"
+
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: true
+      smooth_scroll: true
+    number_sections: true
+    toc_depth: 4
+    theme: flatly
+    highlight: tango
+    code_folding: show
+    self_contained: true
+    pandoc_args:
+      - "--number-offset=6"
+---
+
+<style>
+/* ============================================================
+   CHAPTER 3 — PAGE + COLLAPSIBLE TABLE OF CONTENTS
+   ============================================================ */
+
+:root {
+  --toc-width: 300px;
+  --toc-collapsed-gutter: 72px;
+  --chapter-width: 1100px;
+
+}
+
+
+/* ============================================================
+   GENERAL PAGE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.main-container {
+  max-width: var(--chapter-width) !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER TITLE FROM THE MAIN CONTENT
+   ============================================================ */
+
+/*
+   Chapter 7 is the visible chapter heading. Pandoc applies a section-number offset of 6 so that its subsections begin at 7.1.
+
+   Hide the visible "Chapter 7" H1 because the document title
+   already says Chapter 7, but KEEP the section itself so that
+   H2 headings are numbered 4.1, 4.2, 4.3, ...
+*/
+.section.chapter-root > h1 {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HIDE THE CHAPTER 3 PARENT FROM THE TABLE OF CONTENTS
+   ============================================================ */
+
+
+/*
+   Hide the Chapter 7 parent entry itself so that only the numbered subsections appear in the floating table of contents.
+
+   Its children — 4.1, 4.2, 4.3, ... — remain visible.
+*/
+#TOC li:has(> a[href="#chapter-7-linear-regression-with-a-single-predictor"]) >
+  a[href="#chapter-7-linear-regression-with-a-single-predictor"] {
+  display: none !important;
+}
+
+
+/*
+   tocify may place the Chapter 7 subsections inside the same
+   list item. Remove spacing belonging to the hidden parent.
+*/
+#TOC li:has(> a[href="#chapter-7-linear-regression-with-a-single-predictor"]) {
+  margin-top: 0 !important;
+}
+
+
+/* ============================================================
+   ACCESSIBILITY
+   ============================================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ============================================================
+   SIDEBAR TOGGLE BUTTON
+   ============================================================ */
+
+#toc-toggle {
+  position: fixed;
+
+  top: 16px;
+  left: calc(var(--toc-width) + 14px);
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #c7d0d9;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--ink);
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.13);
+
+  cursor: pointer;
+
+  font-size: 24px;
+  line-height: 1;
+
+  z-index: 1200;
+
+  transition:
+    left 0.25s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+#toc-toggle:hover {
+  background: #eef3f7;
+  box-shadow: 0 3px 10px rgba(24, 39, 55, 0.18);
+}
+
+#toc-toggle:focus-visible {
+  outline: 3px solid rgba(44, 62, 80, 0.28);
+  outline-offset: 2px;
+}
+
+
+/* Open/close icons */
+
+#toc-toggle .menu-icon {
+  display: none;
+}
+
+#toc-toggle .close-icon {
+  display: inline;
+}
+
+
+/* Button position when sidebar is collapsed */
+
+body.toc-collapsed #toc-toggle {
+  left: 14px;
+}
+
+body.toc-collapsed #toc-toggle .menu-icon {
+  display: inline;
+}
+
+body.toc-collapsed #toc-toggle .close-icon {
+  display: none;
+}
+
+
+/* ============================================================
+   DESKTOP LAYOUT
+   ============================================================ */
+
+@media screen and (min-width: 992px) {
+
+  /*
+     Make room for fixed sidebar.
+  */
+  .main-container {
+    width: 100% !important;
+    max-width: none !important;
+
+    padding-left: calc(var(--toc-width) + 30px) !important;
+    padding-right: 35px !important;
+
+    box-sizing: border-box !important;
+
+    transition: padding-left 0.25s ease;
+  }
+
+
+  /*
+     When sidebar is collapsed, reclaim almost all of the space.
+  */
+  body.toc-collapsed .main-container {
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+
+  /*
+     Bootstrap normally reserves a column for the TOC.
+     The TOC is fixed now, so remove that reserved column.
+  */
+  .main-container > .row-fluid > .col-xs-12.col-sm-4.col-md-3,
+  .main-container > .row > .col-xs-12.col-sm-4.col-md-3 {
+    width: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     FLOATING TOC
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: var(--toc-width) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 16px 28px 18px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    box-shadow: none !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(0);
+
+    transition: transform 0.25s ease;
+  }
+
+
+  /*
+     Completely slide sidebar off screen when collapsed.
+  */
+  body.toc-collapsed #TOC,
+  body.toc-collapsed #TOC.tocify {
+    transform: translateX(calc(-1 * var(--toc-width)));
+  }
+
+
+  /*
+     Allow long section headings to wrap rather than getting
+     clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     TOC TYPOGRAPHY
+     ---------------------------------------------------------- */
+
+  #TOC .tocify-item {
+    border-radius: 4px;
+  }
+
+  #TOC .tocify-item a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  #TOC .tocify-item:hover {
+    background: #e9eef3;
+  }
+
+  #TOC .tocify-item.active {
+    background: var(--accent) !important;
+  }
+
+  #TOC .tocify-item.active a {
+    color: #ffffff !important;
+  }
+
+
+  /* ----------------------------------------------------------
+     MAIN CHAPTER CONTENT
+     ---------------------------------------------------------- */
+
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    width: 100% !important;
+    max-width: var(--chapter-width) !important;
+
+    float: none !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Fallback for Pandoc output that does not use Bootstrap's
+     normal R Markdown container structure.
+  */
+  body.standalone-pandoc {
+    width: calc(100% - var(--toc-width)) !important;
+    max-width: none !important;
+
+    box-sizing: border-box !important;
+
+    margin: 0 0 0 var(--toc-width) !important;
+    padding: 50px 45px !important;
+
+    transition:
+      width 0.25s ease,
+      margin-left 0.25s ease,
+      padding-left 0.25s ease;
+  }
+
+  body.standalone-pandoc.toc-collapsed {
+    width: 100% !important;
+
+    margin-left: 0 !important;
+    padding-left: var(--toc-collapsed-gutter) !important;
+  }
+
+  body.standalone-pandoc > header,
+  body.standalone-pandoc > section {
+    max-width: var(--chapter-width);
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+
+/* ============================================================
+   MOBILE / TABLET
+   ============================================================ */
+
+@media screen and (max-width: 991px) {
+
+  .main-container {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /*
+     Toggle remains at upper-left on mobile.
+  */
+  #toc-toggle,
+  body.toc-collapsed #toc-toggle {
+    left: 12px;
+  }
+
+
+  /*
+     Mobile starts with menu icon.
+  */
+  #toc-toggle .menu-icon,
+  body.toc-collapsed #toc-toggle .menu-icon {
+    display: inline;
+  }
+
+  #toc-toggle .close-icon,
+  body.toc-collapsed #toc-toggle .close-icon {
+    display: none;
+  }
+
+
+  /*
+     Show X while the mobile TOC is open.
+  */
+  body.toc-mobile-open #toc-toggle .menu-icon {
+    display: none;
+  }
+
+  body.toc-mobile-open #toc-toggle .close-icon {
+    display: inline;
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE TOC DRAWER
+     ---------------------------------------------------------- */
+
+  #TOC,
+  #TOC.tocify {
+    position: fixed !important;
+
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(84vw, 320px) !important;
+    max-height: 100vh !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    margin: 0 !important;
+    padding: 72px 18px 28px !important;
+
+    background: var(--toc-background) !important;
+
+    border: 0 !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+
+    z-index: 1100 !important;
+
+    transform: translateX(-105%);
+
+    transition: transform 0.25s ease;
+  }
+
+  body.toc-mobile-open #TOC,
+  body.toc-mobile-open #TOC.tocify {
+    transform: translateX(0);
+
+    box-shadow: 6px 0 18px rgba(24, 39, 55, 0.16);
+  }
+
+
+  /*
+     Prevent long headings from being clipped.
+  */
+  #TOC a {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+
+
+  body.standalone-pandoc {
+    width: auto !important;
+    max-width: var(--chapter-width) !important;
+
+    margin: 0 auto !important;
+    padding: 70px 18px 24px !important;
+
+    box-sizing: border-box !important;
+  }
+}
+
+
+/* ============================================================
+   SECTION HEADINGS
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin-top: 1.6em;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.25em;
+}
+
+h3 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.2em;
+}
+
+
+/* ============================================================
+   BLOCKQUOTES / DEFINITION BOXES
+   ============================================================ */
+
+blockquote {
+  border-left: 4px solid var(--accent);
+
+  background: #f7f9fa;
+
+  padding: 0.7em 1em;
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+}
+
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+
+table {
+  width: 100%;
+
+  margin: 1.35em auto;
+
+  border-collapse: separate !important;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #d6dde5;
+  border-radius: 8px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px rgba(24, 39, 55, 0.06);
+}
+
+table thead th {
+  padding: 0.72em 0.9em !important;
+
+  background: var(--accent);
+  color: #ffffff;
+
+  border: 0 !important;
+  border-bottom: 1px solid #1e2d3b !important;
+
+  font-weight: 700;
+
+  vertical-align: middle !important;
+}
+
+table tbody td {
+  padding: 0.65em 0.9em !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid #e5e9ee !important;
+
+  vertical-align: middle !important;
+}
+
+table tbody tr:nth-child(even) td {
+  background: #f7f9fb;
+}
+
+table tbody tr:hover td {
+  background: #eef4f8;
+}
+
+table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+
+/* ============================================================
+   IMAGES
+   ============================================================ */
+
+img {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 1.4em auto;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 7px;
+}
+
+
+/* ============================================================
+   MATHEMATICS
+   ============================================================ */
+
+.math.display {
+  overflow-x: auto;
+}
+
+
+/* ============================================================
+   HIDE R MARKDOWN CODE-FOLDING UI
+   ============================================================ */
+
+.btn-code,
+.code-folding-btn,
+div.btn-group.pull-right {
+  display: none !important;
+}
+
+/* ============================================================
+   VISUAL REFRESH (same palette as the lecture slides)
+   ============================================================ */
+
+body {
+  font-family: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: inherit;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* Title banner */
+#header {
+  background: var(--navy);
+  border-bottom: 6px solid var(--accent);
+  border-radius: 10px;
+  padding: 2.1em 2em 1.7em;
+  margin: 1.4em 0 2.2em;
+}
+
+#header h1.title {
+  color: #ffffff;
+  margin: 0 0 0.25em;
+  font-size: 2.15em;
+}
+
+#header .subtitle {
+  color: #c9d6e3;
+  font-size: 1.05em;
+  margin: 0 0 0.9em;
+}
+
+#header .author,
+#header .date {
+  color: #e3eaf1;
+  font-size: 0.95em;
+  margin: 0.15em 0;
+}
+
+h2 {
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Example headings become a light card header */
+h4 {
+  margin-top: 2.2em;
+  padding: 0.55em 0.9em;
+  background: #eef3f8;
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  font-size: 1.15em;
+}
+
+/* Question / Explanation / Solution boxes */
+.question,
+.explanation,
+.solution {
+  border-radius: 8px;
+  padding: 0.2em 1.1em 0.5em;
+  margin: 0.9em 0 1.1em;
+}
+
+.question::before,
+.explanation::before,
+.solution::before {
+  display: block;
+  margin: 0.7em 0 0.35em;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.question {
+  background: #f3f6f9;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+}
+
+.question::before {
+  content: "Question";
+  color: var(--accent);
+}
+
+.explanation {
+  background: #fff9ec;
+  border: 1px solid #f0e2bf;
+  border-left: 5px solid var(--explain);
+}
+
+.explanation::before {
+  content: "Explanation";
+  color: var(--explain);
+}
+
+.solution {
+  background: #eef6f1;
+  border: 1px solid #cfe5d8;
+  border-left: 5px solid var(--solution);
+}
+
+.solution::before {
+  content: "Solution";
+  color: var(--solution);
+}
+
+.question table,
+.solution table,
+.explanation table {
+  background: #ffffff;
+}
+
+/* Definition / key-idea boxes */
+blockquote {
+  font-size: 1em;
+  border-left: 5px solid var(--accent);
+  background: #f3f6f9;
+  border-radius: 0 8px 8px 0;
+}
+
+blockquote p:first-child > strong:first-child {
+  color: var(--navy);
+}
+/* Title banner: author and date are h4 elements, so undo the card style */
+#header h4.author,
+#header h4.date {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0.15em 0;
+  color: #e3eaf1;
+  font-size: 1em;
+  font-weight: 400;
+}
+
+#header h3.subtitle {
+  color: #c9d6e3;
+}
+
+/* Floating TOC: hide the chapter entry and always list its sections */
+#TOC > ul.tocify-header > li.tocify-item {
+  display: none !important;
+}
+
+#TOC > ul.tocify-header > ul.tocify-subheader[data-tag="2"] {
+  display: block !important;
+}
+
+/* ============================================================
+   STAT 1910 SHARED COLOUR THEME
+   This block is identical in every notes and homework file.
+   Text contrast is at least 4.5 to 1. Graph colours are chosen
+   to stay distinct for colour-blind readers.
+   ============================================================ */
+
+:root {
+  --ink: #23364a;            /* body text */
+  --muted: #5f7184;          /* secondary text */
+  --navy: #1F3A5F;           /* headings, title banner, table headers */
+  --accent: #2A6FA8;         /* links, questions, key ideas */
+  --solution: #2E7D5B;       /* solution border */
+  --solution-text: #256B4D;  /* solution label */
+  --explain: #B7862A;        /* explanation border */
+  --explain-text: #7A5510;   /* explanation label */
+  --warn: #B03A2E;
+  --line: #d6e2ee;
+  --soft: #f3f6f9;
+  --page: #eef2f6;
+  --toc-background: #f7f9fb;
+}
+
+body { background: var(--page); color: var(--ink); }
+
+/* Links are underlined, so colour is never the only cue */
+.main-container a { color: var(--accent); text-decoration: underline; }
+.main-container a:hover { color: var(--navy); }
+#TOC a { color: var(--ink); text-decoration: none; }
+
+a:focus-visible,
+summary:focus-visible,
+#toc-toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+blockquote { background: var(--soft); border-left-color: var(--accent); }
+
+table thead th {
+  background: var(--navy);
+  color: #ffffff;
+  border-bottom-color: var(--navy) !important;
+}
+
+/* Question, explanation and solution boxes */
+.question { background: var(--soft); border-color: var(--line); border-left-color: var(--accent); }
+.question-card { border-color: var(--line); border-left-color: var(--accent); }
+.explanation { border-left-color: var(--explain); }
+.explanation::before { color: var(--explain-text); }
+div.solution,
+details.solution { background: #eef6f1; border-color: #cfe5d8; border-left-color: var(--solution); }
+.solution::before { color: var(--solution-text); }
+details.solution summary { color: var(--solution-text); background: #e0efe7; }
+details.solution summary:hover { background: #d3e8dc; }
+
+/* Code */
+code { color: var(--navy); background: var(--soft); }
+pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 7px; }
+pre, pre code { color: var(--ink); }
+pre code { background: transparent; }
+code span.st, code span.ch, code span.ss, code span.vs { color: #3A6B00; }
+code span.op, code span.sc { color: #9A4200; }
+code span.co, code span.ot, code span.cn { color: #7A4B00; }
+code span.al { color: #a40000; }
+
+/* The chapter sits on a white card, like the homework pages */
+.toc-content {
+  background: #ffffff;
+  border: 1px solid #dde5eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(31, 50, 67, 0.10);
+  margin-top: 28px;
+  margin-bottom: 48px;
+}
+
+@media screen and (min-width: 992px) {
+  .toc-content,
+  .toc-content.col-xs-12.col-sm-8.col-md-9 {
+    padding: 10px 44px 44px !important;
+  }
+}
+
+@media print {
+  body { background: #ffffff; }
+  .toc-content { border: 0; box-shadow: none; }
+}
+
+/* Drop-down for optional code */
+details.more {
+  margin: 1em 0;
+  border: 1px solid #d6e2ee;
+  border-left: 5px solid var(--accent);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+details.more > summary {
+  display: list-item;
+  padding: 0.6em 0.95em;
+  background: #eef3f8;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+details.more > pre,
+details.more > p {
+  margin: 0.9em;
+}
+</style>
+
+<button id="toc-toggle"
+        type="button"
+        aria-label="Toggle table of contents"
+        aria-expanded="true">
+  <span class="menu-icon" aria-hidden="true">&#9776;</span>
+  <span class="close-icon" aria-hidden="true">&times;</span>
+  <span class="sr-only">Toggle table of contents</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("toc-toggle");
+
+  if (!button) return;
+
+  button.addEventListener("click", function () {
+    if (window.innerWidth <= 991) {
+      document.body.classList.toggle("toc-mobile-open");
+
+      const isOpen =
+        document.body.classList.contains("toc-mobile-open");
+
+      button.setAttribute("aria-expanded", isOpen);
+    } else {
+      document.body.classList.toggle("toc-collapsed");
+
+      const isOpen =
+        !document.body.classList.contains("toc-collapsed");
+
+      button.setAttribute("aria-expanded", isOpen);
+    }
+  });
+});
+</script>
+
+
+<style>
+/* Chapter 7 only: keep wide tables inside the question and solution boxes */
+.question table, .solution table { font-size: 0.9em; }
+.question table th, .question table td,
+.solution table th, .solution table td { padding: 0.5em 0.55em !important; }
+.question, .solution { overflow-x: auto; }
+</style>
+
+```{r generate_all_lecture_figures, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  error = FALSE
+)
+
+# ggplot2 draws the figures, which are saved as PNG files.
+# The openintro package supplies the possum, elmhurst, mariokart, births14,
+# bdims and starbucks data. The faithful data come with R.
+for (pkg in c("ggplot2", "openintro")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("Install the ", pkg, " package before knitting this chapter.")
+  }
+}
+suppressPackageStartupMessages(library(ggplot2))
+
+lecture_theme <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title = element_text(size = 13, face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(size = 10.5, hjust = 0.5),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10, colour = "#333333"),
+    strip.text = element_text(size = 11.5, face = "bold"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "white", colour = NA),
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(8, 10, 8, 10)
+  )
+
+blue <- "#2A6FA8"; green <- "#2FA084"; red <- "#B03A2E"
+purple <- "#BC94CC"; gold <- "#D9961F"; grey <- "#A7B3BF"; navy <- "#1F3A5F"
+
+# The notes and the lecture slides use the same image files, so changing a
+# figure here also changes the slides the next time they are compiled.
+figure_scale <- 0.75
+save_plot <- function(filename, plot, width, height, scale = figure_scale) {
+  ggsave(filename, plot, width = width * scale, height = height * scale,
+         units = "in", dpi = 300 / scale, bg = "white")
+}
+
+no_axes <- theme(axis.text = element_blank(), axis.title = element_blank(),
+                 panel.border = element_rect(fill = NA, colour = grey))
+
+# Simulated x and y whose correlation is exactly r
+exact_r <- function(n, r, x = rnorm(n)) {
+  z <- resid(lm(rnorm(length(x)) ~ x))
+  zx <- (x - mean(x)) / sd(x)
+  data.frame(x = zx, y = r * zx + sqrt(1 - r^2) * z / sd(z))
+}
+fit_line <- function(colour = red, width = 1, ...) {
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = colour, linewidth = width, ...)
+}
+
+# =============================================================
+# Data
+# =============================================================
+possum <- as.data.frame(openintro::possum)
+elmhurst <- as.data.frame(openintro::elmhurst)
+games <- subset(as.data.frame(openintro::mariokart), total_pr < 100)
+body <- as.data.frame(openintro::bdims)
+coffee <- as.data.frame(openintro::starbucks)
+geyser <- faithful
+# Invented data for hand calculations
+students <- data.frame(hours = 1:5, mark = c(52, 60, 61, 73, 74))
+
+# =============================================================
+# Lines
+# =============================================================
+taxi <- data.frame(km = c(1, 2, 3, 5, 6, 8, 10)); taxi$fare <- 4 + 2 * taxi$km
+p <- ggplot(taxi, aes(km, fare)) +
+  geom_abline(intercept = 4, slope = 2, colour = red, linewidth = 1) +
+  geom_point(size = 3, colour = blue) +
+  annotate("segment", x = 6, xend = 7, y = 16, yend = 16, linewidth = 0.8, colour = navy) +
+  annotate("segment", x = 7, xend = 7, y = 16, yend = 18, linewidth = 0.8, colour = navy) +
+  annotate("text", x = 6.5, y = 14.8, label = "1 km", colour = navy, size = 4) +
+  annotate("text", x = 7.15, y = 17, label = "$2 (slope)", colour = navy, size = 4, hjust = 0) +
+  annotate("point", x = 0, y = 4, shape = 21, size = 4, stroke = 1.3, colour = navy, fill = "white") +
+  annotate("text", x = 0.4, y = 3, label = "intercept: $4", colour = navy, size = 4, hjust = 0) +
+  scale_x_continuous(breaks = seq(0, 10, 2), limits = c(0, 10.3)) +
+  scale_y_continuous(breaks = seq(0, 24, 4), limits = c(0, 25)) +
+  labs(title = "A perfect line", x = "Distance (km)", y = "Fare ($)") + lecture_theme
+save_plot("fig_ch7_taxi.png", p, 6, 4.8)
+
+set.seed(1910)
+ang <- seq(5, 85, length.out = 30)
+ball <- data.frame(x = ang, y = 40 * sin(2 * ang * pi / 180) + rnorm(30, 0, 1.3))
+p <- ggplot(ball, aes(x, y)) + geom_point(size = 2.4, colour = blue) +
+  fit_line(linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 90, 15)) +
+  labs(title = "Best line through a curved pattern", x = "Launch angle (degrees)",
+       y = "Distance travelled (m)", caption = "Simulated data") + lecture_theme
+save_plot("fig_ch7_curved.png", p, 6, 4.8)
+
+set.seed(7)
+u <- runif(45, -2, 2)
+four <- rbind(
+  data.frame(panel = "A", x = u, y = 1.4 * u + rnorm(45, 0, 0.45)),
+  data.frame(panel = "B", x = u, y = -u^2 + rnorm(45, 0, 0.4)),
+  data.frame(panel = "C", x = u, y = -0.8 * u + rnorm(45, 0, 1.0)),
+  data.frame(panel = "D", x = u, y = rnorm(45, 0, 1)))
+p <- ggplot(four, aes(x, y)) + geom_point(size = 1.8, colour = blue) +
+  facet_wrap(~panel, scales = "free", nrow = 2) + lecture_theme + no_axes +
+  labs(caption = "Simulated data")
+save_plot("fig_ch7_four_patterns.png", p, 6, 5)
+
+# =============================================================
+# Possums
+# =============================================================
+possum_base <- ggplot(possum, aes(total_l, head_l)) +
+  labs(x = "Total length (cm)", y = "Head length (mm)") + lecture_theme
+save_plot("fig_ch7_possum.png", possum_base +
+  geom_point(size = 2.4, colour = blue, alpha = 0.65) +
+  labs(title = "104 brushtail possums"), 6, 4.8)
+
+eye <- function(x) 41 + 0.59 * x
+save_plot("fig_ch7_possum_line.png", possum_base +
+  geom_point(size = 2.4, colour = blue, alpha = 0.45) +
+  geom_abline(intercept = 41, slope = 0.59, colour = red, linewidth = 1) +
+  annotate("segment", x = 80, xend = 80, y = 82, yend = eye(80), linetype = "dashed", colour = navy, linewidth = 0.7) +
+  annotate("segment", x = 75, xend = 80, y = eye(80), yend = eye(80), linetype = "dashed", colour = navy, linewidth = 0.7) +
+  annotate("point", x = 80, y = eye(80), size = 3.6, colour = navy) +
+  annotate("text", x = 75.1, y = eye(80) + 0.8, label = "88.2", hjust = 0, colour = navy, size = 4.2) +
+  labs(title = "A line drawn by eye"), 6, 4.8)
+
+three <- data.frame(total_l = c(76, 85, 95.5), head_l = c(85.1, 98.6, 94.0), who = c("P", "Q", "R"))
+three$fit <- eye(three$total_l); three$resid <- three$head_l - three$fit
+save_plot("fig_ch7_possum_residuals.png", possum_base +
+  geom_point(size = 2.2, colour = grey, alpha = 0.6) +
+  geom_abline(intercept = 41, slope = 0.59, colour = red, linewidth = 1) +
+  geom_segment(data = three, aes(xend = total_l, yend = fit), colour = navy, linewidth = 1) +
+  geom_point(data = three, size = 3.6, colour = navy) +
+  geom_text(data = three, aes(label = who, y = head_l + c(-1.2, 1.3, -1.2)), colour = navy, fontface = "bold", size = 5) +
+  labs(title = "Three possums and their residuals"), 6, 4.8)
+
+possum$fit <- eye(possum$total_l); possum$resid <- possum$head_l - possum$fit
+save_plot("fig_ch7_possum_residplot.png",
+  ggplot(possum, aes(fit, resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = red, linewidth = 0.9) +
+  geom_point(size = 2.2, colour = grey, alpha = 0.75) +
+  geom_point(data = three, size = 3.6, colour = navy) +
+  geom_text(data = three, aes(label = who, y = resid + c(-1.3, 1.3, -1.3)), colour = navy, fontface = "bold", size = 5) +
+  labs(title = "Residual plot", x = "Predicted head length (mm)", y = "Residual (mm)") + lecture_theme, 6, 4.8)
+
+# =============================================================
+# Residual plot patterns
+# =============================================================
+set.seed(21)
+v <- sort(runif(60, 0, 10))
+pat <- rbind(
+  data.frame(p = "1", x = v, y = 2 + v + rnorm(60, 0, 1.2)),
+  data.frame(p = "2", x = v, y = 12 - 0.35 * (v - 6.5)^2 + rnorm(60, 0, 0.9)),
+  data.frame(p = "3", x = v, y = 2 + v + rnorm(60, 0, 0.12 + 0.32 * v)))
+pat <- do.call(rbind, lapply(split(pat, pat$p), function(d) {
+  m <- lm(y ~ x, d); d$fit <- fitted(m); d$res <- resid(m); d }))
+long <- rbind(
+  data.frame(p = pat$p, x = pat$x, y = pat$y, fit = pat$fit, row = "Scatterplot"),
+  data.frame(p = pat$p, x = pat$x, y = pat$res, fit = 0, row = "Residuals"))
+long$row <- factor(long$row, c("Scatterplot", "Residuals"))
+long$p <- factor(long$p, labels = c("1. No pattern", "2. Curve", "3. Fan"))
+p <- ggplot(long, aes(x, y)) + geom_point(size = 1.5, colour = blue, alpha = 0.8) +
+  geom_line(aes(y = fit), colour = red, linewidth = 0.9) +
+  facet_grid(row ~ p, scales = "free_y", switch = "y") + lecture_theme + no_axes +
+  labs(caption = "Simulated data")
+save_plot("fig_ch7_resid_patterns.png", p, 10, 5.2)
+
+m <- lm(carb ~ calories, coffee)
+save_plot("fig_ch7_starbucks.png", ggplot(coffee, aes(calories, carb)) +
+  geom_point(size = 2.2, colour = blue, alpha = 0.7) + fit_line() +
+  labs(title = "77 Starbucks menu items", x = "Calories", y = "Carbohydrates (g)") + lecture_theme, 6, 4.8)
+save_plot("fig_ch7_starbucks_resid.png",
+  ggplot(data.frame(f = fitted(m), r = resid(m)), aes(f, r)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = red, linewidth = 0.9) +
+  geom_point(size = 2.2, colour = blue, alpha = 0.7) +
+  labs(title = "Residual plot", x = "Predicted carbohydrates (g)", y = "Residual (g)") + lecture_theme, 6, 4.8)
+
+# =============================================================
+# Five students (invented): line by eye and its residuals
+# =============================================================
+students$eye <- 45 + 6 * students$hours; students$eye_res <- students$mark - students$eye
+student_axes <- list(scale_x_continuous(breaks = 1:5, limits = c(0.7, 5.3)), lecture_theme)
+save_plot("fig_ch7_students_eye.png", ggplot(students, aes(hours, mark)) +
+  geom_abline(intercept = 45, slope = 6, colour = red, linewidth = 1) +
+  geom_segment(aes(xend = hours, yend = eye), colour = navy, linewidth = 0.9) +
+  geom_point(size = 3.4, colour = blue) + student_axes +
+  labs(title = "Marks and the line by eye", x = "Hours studied", y = "Quiz mark (%)"), 6, 4.8)
+save_plot("fig_ch7_students_eye_resid.png", ggplot(students, aes(eye, eye_res)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = red, linewidth = 0.9) +
+  geom_segment(aes(xend = eye, yend = 0), colour = navy, linewidth = 0.9) +
+  geom_point(size = 3.4, colour = blue) +
+  geom_text(aes(label = eye_res, y = eye_res + ifelse(eye_res > 0, 0.55, -0.55)), size = 4.4, colour = navy) +
+  scale_x_continuous(breaks = students$eye) + scale_y_continuous(limits = c(-4, 5), breaks = -4:5) +
+  labs(title = "Residual plot", x = "Predicted mark (%)", y = "Residual") + lecture_theme, 6, 4.8)
+
+# =============================================================
+# Correlation
+# =============================================================
+set.seed(44)
+rs <- c(0.33, 0.69, 0.98, 1, -0.08, -0.64, -0.92, -1)
+grid <- do.call(rbind, lapply(seq_along(rs), function(i)
+  cbind(exact_r(50, rs[i]), k = paste("r =", rs[i]))))
+grid$k <- factor(grid$k, paste("r =", rs))
+p <- ggplot(grid, aes(x, y)) + geom_point(size = 1.3, colour = blue, alpha = 0.8) +
+  facet_wrap(~k, nrow = 2) + lecture_theme + no_axes + labs(caption = "Simulated data")
+save_plot("fig_ch7_r_grid.png", p, 10, 5.2)
+
+save_plot("fig_ch7_quadrants.png", ggplot(students, aes(hours, mark)) +
+  annotate("rect", xmin = 3, xmax = 5.3, ymin = 64, ymax = 78, fill = blue, alpha = 0.10) +
+  annotate("rect", xmin = 0.7, xmax = 3, ymin = 50, ymax = 64, fill = blue, alpha = 0.10) +
+  geom_vline(xintercept = 3, linetype = "dashed", colour = navy) +
+  geom_hline(yintercept = 64, linetype = "dashed", colour = navy) +
+  geom_point(size = 3.4, colour = blue) +
+  annotate("text", x = c(1.9, 4.3, 2.3, 4.3), y = c(76.5, 76.5, 51.5, 51.5),
+           label = c("product < 0", "product > 0", "product > 0", "product < 0"), size = 3.7, colour = navy) +
+  scale_x_continuous(breaks = 1:5, limits = c(0.7, 5.3), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(50, 78), expand = c(0, 0)) +
+  labs(title = "Split at the two means", x = "Hours studied", y = "Quiz mark (%)") + lecture_theme, 6, 4.8)
+
+save_plot("fig_ch7_body_metric.png", ggplot(body, aes(hgt, wgt)) + geom_point(size = 1.6, colour = blue, alpha = 0.5) +
+  labs(title = "r = 0.72", x = "Height (cm)", y = "Weight (kg)") + lecture_theme, 6, 4.8)
+save_plot("fig_ch7_body_imperial.png", ggplot(body, aes(hgt / 2.54, wgt * 2.20462)) + geom_point(size = 1.6, colour = blue, alpha = 0.5) +
+  labs(title = "r = 0.72", x = "Height (inches)", y = "Weight (pounds)") + lecture_theme, 6, 4.8)
+
+set.seed(9)
+w <- seq(-3, 3, length.out = 60)
+nl <- rbind(data.frame(k = 1, x = w, y = w^2 + rnorm(60, 0, 0.7)),
+            data.frame(k = 2, x = w, y = sin(2.3 * w) + rnorm(60, 0, 0.18)),
+            data.frame(k = 3, x = w, y = exp(1.3 * w) + rnorm(60, 0, 1.2)))
+lab <- sapply(split(nl, nl$k), function(d) sprintf("r = %.2f", cor(d$x, d$y)))
+nl$k <- factor(nl$k, labels = make.unique(sub("-0.00", "0.00", lab)))
+p <- ggplot(nl, aes(x, y)) + geom_point(size = 1.7, colour = blue) +
+  facet_wrap(~k, scales = "free_y") + lecture_theme + no_axes + labs(caption = "Simulated data")
+save_plot("fig_ch7_nonlinear.png", p, 10, 3.9)
+
+set.seed(12)
+mt <- do.call(rbind, Map(function(l, r) cbind(exact_r(60, r), l = l), c("A", "B", "C", "D"), c(-0.75, 0.95, 0.05, 0.5)))
+p <- ggplot(mt, aes(x, y)) + geom_point(size = 1.6, colour = blue) + facet_wrap(~l, nrow = 2) +
+  lecture_theme + no_axes + labs(caption = "Simulated data")
+save_plot("fig_ch7_match.png", p, 6, 5)
+
+an <- do.call(rbind, lapply(1:4, function(i) data.frame(k = paste("Data set", i), x = anscombe[[i]], y = anscombe[[i + 4]])))
+p <- ggplot(an, aes(x, y)) + fit_line(fullrange = TRUE) + geom_point(size = 2.2, colour = blue) + facet_wrap(~k, nrow = 1) +
+  labs(caption = "Data: Anscombe (1973)") + lecture_theme
+save_plot("fig_ch7_anscombe.png", p, 10, 3.9)
+
+# =============================================================
+# The equation of a line
+# =============================================================
+steps <- data.frame(x = 0:3, y = c(3, 5, 7, 9))
+p <- ggplot(steps, aes(x, y)) +
+  geom_abline(intercept = 3, slope = 2, colour = red, linewidth = 1) +
+  geom_segment(data = steps[1:3, ], aes(xend = x + 1, yend = y), colour = navy, linewidth = 0.8) +
+  geom_segment(data = steps[1:3, ], aes(x = x + 1, xend = x + 1, yend = y + 2), colour = navy, linewidth = 0.8) +
+  geom_point(size = 3.6, colour = blue) +
+  annotate("text", x = 0:2 + 0.5, y = c(3, 5, 7) - 0.45, label = "+1", colour = navy, size = 4.2) +
+  annotate("text", x = 1:3 + 0.07, y = c(4, 6, 8), label = "+2", colour = navy, size = 4.2, hjust = 0) +
+  annotate("text", x = 0.02, y = 1.7, label = "starts at 3", colour = navy, size = 4.2, hjust = 0) +
+  scale_x_continuous(breaks = 0:3, limits = c(0, 3.4)) +
+  scale_y_continuous(breaks = 0:10, limits = c(0, 10.2)) +
+  labs(title = "y = 3 + 2x", x = "x", y = "y") + lecture_theme
+save_plot("fig_ch7_line_anatomy.png", p, 6, 4.8)
+
+signs <- data.frame(k = factor(c("Positive slope", "Negative slope", "Slope of zero"),
+                               c("Positive slope", "Negative slope", "Slope of zero")),
+                    a = c(2, 8, 5), b = c(1.2, -1.2, 0))
+p <- ggplot(signs) + geom_abline(aes(intercept = a, slope = b), colour = red, linewidth = 1.3) +
+  geom_point(aes(0, a), size = 3.4, colour = navy) + facet_wrap(~k) +
+  scale_x_continuous(limits = c(0, 5), breaks = 0:5) + scale_y_continuous(limits = c(0, 10), breaks = seq(0, 10, 2)) +
+  labs(x = "x", y = "y") + lecture_theme
+save_plot("fig_ch7_slope_signs.png", p, 10, 3.9)
+
+phone <- data.frame(gb = c(2, 6), cost = c(30, 50))
+p <- ggplot(phone, aes(gb, cost)) +
+  geom_abline(intercept = 20, slope = 5, colour = red, linewidth = 1) +
+  annotate("segment", x = 2, xend = 6, y = 30, yend = 30, colour = navy, linewidth = 0.8) +
+  annotate("segment", x = 6, xend = 6, y = 30, yend = 50, colour = navy, linewidth = 0.8) +
+  geom_point(size = 3.6, colour = blue) +
+  annotate("text", x = 4, y = 26.5, label = "run: 6 - 2 = 4", colour = navy, size = 4.2) +
+  annotate("text", x = 6.15, y = 40, label = "rise: 50 - 30 = 20", colour = navy, size = 4.2, hjust = 0) +
+  scale_x_continuous(breaks = 0:9, limits = c(0, 9.6)) + scale_y_continuous(breaks = seq(0, 60, 10), limits = c(0, 65)) +
+  labs(title = "Two points on a line", x = "Data used (GB)", y = "Monthly cost ($)") + lecture_theme
+save_plot("fig_ch7_two_points.png", p, 6, 4.8)
+
+# =============================================================
+# Where the line of best fit comes from
+# =============================================================
+student_plot <- ggplot(students[, 1:2], aes(hours, mark)) + student_axes +
+  scale_y_continuous(limits = c(47, 82), breaks = seq(50, 80, 10)) +
+  labs(x = "Hours studied", y = "Quiz mark (%)")
+save_plot("fig_ch7_many_lines.png", student_plot +
+  geom_abline(intercept = 52, slope = 3, colour = gold, linewidth = 1.1, linetype = "dotdash") +
+  geom_abline(intercept = 46, slope = 5.8, colour = red, linewidth = 1.1) +
+  geom_abline(intercept = 40, slope = 8, colour = green, linewidth = 1.1, linetype = "dashed") +
+  geom_point(size = 3.4, colour = blue) +
+  annotate("text", x = c(5.2, 5.2, 4.7), y = c(65.4, 74, 81), label = c("A", "B", "C"), fontface = "bold", colour = navy, size = 4.8) +
+  labs(title = "Which line is best?"), 6, 4.8)
+
+save_plot("fig_ch7_flat_line.png", student_plot +
+  geom_hline(yintercept = 64, colour = red, linewidth = 1) +
+  geom_segment(aes(xend = hours, yend = 64), colour = navy, linewidth = 0.9) +
+  geom_point(size = 3.4, colour = blue) +
+  geom_text(aes(label = c("-12", "-4", "-3", "+9", "+10"), y = (mark + 64) / 2), nudge_x = 0.2, colour = navy, size = 4.4) +
+  labs(title = "Everyone gets the same prediction: 64"), 6, 4.8)
+
+curve <- data.frame(b = seq(1.5, 9.9, 0.05)); curve$sse <- 350 - 114 * curve$b + 10 * curve$b^2
+tried <- data.frame(b = 2:9); tried$sse <- 350 - 114 * tried$b + 10 * tried$b^2
+save_plot("fig_ch7_sse_curve.png", ggplot(curve, aes(b, sse)) +
+  geom_line(colour = red, linewidth = 1) + geom_point(data = tried, size = 3, colour = blue) +
+  annotate("segment", x = 5.7, xend = 5.7, y = 0, yend = 25.1, colour = navy, linetype = "dashed", linewidth = 0.8) +
+  annotate("point", x = 5.7, y = 25.1, size = 4.4, shape = 18, colour = navy) +
+  annotate("text", x = 5.7, y = 62, label = "smallest SSE\nslope = 5.7", colour = navy, size = 4.2) +
+  scale_x_continuous(breaks = 2:9) + scale_y_continuous(limits = c(0, 205), breaks = seq(0, 200, 50)) +
+  labs(title = "Try every slope", x = "Slope of the line", y = "SSE") + lecture_theme, 6, 4.8)
+
+save_plot("fig_ch7_slope_sd.png", student_plot +
+  geom_abline(intercept = 46.9, slope = 5.7, colour = red, linewidth = 1) +
+  annotate("segment", x = 3, xend = 4.581, y = 64, yend = 64, colour = navy, linewidth = 0.9) +
+  annotate("segment", x = 4.581, xend = 4.581, y = 64, yend = 73.01, colour = navy, linewidth = 0.9) +
+  geom_point(size = 3, colour = blue, alpha = 0.6) +
+  annotate("point", x = 3, y = 64, size = 4.4, shape = 18, colour = navy) +
+  annotate("text", x = 3.9, y = 62.2, label = "paste('run: ', s[x])", parse = TRUE, colour = navy, size = 4.2) +
+  annotate("text", x = 4.66, y = 67.5, label = "paste('rise: ', r %*% s[y])", parse = TRUE, colour = navy, size = 4.2, hjust = 0) +
+  scale_x_continuous(breaks = 1:5, limits = c(0.7, 6.3)) +
+  labs(title = "One standard deviation to the right"), 6, 4.8)
+
+# =============================================================
+# Least squares
+# =============================================================
+sq <- rbind(data.frame(k = "By eye: SSE = 31", students[, 1:2], fit = 45 + 6 * students$hours, a = 45, b = 6),
+            data.frame(k = "Least squares: SSE = 25.1", students[, 1:2], fit = 46.9 + 5.7 * students$hours, a = 46.9, b = 5.7))
+# One mark is drawn as long as 0.14 hours, so that the squares look square
+sq$side <- abs(sq$mark - sq$fit) * 0.14
+p <- ggplot(sq, aes(hours, mark)) +
+  geom_rect(aes(xmin = hours, xmax = hours + side, ymin = pmin(mark, fit), ymax = pmax(mark, fit)), fill = gold, alpha = 0.45, colour = gold) +
+  geom_abline(aes(intercept = a, slope = b), colour = red, linewidth = 1) +
+  geom_point(size = 3, colour = blue) + facet_wrap(~k) +
+  coord_fixed(ratio = 0.14, xlim = c(0.7, 5.8), ylim = c(48, 80)) +
+  labs(x = "Hours studied", y = "Quiz mark (%)") + lecture_theme
+save_plot("fig_ch7_squares.png", p, 10, 5)
+
+elm_base <- ggplot(elmhurst, aes(family_income, gift_aid)) +
+  labs(x = "Family income ($1000s)", y = "Gift aid ($1000s)") + lecture_theme
+save_plot("fig_ch7_elmhurst.png", elm_base + geom_point(size = 2.4, colour = blue, alpha = 0.7) +
+  labs(title = "50 first-year students at Elmhurst"), 6, 4.8)
+save_plot("fig_ch7_elmhurst_line.png", elm_base + geom_point(size = 2.4, colour = blue, alpha = 0.5) + fit_line() +
+  annotate("point", x = mean(elmhurst$family_income), y = mean(elmhurst$gift_aid), size = 4, shape = 18, colour = navy) +
+  annotate("segment", x = 126, xend = 105, y = 29.5, yend = 20.6, colour = navy, linewidth = 0.6, arrow = arrow(length = unit(0.08, "in"))) +
+  annotate("text", x = 128, y = 30.3, label = "point of the two means", colour = navy, size = 4, hjust = 0) +
+  labs(title = "The least squares line"), 6, 4.8)
+
+save_plot("fig_ch7_faithful.png", ggplot(geyser, aes(eruptions, waiting)) +
+  geom_point(size = 2, colour = blue, alpha = 0.55) + fit_line() +
+  labs(title = "272 eruptions of Old Faithful", x = "Length of the eruption (minutes)", y = "Wait for the next one (minutes)") + lecture_theme, 6, 4.8)
+
+xs <- c(0, 272); xt <- c(272, 1000)
+save_plot("fig_ch7_extrapolation.png", ggplot() +
+  annotate("rect", xmin = 0, xmax = 272, ymin = -22, ymax = 36, fill = blue, alpha = 0.10) +
+  geom_hline(yintercept = 0, colour = navy, linewidth = 0.5) +
+  geom_point(data = elmhurst, aes(family_income, gift_aid), size = 1.5, colour = blue, alpha = 0.7) +
+  geom_line(aes(xs, 24.3 - 0.0431 * xs), colour = red, linewidth = 1) +
+  geom_line(aes(xt, 24.3 - 0.0431 * xt), colour = red, linewidth = 1, linetype = "dashed") +
+  annotate("point", x = 1000, y = -18.8, size = 3.5, colour = red) +
+  annotate("text", x = 985, y = -18.8, label = "-18.8", hjust = 1.15, colour = red, size = 4.4) +
+  annotate("text", x = 285, y = 32, label = "data stop here", hjust = 0, colour = navy, size = 4.2) +
+  scale_x_continuous(breaks = seq(0, 1000, 250)) +
+  labs(title = "Far outside the data", x = "Family income ($1000s)", y = "Gift aid ($1000s)") + lecture_theme, 6, 4.8)
+
+# =============================================================
+# Strength of a fit
+# =============================================================
+va <- rbind(data.frame(k = "Around the mean: SST = 350", students[, 1:2], fit = 64),
+            data.frame(k = "Around the line: SSE = 25.1", students[, 1:2], fit = 46.9 + 5.7 * students$hours))
+va$k <- factor(va$k, unique(va$k))
+p <- ggplot(va, aes(hours, mark)) + geom_line(aes(y = fit), colour = red, linewidth = 1) +
+  geom_segment(aes(xend = hours, yend = fit), colour = navy, linewidth = 0.9) +
+  geom_point(size = 3.2, colour = blue) + facet_wrap(~k) + student_axes +
+  labs(x = "Hours studied", y = "Quiz mark (%)")
+save_plot("fig_ch7_variation.png", p, 10, 4.6)
+
+# =============================================================
+# Categorical predictor
+# =============================================================
+games$new <- as.numeric(games$cond == "new")
+set.seed(3)
+save_plot("fig_ch7_mariokart.png", ggplot(games, aes(new, total_pr)) +
+  geom_jitter(width = 0.07, height = 0, size = 2, colour = blue, alpha = 0.5) +
+  geom_abline(intercept = 42.87, slope = 10.90, colour = red, linewidth = 1) +
+  annotate("point", x = 0:1, y = c(42.87, 53.77), size = 4, shape = 18, colour = navy) +
+  annotate("text", x = c(0.12, 0.88), y = c(40.9, 56.6), label = c("42.87", "53.77"), hjust = c(0, 1), size = 4.4, colour = navy, fontface = "bold") +
+  scale_x_continuous(breaks = 0:1, labels = c("0 (used)", "1 (new)"), limits = c(-0.25, 1.25)) +
+  labs(title = "141 Mario Kart auctions", x = "Indicator: is the game new?", y = "Price ($)") + lecture_theme, 6, 4.8)
+
+# =============================================================
+# Outliers
+# =============================================================
+set.seed(31)
+b <- runif(40, 0, 6)
+mk <- function(l, x, y, ox, oy) data.frame(l = l, x = c(x, ox), y = c(y, oy), out = c(rep(FALSE, length(x)), rep(TRUE, length(ox))))
+ou <- rbind(mk("A", b, 1 + b + rnorm(40, 0, 0.5), 3, 9.5),
+            mk("B", b, 1 + b + rnorm(40, 0, 0.5), 12, 13.1),
+            mk("C", b, 1 + b + rnorm(40, 0, 0.5), 12, 3),
+            mk("D", b, 5 + rnorm(40, 0, 0.8), 14, 12))
+ou_main <- subset(ou, !out)
+p <- ggplot(ou, aes(x, y)) +
+  geom_smooth(data = ou_main, method = "lm", formula = y ~ x, se = FALSE, fullrange = TRUE, colour = grey, linewidth = 1, linetype = "dashed") +
+  fit_line(fullrange = TRUE) +
+  geom_point(data = ou_main, size = 1.5, colour = blue) +
+  geom_point(data = subset(ou, out), size = 3.4, shape = 17, colour = navy) +
+  facet_wrap(~l, scales = "free", nrow = 1) + scale_y_continuous(expand = expansion(0.09)) +
+  scale_x_continuous(expand = expansion(0.09)) + lecture_theme + no_axes +
+  labs(caption = "Solid line: all the points. Dashed line: without the triangle. Simulated data")
+save_plot("fig_ch7_outliers.png", p, 10, 3.9)
+
+inf <- rbind(data.frame(k = "Add (3, 40): slope stays 5.7", ox = 3, oy = 40, a = 42.9, b = 5.7),
+             data.frame(k = "Add (10, 50): slope becomes -0.5", ox = 10, oy = 50, a = 63.69, b = -0.485))
+inf$k <- factor(inf$k, unique(inf$k))
+p <- ggplot(inf) +
+  geom_abline(intercept = 46.9, slope = 5.7, colour = grey, linewidth = 1, linetype = "dashed") +
+  geom_abline(aes(intercept = a, slope = b), colour = red, linewidth = 1) +
+  geom_point(data = students[, 1:2], aes(hours, mark), size = 2.8, colour = blue) +
+  geom_point(aes(ox, oy), size = 4, shape = 17, colour = navy) + facet_wrap(~k) +
+  coord_cartesian(xlim = c(0.5, 10.5), ylim = c(35, 100)) + scale_x_continuous(breaks = seq(2, 10, 2)) +
+  labs(x = "Hours studied", y = "Quiz mark (%)", caption = "Dashed line: the original five students") + lecture_theme
+save_plot("fig_ch7_influence.png", p, 10, 4.6)
+
+save_plot("fig_ch7_shoulders.png", ggplot(body, aes(sho_gi, hgt)) + geom_point(size = 1.7, colour = blue, alpha = 0.5) + fit_line() +
+  labs(title = "507 active adults", x = "Shoulder girth (cm)", y = "Height (cm)") + lecture_theme, 6, 4.8)
+```
+
+# Chapter 7: Linear Regression with a Single Predictor {.chapter-root .unlisted}
+
+Chapter 5 used scatterplots to **describe** the relationship between two numerical variables. This chapter goes one step further: we summarize the relationship with a **straight line**. The line lets us **predict** one variable from the other, and it tells us how much one variable changes, on average, when the other one increases.
+
+> **In this chapter we will learn to**
+>
+> 1. Read and draw the **equation of a line**, and use it to **predict** an outcome from a predictor.
+> 2. Compute **residuals** and read a **residual plot**.
+> 3. Compute and interpret the **correlation** $r$.
+> 4. Explain where the **least squares line** (the line of best fit) comes from, and find it by hand.
+> 5. **Interpret** the slope and the intercept, and avoid **extrapolation**.
+> 6. Compute and interpret $R^2$.
+> 7. Use a **categorical** predictor with two levels.
+> 8. Recognize **outliers**, points with high **leverage** and **influential** points.
+
+Every calculation in this chapter can be done by hand with a **calculator**. The R code is optional, and you can open it in the drop-downs.
+
+| Dataset | What it contains |
+|:--|:--|
+| `possum` | **104 brushtail possums** from Australia, with their total length and head length |
+| `faithful` | **272 eruptions** of the Old Faithful geyser: the length of each eruption and the wait for the next one |
+| `elmhurst` | **50 first-year students** at Elmhurst College: family income and gift aid |
+| `mariokart` | **141 eBay auctions** of the game Mario Kart Wii: condition and price |
+| Five students | Hours studied and a quiz mark. These data are **invented**, so that we can do every calculation by hand |
+
+---
+
+## Fitting a Line, Residuals and Correlation
+
+### Fitting a Line to Data
+
+#### What Is a Line? {-}
+
+A line is a **rule**: give it a value of $x$, and it gives you a value of $y$. For example, take the line $y = 3 + 2x$.
+
+| $x$ | 0 | 1 | 2 | 3 |
+|:--|--:|--:|--:|--:|
+| $y = 3 + 2x$ | 3 | 5 | 7 | 9 |
+
+The line **starts at 3** when $x = 0$. Each step of 1 to the right goes **up by 2**.
+
+<img src="fig_ch7_line_anatomy.png" alt="The line y = 3 + 2x with steps of 1 to the right and 2 up" />
+
+In high school, you wrote the equation of a line as $y = mx + b$. In statistics, we write the intercept first and use different letters.
+
+> **The equation of a line**
+>
+> $$y = b_0 + b_1 x$$
+>
+> - $b_0$ is the **intercept**: the value of $y$ when $x = 0$. This is where the line crosses the $y$-axis.
+> - $b_1$ is the **slope**: the change in $y$ when $x$ increases by 1.
+
+If we know any two points on a line, we can find the slope:
+
+$$b_1 = \frac{\text{rise}}{\text{run}} = \frac{\text{change in } y}{\text{change in } x}$$
+
+The **sign** of the slope tells us the direction. A positive slope goes up from left to right, and a negative slope goes down. When the slope is 0, the line is flat, and $y$ is the same for every $x$.
+
+<img src="fig_ch7_slope_signs.png" alt="Three lines: one with a positive slope, one with a negative slope, and one with a slope of zero" />
+
+#### Example 7.1: Drawing a Line {-}
+
+::: {.question}
+
+Consider the line $y = 10 - 2x$.
+
+1. What are the intercept and the slope? Does the line go up or down?
+2. Find $y$ when $x$ is 0, 1, 2 and 3. Then draw the line.
+
+:::
+
+::: {.solution}
+
+1. The intercept is $b_0 = \mathbf{10}$ and the slope is $b_1 = \mathbf{-2}$. The slope is negative, so the line goes **down**.
+2. Start at 10, and go down by 2 at each step. The values of $y$ are **10, 8, 6 and 4**. Mark two of the points, such as $(0, 10)$ and $(3, 4)$, and join them with a ruler.
+
+:::
+
+#### Example 7.2: Finding a Line from Two Points {-}
+
+::: {.question}
+
+A phone plan costs \$30 when you use 2 GB of data and \$50 when you use 6 GB (invented prices). The cost follows a line. Find its equation.
+
+<img src="fig_ch7_two_points.png" alt="A line through the points (2, 30) and (6, 50), with a run of 4 and a rise of 20" />
+
+:::
+
+::: {.solution}
+
+**Slope first:**
+
+$$b_1 = \frac{50 - 30}{6 - 2} = \frac{20}{4} = \mathbf{5}$$
+
+**Then the intercept:** use one of the points. At $x = 2$, the cost is 30, so $30 = b_0 + 5(2)$, and $b_0 = 30 - 10 = \mathbf{20}$.
+
+The line is $y = 20 + 5x$: \$20 to start, plus \$5 for each GB. We can check it with the other point: $20 + 5(6) = 50$.
+
+:::
+
+A taxi that costs \$4 to start, plus \$2 for each kilometre (invented prices), also follows a line exactly. If we know the distance, we know the fare.
+
+<img src="fig_ch7_taxi.png" alt="Taxi fare against distance. All the points are on the line y = 4 + 2x" />
+
+#### Example 7.3: The Taxi Fare {-}
+
+::: {.question}
+
+A taxi costs \$4 to start, plus \$2 for each kilometre: $y = 4 + 2x$.
+
+1. What is the fare for a trip of 9 km?
+2. One trip is 3 km longer than another. How much more does it cost?
+3. A trip costs \$18. How long is it?
+
+:::
+
+::: {.solution}
+
+1. $y = 4 + 2(9) = \mathbf{22}$, so the fare is \$22.
+2. Each kilometre adds \$2, so 3 km add $3 \times 2 = \mathbf{6}$ dollars. The starting price does not matter, because both trips pay it.
+3. $18 = 4 + 2x$ gives $x = \dfrac{18 - 4}{2} = \mathbf{7}$ km.
+
+:::
+
+Real data almost never fall exactly on a line. Longer possums tend to have longer heads, but two possums of the same length can have different heads. A model for real data must leave room for this.
+
+> **The linear model**
+>
+> $$y = b_0 + b_1 x + e$$
+>
+> - $x$ is the **predictor** (also called the explanatory variable).
+> - $y$ is the **outcome** (also called the response variable).
+> - $e$ is the **error**: how far a point is from the line.
+
+We compute $b_0$ and $b_1$ from a **sample**, so they are **statistics**. They estimate the **parameters** $\beta_0$ and $\beta_1$ ("beta"), which describe the line for the whole **population**. This is the same idea as using $\bar{x}$ to estimate $\mu$.
+
+#### Example 7.4: Which Variable Is the Predictor? {-}
+
+::: {.question}
+
+Name the predictor $x$ and the outcome $y$.
+
+1. We want to predict the price of a used car from its age.
+2. A shop wants to know how its ice cream sales depend on the temperature.
+3. We use the diameter of a tree to estimate how much wood it contains.
+
+:::
+
+::: {.solution}
+
+1. $x$ is the **age** and $y$ is the **price**.
+2. $x$ is the **temperature** and $y$ is the **sales**.
+3. $x$ is the **diameter** and $y$ is the **amount of wood**.
+
+The outcome is the variable that we want to **predict**. It always goes on the vertical axis.
+
+:::
+
+#### When a Line Is the Wrong Model {-}
+
+A line can only describe a relationship that is roughly straight. The graph below shows a ball that is launched at different angles. The relationship is very strong, but it is curved. The best line is almost flat, and it says that the angle does not matter. This is clearly wrong.
+
+<img src="fig_ch7_curved.png" alt="Simulated distances of a ball against launch angle. The points form an arch, and the best line is nearly flat" />
+
+Always look at the scatterplot **before** you fit a line.
+
+#### Example 7.5: Would You Fit a Line? {-}
+
+::: {.question}
+
+Describe each relationship. Is a line reasonable?
+
+<img src="fig_ch7_four_patterns.png" alt="Four simulated scatterplots labelled A to D" />
+
+:::
+
+::: {.solution}
+
+- **A:** strong, positive and linear. A line is reasonable.
+- **B:** strong but curved. A line is **not** reasonable.
+- **C:** moderate, negative and linear. A line is reasonable.
+- **D:** no clear relationship. A line would tell us almost nothing.
+
+:::
+
+### Using a Line to Predict Possum Head Lengths
+
+The scatterplot shows the head length (mm) and the total length (cm) of 104 brushtail possums. The association is positive and roughly linear. A reasonable line, drawn by eye, is
+
+$$\hat{y} = 41 + 0.59x$$
+
+<img src="fig_ch7_possum_line.png" alt="Head length against total length for 104 possums, with the line y-hat = 41 + 0.59x and the prediction 88.2 mm at 80 cm" />
+
+The "hat" in $\hat{y}$ ("y-hat") means that this is a **predicted** value. The symbol $y$ is what we observed, and $\hat{y}$ is what the line predicts.
+
+#### Example 7.6: Predicting Head Length {-}
+
+::: {.question}
+
+Use $\hat{y} = 41 + 0.59x$, where $x$ is the total length (cm) and $\hat{y}$ is the predicted head length (mm).
+
+1. Predict the head length of a possum that is 80 cm long.
+2. Predict the head length of a possum that is 90 cm long.
+3. Will every possum that is 80 cm long have the head length from part 1?
+
+:::
+
+::: {.solution}
+
+1. $\hat{y} = 41 + 0.59(80) = 41 + 47.2 = \mathbf{88.2}$ mm
+2. $\hat{y} = 41 + 0.59(90) = 41 + 53.1 = \mathbf{94.1}$ mm
+3. **No.** The prediction is an **average**: possums that are 80 cm long have a head length of about 88.2 mm on average. Individual possums are above or below it.
+
+:::
+
+#### Example 7.7: Reading a Regression Equation {-}
+
+::: {.question}
+
+A greenhouse uses this line to predict the final height of a plant (in cm) from the hours of light it gets each day (invented data): $\widehat{\text{height}} = 4.5 + 1.8 \times \text{light}$.
+
+1. Predict the height of a plant that gets 6 hours of light per day.
+2. One plant gets 1 more hour of light per day than another. How do their predictions differ?
+
+:::
+
+::: {.solution}
+
+1. $\widehat{\text{height}} = 4.5 + 1.8(6) = 4.5 + 10.8 = \mathbf{15.3}$ cm
+2. The slope is 1.8, so the prediction is **1.8 cm taller** for the plant with more light.
+
+We often write the **names** of the variables instead of $x$ and $y$. The hat still means "predicted".
+
+:::
+
+For the possums, the prediction would be better if we also knew the age or the sex of the possum. Chapter 8 uses several predictors at once.
+
+<details class="more">
+<summary>Optional: the R code for this graph</summary>
+
+```{r possum-code, echo=TRUE, eval=FALSE}
+library(tidyverse)
+library(openintro)
+
+ggplot(possum, aes(x = total_l, y = head_l)) +
+  geom_point(colour = "#2A6FA8", alpha = 0.6) +
+  geom_abline(intercept = 41, slope = 0.59, colour = "#B03A2E") +
+  labs(x = "Total length (cm)", y = "Head length (mm)") +
+  theme_minimal()
+```
+
+</details>
+
+### Residuals
+
+A **residual** is the part of the data that the line does not explain.
+
+> **Residual**
+>
+> $$e_i = y_i - \hat{y}_i$$
+>
+> In words: **Residual = Data − Fit**. We can also write this as **Data = Fit + Residual**.
+
+| Residual | Where the point is | What the line does |
+|:--|:--|:--|
+| Positive | Above the line | **Underestimates** $y$ |
+| Negative | Below the line | **Overestimates** $y$ |
+| Zero | Exactly on the line | Predicts $y$ perfectly |
+
+A residual is a **vertical** distance, because it compares two values of $y$. A good line has small residuals.
+
+<img src="fig_ch7_possum_residuals.png" alt="The possum data with three possums, P, Q and R, joined to the line by vertical segments" />
+
+#### Example 7.8: Three Residuals {-}
+
+::: {.question}
+
+Use $\hat{y} = 41 + 0.59x$ to find the residual of each possum: **P** $(76, 85.1)$, **Q** $(85, 98.6)$ and **R** $(95.5, 94.0)$. Does the line overestimate or underestimate each head length?
+
+:::
+
+::: {.solution}
+
+| Possum | Fit $\hat{y}$ | Residual $y - \hat{y}$ | The line |
+|:--|:--|:--|:--|
+| P | $41 + 0.59(76) = 85.84$ | $85.1 - 85.84 = \mathbf{-0.74}$ | overestimates |
+| Q | $41 + 0.59(85) = 91.15$ | $98.6 - 91.15 = \mathbf{7.45}$ | underestimates |
+| R | $41 + 0.59(95.5) = 97.35$ | $94.0 - 97.35 = \mathbf{-3.35}$ | overestimates |
+
+Possum Q has the largest residual in size: its head is 7.45 mm longer than predicted.
+
+:::
+
+#### Example 7.9: Working Backwards {-}
+
+::: {.question}
+
+A line predicts how long apples stay fresh (invented data).
+
+1. For one apple, the prediction is 5.2 days and the residual is $-0.7$ days. How long did the apple stay fresh?
+2. Did the line overestimate or underestimate?
+3. Another apple stayed fresh for 6 days, with a residual of $1.5$ days. What was its prediction?
+
+:::
+
+::: {.solution}
+
+1. Data = Fit + Residual, so $y = 5.2 + (-0.7) = \mathbf{4.5}$ days.
+2. The residual is negative, so the line **overestimated**.
+3. Fit = Data − Residual, so $\hat{y} = 6 - 1.5 = \mathbf{4.5}$ days.
+
+:::
+
+#### Example 7.10: Five Students {-}
+
+::: {.question}
+
+Five students recorded the hours they studied and their quiz mark in percent (invented data). Someone draws the line $\hat{y} = 45 + 6x$ by eye. Find the five residuals.
+
+:::
+
+::: {.solution}
+
+| Hours $x$ | Mark $y$ | Fit $\hat{y}$ | Residual $y - \hat{y}$ |
+|:-:|:-:|:--|--:|
+| 1 | 52 | $45 + 6(1) = 51$ | $1$ |
+| 2 | 60 | $45 + 6(2) = 57$ | $3$ |
+| 3 | 61 | $45 + 6(3) = 63$ | $-2$ |
+| 4 | 73 | $45 + 6(4) = 69$ | $4$ |
+| 5 | 74 | $45 + 6(5) = 75$ | $-1$ |
+
+The line underestimates three marks and overestimates two.
+
+:::
+
+#### Residual Plots {-}
+
+A **residual plot** shows the predicted values on the horizontal axis and the residuals on the vertical axis. The line becomes the horizontal line at 0. These are the two graphs for the five students:
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch7_students_eye.png" alt="Quiz mark against hours studied for five students, with the line drawn by eye and the residuals" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch7_students_eye_resid.png" alt="Residual plot for the five students, with residuals 1, 3, -2, 4 and -1" />
+</div>
+</div>
+
+The next graph is the residual plot for all the possums. The residuals are scattered around 0 with no pattern, so the line is a reasonable model.
+
+<img src="fig_ch7_possum_residplot.png" alt="Residual plot for 104 possums. The points are scattered around zero with no pattern" />
+
+If the line is a good model, the residual plot shows **no pattern**. There are three patterns to know:
+
+<img src="fig_ch7_resid_patterns.png" alt="Three simulated scatterplots and their residual plots: no pattern, a curve, and a fan" />
+
+| Pattern | What it means | What to do |
+|:--|:--|:--|
+| 1. No pattern | The line describes the relationship well | Use the line |
+| 2. Curve | The relationship is not linear | Do not use a line. Try a transformation (Chapter 5) |
+| 3. Fan | The predictions are less accurate for some values than for others | Use the line with care: the errors do not have a constant size |
+
+#### Example 7.11: Calories and Carbohydrates {-}
+
+::: {.question}
+
+A line predicts the carbohydrates in 77 Starbucks menu items from their calories. What does the residual plot tell us?
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch7_starbucks.png" alt="Carbohydrates against calories for 77 Starbucks menu items, with the fitted line" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch7_starbucks_resid.png" alt="Residual plot for the Starbucks items. The spread of the residuals grows from left to right" />
+</div>
+</div>
+
+:::
+
+::: {.solution}
+
+There is no curve, but there is a **fan**. On the left, the errors are small (within about 10 g). On the right, they reach about 30 g. The predictions are **less accurate** for items with more calories.
+
+:::
+
+<details class="more">
+<summary>Optional: residuals and a residual plot in R</summary>
+
+```{r students-code, echo=TRUE, eval=TRUE}
+library(tidyverse)
+
+students <- tibble(
+  hours = c(1, 2, 3, 4, 5),
+  mark  = c(52, 60, 61, 73, 74)
+)
+
+students <- students %>%
+  mutate(
+    fit = 45 + 6 * hours,
+    residual = mark - fit
+  )
+students
+```
+
+```{r students-plot-code, echo=TRUE, eval=FALSE}
+ggplot(students, aes(x = fit, y = residual)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "#B03A2E") +
+  geom_point(size = 3, colour = "#2A6FA8") +
+  labs(x = "Predicted mark (%)", y = "Residual") +
+  theme_minimal()
+```
+
+</details>
+
+### Describing Linear Relationships with Correlation
+
+> **Correlation**
+>
+> The **correlation** $r$ describes the **direction** and the **strength** of a **linear** relationship between two numerical variables. It is always between $-1$ and $1$.
+
+- **The sign gives the direction.** It is positive when the points go up, and negative when they go down.
+- **The size gives the strength.** Near $-1$ or $1$, the points are close to a line. Near $0$, there is little or no linear relationship.
+- $r = 1$ and $r = -1$ mean that **every point is on a line**.
+
+<img src="fig_ch7_r_grid.png" alt="Eight simulated scatterplots with correlations from -1 to 1" />
+
+#### Example 7.12: Match the Correlation {-}
+
+::: {.question}
+
+Match each plot with one of these correlations: $0.95$, $0.5$, $0.05$ and $-0.75$.
+
+<img src="fig_ch7_match.png" alt="Four simulated scatterplots labelled A to D" />
+
+:::
+
+::: {.solution}
+
+- **A:** $r = -0.75$. This is the only plot that goes down.
+- **B:** $r = 0.95$. The points go up, and they are close to a line.
+- **C:** $r = 0.05$. The points have no direction.
+- **D:** $r = 0.5$. The points go up, but with a lot of scatter.
+
+:::
+
+> **The formula for the correlation**
+>
+> $$r = \frac{1}{n-1} \sum_{i=1}^{n} \left( \frac{x_i - \bar{x}}{s_x} \right) \left( \frac{y_i - \bar{y}}{s_y} \right)$$
+
+The symbols $\bar{x}$ and $\bar{y}$ are the two means, and $s_x$ and $s_y$ are the two standard deviations (Chapter 5). The fraction $\dfrac{x_i - \bar{x}}{s_x}$ tells us **how many standard deviations** $x_i$ is above or below the mean of $x$. For each point, we multiply the two fractions. Then we add the products and divide by $n - 1$.
+
+The graph below shows why this works. In the shaded areas, $x$ and $y$ are both above or both below their means, so the product is **positive**. In the white areas, one is above and the other is below, so the product is **negative**. When most points are in the shaded areas, $r$ is positive.
+
+<img src="fig_ch7_quadrants.png" alt="The five students, with dashed lines at the two means that split the graph into four areas" />
+
+#### Example 7.13: Correlation by Hand {-}
+
+::: {.question}
+
+Find the correlation between the hours studied (1, 2, 3, 4, 5) and the marks (52, 60, 61, 73, 74) of the five students.
+
+:::
+
+::: {.solution}
+
+**Step 1: the means and the standard deviations.**
+
+$$\bar{x} = \frac{15}{5} = 3 \qquad \bar{y} = \frac{320}{5} = 64$$
+
+$$s_x = \sqrt{\frac{(-2)^2 + (-1)^2 + 0^2 + 1^2 + 2^2}{5 - 1}} = \sqrt{\frac{10}{4}} = 1.581$$
+
+$$s_y = \sqrt{\frac{(-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2}{5 - 1}} = \sqrt{\frac{350}{4}} = 9.354$$
+
+**Step 2: the products.**
+
+| $x$ | $y$ | $x - \bar{x}$ | $y - \bar{y}$ | $(x - \bar{x})/s_x$ | $(y - \bar{y})/s_y$ | Product |
+|:-:|:-:|--:|--:|--:|--:|--:|
+| 1 | 52 | $-2$ | $-12$ | $-1.265$ | $-1.283$ | $1.623$ |
+| 2 | 60 | $-1$ | $-4$ | $-0.632$ | $-0.428$ | $0.270$ |
+| 3 | 61 | $0$ | $-3$ | $0.000$ | $-0.321$ | $0.000$ |
+| 4 | 73 | $1$ | $9$ | $0.632$ | $0.962$ | $0.608$ |
+| 5 | 74 | $2$ | $10$ | $1.265$ | $1.069$ | $1.352$ |
+| | | | | | **Sum** | $\mathbf{3.853}$ |
+
+**Step 3: divide by $n - 1$.**
+
+$$r = \frac{3.853}{5 - 1} = \mathbf{0.963}$$
+
+The relationship is **strong**, **positive** and **linear**: students who studied more tended to get higher marks.
+
+:::
+
+#### Correlation Has No Units {-}
+
+The formula divides by the standard deviations, so the units disappear. Changing centimetres to inches and kilograms to pounds changes the axes, but not the pattern. The correlation between the height and the weight of these 507 adults stays at $r = 0.72$.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch7_body_metric.png" alt="Weight in kilograms against height in centimetres for 507 adults" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch7_body_imperial.png" alt="The same data, with weight in pounds and height in inches" />
+</div>
+</div>
+
+#### Example 7.14: Does the Correlation Change? {-}
+
+::: {.question}
+
+The correlation between the height and the weight of 507 adults is $r = 0.72$. What is the new correlation if we do each of the following?
+
+1. Measure height in metres instead of centimetres.
+2. Add 2 kg to every weight, because the scale was wrong.
+3. Put weight on the horizontal axis and height on the vertical axis.
+
+:::
+
+::: {.solution}
+
+It is **0.72 every time**.
+
+1. Every height is divided by 100. The pattern does not change.
+2. Every point moves up by the same amount. The pattern does not change.
+3. The formula multiplies the same pairs of numbers, so the order does not matter.
+
+:::
+
+#### What Correlation Does Not Tell Us {-}
+
+**Correlation only measures linear relationships.** All three relationships below are strong, but none of them is a line. A correlation near 0 does not mean "no relationship". It means "no **linear** relationship". A large correlation does not prove that the relationship is linear either.
+
+<img src="fig_ch7_nonlinear.png" alt="Three simulated curved relationships, with correlations 0.01, -0.25 and 0.74" />
+
+**The same correlation can hide different stories.** These four data sets have the same means, the same standard deviations, the same correlation ($r = 0.82$) and the same line. Only the first one should be described with a line.
+
+<img src="fig_ch7_anscombe.png" alt="Anscombe's four data sets with the same fitted line" />
+
+**Correlation is not causation.** A strong correlation does not tell us why two variables are related. There may be a **confounding variable** (Chapter 2).
+
+<details class="more">
+<summary>Optional: correlation in R</summary>
+
+```{r cor-code, echo=TRUE, eval=TRUE}
+cor(students$hours, students$mark)
+```
+
+</details>
+
+---
+
+## Least Squares Regression
+
+Correlation and regression are related, but they answer different questions.
+
+| | Correlation | Regression |
+|:--|:--|:--|
+| **Purpose** | Measures direction and strength | Gives a line that predicts $y$ from $x$ |
+| **Variables** | $x$ and $y$ can be switched | $x$ is the predictor and $y$ is the outcome |
+| **Units** | No units | The slope has units, such as marks per hour |
+| **Question** | How close are the points to a line? | What value of $y$ do we expect? |
+
+We drew the first lines by eye. This section explains where the **line of best fit** comes from.
+
+### Gift Aid at Elmhurst College
+
+**Gift aid** is money that a student does not have to pay back. The graph shows the family income and the gift aid of a random sample of 50 first-year students at Elmhurst College. Both variables are in **thousands of dollars**, so 100 means \$100,000.
+
+<img src="fig_ch7_elmhurst.png" alt="Gift aid against family income for 50 students at Elmhurst College" />
+
+The association is **negative**: students from families with higher incomes tend to receive less aid.
+
+### An Objective Measure for Finding the Best Line
+
+#### Many Lines Are Possible {-}
+
+These are the five students again. Three people each drew a line by eye.
+
+<img src="fig_ch7_many_lines.png" alt="The five students with three possible lines, labelled A, B and C" />
+
+All three lines go up, and all three are fairly close to the points. People may disagree about which one is the best, so we need a **rule** that gives everyone the same line. The idea is simple: the best line is the one with the **smallest residuals**, because it makes the smallest mistakes.
+
+#### A First Try: A Flat Line {-}
+
+Suppose we do not know the hours. Our best guess for every student is the mean mark, $\bar{y} = 64$. This guess is a flat line.
+
+<img src="fig_ch7_flat_line.png" alt="The five students with a flat line at 64 and the residuals -12, -4, -3, 9 and 10" />
+
+The residuals are $-12$, $-4$, $-3$, $9$ and $10$. When we add them, we get
+
+$$(-12) + (-4) + (-3) + 9 + 10 = 0$$
+
+The sum is 0, but this line makes **large** mistakes. Positive and negative residuals **cancel**, so their sum cannot tell us which line is good.
+
+#### The Solution: Square the Residuals {-}
+
+A square is never negative, so squares cannot cancel. For the flat line, the sum of the squares is
+
+$$(-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 144 + 16 + 9 + 81 + 100 = 350$$
+
+You have seen this idea before: the standard deviation also uses squared distances.
+
+> **The least squares line**
+>
+> The **sum of squared errors** (SSE) adds the squares of all the residuals:
+>
+> $$\text{SSE} = e_1^2 + e_2^2 + \cdots + e_n^2$$
+>
+> The **least squares line** is the line with the **smallest** SSE. It is also called the **line of best fit** or the **regression line**.
+
+In the graph below, each gold square has an area of $e^2$. The best line makes the **total gold area** as small as possible.
+
+<img src="fig_ch7_squares.png" alt="The five students with the line by eye and the least squares line. Squares show the squared residuals" />
+
+#### Example 7.15: Which Line Is Better? {-}
+
+::: {.question}
+
+Compare two lines for the five students: $\hat{y} = 45 + 6x$ (by eye) and $\hat{y} = 46.9 + 5.7x$. Which one has the smaller sum of squared residuals?
+
+:::
+
+::: {.solution}
+
+| $x$ | $y$ | $\hat{y} = 45 + 6x$ | $e$ | $e^2$ | $\hat{y} = 46.9 + 5.7x$ | $e$ | $e^2$ |
+|:-:|:-:|--:|--:|--:|--:|--:|--:|
+| 1 | 52 | 51 | $1$ | 1 | 52.6 | $-0.6$ | 0.36 |
+| 2 | 60 | 57 | $3$ | 9 | 58.3 | $1.7$ | 2.89 |
+| 3 | 61 | 63 | $-2$ | 4 | 64.0 | $-3.0$ | 9.00 |
+| 4 | 73 | 69 | $4$ | 16 | 69.7 | $3.3$ | 10.89 |
+| 5 | 74 | 75 | $-1$ | 1 | 75.4 | $-1.4$ | 1.96 |
+| **Sum** | | | $5$ | **31** | | $0$ | **25.10** |
+
+The second line is better, because $25.1 < 31$. It is the **least squares line**: no line has a smaller sum. Its residuals add up to 0, which is true for every least squares line.
+
+:::
+
+#### Try Every Slope {-}
+
+How do we know that no other line is better? The best line always goes through the **point of the two means**, here $(3, 64)$. This means that we only have to choose the **slope**. The table shows the SSE for some lines through $(3, 64)$.
+
+| Slope | 0 (flat) | 2 | 4 | 5 | **5.7** | 6 | 7 | 8 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| **SSE** | 350 | 162 | 54 | 30 | **25.1** | 26 | 42 | 78 |
+
+<img src="fig_ch7_sse_curve.png" alt="The SSE against the slope is a U-shaped curve with its lowest point at a slope of 5.7" />
+
+If the slope is too small or too large, the SSE is large. The curve has **one lowest point**, and its slope gives the line of best fit.
+
+We do not have to try every slope. The lowest point is always at
+
+$$b_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}$$
+
+The top asks whether $x$ and $y$ move together, which is the same idea as in the correlation. The bottom measures how spread out the values of $x$ are.
+
+<details class="more">
+<summary>Optional: where does this formula come from?</summary>
+
+Take a line through $(\bar{x}, \bar{y})$ with slope $b$. Its prediction for the $i$th point is $\bar{y} + b(x_i - \bar{x})$, so the residual is
+
+$$e_i = (y_i - \bar{y}) - b(x_i - \bar{x})$$
+
+Square each residual and add them:
+
+$$\text{SSE} = \sum (y_i - \bar{y})^2 - 2b \sum (x_i - \bar{x})(y_i - \bar{y}) + b^2 \sum (x_i - \bar{x})^2$$
+
+For the five students, the three sums are 350, 57 and 10, so
+
+$$\text{SSE} = 350 - 114b + 10b^2$$
+
+This is a parabola that opens upwards. In high school, you learned that the lowest point of $Ab^2 + Bb + C$ is at $b = -\dfrac{B}{2A}$. Here,
+
+$$b = \frac{114}{2(10)} = \mathbf{5.7}$$
+
+With letters instead of numbers, the same step gives the formula above.
+
+</details>
+
+#### Example 7.16: The Best Line, Step by Step {-}
+
+::: {.question}
+
+Find the line of best fit for the five students. Remember that $\bar{x} = 3$ and $\bar{y} = 64$.
+
+:::
+
+::: {.solution}
+
+| $x$ | $y$ | $x - \bar{x}$ | $y - \bar{y}$ | Product | $(x - \bar{x})^2$ |
+|:-:|:-:|--:|--:|--:|--:|
+| 1 | 52 | $-2$ | $-12$ | 24 | 4 |
+| 2 | 60 | $-1$ | $-4$ | 4 | 1 |
+| 3 | 61 | $0$ | $-3$ | 0 | 0 |
+| 4 | 73 | $1$ | $9$ | 9 | 1 |
+| 5 | 74 | $2$ | $10$ | 20 | 4 |
+| **Sum** | | | | **57** | **10** |
+
+**Slope:**
+
+$$b_1 = \frac{57}{10} = \mathbf{5.7}$$
+
+**Intercept:** the line goes through $(3, 64)$, so $64 = b_0 + 5.7(3)$, and $b_0 = 64 - 17.1 = \mathbf{46.9}$.
+
+The line of best fit is $\hat{y} = 46.9 + 5.7x$.
+
+:::
+
+**Why do we square the residuals?**
+
+- **The signs.** Squares are never negative, so they cannot cancel.
+- **Large errors count more.** A residual of 4 is twice as large as a residual of 2, but its square is four times as large. In many problems, one big mistake is worse than two small ones.
+- **There is one answer.** Calculus gives a simple formula for the best line.
+- **Everyone uses it.** Calculators and statistical software all report this line.
+
+We could also add the **absolute values** of the residuals. This gives a slightly different line, and it is used much less often.
+
+### Finding and Interpreting the Least Squares Line
+
+There is a shorter way to find the same line. The slope is still **rise over run**. Start at the point of the two means:
+
+- **Run:** go right by one standard deviation of $x$, which is $s_x$.
+- **Rise:** the line goes up by $r$ standard deviations of $y$, which is $r \times s_y$.
+
+<img src="fig_ch7_slope_sd.png" alt="The least squares line for the five students, with a run of one standard deviation of x and a rise of r standard deviations of y" />
+
+For the five students, the slope is $\dfrac{0.963 \times 9.354}{1.581} = 5.7$, the same as before. When the correlation is weaker, the rise is smaller, so the line is flatter.
+
+With this formula, we do not need the whole data set. Five numbers are enough: $\bar{x}$, $s_x$, $\bar{y}$, $s_y$ and $r$.
+
+> **Slope and intercept of the least squares line**
+>
+> $$b_1 = \frac{s_y}{s_x}\, r \qquad\qquad b_0 = \bar{y} - b_1 \bar{x}$$
+
+- Find the **slope first**, because the intercept needs it.
+- The slope and the correlation always have the **same sign**, because $s_x$ and $s_y$ are positive.
+- The line always passes through the point of the two means, $(\bar{x}, \bar{y})$.
+
+#### Example 7.17: The Same Line from Five Numbers {-}
+
+::: {.question}
+
+For the five students, $\bar{x} = 3$, $s_x = 1.581$, $\bar{y} = 64$, $s_y = 9.354$ and $r = 0.963$.
+
+1. Find the least squares line.
+2. Check that it passes through $(\bar{x}, \bar{y})$.
+3. Predict the mark of a student who studies for 3.5 hours.
+
+:::
+
+::: {.solution}
+
+1. The slope is $b_1 = \dfrac{9.354}{1.581}(0.963) = \mathbf{5.7}$. The intercept is $b_0 = 64 - 5.7(3) = \mathbf{46.9}$. The line is $\hat{y} = 46.9 + 5.7x$.
+2. $46.9 + 5.7(3) = 46.9 + 17.1 = 64 = \bar{y}$. The point is on the line.
+3. $\hat{y} = 46.9 + 5.7(3.5) = 46.9 + 19.95 = \mathbf{66.85}$, or about 67%.
+
+:::
+
+#### Example 7.18: The Line for Elmhurst {-}
+
+::: {.question}
+
+Find the least squares line that predicts gift aid from family income (both in \$1000s). The correlation is $r = -0.499$.
+
+| | Mean | Standard deviation |
+|:--|--:|--:|
+| Family income ($x$) | 102 | 63.2 |
+| Gift aid ($y$) | 19.9 | 5.46 |
+
+:::
+
+::: {.solution}
+
+$$b_1 = \frac{s_y}{s_x}\, r = \frac{5.46}{63.2}(-0.499) = \mathbf{-0.0431}$$
+
+$$b_0 = \bar{y} - b_1 \bar{x} = 19.9 - (-0.0431)(102) = \mathbf{24.3}$$
+
+The line is $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$.
+
+:::
+
+The diamond in the graph marks the point of the two means. The line goes through it.
+
+<img src="fig_ch7_elmhurst_line.png" alt="The Elmhurst data with the least squares line, which passes through the point of the two means" />
+
+#### Example 7.19: Solving for a Missing Number {-}
+
+::: {.question}
+
+1. A line has a slope of $b_1 = 1.8$. If $r = 0.6$ and $s_x = 4$, find $s_y$.
+2. Another line has $b_1 = -3$, $s_x = 2$ and $s_y = 7.5$. Find $r$.
+3. A classmate finds $b_1 = 2.5$ and $r = -0.4$ for the same data. Why must this be a mistake?
+
+:::
+
+::: {.solution}
+
+Start from $b_1 = \dfrac{s_y}{s_x}\, r$ and solve for the number that is missing.
+
+1. $s_y = \dfrac{b_1 s_x}{r} = \dfrac{1.8 \times 4}{0.6} = \mathbf{12}$
+2. $r = \dfrac{b_1 s_x}{s_y} = \dfrac{-3 \times 2}{7.5} = \mathbf{-0.8}$
+3. The slope and the correlation must have the **same sign**.
+
+:::
+
+#### Reading Software Output {-}
+
+Software reports the line in a table. This is the output for Elmhurst:
+
+| Term | Estimate | Std. error | Statistic | p-value |
+|:--|--:|--:|--:|--:|
+| (Intercept) | **24.3193** | 1.2915 | 18.83 | < 0.0001 |
+| family_income | **−0.0431** | 0.0108 | −3.98 | 0.0002 |
+
+The **Estimate** column gives $b_0$ in the first row and $b_1$ in the second row. The row for the slope has the name of the **predictor**. The other columns are about **inference**, which is part of the second half of the course.
+
+<details class="more">
+<summary>Optional: fitting the line in R</summary>
+
+The function `lm()` (for "linear model") finds the least squares line. The outcome comes first, then `~`, then the predictor.
+
+```{r lm-code, echo=TRUE, eval=TRUE}
+library(openintro)
+
+aid_line <- lm(gift_aid ~ family_income, data = elmhurst)
+coef(aid_line)
+
+# Predicted aid for a family income of $80,000
+predict(aid_line, newdata = tibble(family_income = 80))
+```
+
+R does not round the slope and the intercept, so its answers can differ a little from ours.
+
+</details>
+
+#### Interpreting the Slope and the Intercept {-}
+
+> **Slope:** when $x$ is one unit larger, we **predict** that $y$ is $b_1$ units larger (or smaller, if $b_1$ is negative), **on average**.
+>
+> **Intercept:** when $x = 0$, we **predict** that $y$ is $b_0$, **on average**.
+
+A complete interpretation
+
+- uses the **names** of the variables and their **units**
+- says **"on average"** or **"we predict"**
+- does **not** say that $x$ causes $y$, unless the data come from a randomized experiment
+
+#### Example 7.20: Interpreting the Elmhurst Line {-}
+
+::: {.question}
+
+The line is $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$, with both variables in \$1000s.
+
+1. Interpret the slope and the intercept.
+2. Predict the gift aid of a student whose family income is \$80,000.
+3. Does a higher family income **cause** a student to receive less aid?
+
+:::
+
+::: {.solution}
+
+1. **Slope:** for each extra \$1000 of family income, we predict \$43.10 **less** aid, on average ($0.0431 \times 1000 = 43.10$). **Intercept:** for a family with no income, we predict \$24,300 of aid, on average.
+2. $\widehat{\text{aid}} = 24.3 - 0.0431(80) = 24.3 - 3.448 = 20.852$, or about **\$20,850**.
+3. The data are **observational**, so the line alone cannot show it.
+
+:::
+
+**When does the intercept make sense?** The intercept is always part of the equation, but its interpretation is not always useful. Ask whether $x = 0$ is **possible**, and whether there are **data** near $x = 0$.
+
+| Line | Intercept | Is it meaningful? |
+|:--|:--|:--|
+| Elmhurst | 24.3 | **Yes.** Some families in the data have an income of 0 or close to 0 |
+| Possums | 41 | **No.** A possum cannot be 0 cm long, and the shortest one is 75 cm |
+
+For the possums, the intercept only sets the height of the line.
+
+#### Old Faithful {-}
+
+Old Faithful is a geyser in Yellowstone National Park. Park staff use the length of an eruption to predict the wait for the next one. For 272 eruptions, the least squares line is $\widehat{\text{wait}} = 33.5 + 10.7 \times \text{length}$, with $R^2 = 0.811$.
+
+<img src="fig_ch7_faithful.png" alt="Wait for the next eruption against the length of the eruption for 272 eruptions of Old Faithful, with the least squares line" />
+
+There are **two groups** of points: short eruptions (about 2 minutes) and long ones (about 4 to 5 minutes). When a scatterplot shows groups, ask what makes them different.
+
+#### Example 7.21: Predicting Old Faithful {-}
+
+::: {.question}
+
+Use $\widehat{\text{wait}} = 33.5 + 10.7 \times \text{length}$, with both variables in minutes.
+
+1. An eruption lasted 4 minutes. Predict the wait for the next eruption.
+2. The real wait was 86 minutes. Find the residual.
+3. Interpret the slope. Should we interpret the intercept?
+
+:::
+
+::: {.solution}
+
+1. $\widehat{\text{wait}} = 33.5 + 10.7(4) = 33.5 + 42.8 = \mathbf{76.3}$ minutes
+2. $e = 86 - 76.3 = \mathbf{9.7}$ minutes. The visitors waited 9.7 minutes longer than predicted, so the line **underestimated** the wait.
+3. For each extra minute of eruption, we predict a wait that is **10.7 minutes longer**, on average. We should **not** interpret the intercept: an eruption cannot last 0 minutes, and the shortest one lasted 1.6 minutes.
+
+:::
+
+### Extrapolation
+
+**Extrapolation** means using the line to predict for values of $x$ **outside the range of the data**. Inside the range, the data support the line. Outside the range, we do not know whether the relationship is still a line.
+
+<img src="fig_ch7_extrapolation.png" alt="The Elmhurst line extended to a family income of one million dollars, where it predicts negative aid" />
+
+Before you predict, check the **smallest** and the **largest** $x$ in the data.
+
+#### Example 7.22: A Family with a Million Dollars {-}
+
+::: {.question}
+
+In the Elmhurst data, family income goes from \$0 to about \$272,000.
+
+1. Use $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$ to predict the aid for an income of \$1 million.
+2. What is wrong with this prediction?
+
+:::
+
+::: {.solution}
+
+1. The units are \$1000s, so $x = 1000$. Then $\widehat{\text{aid}} = 24.3 - 0.0431(1000) = 24.3 - 43.1 = \mathbf{-18.8}$. The line predicts an aid of **negative** \$18,800.
+2. Aid cannot be **negative**. An income of \$1 million is far outside the data, so this is **extrapolation**. The line does not know that aid stops at \$0.
+
+:::
+
+### Describing the Strength of a Fit
+
+How much does the line help? Without $x$, our best prediction for every student is the mean mark, 64%. With $x$, we predict with the line, and the errors are much smaller.
+
+<img src="fig_ch7_variation.png" alt="The five students. On the left, the distances to the mean. On the right, the distances to the least squares line" />
+
+| Name | Formula | Meaning |
+|:--|:--|:--|
+| Total sum of squares | $\text{SST} = \sum (y_i - \bar{y})^2$ | All the variability in $y$ |
+| Sum of squared errors | $\text{SSE} = \sum (y_i - \hat{y}_i)^2$ | The variability that is left around the line |
+| Regression sum of squares | $\text{SSR} = \text{SST} - \text{SSE}$ | The variability that the line explains |
+
+> **R-squared, the coefficient of determination**
+>
+> $$R^2 = \frac{\text{SST} - \text{SSE}}{\text{SST}} = 1 - \frac{\text{SSE}}{\text{SST}}$$
+>
+> $R^2$ is the **proportion of the variability in $y$ that the line explains**. It is always between 0 and 1. With one predictor, $R^2 = r^2$.
+
+If you know $s_y$, you do not have to add up the squares again: $\text{SST} = (n - 1) s_y^2$.
+
+#### Example 7.23: R-Squared for the Five Students {-}
+
+::: {.question}
+
+The marks are 52, 60, 61, 73 and 74, with $\bar{y} = 64$. The least squares line has $\text{SSE} = 25.1$. Find $R^2$ in two ways, and interpret it.
+
+:::
+
+::: {.solution}
+
+**From the sums of squares:**
+
+$$\text{SST} = (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 350$$
+
+$$R^2 = 1 - \frac{25.1}{350} = 1 - 0.072 = \mathbf{0.93}$$
+
+**From the correlation:** $R^2 = r^2 = (0.963)^2 = \mathbf{0.93}$
+
+**Interpretation:** the hours studied explain about **93%** of the variability in the marks.
+
+:::
+
+#### Example 7.24: From R-Squared to r {-}
+
+::: {.question}
+
+1. For Elmhurst, $\text{SST} = 1461$ and $\text{SSE} = 1098$. Find and interpret $R^2$.
+2. Find $r$ from $R^2$.
+3. For Old Faithful, $R^2 = 0.811$ and the slope is 10.7. Find $r$.
+
+:::
+
+::: {.solution}
+
+1. $R^2 = 1 - \dfrac{1098}{1461} = 1 - 0.75 = \mathbf{0.25}$. Family income explains about **25%** of the variability in gift aid. The other 75% comes from things that are not in the model.
+2. $\sqrt{0.25} = 0.5$. The slope is **negative**, so $r = \mathbf{-0.5}$.
+3. $\sqrt{0.811} = 0.90$. The slope is **positive**, so $r = \mathbf{0.90}$.
+
+The square root does not show the sign. The **sign of the slope** does.
+
+:::
+
+**What $R^2$ does not tell us**
+
+- **It does not show that a line is the right model.** A curved relationship can have a large $R^2$. Look at the residual plot.
+- **It does not show a cause.** It only measures how well the line fits.
+- **A small $R^2$ is not always bad.** People are hard to predict, so an $R^2$ of 0.25 can still be useful.
+- **It is not a percentage of correct predictions.** $R^2 = 0.93$ does not mean that 93% of the predictions are right.
+- **It is not the slope.** A steep line can fit badly, and a flat line can fit well.
+
+#### Example 7.25: Changing the Range of x {-}
+
+::: {.question}
+
+For all 272 eruptions of Old Faithful, $r = 0.90$. Suppose we keep only the 175 eruptions that are longer than 3 minutes. Will the correlation be larger or smaller?
+
+:::
+
+::: {.solution}
+
+It is much **smaller**: $r = 0.37$. In this group, the scatter around the line is about the same, but $x$ covers a **shorter range**, so the upward trend is harder to see.
+
+A correlation describes only the **range of $x$** that was studied. When you compare two correlations, check that the ranges are similar.
+
+:::
+
+<details class="more">
+<summary>Optional: R-squared and the range of x in R</summary>
+
+```{r r2-code, echo=TRUE, eval=TRUE}
+# R-squared for the Elmhurst line
+summary(aid_line)$r.squared
+
+# The correlation for all the eruptions, and for the long ones only
+faithful %>%
+  summarize(r = cor(eruptions, waiting))
+
+faithful %>%
+  filter(eruptions > 3) %>%
+  summarize(n = n(), r = cor(eruptions, waiting))
+```
+
+</details>
+
+### Categorical Predictors with Two Levels
+
+A line needs numbers, but a predictor can be **categorical**. When it has two levels, we use an **indicator variable**, which is 0 or 1. For 141 eBay auctions of Mario Kart Wii, the predictor is the condition of the game:
+
+$$\text{new} = \begin{cases} 1 & \text{if the game is new} \\ 0 & \text{if the game is used} \end{cases} \qquad\qquad \widehat{\text{price}} = 42.87 + 10.90 \times \text{new}$$
+
+The level with the value 0 is the **baseline**. Here, it is **used**.
+
+- **Used** ($\text{new} = 0$): the prediction is $42.87 + 10.90(0) = 42.87$ dollars.
+- **New** ($\text{new} = 1$): the prediction is $42.87 + 10.90(1) = 53.77$ dollars.
+
+<img src="fig_ch7_mariokart.png" alt="Prices of used and new Mario Kart games. The line connects the two averages, 42.87 and 53.77" />
+
+> **Interpreting a line with an indicator variable**
+>
+> - The **intercept** is the **average** outcome of the baseline group.
+> - The **slope** is the **difference** between the averages of the two groups.
+
+Used games sold for \$42.87 on average, and new games sold for \$10.90 more on average.
+
+#### Example 7.26: Birth Weight and Smoking {-}
+
+::: {.question}
+
+A sample of 981 births in the United States gives the line $\widehat{\text{weight}} = 7.27 - 0.59 \times \text{smoker}$, with weight in pounds. Here, smoker is 1 if the mother smokes and 0 if she does not.
+
+1. What is the average birth weight in each group?
+2. Interpret the slope.
+3. Does this prove that smoking causes low birth weight?
+
+:::
+
+::: {.solution}
+
+1. Non-smokers: **7.27** pounds. Smokers: $7.27 - 0.59 = \mathbf{6.68}$ pounds.
+2. Babies of mothers who smoke weigh **0.59 pounds less**, on average.
+3. **Not by itself.** The data are observational, so there may be confounding variables.
+
+:::
+
+<details class="more">
+<summary>Optional: an indicator variable in R</summary>
+
+```{r mario-code, echo=TRUE, eval=TRUE}
+games <- mariokart %>%
+  filter(total_pr < 100) %>%
+  mutate(new = if_else(cond == "new", 1, 0))
+
+# The two averages
+games %>%
+  group_by(cond) %>%
+  summarize(n = n(), average_price = mean(total_pr))
+
+# The line
+coef(lm(total_pr ~ new, data = games))
+```
+
+</details>
+
+---
+
+## Outliers in Linear Regression
+
+An outlier can matter a lot, or not at all. It depends on **where** it is.
+
+> - An **outlier** is a point that falls far from the rest of the points.
+> - A point with **high leverage** is far from the centre in the $x$ direction. It has the **potential** to pull the line, like a person who sits at the end of a seesaw.
+> - An **influential point** is a point that really changes the slope. To check, fit the line **with** and **without** the point, and compare.
+
+A point is influential when it is **far away in $x$** and **does not follow the pattern** of the other points.
+
+#### Example 7.27: Four Outliers {-}
+
+::: {.question}
+
+In each graph, does the triangle have high leverage? Is it influential?
+
+<img src="fig_ch7_outliers.png" alt="Four simulated scatterplots, each with one outlier, a line with all the points, and a line without the outlier" />
+
+:::
+
+::: {.solution}
+
+| Graph | Leverage | Influential? | Why |
+|:-:|:--|:--|:--|
+| **A** | Low | No | It is in the middle of $x$. The two lines are almost the same |
+| **B** | High | No | It is far away in $x$, but it follows the pattern |
+| **C** | High | **Yes** | It does not follow the pattern, and it pulls the line down |
+| **D** | High | **Yes** | One point creates a trend that the other points do not have |
+
+The points in B and C both have high leverage. The difference is whether the point **agrees** with the others.
+
+:::
+
+The next graph adds a sixth student to the five students. On the left, the new student studies for 3 hours, which is the mean. The line moves down a little, but its slope does not change. On the right, the new student studies for 10 hours and gets 50%. The slope changes from **5.7** to **−0.5**, and the correlation changes from 0.96 to −0.15.
+
+<img src="fig_ch7_influence.png" alt="The five students with one extra point. A point at 3 hours does not change the slope, but a point at 10 hours does" />
+
+#### Example 7.28: Which Point Matters Most? {-}
+
+::: {.question}
+
+We add **one** point to the graph of Old Faithful. The line is $\widehat{\text{wait}} = 33.5 + 10.7 \times \text{length}$, and the mean length is about 3.5 minutes. Which point would change the slope the most?
+
+(a) $(3.5, 71)$
+(b) $(3.5, 45)$
+(c) $(5, 87)$
+(d) $(5, 45)$
+
+:::
+
+::: {.solution}
+
+The answer is **(d)**. It is far from the centre of $x$ **and** far from the line, which predicts $33.5 + 10.7(5) = 87$ there.
+
+(a) is in the middle of $x$ and on the line, so it changes nothing.
+(b) is far from the line, but it is in the middle of $x$, so it cannot tilt the line.
+(c) has more leverage, but it is on the line.
+
+:::
+
+**What should we do with an outlier?**
+
+1. **Look for a mistake.** Was a number typed incorrectly? Are the units right? If it is a mistake, correct it.
+2. **Ask whether it belongs.** Does the point come from the same population as the others?
+3. **Fit the line twice**, with and without the point, and report **both** results.
+4. **Explain** what you did and why.
+
+Do not delete a point because it is inconvenient. Unusual points are often the most interesting ones. A bank that ignores its largest losses will not understand its risk.
+
+<details class="more">
+<summary>Optional: with and without a point in R</summary>
+
+```{r influence-code, echo=TRUE, eval=TRUE}
+six_students <- students %>%
+  select(hours, mark) %>%
+  add_row(hours = 10, mark = 50)
+
+coef(lm(mark ~ hours, data = students))      # five students
+coef(lm(mark ~ hours, data = six_students))  # with the sixth student
+```
+
+</details>
+
+---
+
+## Putting It All Together
+
+#### Example 7.29: Height and Shoulder Girth {-}
+
+::: {.question}
+
+For 507 active adults, shoulder girth ($x$) has a mean of 108.2 cm and a standard deviation of 10.37 cm. Height ($y$) has a mean of 171.1 cm and a standard deviation of 9.41 cm. The correlation is $r = 0.67$.
+
+<img src="fig_ch7_shoulders.png" alt="Height against shoulder girth for 507 adults, with the least squares line" />
+
+1. Describe the relationship.
+2. Find the least squares line.
+3. Find and interpret $R^2$.
+4. Predict the height of a person with a girth of 100 cm. This person is 160 cm tall. Find the residual.
+5. A one-year-old has a girth of 56 cm. Should we use this line?
+
+:::
+
+::: {.solution}
+
+1. The relationship is **positive**, **linear** and **moderately strong**.
+2. $b_1 = \dfrac{9.41}{10.37}(0.67) = \mathbf{0.608}$ and $b_0 = 171.1 - 0.608(108.2) = \mathbf{105.3}$. The line is $\widehat{\text{height}} = 105.3 + 0.608 \times \text{girth}$.
+3. $R^2 = (0.67)^2 = \mathbf{0.45}$. Shoulder girth explains about 45% of the variability in height.
+4. $\widehat{\text{height}} = 105.3 + 0.608(100) = \mathbf{166.1}$ cm. The residual is $160 - 166.1 = \mathbf{-6.1}$ cm, so the line **overestimates** this height by 6.1 cm.
+5. **No.** These are adults with a girth from about 86 to 135 cm. This would be **extrapolation**: the line predicts 139 cm, far too tall for a one-year-old.
+
+:::
+
+### The Formulas of the Chapter
+
+| Quantity | Formula | Remember |
+|:--|:--|:--|
+| Predicted value | $\hat{y} = b_0 + b_1 x$ | An average, not a guarantee |
+| Residual | $e = y - \hat{y}$ | Data − Fit |
+| Slope | $b_1 = \dfrac{s_y}{s_x}\, r$ | Same sign as $r$ |
+| Intercept | $b_0 = \bar{y} - b_1 \bar{x}$ | The line passes through $(\bar{x}, \bar{y})$ |
+| R-squared | $R^2 = r^2 = 1 - \dfrac{\text{SSE}}{\text{SST}}$ | Between 0 and 1 |
+
+### A Checklist for Any Regression Question
+
+1. **Plot** the data. Is the relationship roughly linear? Are there outliers?
+2. Name the **predictor**, the **outcome** and their **units**.
+3. Find the **line**: slope first, then intercept.
+4. **Interpret** the slope with units and "on average".
+5. **Predict**, but only inside the range of the data.
+6. **Judge** the fit with a residual plot and $R^2$.
+
+---
+
+## More Practice
+
+#### Example 7.30: The Value of a Phone {-}
+
+::: {.question}
+
+Five used phones of the same model have these ages and prices (invented data).
+
+| Age $x$ (years) | 1 | 2 | 3 | 4 | 5 |
+|:--|--:|--:|--:|--:|--:|
+| Price $y$ (\$) | 620 | 540 | 430 | 380 | 280 |
+
+The standard deviations are $s_x = 1.581$ and $s_y = 133.4$, and the correlation is $r = -0.995$.
+
+1. Find the least squares line.
+2. Interpret the slope.
+3. Find the five residuals and the SSE.
+4. Find $R^2$ from the SSE and the SST.
+5. Predict the price of a phone that is 9 years old. What is wrong?
+
+:::
+
+::: {.solution}
+
+1. $\bar{x} = 3$ and $\bar{y} = \dfrac{2250}{5} = 450$. The slope is $b_1 = \dfrac{133.4}{1.581}(-0.995) = \mathbf{-84}$, and the intercept is $b_0 = 450 - (-84)(3) = \mathbf{702}$. The line is $\hat{y} = 702 - 84x$.
+2. For each extra year of age, we predict a price that is **\$84 lower**, on average.
+3. The table shows the residuals. Their sum is 0, and $\text{SSE} = \mathbf{640}$.
+
+    | $x$ | $y$ | $\hat{y}$ | $e$ | $e^2$ |
+    |:-:|--:|--:|--:|--:|
+    | 1 | 620 | 618 | $2$ | 4 |
+    | 2 | 540 | 534 | $6$ | 36 |
+    | 3 | 430 | 450 | $-20$ | 400 |
+    | 4 | 380 | 366 | $14$ | 196 |
+    | 5 | 280 | 282 | $-2$ | 4 |
+
+4. $\text{SST} = 170^2 + 90^2 + (-20)^2 + (-70)^2 + (-170)^2 = 71{,}200$, so $R^2 = 1 - \dfrac{640}{71{,}200} = \mathbf{0.99}$. The age explains about 99% of the variability in the price.
+5. $\hat{y} = 702 - 84(9) = \mathbf{-54}$ dollars. A price cannot be negative. The oldest phone in the data is 5 years old, so this is **extrapolation**.
+
+:::
+
+#### Example 7.31: Travel Time by Train {-}
+
+::: {.question}
+
+The Coast Starlight train runs along the west coast of the United States. For 16 stops, $x$ is the distance to the next stop (miles) and $y$ is the travel time (minutes). The mean distance is 107.4 miles, with a standard deviation of 99.3 miles. The mean time is 128.9 minutes, with a standard deviation of 113.4 minutes. The correlation is $r = 0.636$. The distances go from 10 to 352 miles.
+
+1. Find the least squares line.
+2. Interpret the slope.
+3. Find and interpret $R^2$.
+4. Two stops are 103 miles apart. Predict the travel time.
+5. The real time is 168 minutes. Find the residual, and explain what it means.
+6. Would you use this line for a new stop that is 500 miles away?
+
+:::
+
+::: {.solution}
+
+1. $b_1 = \dfrac{113.4}{99.3}(0.636) = \mathbf{0.726}$ and $b_0 = 128.9 - 0.726(107.4) = \mathbf{50.9}$. The line is $\widehat{\text{time}} = 50.9 + 0.726 \times \text{distance}$.
+2. For each extra mile, we predict **0.726 more minutes** of travel, on average.
+3. $R^2 = (0.636)^2 = \mathbf{0.40}$. The distance explains about 40% of the variability in travel time.
+4. $\widehat{\text{time}} = 50.9 + 0.726(103) = \mathbf{125.7}$ minutes
+5. $e = 168 - 125.7 = \mathbf{42.3}$ minutes. The trip took 42.3 minutes longer than predicted, so the line **underestimated** it.
+6. **No.** The longest distance in the data is 352 miles, so this would be **extrapolation**.
+
+:::
+
+#### Example 7.32: Wood in Black Cherry Trees {-}
+
+::: {.question}
+
+For 31 black cherry trees, a line predicts the volume of wood (cubic feet) from the diameter (inches): $\widehat{\text{volume}} = -36.9 + 5.07 \times \text{diameter}$. The value of $R^2$ is 0.935.
+
+1. Find $r$.
+2. Interpret the slope.
+3. Does the intercept make sense?
+4. One tree has a diameter of 12 inches and a volume of 19.1 cubic feet. Find its residual.
+
+:::
+
+::: {.solution}
+
+1. $\sqrt{0.935} = 0.967$, and the slope is positive, so $r = \mathbf{0.967}$.
+2. For each extra inch of diameter, we predict **5.07 more cubic feet** of wood, on average.
+3. **No.** A tree cannot have a diameter of 0, and a volume cannot be negative. The intercept only sets the height of the line.
+4. $\hat{y} = -36.9 + 5.07(12) = 23.94$, so $e = 19.1 - 23.94 = \mathbf{-4.84}$ cubic feet. The line overestimates.
+
+:::
+
+#### Example 7.33: From R-Squared and the Slope to r {-}
+
+::: {.question}
+
+Find $r$ for each line, and describe the relationship.
+
+| Line | Slope | $R^2$ |
+|:-:|--:|--:|
+| A | $-0.9$ | 0.64 |
+| B | $12$ | 0.09 |
+| C | $0.004$ | 0.98 |
+
+:::
+
+::: {.solution}
+
+- **A:** $r = -\sqrt{0.64} = \mathbf{-0.8}$. The relationship is strong and negative.
+- **B:** $r = \sqrt{0.09} = \mathbf{0.3}$. The relationship is weak and positive.
+- **C:** $r = \sqrt{0.98} = \mathbf{0.99}$. The relationship is very strong and positive.
+
+Line B has the steepest slope, but the weakest correlation. The size of the slope depends on the **units**, so it does not tell us how strong the relationship is.
+
+:::
+
+#### Example 7.34: Perfect Correlations {-}
+
+::: {.question}
+
+Couples rent an apartment together. What is the correlation between the rent that partner A pays ($x$) and the rent that partner B pays ($y$) in each case?
+
+1. Partner B always pays \$100 more than partner A.
+2. Partner B always pays half of what partner A pays.
+3. The rent of every apartment is \$1500, and the partners split it in different ways.
+
+:::
+
+::: {.solution}
+
+1. $y = x + 100$. Every point is on a line that goes up, so $r = \mathbf{1}$.
+2. $y = 0.5x$. Every point is on a line that goes up, so $r = \mathbf{1}$. The slope is not 1, but the correlation is.
+3. $y = 1500 - x$. Every point is on a line that goes down, so $r = \mathbf{-1}$.
+
+:::
+
+#### Example 7.35: Switching the Baseline {-}
+
+::: {.question}
+
+For Mario Kart, $\widehat{\text{price}} = 42.87 + 10.90 \times \text{new}$. A classmate uses the indicator **used** instead, which is 1 if the game is used and 0 if it is new. What is their line?
+
+:::
+
+::: {.solution}
+
+The baseline is now **new**, so the intercept is the average price of the new games, 53.77. The slope is the difference used − new, which is $42.87 - 53.77 = -10.90$. The line is $\widehat{\text{price}} = 53.77 - 10.90 \times \text{used}$.
+
+The two lines give the **same predictions**.
+
+:::
+
+#### Example 7.36: A Missing Mean {-}
+
+::: {.question}
+
+A least squares line is $\hat{y} = 12 + 3x$, and $\bar{x} = 4$.
+
+1. Find $\bar{y}$.
+2. A point has $x = 6$ and a residual of $-2$. Find its value of $y$.
+
+:::
+
+::: {.solution}
+
+1. The line passes through $(\bar{x}, \bar{y})$, so $\bar{y} = 12 + 3(4) = \mathbf{24}$.
+2. $\hat{y} = 12 + 3(6) = 30$, so $y = 30 + (-2) = \mathbf{28}$.
+
+:::
+
+#### Example 7.37: One Point Decides {-}
+
+::: {.question}
+
+Look again at Data set 4 in the graph of Anscombe's data. Ten points have $x = 8$, and one point has $x = 19$.
+
+1. Does the point at $x = 19$ have high leverage?
+2. What happens to the line without this point?
+
+:::
+
+::: {.solution}
+
+1. **Yes.** It is very far from the other values of $x$.
+2. All the other points have the **same** $x$, so $s_x = 0$, and the slope formula would divide by 0. There is no line. A single point created the whole relationship, so it is as influential as a point can be.
+
+:::
+
+#### Example 7.38: True or False {-}
+
+::: {.question}
+
+Decide whether each statement is true or false, and explain.
+
+1. A correlation of $-0.9$ shows a stronger linear relationship than a correlation of $0.5$.
+2. If $r = 0$, the two variables are not related.
+3. If we change the units of $x$, the slope can change, but the correlation cannot.
+4. $R^2$ can be negative when the slope is negative.
+5. A point with a very large residual is always influential.
+
+:::
+
+::: {.solution}
+
+1. **True.** The strength is the distance from 0, and $0.9 > 0.5$. The sign only shows the direction.
+2. **False.** There is no **linear** relationship. There may be a strong curve.
+3. **True.** The slope has units, and the correlation does not.
+4. **False.** $R^2$ is always between 0 and 1. The correlation is negative, but its square is not.
+5. **False.** If the point is near $\bar{x}$, it hardly changes the slope.
+
+:::
+
+#### Example 7.39: Ice Cream in Summer {-}
+
+::: {.question}
+
+Two students study daily ice cream sales and temperature at the same shop. Ava uses days from the whole year, with temperatures from −15 °C to 30 °C. Noah uses only days in July, with temperatures from 22 °C to 28 °C. Who would you expect to find the larger correlation? Why?
+
+:::
+
+::: {.solution}
+
+**Ava.** Her temperatures cover a much wider range, so the upward trend is large compared with the scatter from day to day. In July, the temperatures are almost the same, so the scatter hides most of the trend. This is the same effect as in Example 7.25.
+
+:::
+
+---
+
+## Key Terminology Review
+
+| Term | Meaning |
+|:--|:--|
+| Predictor (explanatory variable) | The variable $x$ that we use to predict |
+| Outcome (response variable) | The variable $y$ that we want to predict |
+| Intercept ($b_0$, $\beta_0$) | The predicted value of $y$ when $x = 0$ |
+| Slope ($b_1$, $\beta_1$) | The predicted change in $y$ when $x$ increases by 1 |
+| Predicted value ($\hat{y}$) | The value of $y$ on the line |
+| Residual ($e$) | Data − Fit, or $y - \hat{y}$ |
+| Residual plot | A plot of the residuals against the predicted values |
+| Correlation ($r$) | The direction and strength of a linear relationship, from −1 to 1 |
+| Least squares line (line of best fit, regression line) | The line with the smallest sum of squared residuals |
+| Extrapolation | Predicting outside the range of the data |
+| Total sum of squares (SST) | The variability of $y$ around its mean |
+| Sum of squared errors (SSE) | The variability of $y$ around the line |
+| Regression sum of squares (SSR) | The variability that the line explains, SST − SSE |
+| $R^2$ (coefficient of determination) | The proportion of the variability in $y$ that the line explains |
+| Indicator variable | A variable that is 1 for one category and 0 for the other |
+| Baseline | The category with the value 0 |
+| Outlier | A point far from the rest of the points |
+| High leverage | Far from the centre in the $x$ direction |
+| Influential point | A point that really changes the slope |
+
+---
+
+## Chapter Summary
+
+1. A **linear model** predicts an outcome $y$ from a predictor $x$: $\hat{y} = b_0 + b_1 x$. A prediction is an average, not a guarantee.
+2. A **residual** is Data − Fit. If a line is a good model, the **residual plot** shows no pattern.
+3. The **correlation** $r$ gives the direction and strength of a **linear** relationship. It has no units, and it is always between −1 and 1.
+4. The **least squares line** has the smallest sum of squared residuals. Its slope is $b_1 = \dfrac{s_y}{s_x}\, r$, its intercept is $b_0 = \bar{y} - b_1 \bar{x}$, and it passes through $(\bar{x}, \bar{y})$.
+5. **Interpret** the slope with names, units and "on average". Do not claim a cause from observational data, and do not **extrapolate**.
+6. $R^2 = r^2$ is the proportion of the variability in $y$ that the line explains.
+7. With an **indicator variable**, the intercept is the average of the baseline group and the slope is the difference between the two averages.
+8. A point is **influential** when it has high leverage and does not follow the pattern of the other points.
+
+### Looking Ahead to Chapters 8 and 9
+
+One predictor is often not enough. **Chapter 8** uses several predictors at once. **Chapter 9** predicts an outcome with only two values, such as yes or no.
