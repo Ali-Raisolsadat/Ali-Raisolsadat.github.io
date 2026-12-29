@@ -172,15 +172,15 @@
 
 % SLIDE 2
 \begin{frame}{From Describing Data to Modelling Data}
-  In Chapter 5, a scatterplot showed the relationship between two numerical variables. In this chapter, we summarize that relationship with a \textbf{straight line}.
+  In Chapter 5, we used scatterplots to visualize the relationship between two numerical variables. In this chapter, we quantify that relationship and summarize it using a \textbf{straight line}.
   \begin{itemize}
-    \item \textbf{Predict:} if we know $x$, what value of $y$ do we expect?
-    \item \textbf{Describe:} how much does $y$ change, on average, when $x$ increases by one unit?
-    \item \textbf{Judge:} how well does the line fit the data?
+    \item \textbf{Correlate:} How strong and in what direction is the linear relationship between $x$ and $y$?
+    \item \textbf{Predict:} Given a value of $x$, what value of $y$ do we expect?
+    \item \textbf{Describe:} How much does $y$ change, on average, when $x$ increases by one unit?
+    \item \textbf{Evaluate:} How well does the line actually fit the observed data?
   \end{itemize}
-  \begin{block}{Two Lectures}
-    \textbf{Lecture 1:} the equation of a line, predictions, residuals and correlation \\
-    \textbf{Lecture 2:} where the line of best fit comes from, interpretation, $R^2$ and outliers
+  \begin{block}{Data Sets in This Chapter}
+    To illustrate these ideas, we will work with four real-world data sets (from wildlife, geology, higher education, and online auctions) along with one small constructed example so we can carry out every calculation by hand.
   \end{block}
 \end{frame}
 
@@ -188,68 +188,218 @@
 \begin{frame}{The Data Sets}
   \begin{center}
     \small
-    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.72\linewidth} @{}}
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.74\linewidth} @{}}
       \toprule
       \textbf{Data Set} & \textbf{Description} \\
       \midrule
-      \texttt{possum} & \textbf{104 brushtail possums} from Australia, with their total length and head length \\
-      \addlinespace[0.1cm]
-      \texttt{faithful} & \textbf{272 eruptions} of the Old Faithful geyser: the length of each eruption and the wait for the next one \\
-      \addlinespace[0.1cm]
-      \texttt{elmhurst} & \textbf{50 first-year students} at Elmhurst College: family income and gift aid \\
-      \addlinespace[0.1cm]
-      \texttt{mariokart} & \textbf{141 eBay auctions} of the game Mario Kart Wii: condition and price \\
-      \addlinespace[0.1cm]
-      Five students & Hours studied and a quiz mark. These data are \textbf{invented}, so that we can do every calculation by hand \\
+      \texttt{possum} & \textbf{104 brushtail possums} from Australia: total body length and head length. \\
+      \addlinespace[0.12cm]
+      \texttt{faithful} & \textbf{272 eruptions} of the Old Faithful geyser: eruption duration and waiting time until the next eruption. \\
+      \addlinespace[0.12cm]
+      \texttt{elmhurst} & \textbf{50 first-year students} at Elmhurst College: family income and university gift aid. \\
+      \addlinespace[0.12cm]
+      \texttt{mariokart} & \textbf{141 eBay auctions} for \emph{Mario Kart Wii}: game condition and final sale price. \\
+      \addlinespace[0.12cm]
+      \emph{Five students} & \textbf{5 hypothetical students:} hours studied and quiz score (constructed so every calculation can be done by hand). \\
       \bottomrule
     \end{tabular}
   \end{center}
 \end{frame}
 
 % =============================================================
-\section{The Equation of a Line}
+\section{Correlation}
 % =============================================================
 
 % SLIDE 4
+\begin{frame}{Correlation}
+  \begin{block}{Correlation ($r$)}
+    The \textbf{correlation} measures the \textbf{direction} and \textbf{strength} of the \textbf{linear} relationship between two numerical variables. It always lies between $-1$ and $1$:
+    \[
+      -1 \leq r \leq 1
+    \]
+  \end{block}
+\small
+  \begin{itemize}
+    \item \textbf{Direction (sign of $r$):} Positive ($r > 0$) when $y$ tends to increase with $x$; negative ($r < 0$) when $y$ tends to decrease as $x$ increases.
+    \item \textbf{Strength (magnitude $|r|$):} Values close to $-1$ or $1$ indicate points clustered tightly around a straight line; values near $0$ indicate a weak or absent linear relationship.
+    \item \textbf{Perfect linear fit ($r = \pm 1$):} Every observation falls \textbf{exactly} on a straight line (upward for $r = 1$, downward for $r = -1$).
+    \item \textbf{Keep in mind:} Correlation is \textbf{unitless} and measures only \textbf{linear} association---a strong curved pattern can still have $r \approx 0$.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 5
+\begin{frame}{What Different Correlations Look Like}
+  \figfull[0.74]{fig_ch7_r_grid.png}
+\end{frame}
+
+% SLIDE 6
+\begin{frame}{Example 7.1: Match the Correlation}
+  \begin{figtext}[0.50]{fig_ch7_match.png}
+    \footnotesize
+    \begin{block}{Question}
+      Match each scatterplot (A--D) with its correlation coefficient:
+      \[
+        0.95 \qquad 0.50 \qquad 0.05 \qquad -0.75
+      \]
+    \end{block}
+    \begin{exampleblock}{Solution}
+      \begin{itemize}
+        \item \textbf{Plot A ($r = -0.75$):} The only plot showing a clear downward linear trend.
+        \item \textbf{Plot B ($r = 0.95$):} Strong upward trend with points tightly clustered around a straight line.
+        \item \textbf{Plot C ($r = 0.05$):} Points are scattered with no discernible linear direction.
+        \item \textbf{Plot D ($r = 0.50$):} Moderate upward trend, but with noticeable scatter around the line.
+      \end{itemize}
+    \end{exampleblock}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 7
+\begin{frame}{The Formula for the Correlation}
+  \small
+  \begin{block}{Sample Correlation ($r$)}
+    \[
+      r = \frac{1}{n-1} \sum_{i=1}^{n} \left( \frac{x_i - \bar{x}}{s_x} \right) \left( \frac{y_i - \bar{y}}{s_y} \right)
+    \]
+  \end{block}
+  \begin{itemize}
+    \item \textbf{Means and SDs:} $\bar{x}$ and $\bar{y}$ are the sample means, and $s_x$ and $s_y$ are the sample standard deviations (Chapter 5).
+    \item \textbf{Standardized values:} $\dfrac{x_i - \bar{x}}{s_x}$ measures how many standard deviations $x_i$ lies above ($+$) or below ($-$) $\bar{x}$ (and similarly for $y_i$). Dividing by the SDs removes all units.
+    \item \textbf{Averaging the products:} Multiply the two standardized values for each observation, sum across all $n$ observations, and divide by $n - 1$.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 8
+\begin{frame}{Example 7.2: Correlation by Hand}
+  \small
+  \begin{block}{Question}
+    Compute the correlation between hours studied ($x$) and quiz score ($y$) for the five hypothetical students:
+    \begin{center}
+      \footnotesize
+      \begin{tabular}{@{} lrrrrr @{}}
+        \toprule
+        \textbf{Hours ($x$)} & 1 & 2 & 3 & 4 & 5 \\
+        \midrule
+        \textbf{Score ($y$)} & 52 & 60 & 61 & 73 & 74 \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+  \end{block}
+  \textbf{Step 1: Compute the sample means and standard deviations.}
+  \begin{itemize}
+    \item $\bar{x} = \dfrac{15}{5} = 3$ \quad and \quad $\bar{y} = \dfrac{320}{5} = 64$
+    \item $s_x = \sqrt{\dfrac{(-2)^2 + (-1)^2 + 0^2 + 1^2 + 2^2}{5-1}} = \sqrt{\dfrac{10}{4}} \approx 1.581$
+    \item $s_y = \sqrt{\dfrac{(-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2}{5-1}} = \sqrt{\dfrac{350}{4}} \approx 9.354$
+  \end{itemize}
+\end{frame}
+
+% SLIDE 9
+\begin{frame}{Example 7.2: Correlation by Hand (cont.)}
+  \small
+  \textbf{Step 2: Standardize each observation and sum the products.}
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{@{} ccrrrrr @{}}
+      \toprule
+      $x$ & $y$ & $x - \bar{x}$ & $y - \bar{y}$ & $\dfrac{x - \bar{x}}{s_x}$ & $\dfrac{y - \bar{y}}{s_y}$ & \textbf{Product} \\
+      \midrule
+      1 & 52 & $-2$ & $-12$ & $-1.265$ & $-1.283$ & $1.623$ \\
+      2 & 60 & $-1$ & $-4$ & $-0.632$ & $-0.428$ & $0.270$ \\
+      3 & 61 & $0$ & $-3$ & $0.000$ & $-0.321$ & $0.000$ \\
+      4 & 73 & $1$ & $9$ & $0.632$ & $0.962$ & $0.608$ \\
+      5 & 74 & $2$ & $10$ & $1.265$ & $1.069$ & $1.352$ \\
+      \midrule
+      & & & & & \textbf{Sum} & $\mathbf{3.853}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \textbf{Step 3: Divide by $n - 1$ and interpret.}
+  \[
+    r = \frac{3.853}{5 - 1} \approx \mathbf{0.963}
+  \]
+  There is a \textbf{strong}, \textbf{positive}, \textbf{linear} relationship: students who studied more tended to earn higher quiz scores.
+\end{frame}
+
+% SLIDE 10
+\begin{frame}{Example 7.3: Does the Correlation Change?}
+  \small
+  \begin{block}{Question}
+    The correlation between height and weight for 507 adults is $r = 0.72$. What is the new correlation
+    \begin{enumerate}
+      \item if we measure height in metres instead of centimetres?
+      \item if we add 2\,kg to every weight to correct a miscalibrated scale?
+      \item if we swap the axes, placing weight on the horizontal axis and height on the vertical axis?
+    \end{enumerate}
+  \end{block}
+\small
+    The correlation remains $\mathbf{r = 0.72}$ in all three cases:
+\small
+    \begin{enumerate}
+      \item \textbf{Rescaling:} Dividing every height by 100 changes the units but the standardized values $\frac{x_i - \bar{x}}{s_x}$ do not change.
+      \item \textbf{Shifting:} Adding 2\,kg moves every observation up by the same amount, leaving $y_i - \bar{y}$ and $s_y$ unchanged.
+      \item \textbf{Symmetry:} The formula multiplies the same two standardized values for each observation, so swapping $x$ and $y$ gives the exact same result.
+    \end{enumerate}
+\end{frame}
+
+% SLIDE 11
+\begin{frame}{Correlation Has No Units}
+  \figpair[0.56]{fig_ch7_body_metric.png}{fig_ch7_body_imperial.png}
+  \small
+  \begin{itemize}
+    \item \textbf{Same pattern, different axes:} Converting centimetres to inches and kilograms to pounds changes the axis scales, but not the relative positions of the points.
+    \item \textbf{Unitless measure:} Because $r$ is computed from standardized values, the correlation for these 507 adults remains $r = 0.72$ in both plots.
+  \end{itemize}
+\end{frame}
+
+
+% =============================================================
+\section{The Equation of a Line}
+% =============================================================
+
+% SLIDE 12
 \begin{frame}{What Is a Line?}
   \begin{figtext}[0.50]{fig_ch7_line_anatomy.png}
-    A line is a \textbf{rule}: give it a value of $x$, and it gives you a value of $y$. For example:
+    \small
+    A straight line defines a simple \textbf{rule}: plug in a value of $x$ and it produces a corresponding value of $y$. For example:
     \[
       y = 3 + 2x
     \]
     \begin{center}
-      \begin{tabular}{@{} l cccc @{}}
+      \footnotesize
+      \begin{tabular}{@{} lcccc @{}}
         \toprule
         $x$ & 0 & 1 & 2 & 3 \\
+        \midrule
         $y = 3 + 2x$ & 3 & 5 & 7 & 9 \\
         \bottomrule
       \end{tabular}
     \end{center}
     \begin{itemize}
-      \item The line \textbf{starts at 3} when $x = 0$.
-      \item Each step of 1 to the right goes \textbf{up by 2}.
+      \item \textbf{Intercept (3):} The line starts at $y = 3$ when $x = 0$.
+      \item \textbf{Slope (2):} Each 1-unit increase in $x$ increases $y$ by 2 units.
     \end{itemize}
   \end{figtext}
 \end{frame}
 
-% SLIDE 5
+% SLIDE 13
 \begin{frame}{The Intercept and the Slope}
-  In high school, you wrote $y = mx + b$. In statistics, we write the same line in this order:
+  In algebra, a line is often written as $y = mx + b$. In statistics we write the same equation with the intercept first:
   \[
     y = b_0 + b_1 x
   \]
-  \begin{block}{Intercept $b_0$: Where the Line Starts}
-    When $x = 0$, we get $y = b_0 + b_1(0) = b_0$. The line crosses the $y$-axis at $b_0$.
+  \vspace{0.05cm}
+  \begin{block}{Intercept ($b_0$): Where the Line Starts}
+    When $x = 0$, we obtain $y = b_0 + b_1(0) = b_0$. Visually $b_0$ is the value where the line crosses the $y$-axis.
   \end{block}
-  \begin{block}{Slope $b_1$: How Steep the Line Is}
-    When $x$ increases by 1, $y$ changes by $b_1$. From any two points on the line:
+  \vspace{0.1cm}
+  \begin{block}{Slope ($b_1$): Rate of Change}
+    For every 1-unit increase in $x$, $y$ changes by $b_1$ units. Using any two points $(x_1, y_1)$ and $(x_2, y_2)$ on the line:
     \[
-      b_1 = \frac{\text{rise}}{\text{run}} = \frac{\text{change in } y}{\text{change in } x}
+      b_1 = \frac{\text{rise}}{\text{run}} = \frac{\text{change in } y}{\text{change in } x} = \frac{y_2 - y_1}{x_2 - x_1}
     \]
   \end{block}
 \end{frame}
 
-% SLIDE 6
+% SLIDE 14
 \begin{frame}{The Sign of the Slope}
   \begin{center}
     \lectureimage[width=\textwidth,height=0.50\textheight,keepaspectratio]{fig_ch7_slope_signs.png}
@@ -261,148 +411,108 @@
   \end{itemize}
 \end{frame}
 
-% SLIDE 7
-\begin{frame}{Example 7.1: Drawing a Line}
+% SLIDE 15
+\begin{frame}{Example 7.4: Drawing a Line}
+  \small
   \begin{block}{Question}
     Consider the line $y = 10 - 2x$.
     \begin{enumerate}
-      \item What are the intercept and the slope? Does the line go up or down?
-      \item Find $y$ when $x$ is 0, 1, 2 and 3. Then draw the line.
+      \item Identify the intercept and slope. Does the line slope upward or downward?
+      \item Compute $y$ for $x = 0, 1, 2, 3$, and sketch the line.
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item The intercept is $b_0 = \mathbf{10}$ and the slope is $b_1 = \mathbf{-2}$. The line goes \textbf{down}.
-      \item Start at 10, and go down by 2 at each step:
+      \item The intercept is $b_0 = \mathbf{10}$ and the slope is $b_1 = \mathbf{-2}$. Because $b_1 < 0$, the line slopes \textbf{downward}.
+      \item Starting at $y = 10$ when $x = 0$, $y$ decreases by 2 for each 1-unit increase in $x$:
         \begin{center}
-          \begin{tabular}{@{} l cccc @{}}
+          \footnotesize
+          \begin{tabular}{@{} lcccc @{}}
             \toprule
             $x$ & 0 & 1 & 2 & 3 \\
+            \midrule
             $y = 10 - 2x$ & 10 & 8 & 6 & 4 \\
             \bottomrule
           \end{tabular}
         \end{center}
-        Mark two of these points, such as $(0, 10)$ and $(3, 4)$, and join them with a ruler.
+        Plot any two points, such as $(0, 10)$ and $(3, 4)$, and connect them with a straight line.
     \end{enumerate}
-  \end{exampleblock}
 \end{frame}
 
-% SLIDE 8
-\begin{frame}{Example 7.2: Finding a Line from Two Points}
+% SLIDE 16
+\begin{frame}{Example 7.5: Finding a Line from Two Points}
   \begin{figtext}[0.46]{fig_ch7_two_points.png}
-    \small
+    \footnotesize
     \begin{block}{Question}
-      A phone plan costs \$30 when you use 2 GB of data and \$50 when you use 6 GB (invented prices). The cost follows a line. Find its equation.
+      A hypothetical phone plan costs \$30 for 2\,GB of data and \$50 for 6\,GB. Assuming a linear relationship between data $x$ (GB) and cost $y$ (\$), find the equation of the line.
     \end{block}
     \begin{exampleblock}{Solution}
-      \textbf{Slope first:} $b_1 = \dfrac{50 - 30}{6 - 2} = \dfrac{20}{4} = \mathbf{5}$ \\[0.15cm]
-      \textbf{Then the intercept:} use one of the points. At $x = 2$, the cost is 30, so
+      \textbf{1. Find the slope:} Using $(2, 30)$ and $(6, 50)$,
       \[
-        30 = b_0 + 5(2) \quad \text{and} \quad b_0 = \mathbf{20}
+        b_1 = \frac{50 - 30}{6 - 2} = \frac{20}{4} = \mathbf{5}
       \]
-      The line is $y = 20 + 5x$: \$20 to start, plus \$5 for each GB.
+      \textbf{2. Find the intercept:} Substitute $(2, 30)$ into $y = b_0 + 5x$:
+      \[
+        30 = b_0 + 5(2) \;\Rightarrow\; b_0 = \mathbf{20}
+      \]
+      \textbf{Equation:} $y = 20 + 5x$ (\$20 base fee plus \$5 per GB).
     \end{exampleblock}
   \end{figtext}
 \end{frame}
 
-% SLIDE 9
-\begin{frame}{Example 7.3: The Taxi Fare}
+% SLIDE 17
+\begin{frame}{Example 7.6: The Taxi Fare}
+  \small
   \begin{block}{Question}
-    A taxi costs \$4 to start, plus \$2 for each kilometre: $y = 4 + 2x$.
+    A taxi charges a \$4 base fee plus \$2 per kilometre, modelled by $y = 4 + 2x$, where $x$ is the distance (km) and $y$ is the fare (\$).
     \begin{enumerate}
-      \item What is the fare for a trip of 9 km?
-      \item One trip is 3 km longer than another. How much more does it cost?
-      \item A trip costs \$18. How long is it?
+      \item What is the fare for a 9\,km trip?
+      \item If one trip is 3\,km longer than another, how much more does it cost?
+      \item A trip costs \$18. How long was the trip?
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
     \begin{enumerate}
-      \item $y = 4 + 2(9) = \mathbf{22}$, so the fare is \$22.
-      \item Each kilometre adds \$2, so 3 km add $3 \times 2 = \mathbf{6}$ dollars.
-      \item $18 = 4 + 2x$ gives $x = (18 - 4)/2 = \mathbf{7}$ km.
+      \item \textbf{Evaluate at $x = 9$:} $y = 4 + 2(9) = \mathbf{22}$, so the fare is \textbf{\$22}.
+      \vspace{0.06cm}
+      \item \textbf{Use the slope ($b_1 = 2$):} Each additional kilometre adds \$2, so an extra 3\,km adds $3 \times 2 = \mathbf{\$6}$ (the \$4 base fee does not change).
+      \vspace{0.06cm}
+      \item \textbf{Solve for $x$ when $y = 18$:}
+            $18 = 4 + 2x \;\Rightarrow\; 2x = 14 \;\Rightarrow\; x = \mathbf{7\,\text{km}}$.
     \end{enumerate}
-  \end{exampleblock}
 \end{frame}
 
 % =============================================================
 \section{Fitting a Line to Data}
 % =============================================================
 
-% SLIDE 10
+% SLIDE 18
 \begin{frame}{Real Data Do Not Fall on a Line}
-  \figpair[0.60]{fig_ch7_taxi.png}{fig_ch7_possum.png}
-  \textbf{Left:} the fare is known \textbf{exactly} from the distance. \textbf{Right:} longer possums tend to have longer heads, but two possums of the same length can have different heads.
-\end{frame}
-
-% SLIDE 11
-\begin{frame}{The Linear Model}
-  \[
-    y = b_0 + b_1 x + e
-  \]
+  \figpair[0.52]{fig_ch7_taxi.png}{fig_ch7_possum.png}
+  \small
   \begin{itemize}
-    \item $x$ is the \textbf{predictor} (explanatory variable), and $y$ is the \textbf{outcome} (response variable).
-    \item $b_0$ and $b_1$ describe the line.
-    \item $e$ is the \textbf{error}: how far a point is from the line.
+    \item \textbf{Deterministic / exact (left):} Distance determines the taxi fare \textbf{exactly}. Every point lies directly on the line $y = 4 + 2x$.
+    \item \textbf{Statistical (right):} Longer possums tend to have longer heads, but two possums of the same total length can still have different head lengths.
   \end{itemize}
-  \begin{block}{Sample and Population}
-    We compute $b_0$ and $b_1$ from a \textbf{sample}, so they are \textbf{statistics}. They estimate the \textbf{parameters} $\beta_0$ and $\beta_1$ (``beta'') of the line for the whole \textbf{population}.
+\end{frame}
+
+% SLIDE 19
+\begin{frame}{The Linear Model}
+  \small
+  \[y = \underbrace{b_0 + b_1 x}_{\hat{y}} + e \qquad \text{where} \qquad \hat{y} = b_0 + b_1 x\]
+  \begin{itemize}
+    \item \textbf{Variables:} $x$ is the \textbf{predictor} (explanatory variable) and $y$ is the \textbf{outcome} (response variable).
+    \item \textbf{Predicted value ($\hat{y}$):} $\hat{y} = b_0 + b_1 x$ (``$y$-hat'') is the value predicted by the line, defined by intercept $b_0$ and slope $b_1$.
+    \item \textbf{Error / residual ($e$):} $e = y - \hat{y}$ measures how far the observed value $y$ lies above or below the line.
+  \end{itemize}
+  \begin{block}{Sample vs.\ Population}
+    Because $b_0$ and $b_1$ are computed from a \textbf{sample}, they are \textbf{statistics}. They estimate the true \textbf{population parameters} $\beta_0$ and $\beta_1$ (``beta'') of the underlying linear relationship.
   \end{block}
-\end{frame}
-
-% SLIDE 12
-\begin{frame}{Example 7.4: Which Variable Is the Predictor?}
-  \begin{block}{Question}
-    Name the predictor $x$ and the outcome $y$.
-    \begin{enumerate}
-      \item We want to predict the price of a used car from its age.
-      \item A shop wants to know how its ice cream sales depend on the temperature.
-      \item We use the diameter of a tree to estimate how much wood it contains.
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $x$ is the \textbf{age} and $y$ is the \textbf{price}.
-      \item $x$ is the \textbf{temperature} and $y$ is the \textbf{sales}.
-      \item $x$ is the \textbf{diameter} and $y$ is the \textbf{amount of wood}.
-    \end{enumerate}
-    The outcome is the variable we want to \textbf{predict}. It always goes on the vertical axis.
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 13
-\begin{frame}{When a Line Is the Wrong Model}
-  \begin{figtext}[0.53]{fig_ch7_curved.png}
-    \begin{itemize}
-      \item A ball is launched at different angles. The relationship is very strong, but it is \textbf{curved}.
-      \item The best line is almost \textbf{flat}. It says that the angle does not matter, which is wrong.
-    \end{itemize}
-    \begin{alertblock}{Always Plot First}
-      Look at the scatterplot \textbf{before} you fit a line.
-    \end{alertblock}
-  \end{figtext}
-\end{frame}
-
-% SLIDE 14
-\begin{frame}{Example 7.5: Would You Fit a Line?}
-  \begin{figtext}[0.50]{fig_ch7_four_patterns.png}
-    \small
-    \begin{block}{Question}
-      Describe each relationship. Is a line reasonable?
-    \end{block}
-    \begin{exampleblock}{Solution}
-      \textbf{A:} strong, positive and linear. A line is reasonable. \\[0.1cm]
-      \textbf{B:} strong but curved. A line is \textbf{not} reasonable. \\[0.1cm]
-      \textbf{C:} moderate, negative and linear. A line is reasonable. \\[0.1cm]
-      \textbf{D:} no clear relationship. A line would tell us almost nothing.
-    \end{exampleblock}
-  \end{figtext}
 \end{frame}
 
 % =============================================================
 \section{Predicting with a Line}
 % =============================================================
 
-% SLIDE 15
+% SLIDE 20
 \begin{frame}{Possums: Head Length and Total Length}
   \begin{figtext}[0.55]{fig_ch7_possum.png}
     \begin{itemize}
@@ -414,7 +524,7 @@
   \end{figtext}
 \end{frame}
 
-% SLIDE 16
+% SLIDE 21
 \begin{frame}{A Line Drawn by Eye}
   \begin{figtext}[0.55]{fig_ch7_possum_line.png}
     A reasonable line through the points is
@@ -428,65 +538,98 @@
   \end{figtext}
 \end{frame}
 
-% SLIDE 17
-\begin{frame}{Example 7.6: Predicting Head Length}
+% SLIDE 22
+\begin{frame}{Example 7.7: Predicting Head Length}
+  \small
   \begin{block}{Question}
-    Use $\hat{y} = 41 + 0.59x$, where $x$ is the total length (cm) and $\hat{y}$ is the predicted head length (mm).
+    Use the regression line $\hat{y} = 41 + 0.59x$, where $x$ is total body length (cm) and $\hat{y}$ is predicted head length (mm).
     \begin{enumerate}
-      \item Predict the head length of a possum that is 80 cm long.
-      \item Predict the head length of a possum that is 90 cm long.
-      \item Will every possum that is 80 cm long have the head length from part 1?
+      \item Predict the head length of a possum with a total length of 80\,cm.
+      \item Predict the head length of a possum with a total length of 90\,cm.
+      \item Will every 80\,cm possum have the exact head length from Part 1?
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $\hat{y} = 41 + 0.59(80) = 41 + 47.2 = \mathbf{88.2}$ mm
-      \item $\hat{y} = 41 + 0.59(90) = 41 + 53.1 = \mathbf{94.1}$ mm
-      \item \textbf{No.} The prediction is an \textbf{average}: possums that are 80 cm long have a head length of about 88.2 mm on average. Individual possums are above or below it.
-    \end{enumerate}
-  \end{exampleblock}
+  \begin{enumerate}
+    \item $\hat{y} = 41 + 0.59(80) = 41 + 47.2 = \mathbf{88.2\,\text{mm}}$.
+    \item $\hat{y} = 41 + 0.59(90) = 41 + 53.1 = \mathbf{94.1\,\text{mm}}$.
+    \item \textbf{No.} The line predicts the \textbf{average} head length: possums that are 80\,cm long have an average head length of about 88.2\,mm, while individual possums will vary above or below this value.
+  \end{enumerate}
 \end{frame}
 
-% SLIDE 18
-\begin{frame}{Example 7.7: Reading a Regression Equation}
+% SLIDE 23
+\begin{frame}{Example 7.8: Reading a Regression Equation}
+  \small
   \begin{block}{Question}
-    A greenhouse uses this line to predict the final height of a plant (in cm) from the hours of light it gets each day (invented data): $\widehat{\text{height}} = 4.5 + 1.8 \times \text{light}$
+    A greenhouse models a plant's final height (cm) from its daily light exposure (hours) using hypothetical data:
+    \[
+      \widehat{\text{height}} = 4.5 + 1.8 \times \text{light}
+    \]
     \begin{enumerate}
-      \item Predict the height of a plant that gets 6 hours of light per day.
-      \item One plant gets 1 more hour of light per day than another. How do their predictions differ?
+      \item Predict the final height of a plant receiving 6 hours of light per day.
+      \item If one plant receives 1 more hour of light per day than another, how do their predicted heights differ?
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $\widehat{\text{height}} = 4.5 + 1.8(6) = 4.5 + 10.8 = \mathbf{15.3}$ cm
-      \item The slope is 1.8, so the prediction is \textbf{1.8 cm taller} for the plant with more light.
-    \end{enumerate}
-    We often write the \textbf{names} of the variables instead of $x$ and $y$. The hat still means ``predicted''.
-  \end{exampleblock}
+  \begin{enumerate}
+    \item $\widehat{\text{height}} = 4.5 + 1.8(6) = 4.5 + 10.8 = \mathbf{15.3\,\text{cm}}$.
+    \item Because the slope is $b_1 = 1.8$, the plant receiving 1 extra hour of light is predicted to be \textbf{1.8\,cm taller}, on average.
+  \end{enumerate}
+\end{frame}
+
+% SLIDE 24
+\begin{frame}{When a Line Is the Wrong Model}
+  \begin{figtext}[0.53]{fig_ch7_curved.png}
+    \small
+    \begin{itemize}
+      \item \textbf{Strong, but curved:} Launching a ball at different angles produces a very strong relationship, but it is clearly \textbf{non-linear}.
+      \item \textbf{Misleading linear fit:} The best-fitting straight line is nearly \textbf{flat}, falsely suggesting that launch angle has no effect.
+    \end{itemize}
+    \begin{alertblock}{Always Plot First}
+      Inspect the scatterplot \textbf{before} fitting a line to verify that a linear model is appropriate.
+    \end{alertblock}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 25
+\begin{frame}{Example 7.9: Would You Fit a Line?}
+  \begin{figtext}[0.50]{fig_ch7_four_patterns.png}
+    \footnotesize
+    \begin{block}{Question}
+      Describe each relationship (A--D). Is a linear model reasonable?
+    \end{block}
+    \begin{exampleblock}{Solution}
+      \begin{itemize}
+        \item \textbf{Plot A:} Strong, positive, linear trend. \textbf{Yes}---a line is reasonable.
+        \item \textbf{Plot B:} Strong, but clearly curved. \textbf{No}---a line is not reasonable.
+        \item \textbf{Plot C:} Moderate, negative, linear trend. \textbf{Yes}---a line is reasonable.
+        \item \textbf{Plot D:} No discernible pattern. \textbf{No}---a line would be uninformative.
+      \end{itemize}
+    \end{exampleblock}
+  \end{figtext}
 \end{frame}
 
 % =============================================================
 \section{Residuals}
 % =============================================================
 
-% SLIDE 19
+% SLIDE 26
 \begin{frame}{Residuals}
-  A \textbf{residual} is the part of the data that the line does not explain.
+  \small
+  A \textbf{residual} is the vertical distance between an observed data point and the value predicted by the line---the part of the data that the model does not explain.
+  \vspace{0.08cm}
   \begin{block}{Residual of the $i$th Observation}
     \[
-      e_i = y_i - \hat{y}_i
+      e_i = y_i - \hat{y}_i \qquad (\text{Residual} = \text{Observed} - \text{Predicted} = \text{Data} - \text{Fit})
     \]
-    \centering \textbf{Residual = Data $-$ Fit}
   \end{block}
   \begin{itemize}
-    \item \textbf{Positive residual:} the point is \textbf{above} the line, so the line \textbf{underestimates} $y$.
-    \item \textbf{Negative residual:} the point is \textbf{below} the line, so the line \textbf{overestimates} $y$.
-    \item \textbf{Zero residual:} the point is exactly on the line.
+    \item \textbf{Positive residual ($e_i > 0$):} The observation lies \textbf{above} the line; the model \textbf{underestimates} $y_i$.
+    \item \textbf{Negative residual ($e_i < 0$):} The observation lies \textbf{below} the line; the model \textbf{overestimates} $y_i$.
+    \item \textbf{Zero residual ($e_i = 0$):} The observation lies \textbf{exactly on} the line.
   \end{itemize}
-  A good line has small residuals.
+  \textbf{Takeaway:} A well-fitting line keeps the residuals as small as possible overall.
 \end{frame}
 
-% SLIDE 20
+% SLIDE 27
 \begin{frame}{Seeing the Residuals}
   \begin{figtext}[0.55]{fig_ch7_possum_residuals.png}
     \begin{itemize}
@@ -498,8 +641,8 @@
   \end{figtext}
 \end{frame}
 
-% SLIDE 21
-\begin{frame}{Example 7.8: Three Residuals}
+% SLIDE 28
+\begin{frame}{Example 7.10: Three Residuals}
   \begin{block}{Question}
     Use $\hat{y} = 41 + 0.59x$ to find the residual of each possum. \\
     \textbf{P:} $(76, 85.1)$ \qquad \textbf{Q:} $(85, 98.6)$ \qquad \textbf{R:} $(95.5, 94.0)$
@@ -520,27 +663,8 @@
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 22
-\begin{frame}{Example 7.9: Working Backwards}
-  \begin{block}{Question}
-    A line predicts how long apples stay fresh (invented data).
-    \begin{enumerate}
-      \item For one apple, the prediction is 5.2 days and the residual is $-0.7$ days. How long did the apple stay fresh?
-      \item Did the line overestimate or underestimate?
-      \item Another apple stayed fresh for 6 days, with a residual of $1.5$ days. What was its prediction?
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item Data = Fit + Residual, so $y = 5.2 + (-0.7) = \mathbf{4.5}$ days.
-      \item The residual is negative, so the line \textbf{overestimated}.
-      \item Fit = Data $-$ Residual, so $\hat{y} = 6 - 1.5 = \mathbf{4.5}$ days.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 23
-\begin{frame}{Example 7.10: Five Students}
+% SLIDE 29
+\begin{frame}{Example 7.11: Five Students}
   \small
   \begin{block}{Question}
     Five students recorded the hours they studied and their quiz mark (invented data). Someone draws the line $\hat{y} = 45 + 6x$ by eye. Find the five residuals.
@@ -563,45 +687,50 @@
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 24
+% SLIDE 30
 \begin{frame}{Building a Residual Plot}
-  \figpair[0.58]{fig_ch7_students_eye.png}{fig_ch7_students_eye_resid.png}
-  A \textbf{residual plot} shows the \textbf{predicted value} on the horizontal axis and the \textbf{residual} on the vertical axis. The line becomes the \textbf{horizontal line at 0}, so the errors are easier to see.
+  \figpair[0.54]{fig_ch7_students_eye.png}{fig_ch7_students_eye_resid.png}
+  \small
+  \begin{itemize}
+    \item \textbf{Axes:} A \textbf{residual plot} places the \textbf{predicted value} ($\hat{y}$) on the horizontal axis and the \textbf{residual} ($e = y - \hat{y}$) on the vertical axis.
+    \item \textbf{Why it helps:} The regression line is flattened into the \textbf{horizontal reference line at $e = 0$}, making the vertical errors and any remaining patterns much easier to spot.
+  \end{itemize}
 \end{frame}
 
-% SLIDE 25
+% SLIDE 31
 \begin{frame}{The Residual Plot for the Possums}
   \figpair[0.62]{fig_ch7_possum_residuals.png}{fig_ch7_possum_residplot.png}
   Each possum appears in both plots. The residuals are scattered around 0 with \textbf{no pattern}, so the line is a reasonable model.
 \end{frame}
 
-% SLIDE 26
+% SLIDE 32
 \begin{frame}{Three Patterns to Know}
   \figfull[0.74]{fig_ch7_resid_patterns.png}
 \end{frame}
 
-% SLIDE 27
+% SLIDE 33
 \begin{frame}{Reading a Residual Plot}
   \begin{center}
+    \small
     \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}p{0.38\linewidth} @{}}
       \toprule
-      \textbf{Pattern} & \textbf{What it means} & \textbf{What to do} \\
+      \textbf{Pattern} & \textbf{What It Means} & \textbf{What to Do} \\
       \midrule
-      \textbf{1. No pattern} & The line describes the relationship well & Use the line \\
-      \addlinespace[0.15cm]
-      \textbf{2. Curve} & The relationship is not linear & Do not use a line. Try a transformation (Chapter 5) \\
-      \addlinespace[0.15cm]
-      \textbf{3. Fan} & The predictions are less accurate for some values than for others & Use the line with care: the errors do not have a constant size \\
+      \textbf{1. No pattern} & Random scatter around $e = 0$; the linear model fits well. & Proceed with the linear model. \\
+      \addlinespace[0.14cm]
+      \textbf{2. Curve} & The underlying relationship is non-linear. & Do not use a straight line; try a transformation (Chapter 5) or a curved model. \\
+      \addlinespace[0.14cm]
+      \textbf{3. Fan shape} & Residual spread changes with $\hat{y}$ (predictions are less accurate in some regions). & Use with caution; the typical error size is not constant across the range. \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \begin{block}{The Rule}
-    If the line is a good model, the residual plot shows \textbf{no pattern}.
+  \begin{block}{The Key Rule}
+    A well-fitting linear model leaves \textbf{no pattern} in the residual plot---only random scatter around the horizontal line $e = 0$.
   \end{block}
 \end{frame}
 
-% SLIDE 28
-\begin{frame}{Example 7.11: Calories and Carbohydrates}
+% SLIDE 34
+\begin{frame}{Example 7.12: Calories and Carbohydrates}
   \begin{figtext}[0.52]{fig_ch7_starbucks_resid.png}
     \small
     \begin{block}{Question}
@@ -615,360 +744,262 @@
   \end{figtext}
 \end{frame}
 
-% =============================================================
-\section{Correlation}
-% =============================================================
-
-% SLIDE 29
-\begin{frame}{Correlation}
-  \begin{block}{Correlation $r$}
-    The \textbf{correlation} describes the \textbf{direction} and the \textbf{strength} of a \textbf{linear} relationship between two numerical variables. It is always between $-1$ and $1$:
-    \[
-      -1 \leq r \leq 1
-    \]
-  \end{block}
-  \begin{itemize}
-    \item \textbf{The sign gives the direction:} positive when the points go up, negative when they go down.
-    \item \textbf{The size gives the strength:} near $-1$ or $1$, the points are close to a line. Near $0$, there is little or no linear relationship.
-    \item $r = 1$ and $r = -1$ mean that \textbf{every point is on a line}.
-  \end{itemize}
-\end{frame}
-
-% SLIDE 30
-\begin{frame}{What Different Correlations Look Like}
-  \figfull[0.74]{fig_ch7_r_grid.png}
-\end{frame}
-
-% SLIDE 31
-\begin{frame}{Example 7.12: Match the Correlation}
-  \begin{figtext}[0.50]{fig_ch7_match.png}
-    \small
-    \begin{block}{Question}
-      Match each plot with one of these correlations:
-      \[
-        0.95 \qquad 0.5 \qquad 0.05 \qquad -0.75
-      \]
-    \end{block}
-    \begin{exampleblock}{Solution}
-      \textbf{A:} $r = -0.75$, the only plot that goes down. \\[0.1cm]
-      \textbf{B:} $r = 0.95$, because the points are close to a line. \\[0.1cm]
-      \textbf{C:} $r = 0.05$, because there is no direction. \\[0.1cm]
-      \textbf{D:} $r = 0.5$, up, but with a lot of scatter.
-    \end{exampleblock}
-  \end{figtext}
-\end{frame}
-
-% SLIDE 32
-\begin{frame}{The Formula for the Correlation}
-  \[
-    r = \frac{1}{n-1} \sum_{i=1}^{n} \left( \frac{x_i - \bar{x}}{s_x} \right) \left( \frac{y_i - \bar{y}}{s_y} \right)
-  \]
-  \begin{itemize}
-    \item $\bar{x}$ and $\bar{y}$ are the two \textbf{means}. $s_x$ and $s_y$ are the two \textbf{standard deviations} (Chapter 5).
-    \item $\dfrac{x_i - \bar{x}}{s_x}$ counts \textbf{how many standard deviations} $x_i$ is above ($+$) or below ($-$) the mean of $x$.
-    \item We multiply the two numbers for each point, add the products, and divide by $n - 1$.
-  \end{itemize}
-  Software usually computes $r$. Doing it once by hand shows what it measures.
-\end{frame}
-
-% SLIDE 33
-\begin{frame}{Why the Formula Works}
-  \begin{figtext}[0.55]{fig_ch7_quadrants.png}
-    The dashed lines are the two means.
-    \begin{itemize}
-      \item \textbf{Shaded:} $x$ and $y$ are both above or both below their means. The product is \textbf{positive}.
-      \item \textbf{White:} one is above and the other is below. The product is \textbf{negative}.
-      \item Most of these points are in the shaded areas, so $r$ is \textbf{positive}.
-    \end{itemize}
-  \end{figtext}
-\end{frame}
-
-% SLIDE 34
-\begin{frame}{Example 7.13: Correlation by Hand}
-  \begin{block}{Question}
-    Find the correlation between the hours studied and the marks of the five students.
-    \begin{center}
-      \begin{tabular}{@{} l rrrrr @{}}
-        \toprule
-        \textbf{Hours $x$} & 1 & 2 & 3 & 4 & 5 \\
-        \textbf{Mark $y$} & 52 & 60 & 61 & 73 & 74 \\
-        \bottomrule
-      \end{tabular}
-    \end{center}
-  \end{block}
-  \begin{exampleblock}{Solution: First Find the Means and Standard Deviations}
-    \begin{itemize}
-      \item $\bar{x} = 15/5 = 3$ and $\bar{y} = 320/5 = 64$
-      \item $s_x = \sqrt{\dfrac{(-2)^2 + (-1)^2 + 0^2 + 1^2 + 2^2}{5-1}} = \sqrt{\dfrac{10}{4}} = 1.581$
-      \item $s_y = \sqrt{\dfrac{(-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2}{5-1}} = \sqrt{\dfrac{350}{4}} = 9.354$
-    \end{itemize}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 35
-\begin{frame}{Example 7.13: Solution}
-  \begin{center}
-    \begin{tabular}{@{} cc rr rr r @{}}
-      \toprule
-      $x$ & $y$ & $x - \bar{x}$ & $y - \bar{y}$ & $\dfrac{x - \bar{x}}{s_x}$ & $\dfrac{y - \bar{y}}{s_y}$ & \textbf{Product} \\
-      \midrule
-      1 & 52 & $-2$ & $-12$ & $-1.265$ & $-1.283$ & $1.623$ \\
-      2 & 60 & $-1$ & $-4$ & $-0.632$ & $-0.428$ & $0.270$ \\
-      3 & 61 & $0$ & $-3$ & $0.000$ & $-0.321$ & $0.000$ \\
-      4 & 73 & $1$ & $9$ & $0.632$ & $0.962$ & $0.608$ \\
-      5 & 74 & $2$ & $10$ & $1.265$ & $1.069$ & $1.352$ \\
-      \midrule
-      & & & & & \textbf{Sum} & $\mathbf{3.853}$ \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \[
-    r = \frac{3.853}{5 - 1} = \mathbf{0.963}
-  \]
-  The relationship is \textbf{strong}, \textbf{positive} and \textbf{linear}: students who studied more tended to get higher marks.
-\end{frame}
-
-% SLIDE 36
-\begin{frame}{Correlation Has No Units}
-  \figpair[0.58]{fig_ch7_body_metric.png}{fig_ch7_body_imperial.png}
-  Changing centimetres to inches and kilograms to pounds changes the \textbf{axes}, but not the \textbf{pattern}. The correlation of these 507 adults stays at $r = 0.72$.
-\end{frame}
-
-% SLIDE 37
-\begin{frame}{Example 7.14: Does the Correlation Change?}
-  \begin{block}{Question}
-    The correlation between the height and the weight of 507 adults is $r = 0.72$. What is the new correlation if we\ldots
-    \begin{enumerate}
-      \item measure height in metres instead of centimetres?
-      \item add 2 kg to every weight, because the scale was wrong?
-      \item put weight on the horizontal axis and height on the vertical axis?
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    It is \textbf{0.72 every time}.
-    \begin{enumerate}
-      \item Every height is divided by 100. The pattern does not change.
-      \item Every point moves up by the same amount. The pattern does not change.
-      \item The formula multiplies the same pairs of numbers, so the order does not matter.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 38
-\begin{frame}{Correlation Only Measures Linear Relationships}
-  \begin{center}
-    \lectureimage[width=\textwidth,height=0.50\textheight,keepaspectratio]{fig_ch7_nonlinear.png}
-  \end{center}
-  \begin{itemize}
-    \item All three relationships are \textbf{strong}, but none of them is a line.
-    \item A correlation near 0 does \textbf{not} mean ``no relationship''. It means ``no \textbf{linear} relationship''.
-    \item A large correlation does \textbf{not} prove that the relationship is linear (right).
-  \end{itemize}
-\end{frame}
-
-% SLIDE 39
-\begin{frame}{Same Correlation, Different Stories}
-  \small
-  \begin{center}
-    \lectureimage[width=\textwidth,height=0.50\textheight,keepaspectratio]{fig_ch7_anscombe.png}
-  \end{center}
-  These four data sets have the same means, the same standard deviations, the same correlation ($r = 0.82$) and the same line. Only the \textbf{first} one should be described with a line.
-  \begin{alertblock}{Correlation Is Not Causation}
-    A strong correlation does not tell us \textbf{why} two variables are related. There may be a \textbf{confounding variable} (Chapter 2).
-  \end{alertblock}
-\end{frame}
 
 % LECTURE 2 ===================================================
 % =============================================================
 \section{Where the Line of Best Fit Comes From}
 % =============================================================
 
-% SLIDE 40
+% SLIDE 35
 \begin{frame}{From Correlation to Regression}
   \begin{center}
     \small
-    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}p{0.36\linewidth} @{}}
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.37\linewidth} >{\raggedright\arraybackslash}p{0.39\linewidth} @{}}
       \toprule
-      & \textbf{Correlation} & \textbf{Regression} \\
+      & \textbf{Correlation ($r$)} & \textbf{Regression ($\hat{y} = b_0 + b_1 x$)} \\
       \midrule
-      \textbf{Purpose} & Measures direction and strength & Gives a line that predicts $y$ from $x$ \\
-      \addlinespace[0.1cm]
-      \textbf{Variables} & $x$ and $y$ can be switched & $x$ is the predictor and $y$ is the outcome \\
-      \addlinespace[0.1cm]
-      \textbf{Units} & No units & The slope has units, such as marks per hour \\
-      \addlinespace[0.1cm]
-      \textbf{Question} & How close are the points to a line? & What value of $y$ do we expect? \\
+      \textbf{Purpose} & Measures the direction and strength of a linear relationship. & Fits a line to predict the outcome $y$ from the predictor $x$. \\
+      \addlinespace[0.12cm]
+      \textbf{Variables} & \textbf{Symmetric:} swapping $x$ and $y$ leaves $r$ unchanged. & \textbf{Asymmetric:} $x$ is the predictor and $y$ is the outcome. \\
+      \addlinespace[0.12cm]
+      \textbf{Units} & Unitless ($-1 \leq r \leq 1$). & Slope $b_1$ has units ($y$-units per $x$-unit, e.g., marks per hour). \\
+      \addlinespace[0.12cm]
+      \textbf{Question} & How closely do the points cluster around a line? & What average value of $y$ do we predict for a given $x$? \\
       \bottomrule
     \end{tabular}
   \end{center}
   \begin{block}{Today's Question}
-    Last time, we drew the lines by eye. Where does the \textbf{line of best fit} come from?
+    Last time, we drew lines by eye. How do we define and compute the single \textbf{line of best fit}?
   \end{block}
 \end{frame}
 
-% SLIDE 41
+% SLIDE 36
+\begin{frame}{Correlation Only Measures Linear Relationships}
+  \begin{center}
+    \lectureimage[width=\textwidth,height=0.48\textheight,keepaspectratio]{fig_ch7_nonlinear.png}
+  \end{center}
+  \small
+  \begin{itemize}
+    \item \textbf{Strong, but non-linear:} All three plots show clear, strong relationships, yet none follows a straight line.
+    \item \textbf{$r \approx 0$ does not mean ``no relationship'':} It only indicates the absence of a \textbf{linear} relationship.
+    \item \textbf{Large $|r|$ does not prove linearity:} Even a curved relationship can produce a high correlation (right).
+  \end{itemize}
+\end{frame}
+
+% SLIDE 37
+\begin{frame}{Same Correlation, Different Stories}
+  \begin{center}
+    \lectureimage[width=\textwidth,height=0.44\textheight,keepaspectratio]{fig_ch7_anscombe.png}
+  \end{center}
+  \small
+  These four data sets (\textbf{Anscombe's Quartet}) share the same means, standard deviations, correlation ($r = 0.82$), and regression line---yet only the \textbf{first} is well described by a straight line. \textbf{Always plot your data first.}
+  \begin{alertblock}{Correlation Is Not Causation}
+    A strong correlation does not explain \textbf{why} two variables move together; a \textbf{confounding variable} may be driving both (Chapter 2).
+  \end{alertblock}
+\end{frame}
+
+% SLIDE 38
 \begin{frame}{Many Lines Are Possible}
   \begin{figtext}[0.52]{fig_ch7_many_lines.png}
-    These are the five students again. Three people each drew a line by eye.
+    \small
+    Using the five-student data again, three people each drew a line by eye:
     \begin{itemize}
-      \item All three lines go up, and all three are fairly close to the points.
-      \item Which one is the best? People may disagree.
-      \item We need a \textbf{rule} that gives everyone the \textbf{same line}.
+      \item \textbf{Similar fit:} All three lines slope upward and pass fairly close to the points.
+      \item \textbf{Subjective choice:} Deciding which line is ``best'' by eye leads to disagreement.
+      \item \textbf{Objective rule needed:} We need a mathematical criterion that gives everyone the \textbf{same line}.
     \end{itemize}
-    \textbf{Idea:} the best line is the one with the smallest residuals, because it makes the smallest mistakes.
+    \begin{block}{Key Idea}
+      The best line should make the \textbf{residuals} ($e_i = y_i - \hat{y}_i$) as small as possible overall.
+    \end{block}
   \end{figtext}
 \end{frame}
 
-% SLIDE 42
+% SLIDE 39
 \begin{frame}{A First Try: A Flat Line}
   \begin{figtext}[0.52]{fig_ch7_flat_line.png}
     \small
-    Suppose we do \textbf{not} know the hours. Our best guess for every student is the mean mark, $\bar{y} = 64$.
-    \\[0.15cm]
-    The graph shows the five residuals. Add them:
+    Suppose we do \textbf{not} know the hours studied. Our best constant prediction for every student is the sample mean, $\hat{y} = \bar{y} = 64$.
+
+    Summing the five residuals shown in the plot:
     \[
-      (-12) + (-4) + (-3) + 9 + 10 = 0
+      \sum_{i=1}^{5} e_i = (-12) + (-4) + (-3) + 9 + 10 = 0
     \]
-    \begin{alertblock}{Something Is Wrong}
-      The sum is 0, but this line makes \textbf{large} mistakes. Positive and negative residuals \textbf{cancel}, so their sum cannot tell us which line is good.
+    \begin{alertblock}{Why Summing Residuals Fails}
+      The sum is $0$, yet this flat line makes \textbf{large} errors. Positive and negative residuals \textbf{cancel out}, so $\sum e_i$ cannot measure how well a line fits.
     \end{alertblock}
   \end{figtext}
 \end{frame}
 
-% SLIDE 43
+% SLIDE 40
 \begin{frame}{The Solution: Square the Residuals}
-  A square is never negative, so squares cannot cancel. For the flat line:
+  \small
+  Because squares are never negative, positive and negative residuals cannot cancel. For the flat line ($\hat{y} = 64$):
   \[
-    (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 144 + 16 + 9 + 81 + 100 = 350
+    \sum_{i=1}^{5} e_i^2 = (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 144 + 16 + 9 + 81 + 100 = 350
   \]
-  \begin{block}{Sum of Squared Errors}
+  \vspace{0.05cm}
+  \begin{block}{Sum of Squared Errors (SSE)}
     \[
-      \text{SSE} = e_1^2 + e_2^2 + \cdots + e_n^2
+      \text{SSE} = \sum_{i=1}^{n} e_i^2 = e_1^2 + e_2^2 + \cdots + e_n^2
     \]
-    A \textbf{small} SSE means that the line is \textbf{close} to the points.
+    A \textbf{smaller} SSE means the line fits the data \textbf{more closely} overall.
   \end{block}
+\small
   \begin{itemize}
-    \item \textbf{Large mistakes count more:} a residual of 4 is twice as large as a residual of 2, but its square is \textbf{four} times as large.
-    \item You have seen this idea before: the standard deviation also uses \textbf{squared} distances.
+    \item \textbf{Large errors are penalized more:} A residual of 4 is twice as large as a residual of 2, but its square ($16$) is \textbf{four} times as large ($4$).
+    \item \textbf{Familiar idea:} The sample standard deviation (Chapter 5) also uses \textbf{squared} deviations from the mean.
   \end{itemize}
 \end{frame}
 
-% SLIDE 44
+% SLIDE 41
 \begin{frame}{The Least Squares Line}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{\textwidth}\centering
-      \lectureimage[width=\textwidth,height=0.54\textheight,keepaspectratio]{fig_ch7_squares.png}
-    \end{column}
-  \end{columns}
+  \begin{center}
+    \lectureimage[width=\textwidth,height=0.50\textheight,keepaspectratio]{fig_ch7_squares.png}
+  \end{center}
+  \small
   \begin{itemize}
-    \item Each gold square has an area of $e^2$. The \textbf{SSE} is the \textbf{total gold area}.
-    \item The \textbf{least squares line} is the line with the smallest SSE. It is also called the \textbf{line of best fit} or the \textbf{regression line}.
+    \item \textbf{Geometric meaning:} Each gold square has area $e_i^2$, so the \textbf{SSE} is the \textbf{total gold area}.
+    \item \textbf{Least squares line:} The unique line that minimizes the SSE, also called the \textbf{line of best fit} or the \textbf{regression line}.
   \end{itemize}
 \end{frame}
 
-% SLIDE 45
-\begin{frame}{Example 7.15: Which Line Is Better?}
+% SLIDE 42
+\begin{frame}{Example 7.13: Which Line Is Better?}
   \footnotesize
-  \renewcommand{\arraystretch}{1.0}
+  \renewcommand{\arraystretch}{1.05}
   \begin{block}{Question}
-    Which line has the smaller SSE for the five students: $\hat{y} = 45 + 6x$ (by eye) or $\hat{y} = 46.9 + 5.7x$?
+    For the five student data, which line has the smaller SSE: $\hat{y} = 45 + 6x$ (drawn by eye) or $\hat{y} = 46.9 + 5.7x$?
   \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{center}
-      \begin{tabular}{@{} cc rrr c rrr @{}}
-        \toprule
-        & & \multicolumn{3}{c}{$\hat{y} = 45 + 6x$} & & \multicolumn{3}{c}{$\hat{y} = 46.9 + 5.7x$} \\
-        \cmidrule{3-5} \cmidrule{7-9}
-        $x$ & $y$ & $\hat{y}$ & $e$ & $e^2$ & & $\hat{y}$ & $e$ & $e^2$ \\
-        \midrule
-        1 & 52 & 51 & $1$ & 1 & & 52.6 & $-0.6$ & 0.36 \\
-        2 & 60 & 57 & $3$ & 9 & & 58.3 & $1.7$ & 2.89 \\
-        3 & 61 & 63 & $-2$ & 4 & & 64.0 & $-3.0$ & 9.00 \\
-        4 & 73 & 69 & $4$ & 16 & & 69.7 & $3.3$ & 10.89 \\
-        5 & 74 & 75 & $-1$ & 1 & & 75.4 & $-1.4$ & 1.96 \\
-        \midrule
-        \multicolumn{2}{@{}l}{\textbf{Sum}} & & $5$ & \textbf{31} & & & $0$ & \textbf{25.10} \\
-        \bottomrule
-      \end{tabular}
-    \end{center}
-    The second line is better, because $25.1 < 31$. It is the \textbf{least squares line}: no line has a smaller sum. Its residuals add up to 0.
-  \end{exampleblock}
+  \begin{center}
+    \begin{tabular}{@{} cc rrr c rrr @{}}
+      \toprule
+      & & \multicolumn{3}{c}{\textbf{By eye:} $\hat{y} = 45 + 6x$} & & \multicolumn{3}{c}{\textbf{Least squares:} $\hat{y} = 46.9 + 5.7x$} \\
+      \cmidrule{3-5} \cmidrule{7-9}
+      $x$ & $y$ & $\hat{y}$ & $e$ & $e^2$ & & $\hat{y}$ & $e$ & $e^2$ \\
+      \midrule
+      1 & 52 & 51 & $1$ & 1 & & 52.6 & $-0.6$ & 0.36 \\
+      2 & 60 & 57 & $3$ & 9 & & 58.3 & $1.7$ & 2.89 \\
+      3 & 61 & 63 & $-2$ & 4 & & 64.0 & $-3.0$ & 9.00 \\
+      4 & 73 & 69 & $4$ & 16 & & 69.7 & $3.3$ & 10.89 \\
+      5 & 74 & 75 & $-1$ & 1 & & 75.4 & $-1.4$ & 1.96 \\
+      \midrule
+      \multicolumn{2}{@{}l}{\textbf{Sum}} & & $5$ & \textbf{31} & & & $\mathbf{0.0}$ & \textbf{25.10} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \textbf{Conclusion:} $\hat{y} = 46.9 + 5.7x$ fits better because $\text{SSE} = 25.10 < 31$. It is the \textbf{least squares line}; no other line has a smaller SSE, and its residuals sum to $0$.
 \end{frame}
 
-% SLIDE 46
+% SLIDE 43
 \begin{frame}{Try Every Slope}
   \begin{figtext}[0.52]{fig_ch7_sse_curve.png}
     \small
-    The best line always goes through the \textbf{point of the two means}, here $(3, 64)$. So we only have to choose the \textbf{slope}.
+    The least squares line always passes through the \textbf{point of averages} $(\bar{x}, \bar{y}) = (3, 64)$, so we only need to choose the \textbf{slope} $b_1$.
     \begin{center}
+      \footnotesize
       \begin{tabular}{@{} l ccccc @{}}
         \toprule
-        \textbf{Slope} & 4 & 5 & \textbf{5.7} & 6 & 7 \\
+        \textbf{Slope ($b_1$)} & 4 & 5 & \textbf{5.7} & 6 & 7 \\
+        \midrule
         \textbf{SSE} & 54 & 30 & \textbf{25.1} & 26 & 42 \\
         \bottomrule
       \end{tabular}
     \end{center}
     \begin{itemize}
-      \item If the slope is too small or too large, the SSE is large.
-      \item The curve has \textbf{one lowest point}. Its slope, 5.7, gives the \textbf{line of best fit}.
+      \item \textbf{Too flat or too steep:} Moving $b_1$ away from $5.7$ in either direction increases the SSE.
+      \item \textbf{Unique minimum:} The SSE curve has a single lowest point at $b_1 = 5.7$ giving the \textbf{line of best fit}.
     \end{itemize}
   \end{figtext}
 \end{frame}
 
-% SLIDE 47
-\begin{frame}{A Formula for the Best Slope}
-  We do not have to try every slope. The lowest point of the curve is always at
-  \[
-    b_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}
-  \]
+% SLIDE 44
+\begin{frame}{Three Sums: $S_{xx}$, $S_{yy}$ and $S_{xy}$}
+  \small
+  We do not have to try every slope. The best slope comes from sums of the \textbf{deviations from the mean}, $x_i - \bar{x}$ and $y_i - \bar{y}$:
+  \begin{center}
+    \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.50\linewidth} @{}}
+      \toprule
+      \textbf{Sum} & \textbf{Formula} & \textbf{What It Measures} \\
+      \midrule
+      $S_{xx}$ & $\sum (x_i - \bar{x})^2$ & How spread out the values of $x$ are \\
+      \addlinespace[0.12cm]
+      $S_{yy}$ & $\sum (y_i - \bar{y})^2$ & How spread out the values of $y$ are \\
+      \addlinespace[0.12cm]
+      $S_{xy}$ & $\sum (x_i - \bar{x})(y_i - \bar{y})$ & How $x$ and $y$ move \textbf{together} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
   \begin{itemize}
-    \item \textbf{Top:} do $x$ and $y$ move together? This is the same idea as in the correlation.
-    \item \textbf{Bottom:} how spread out are the values of $x$?
+    \item \textbf{Sign:} $S_{xx}$ and $S_{yy}$ are never negative, because they add squares. $S_{xy}$ can be positive or negative.
+    \item \textbf{Familiar idea:} These sums are already inside the standard deviations (Chapter 5):
+      \[
+        s_x = \sqrt{\frac{S_{xx}}{n-1}} \qquad\qquad s_y = \sqrt{\frac{S_{yy}}{n-1}}
+      \]
   \end{itemize}
-  \begin{block}{Where Does It Come From? (Optional)}
-    For the five students, the curve is $\text{SSE} = 10b^2 - 114b + 350$. In high school, you learned that the lowest point of $Ab^2 + Bb + C$ is at $b = -B/(2A)$. Here, $b = 114/20 = \mathbf{5.7}$.
+\end{frame}
+
+% SLIDE 45
+\begin{frame}{Example 7.14: The Three Sums for the Five Students}
+  \small
+  \begin{block}{Question}
+    Find $S_{xx}$, $S_{yy}$ and $S_{xy}$ for the five students. Remember that $\bar{x} = 3$ and $\bar{y} = 64$.
+  \end{block}
+  \begin{exampleblock}{Solution}
+    \begin{center}
+      \begin{tabular}{@{} cc rr rrr @{}}
+        \toprule
+        $x$ & $y$ & $x - \bar{x}$ & $y - \bar{y}$ & $(x - \bar{x})^2$ & $(y - \bar{y})^2$ & $(x - \bar{x})(y - \bar{y})$ \\
+        \midrule
+        1 & 52 & $-2$ & $-12$ & 4 & 144 & 24 \\
+        2 & 60 & $-1$ & $-4$ & 1 & 16 & 4 \\
+        3 & 61 & 0 & $-3$ & 0 & 9 & 0 \\
+        4 & 73 & 1 & 9 & 1 & 81 & 9 \\
+        5 & 74 & 2 & 10 & 4 & 100 & 20 \\
+        \midrule
+        \multicolumn{2}{@{}l}{\textbf{Sum}} & 0 & 0 & $S_{xx} = \mathbf{10}$ & $S_{yy} = \mathbf{350}$ & $S_{xy} = \mathbf{57}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{center}
+    $S_{xy}$ is \textbf{positive}, so students who studied more tended to earn higher marks.
+  \end{exampleblock}
+\end{frame}
+
+% SLIDE 46
+\begin{frame}{Where the Slope Comes From}
+  \small
+  For a line through $(\bar{x}, \bar{y})$ with slope $b$, each residual is $e_i = (y_i - \bar{y}) - b\,(x_i - \bar{x})$. Square the residuals and add them:
+  \[
+    \text{SSE} = S_{xx}\, b^2 - 2 S_{xy}\, b + S_{yy}
+  \]
+  This is the \textbf{curve} from the ``Try Every Slope'' slide. For the five students, $\text{SSE} = 10b^2 - 114b + 350$.
+  \begin{itemize}
+    \item \textbf{Lowest point:} In high school, you learned that $Ab^2 + Bb + C$ (with $A > 0$) is lowest at $b = -\dfrac{B}{2A}$.
+    \item \textbf{Here:} $A = S_{xx}$ and $B = -2S_{xy}$, so the lowest point is at $b = \dfrac{2S_{xy}}{2S_{xx}} = \dfrac{S_{xy}}{S_{xx}}$.
+  \end{itemize}
+  \begin{block}{The Best Slope}
+    \[
+      b_1 = \frac{S_{xy}}{S_{xx}} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}
+    \]
   \end{block}
 \end{frame}
 
-% SLIDE 48
-\begin{frame}{Example 7.16: The Best Line, Step by Step}
+% SLIDE 47
+\begin{frame}{Example 7.15: The Best Line, Step by Step}
   \small
   \begin{block}{Question}
-    Find the line of best fit for the five students. Remember that $\bar{x} = 3$ and $\bar{y} = 64$.
+    For the five students, $\bar{x} = 3$, $\bar{y} = 64$, $S_{xx} = 10$, $S_{yy} = 350$ and $S_{xy} = 57$. Find the line of best fit and its SSE.
   \end{block}
   \begin{exampleblock}{Solution}
-    \begin{columns}[c,onlytextwidth]
-      \begin{column}{0.56\textwidth}
-        \begin{tabular}{@{} cc rr rr @{}}
-          \toprule
-          $x$ & $y$ & $x - \bar{x}$ & $y - \bar{y}$ & \textbf{Product} & $(x - \bar{x})^2$ \\
-          \midrule
-          1 & 52 & $-2$ & $-12$ & 24 & 4 \\
-          2 & 60 & $-1$ & $-4$ & 4 & 1 \\
-          3 & 61 & 0 & $-3$ & 0 & 0 \\
-          4 & 73 & 1 & 9 & 9 & 1 \\
-          5 & 74 & 2 & 10 & 20 & 4 \\
-          \midrule
-          \multicolumn{4}{@{}l}{\textbf{Sum}} & \textbf{57} & \textbf{10} \\
-          \bottomrule
-        \end{tabular}
-      \end{column}
-      \begin{column}{0.42\textwidth}
-        \textbf{Slope:}
-        \[
-          b_1 = \frac{57}{10} = \mathbf{5.7}
-        \]
-        \textbf{Intercept:} the line goes through $(3, 64)$, so
-        \[
-          64 = b_0 + 5.7(3)
-        \]
-        \[
-          b_0 = 64 - 17.1 = \mathbf{46.9}
-        \]
-      \end{column}
-    \end{columns}
-    \vspace{0.1cm}
-    The line of best fit is $\hat{y} = 46.9 + 5.7x$.
+    \textbf{Step 1: Slope.} \quad $b_1 = \dfrac{S_{xy}}{S_{xx}} = \dfrac{57}{10} = \mathbf{5.7}$ \\[0.15cm]
+    \textbf{Step 2: Intercept.} The line goes through $(3, 64)$, so
+    \[
+      64 = b_0 + 5.7(3) \;\Rightarrow\; b_0 = 64 - 17.1 = \mathbf{46.9}
+    \]
+    \textbf{Step 3: SSE.} Put $b = 5.7$ into the curve:
+    \[
+      \text{SSE} = 10(5.7)^2 - 114(5.7) + 350 = 324.9 - 649.8 + 350 = \mathbf{25.1}
+    \]
+    The line of best fit is $\hat{y} = 46.9 + 5.7x$. Its SSE is the lowest point on the curve.
   \end{exampleblock}
 \end{frame}
 
@@ -976,7 +1007,7 @@
 \section{Least Squares Regression}
 % =============================================================
 
-% SLIDE 49
+% SLIDE 48
 \begin{frame}{The Slope Is Still Rise Over Run}
   \begin{figtext}[0.52]{fig_ch7_slope_sd.png}
     \small
@@ -990,6 +1021,29 @@
     \]
     When the correlation is \textbf{weaker}, the rise is smaller, so the line is \textbf{flatter}.
   \end{figtext}
+\end{frame}
+
+% SLIDE 49
+\begin{frame}{Two Formulas, One Slope}
+  \small
+  The correlation can also be written with the three sums. The $n - 1$ cancels:
+  \[
+    r = \frac{1}{n-1} \cdot \frac{S_{xy}}{s_x\, s_y} = \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}}
+    \qquad\qquad
+    \frac{s_y}{s_x} = \sqrt{\frac{S_{yy}}{S_{xx}}}
+  \]
+  Multiply them, and $S_{yy}$ cancels too:
+  \[
+    b_1 = \frac{s_y}{s_x}\, r = \sqrt{\frac{S_{yy}}{S_{xx}}} \cdot \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}} = \frac{S_{xy}}{S_{xx}}
+  \]
+  \begin{block}{Check with the Five Students}
+    \[
+      r = \frac{57}{\sqrt{10 \times 350}} = \frac{57}{59.16} = \mathbf{0.963}
+      \qquad\qquad
+      b_1 = \frac{57}{10} = \mathbf{5.7}
+    \]
+  \end{block}
+  \textbf{Which one should we use?} With the \textbf{data}, use $S_{xy} / S_{xx}$. With only the \textbf{SDs and} $r$, use $(s_y / s_x)\, r$.
 \end{frame}
 
 % SLIDE 50
@@ -1010,7 +1064,7 @@
 \end{frame}
 
 % SLIDE 51
-\begin{frame}{Example 7.17: The Same Line from Five Numbers}
+\begin{frame}{Example 7.16: The Same Line from Five Numbers}
   \begin{block}{Question}
     For the five students, $\bar{x} = 3$, $s_x = 1.581$, $\bar{y} = 64$, $s_y = 9.354$ and $r = 0.963$.
     \begin{enumerate}
@@ -1041,7 +1095,7 @@
 \end{frame}
 
 % SLIDE 53
-\begin{frame}{Example 7.18: The Line for Elmhurst}
+\begin{frame}{Example 7.17: The Line for Elmhurst}
   \small
   \begin{block}{Question}
     Find the least squares line that predicts gift aid from family income (both in \$1000s).
@@ -1069,7 +1123,7 @@
 \end{frame}
 
 % SLIDE 54
-\begin{frame}{Example 7.19: Solving for a Missing Number}
+\begin{frame}{Example 7.18: Solving for a Missing Number}
   \begin{block}{Question}
     \begin{enumerate}
       \item A line has a slope of $b_1 = 1.8$. If $r = 0.6$ and $s_x = 4$, find $s_y$.
@@ -1130,7 +1184,7 @@
 \end{frame}
 
 % SLIDE 57
-\begin{frame}{Example 7.20: Interpreting the Elmhurst Line}
+\begin{frame}{Example 7.19: Interpreting the Elmhurst Line}
   \begin{block}{Question}
     The line is $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$, with both variables in \$1000s.
     \begin{enumerate}
@@ -1183,7 +1237,7 @@
 \end{frame}
 
 % SLIDE 60
-\begin{frame}{Example 7.21: Predicting Old Faithful}
+\begin{frame}{Example 7.20: Predicting Old Faithful}
   \small
   \begin{block}{Question}
     Use $\widehat{\text{wait}} = 33.5 + 10.7 \times \text{length}$, with both variables in minutes.
@@ -1217,7 +1271,7 @@
 \end{frame}
 
 % SLIDE 62
-\begin{frame}{Example 7.22: A Family with a Million Dollars}
+\begin{frame}{Example 7.21: A Family with a Million Dollars}
   \begin{block}{Question}
     In the Elmhurst data, family income goes from \$0 to about \$272000.
     \begin{enumerate}
@@ -1260,7 +1314,7 @@
       \toprule
       \textbf{Name} & \textbf{Formula} & \textbf{Meaning} \\
       \midrule
-      Total sum of squares & $\text{SST} = \sum (y_i - \bar{y})^2$ & All the variability in $y$ \\
+      Total sum of squares & $\text{SST} = \sum (y_i - \bar{y})^2 = S_{yy}$ & All the variability in $y$ \\
       \addlinespace[0.1cm]
       Sum of squared errors & $\text{SSE} = \sum (y_i - \hat{y}_i)^2$ & Variability that is left around the line \\
       \bottomrule
@@ -1275,14 +1329,14 @@
 \end{frame}
 
 % SLIDE 65
-\begin{frame}{Example 7.23: $R^2$ for the Five Students}
+\begin{frame}{Example 7.22: $R^2$ for the Five Students}
   \begin{block}{Question}
     The marks are 52, 60, 61, 73 and 74, with $\bar{y} = 64$. The least squares line has $\text{SSE} = 25.1$. Find $R^2$ in two ways, and interpret it.
   \end{block}
   \begin{exampleblock}{Solution}
     \textbf{From the sums of squares:}
     \[
-      \text{SST} = (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 350
+      \text{SST} = S_{yy} = (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 350
     \]
     \[
       R^2 = 1 - \frac{25.1}{350} = 1 - 0.072 = \mathbf{0.93}
@@ -1293,7 +1347,7 @@
 \end{frame}
 
 % SLIDE 66
-\begin{frame}{Example 7.24: From $R^2$ to $r$}
+\begin{frame}{Example 7.23: From $R^2$ to $r$}
   \begin{block}{Question}
     \begin{enumerate}
       \item For Elmhurst, $\text{SST} = 1461$ and $\text{SSE} = 1098$. Find and interpret $R^2$.
@@ -1327,7 +1381,7 @@
 \end{frame}
 
 % SLIDE 68
-\begin{frame}{Example 7.25: Changing the Range of $x$}
+\begin{frame}{Example 7.24: Changing the Range of $x$}
   \begin{figtext}[0.50]{fig_ch7_faithful.png}
     \small
     \begin{block}{Question}
@@ -1374,7 +1428,7 @@
 \end{frame}
 
 % SLIDE 71
-\begin{frame}{Example 7.26: Birth Weight and Smoking}
+\begin{frame}{Example 7.25: Birth Weight and Smoking}
   \small
   \begin{block}{Question}
     A sample of 981 births in the United States gives the line $\widehat{\text{weight}} = 7.27 - 0.59 \times \text{smoker}$, with weight in pounds. Here, smoker is 1 if the mother smokes and 0 if she does not.
@@ -1412,7 +1466,7 @@
 \end{frame}
 
 % SLIDE 73
-\begin{frame}{Example 7.27: Four Outliers}
+\begin{frame}{Example 7.26: Four Outliers}
   \begin{center}
     \lectureimage[width=\textwidth,height=0.56\textheight,keepaspectratio]{fig_ch7_outliers.png}
   \end{center}
@@ -1422,7 +1476,7 @@
 \end{frame}
 
 % SLIDE 74
-\begin{frame}{Example 7.27: Solution}
+\begin{frame}{Example 7.26: Solution}
   \begin{center}
     \begin{tabular}{@{} c l l >{\raggedright\arraybackslash}p{0.52\linewidth} @{}}
       \toprule
@@ -1455,7 +1509,7 @@
 \end{frame}
 
 % SLIDE 76
-\begin{frame}{Example 7.28: Which Point Matters Most?}
+\begin{frame}{Example 7.27: Which Point Matters Most?}
   \begin{figtext}[0.47]{fig_ch7_faithful.png}
     \small
     \begin{block}{Question}
@@ -1492,7 +1546,7 @@
 % =============================================================
 
 % SLIDE 78
-\begin{frame}{Example 7.29: Height and Shoulder Girth}
+\begin{frame}{Example 7.28: Height and Shoulder Girth}
   \begin{figtext}[0.45]{fig_ch7_shoulders.png}
     \footnotesize
     \begin{block}{Question}
@@ -1509,7 +1563,7 @@
 \end{frame}
 
 % SLIDE 79
-\begin{frame}{Example 7.29: Solution}
+\begin{frame}{Example 7.28: Solution}
   \begin{exampleblock}{Solution}
     \begin{enumerate}
       \item The relationship is \textbf{positive}, \textbf{linear} and \textbf{moderately strong}.
@@ -1534,7 +1588,7 @@
       \midrule
       Predicted value & $\hat{y} = b_0 + b_1 x$ & An average, not a guarantee \\
       Residual & $e = y - \hat{y}$ & Data $-$ Fit \\
-      Slope & $b_1 = \dfrac{s_y}{s_x}\, r$ & Same sign as $r$ \\
+      Slope & $b_1 = \dfrac{S_{xy}}{S_{xx}} = \dfrac{s_y}{s_x}\, r$ & Same sign as $r$ \\
       Intercept & $b_0 = \bar{y} - b_1 \bar{x}$ & The line passes through $(\bar{x}, \bar{y})$ \\
       $R$-squared & $R^2 = r^2 = 1 - \dfrac{\text{SSE}}{\text{SST}}$ & Between 0 and 1 \\
       \bottomrule

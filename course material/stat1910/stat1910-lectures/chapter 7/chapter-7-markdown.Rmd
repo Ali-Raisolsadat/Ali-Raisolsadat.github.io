@@ -1366,14 +1366,14 @@ save_plot("fig_ch7_shoulders.png", ggplot(body, aes(sho_gi, hgt)) + geom_point(s
 
 # Chapter 7: Linear Regression with a Single Predictor {.chapter-root .unlisted}
 
-Chapter 5 used scatterplots to **describe** the relationship between two numerical variables. This chapter goes one step further: we summarize the relationship with a **straight line**. The line lets us **predict** one variable from the other, and it tells us how much one variable changes, on average, when the other one increases.
+Chapter 5 used scatterplots to **describe** the relationship between two numerical variables. This chapter goes one step further. First, we measure the direction and the strength of the relationship with one number, the **correlation**. Then we summarize the relationship with a **straight line**. The line lets us **predict** one variable from the other, and it tells us how much one variable changes, on average, when the other one increases.
 
 > **In this chapter we will learn to**
 >
-> 1. Read and draw the **equation of a line**, and use it to **predict** an outcome from a predictor.
-> 2. Compute **residuals** and read a **residual plot**.
-> 3. Compute and interpret the **correlation** $r$.
-> 4. Explain where the **least squares line** (the line of best fit) comes from, and find it by hand.
+> 1. Compute and interpret the **correlation** $r$.
+> 2. Read and draw the **equation of a line**, and use it to **predict** an outcome from a predictor.
+> 3. Compute **residuals** and read a **residual plot**.
+> 4. Explain where the **least squares line** (the line of best fit) comes from, and find it by hand with the sums $S_{xx}$, $S_{yy}$ and $S_{xy}$.
 > 5. **Interpret** the slope and the intercept, and avoid **extrapolation**.
 > 6. Compute and interpret $R^2$.
 > 7. Use a **categorical** predictor with two levels.
@@ -1391,7 +1391,136 @@ Every calculation in this chapter can be done by hand with a **calculator**. The
 
 ---
 
-## Fitting a Line, Residuals and Correlation
+## Correlation, Fitting a Line and Residuals
+
+### Describing Linear Relationships with Correlation
+
+> **Correlation**
+>
+> The **correlation** $r$ describes the **direction** and the **strength** of a **linear** relationship between two numerical variables. It is always between $-1$ and $1$.
+
+- **The sign gives the direction.** It is positive when the points go up, and negative when they go down.
+- **The size gives the strength.** Near $-1$ or $1$, the points are close to a line. Near $0$, there is little or no linear relationship.
+- $r = 1$ and $r = -1$ mean that **every point is on a line**.
+
+<img src="fig_ch7_r_grid.png" alt="Eight simulated scatterplots with correlations from -1 to 1" />
+
+#### Example 7.1: Match the Correlation {-}
+
+::: {.question}
+
+Match each plot with one of these correlations: $0.95$, $0.5$, $0.05$ and $-0.75$.
+
+<img src="fig_ch7_match.png" alt="Four simulated scatterplots labelled A to D" />
+
+:::
+
+::: {.solution}
+
+- **A:** $r = -0.75$. This is the only plot that goes down.
+- **B:** $r = 0.95$. The points go up, and they are close to a line.
+- **C:** $r = 0.05$. The points have no direction.
+- **D:** $r = 0.5$. The points go up, but with a lot of scatter.
+
+:::
+
+> **The formula for the correlation**
+>
+> $$r = \frac{1}{n-1} \sum_{i=1}^{n} \left( \frac{x_i - \bar{x}}{s_x} \right) \left( \frac{y_i - \bar{y}}{s_y} \right)$$
+
+The symbols $\bar{x}$ and $\bar{y}$ are the two means, and $s_x$ and $s_y$ are the two standard deviations (Chapter 5). The fraction $\dfrac{x_i - \bar{x}}{s_x}$ tells us **how many standard deviations** $x_i$ is above or below the mean of $x$. For each point, we multiply the two fractions. Then we add the products and divide by $n - 1$.
+
+The graph below shows why this works. In the shaded areas, $x$ and $y$ are both above or both below their means, so the product is **positive**. In the white areas, one is above and the other is below, so the product is **negative**. When most points are in the shaded areas, $r$ is positive.
+
+<img src="fig_ch7_quadrants.png" alt="The five students, with dashed lines at the two means that split the graph into four areas" />
+
+#### Example 7.2: Correlation by Hand {-}
+
+::: {.question}
+
+Find the correlation between the hours studied (1, 2, 3, 4, 5) and the marks (52, 60, 61, 73, 74) of five students (invented data).
+
+:::
+
+::: {.solution}
+
+**Step 1: the means and the standard deviations.**
+
+$$\bar{x} = \frac{15}{5} = 3 \qquad \bar{y} = \frac{320}{5} = 64$$
+
+$$s_x = \sqrt{\frac{(-2)^2 + (-1)^2 + 0^2 + 1^2 + 2^2}{5 - 1}} = \sqrt{\frac{10}{4}} = 1.581$$
+
+$$s_y = \sqrt{\frac{(-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2}{5 - 1}} = \sqrt{\frac{350}{4}} = 9.354$$
+
+**Step 2: the products.**
+
+| $x$ | $y$ | $x - \bar{x}$ | $y - \bar{y}$ | $(x - \bar{x})/s_x$ | $(y - \bar{y})/s_y$ | Product |
+|:-:|:-:|--:|--:|--:|--:|--:|
+| 1 | 52 | $-2$ | $-12$ | $-1.265$ | $-1.283$ | $1.623$ |
+| 2 | 60 | $-1$ | $-4$ | $-0.632$ | $-0.428$ | $0.270$ |
+| 3 | 61 | $0$ | $-3$ | $0.000$ | $-0.321$ | $0.000$ |
+| 4 | 73 | $1$ | $9$ | $0.632$ | $0.962$ | $0.608$ |
+| 5 | 74 | $2$ | $10$ | $1.265$ | $1.069$ | $1.352$ |
+| | | | | | **Sum** | $\mathbf{3.853}$ |
+
+**Step 3: divide by $n - 1$.**
+
+$$r = \frac{3.853}{5 - 1} = \mathbf{0.963}$$
+
+The relationship is **strong**, **positive** and **linear**: students who studied more tended to get higher marks.
+
+:::
+
+#### Example 7.3: Does the Correlation Change? {-}
+
+::: {.question}
+
+The correlation between the height and the weight of 507 adults is $r = 0.72$. What is the new correlation if we do each of the following?
+
+1. Measure height in metres instead of centimetres.
+2. Add 2 kg to every weight, because the scale was wrong.
+3. Put weight on the horizontal axis and height on the vertical axis.
+
+:::
+
+::: {.solution}
+
+It is **0.72 every time**.
+
+1. Every height is divided by 100. The pattern does not change.
+2. Every point moves up by the same amount. The pattern does not change.
+3. The formula multiplies the same pairs of numbers, so the order does not matter.
+
+:::
+
+#### Correlation Has No Units {-}
+
+The formula divides by the standard deviations, so the units disappear. Changing centimetres to inches and kilograms to pounds changes the axes, but not the pattern. The correlation between the height and the weight of these 507 adults stays at $r = 0.72$.
+
+<div style="display:flex; gap:1.2em; align-items:flex-start;">
+<div style="flex:1;">
+<img src="fig_ch7_body_metric.png" alt="Weight in kilograms against height in centimetres for 507 adults" />
+</div>
+<div style="flex:1;">
+<img src="fig_ch7_body_imperial.png" alt="The same data, with weight in pounds and height in inches" />
+</div>
+</div>
+
+<details class="more">
+<summary>Optional: correlation in R</summary>
+
+```{r cor-code, echo=TRUE, eval=TRUE}
+library(tidyverse)
+
+students <- tibble(
+  hours = c(1, 2, 3, 4, 5),
+  mark  = c(52, 60, 61, 73, 74)
+)
+
+cor(students$hours, students$mark)
+```
+
+</details>
 
 ### Fitting a Line to Data
 
@@ -1424,7 +1553,7 @@ The **sign** of the slope tells us the direction. A positive slope goes up from 
 
 <img src="fig_ch7_slope_signs.png" alt="Three lines: one with a positive slope, one with a negative slope, and one with a slope of zero" />
 
-#### Example 7.1: Drawing a Line {-}
+#### Example 7.4: Drawing a Line {-}
 
 ::: {.question}
 
@@ -1442,7 +1571,7 @@ Consider the line $y = 10 - 2x$.
 
 :::
 
-#### Example 7.2: Finding a Line from Two Points {-}
+#### Example 7.5: Finding a Line from Two Points {-}
 
 ::: {.question}
 
@@ -1468,7 +1597,7 @@ A taxi that costs \$4 to start, plus \$2 for each kilometre (invented prices), a
 
 <img src="fig_ch7_taxi.png" alt="Taxi fare against distance. All the points are on the line y = 4 + 2x" />
 
-#### Example 7.3: The Taxi Fare {-}
+#### Example 7.6: The Taxi Fare {-}
 
 ::: {.question}
 
@@ -1500,55 +1629,6 @@ Real data almost never fall exactly on a line. Longer possums tend to have longe
 
 We compute $b_0$ and $b_1$ from a **sample**, so they are **statistics**. They estimate the **parameters** $\beta_0$ and $\beta_1$ ("beta"), which describe the line for the whole **population**. This is the same idea as using $\bar{x}$ to estimate $\mu$.
 
-#### Example 7.4: Which Variable Is the Predictor? {-}
-
-::: {.question}
-
-Name the predictor $x$ and the outcome $y$.
-
-1. We want to predict the price of a used car from its age.
-2. A shop wants to know how its ice cream sales depend on the temperature.
-3. We use the diameter of a tree to estimate how much wood it contains.
-
-:::
-
-::: {.solution}
-
-1. $x$ is the **age** and $y$ is the **price**.
-2. $x$ is the **temperature** and $y$ is the **sales**.
-3. $x$ is the **diameter** and $y$ is the **amount of wood**.
-
-The outcome is the variable that we want to **predict**. It always goes on the vertical axis.
-
-:::
-
-#### When a Line Is the Wrong Model {-}
-
-A line can only describe a relationship that is roughly straight. The graph below shows a ball that is launched at different angles. The relationship is very strong, but it is curved. The best line is almost flat, and it says that the angle does not matter. This is clearly wrong.
-
-<img src="fig_ch7_curved.png" alt="Simulated distances of a ball against launch angle. The points form an arch, and the best line is nearly flat" />
-
-Always look at the scatterplot **before** you fit a line.
-
-#### Example 7.5: Would You Fit a Line? {-}
-
-::: {.question}
-
-Describe each relationship. Is a line reasonable?
-
-<img src="fig_ch7_four_patterns.png" alt="Four simulated scatterplots labelled A to D" />
-
-:::
-
-::: {.solution}
-
-- **A:** strong, positive and linear. A line is reasonable.
-- **B:** strong but curved. A line is **not** reasonable.
-- **C:** moderate, negative and linear. A line is reasonable.
-- **D:** no clear relationship. A line would tell us almost nothing.
-
-:::
-
 ### Using a Line to Predict Possum Head Lengths
 
 The scatterplot shows the head length (mm) and the total length (cm) of 104 brushtail possums. The association is positive and roughly linear. A reasonable line, drawn by eye, is
@@ -1559,7 +1639,7 @@ $$\hat{y} = 41 + 0.59x$$
 
 The "hat" in $\hat{y}$ ("y-hat") means that this is a **predicted** value. The symbol $y$ is what we observed, and $\hat{y}$ is what the line predicts.
 
-#### Example 7.6: Predicting Head Length {-}
+#### Example 7.7: Predicting Head Length {-}
 
 ::: {.question}
 
@@ -1579,7 +1659,7 @@ Use $\hat{y} = 41 + 0.59x$, where $x$ is the total length (cm) and $\hat{y}$ is 
 
 :::
 
-#### Example 7.7: Reading a Regression Equation {-}
+#### Example 7.8: Reading a Regression Equation {-}
 
 ::: {.question}
 
@@ -1617,6 +1697,33 @@ ggplot(possum, aes(x = total_l, y = head_l)) +
 
 </details>
 
+### When a Line Is the Wrong Model
+
+A line can only describe a relationship that is roughly straight. The graph below shows a ball that is launched at different angles. The relationship is very strong, but it is curved. The best line is almost flat, and it says that the angle does not matter. This is clearly wrong.
+
+<img src="fig_ch7_curved.png" alt="Simulated distances of a ball against launch angle. The points form an arch, and the best line is nearly flat" />
+
+Always look at the scatterplot **before** you fit a line.
+
+#### Example 7.9: Would You Fit a Line? {-}
+
+::: {.question}
+
+Describe each relationship. Is a line reasonable?
+
+<img src="fig_ch7_four_patterns.png" alt="Four simulated scatterplots labelled A to D" />
+
+:::
+
+::: {.solution}
+
+- **A:** strong, positive and linear. A line is reasonable.
+- **B:** strong but curved. A line is **not** reasonable.
+- **C:** moderate, negative and linear. A line is reasonable.
+- **D:** no clear relationship. A line would tell us almost nothing.
+
+:::
+
 ### Residuals
 
 A **residual** is the part of the data that the line does not explain.
@@ -1637,7 +1744,7 @@ A residual is a **vertical** distance, because it compares two values of $y$. A 
 
 <img src="fig_ch7_possum_residuals.png" alt="The possum data with three possums, P, Q and R, joined to the line by vertical segments" />
 
-#### Example 7.8: Three Residuals {-}
+#### Example 7.10: Three Residuals {-}
 
 ::: {.question}
 
@@ -1657,31 +1764,11 @@ Possum Q has the largest residual in size: its head is 7.45 mm longer than predi
 
 :::
 
-#### Example 7.9: Working Backwards {-}
+#### Example 7.11: Five Students {-}
 
 ::: {.question}
 
-A line predicts how long apples stay fresh (invented data).
-
-1. For one apple, the prediction is 5.2 days and the residual is $-0.7$ days. How long did the apple stay fresh?
-2. Did the line overestimate or underestimate?
-3. Another apple stayed fresh for 6 days, with a residual of $1.5$ days. What was its prediction?
-
-:::
-
-::: {.solution}
-
-1. Data = Fit + Residual, so $y = 5.2 + (-0.7) = \mathbf{4.5}$ days.
-2. The residual is negative, so the line **overestimated**.
-3. Fit = Data − Residual, so $\hat{y} = 6 - 1.5 = \mathbf{4.5}$ days.
-
-:::
-
-#### Example 7.10: Five Students {-}
-
-::: {.question}
-
-Five students recorded the hours they studied and their quiz mark in percent (invented data). Someone draws the line $\hat{y} = 45 + 6x$ by eye. Find the five residuals.
+These are the five students from the correlation section again, with their hours of study and their quiz mark in percent. Someone draws the line $\hat{y} = 45 + 6x$ by eye. Find the five residuals.
 
 :::
 
@@ -1726,7 +1813,7 @@ If the line is a good model, the residual plot shows **no pattern**. There are t
 | 2. Curve | The relationship is not linear | Do not use a line. Try a transformation (Chapter 5) |
 | 3. Fan | The predictions are less accurate for some values than for others | Use the line with care: the errors do not have a constant size |
 
-#### Example 7.11: Calories and Carbohydrates {-}
+#### Example 7.12: Calories and Carbohydrates {-}
 
 ::: {.question}
 
@@ -1753,13 +1840,7 @@ There is no curve, but there is a **fan**. On the left, the errors are small (wi
 <summary>Optional: residuals and a residual plot in R</summary>
 
 ```{r students-code, echo=TRUE, eval=TRUE}
-library(tidyverse)
-
-students <- tibble(
-  hours = c(1, 2, 3, 4, 5),
-  mark  = c(52, 60, 61, 73, 74)
-)
-
+# This uses the students data from the correlation section
 students <- students %>%
   mutate(
     fit = 45 + 6 * hours,
@@ -1778,140 +1859,6 @@ ggplot(students, aes(x = fit, y = residual)) +
 
 </details>
 
-### Describing Linear Relationships with Correlation
-
-> **Correlation**
->
-> The **correlation** $r$ describes the **direction** and the **strength** of a **linear** relationship between two numerical variables. It is always between $-1$ and $1$.
-
-- **The sign gives the direction.** It is positive when the points go up, and negative when they go down.
-- **The size gives the strength.** Near $-1$ or $1$, the points are close to a line. Near $0$, there is little or no linear relationship.
-- $r = 1$ and $r = -1$ mean that **every point is on a line**.
-
-<img src="fig_ch7_r_grid.png" alt="Eight simulated scatterplots with correlations from -1 to 1" />
-
-#### Example 7.12: Match the Correlation {-}
-
-::: {.question}
-
-Match each plot with one of these correlations: $0.95$, $0.5$, $0.05$ and $-0.75$.
-
-<img src="fig_ch7_match.png" alt="Four simulated scatterplots labelled A to D" />
-
-:::
-
-::: {.solution}
-
-- **A:** $r = -0.75$. This is the only plot that goes down.
-- **B:** $r = 0.95$. The points go up, and they are close to a line.
-- **C:** $r = 0.05$. The points have no direction.
-- **D:** $r = 0.5$. The points go up, but with a lot of scatter.
-
-:::
-
-> **The formula for the correlation**
->
-> $$r = \frac{1}{n-1} \sum_{i=1}^{n} \left( \frac{x_i - \bar{x}}{s_x} \right) \left( \frac{y_i - \bar{y}}{s_y} \right)$$
-
-The symbols $\bar{x}$ and $\bar{y}$ are the two means, and $s_x$ and $s_y$ are the two standard deviations (Chapter 5). The fraction $\dfrac{x_i - \bar{x}}{s_x}$ tells us **how many standard deviations** $x_i$ is above or below the mean of $x$. For each point, we multiply the two fractions. Then we add the products and divide by $n - 1$.
-
-The graph below shows why this works. In the shaded areas, $x$ and $y$ are both above or both below their means, so the product is **positive**. In the white areas, one is above and the other is below, so the product is **negative**. When most points are in the shaded areas, $r$ is positive.
-
-<img src="fig_ch7_quadrants.png" alt="The five students, with dashed lines at the two means that split the graph into four areas" />
-
-#### Example 7.13: Correlation by Hand {-}
-
-::: {.question}
-
-Find the correlation between the hours studied (1, 2, 3, 4, 5) and the marks (52, 60, 61, 73, 74) of the five students.
-
-:::
-
-::: {.solution}
-
-**Step 1: the means and the standard deviations.**
-
-$$\bar{x} = \frac{15}{5} = 3 \qquad \bar{y} = \frac{320}{5} = 64$$
-
-$$s_x = \sqrt{\frac{(-2)^2 + (-1)^2 + 0^2 + 1^2 + 2^2}{5 - 1}} = \sqrt{\frac{10}{4}} = 1.581$$
-
-$$s_y = \sqrt{\frac{(-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2}{5 - 1}} = \sqrt{\frac{350}{4}} = 9.354$$
-
-**Step 2: the products.**
-
-| $x$ | $y$ | $x - \bar{x}$ | $y - \bar{y}$ | $(x - \bar{x})/s_x$ | $(y - \bar{y})/s_y$ | Product |
-|:-:|:-:|--:|--:|--:|--:|--:|
-| 1 | 52 | $-2$ | $-12$ | $-1.265$ | $-1.283$ | $1.623$ |
-| 2 | 60 | $-1$ | $-4$ | $-0.632$ | $-0.428$ | $0.270$ |
-| 3 | 61 | $0$ | $-3$ | $0.000$ | $-0.321$ | $0.000$ |
-| 4 | 73 | $1$ | $9$ | $0.632$ | $0.962$ | $0.608$ |
-| 5 | 74 | $2$ | $10$ | $1.265$ | $1.069$ | $1.352$ |
-| | | | | | **Sum** | $\mathbf{3.853}$ |
-
-**Step 3: divide by $n - 1$.**
-
-$$r = \frac{3.853}{5 - 1} = \mathbf{0.963}$$
-
-The relationship is **strong**, **positive** and **linear**: students who studied more tended to get higher marks.
-
-:::
-
-#### Correlation Has No Units {-}
-
-The formula divides by the standard deviations, so the units disappear. Changing centimetres to inches and kilograms to pounds changes the axes, but not the pattern. The correlation between the height and the weight of these 507 adults stays at $r = 0.72$.
-
-<div style="display:flex; gap:1.2em; align-items:flex-start;">
-<div style="flex:1;">
-<img src="fig_ch7_body_metric.png" alt="Weight in kilograms against height in centimetres for 507 adults" />
-</div>
-<div style="flex:1;">
-<img src="fig_ch7_body_imperial.png" alt="The same data, with weight in pounds and height in inches" />
-</div>
-</div>
-
-#### Example 7.14: Does the Correlation Change? {-}
-
-::: {.question}
-
-The correlation between the height and the weight of 507 adults is $r = 0.72$. What is the new correlation if we do each of the following?
-
-1. Measure height in metres instead of centimetres.
-2. Add 2 kg to every weight, because the scale was wrong.
-3. Put weight on the horizontal axis and height on the vertical axis.
-
-:::
-
-::: {.solution}
-
-It is **0.72 every time**.
-
-1. Every height is divided by 100. The pattern does not change.
-2. Every point moves up by the same amount. The pattern does not change.
-3. The formula multiplies the same pairs of numbers, so the order does not matter.
-
-:::
-
-#### What Correlation Does Not Tell Us {-}
-
-**Correlation only measures linear relationships.** All three relationships below are strong, but none of them is a line. A correlation near 0 does not mean "no relationship". It means "no **linear** relationship". A large correlation does not prove that the relationship is linear either.
-
-<img src="fig_ch7_nonlinear.png" alt="Three simulated curved relationships, with correlations 0.01, -0.25 and 0.74" />
-
-**The same correlation can hide different stories.** These four data sets have the same means, the same standard deviations, the same correlation ($r = 0.82$) and the same line. Only the first one should be described with a line.
-
-<img src="fig_ch7_anscombe.png" alt="Anscombe's four data sets with the same fitted line" />
-
-**Correlation is not causation.** A strong correlation does not tell us why two variables are related. There may be a **confounding variable** (Chapter 2).
-
-<details class="more">
-<summary>Optional: correlation in R</summary>
-
-```{r cor-code, echo=TRUE, eval=TRUE}
-cor(students$hours, students$mark)
-```
-
-</details>
-
 ---
 
 ## Least Squares Regression
@@ -1926,6 +1873,18 @@ Correlation and regression are related, but they answer different questions.
 | **Question** | How close are the points to a line? | What value of $y$ do we expect? |
 
 We drew the first lines by eye. This section explains where the **line of best fit** comes from.
+
+#### What Correlation Does Not Tell Us {-}
+
+**Correlation only measures linear relationships.** All three relationships below are strong, but none of them is a line. A correlation near 0 does not mean "no relationship". It means "no **linear** relationship". A large correlation does not prove that the relationship is linear either.
+
+<img src="fig_ch7_nonlinear.png" alt="Three simulated curved relationships, with correlations 0.01, -0.25 and 0.74" />
+
+**The same correlation can hide different stories.** These four data sets have the same means, the same standard deviations, the same correlation ($r = 0.82$) and the same line. Only the first one should be described with a line.
+
+<img src="fig_ch7_anscombe.png" alt="Anscombe's four data sets with the same fitted line" />
+
+**Correlation is not causation.** A strong correlation does not tell us why two variables are related. There may be a **confounding variable** (Chapter 2).
 
 ### Gift Aid at Elmhurst College
 
@@ -1977,7 +1936,7 @@ In the graph below, each gold square has an area of $e^2$. The best line makes t
 
 <img src="fig_ch7_squares.png" alt="The five students with the line by eye and the least squares line. Squares show the squared residuals" />
 
-#### Example 7.15: Which Line Is Better? {-}
+#### Example 7.13: Which Line Is Better? {-}
 
 ::: {.question}
 
@@ -2012,61 +1971,86 @@ How do we know that no other line is better? The best line always goes through t
 
 If the slope is too small or too large, the SSE is large. The curve has **one lowest point**, and its slope gives the line of best fit.
 
-We do not have to try every slope. The lowest point is always at
+#### Three Sums: $S_{xx}$, $S_{yy}$ and $S_{xy}$ {-}
 
-$$b_1 = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}$$
+We do not have to try every slope. The best slope comes from sums of the **deviations from the mean**, $x_i - \bar{x}$ and $y_i - \bar{y}$.
 
-The top asks whether $x$ and $y$ move together, which is the same idea as in the correlation. The bottom measures how spread out the values of $x$ are.
+| Sum | Formula | What it measures |
+|:--|:--|:--|
+| $S_{xx}$ | $\sum (x_i - \bar{x})^2$ | How spread out the values of $x$ are |
+| $S_{yy}$ | $\sum (y_i - \bar{y})^2$ | How spread out the values of $y$ are |
+| $S_{xy}$ | $\sum (x_i - \bar{x})(y_i - \bar{y})$ | How $x$ and $y$ move **together** |
 
-<details class="more">
-<summary>Optional: where does this formula come from?</summary>
+$S_{xx}$ and $S_{yy}$ are never negative, because they add squares. $S_{xy}$ can be positive or negative. It is positive when $x$ and $y$ tend to be above their means together, which is the same idea as in the correlation.
 
-Take a line through $(\bar{x}, \bar{y})$ with slope $b$. Its prediction for the $i$th point is $\bar{y} + b(x_i - \bar{x})$, so the residual is
+You have already used two of these sums. They are inside the standard deviations (Chapter 5):
 
-$$e_i = (y_i - \bar{y}) - b(x_i - \bar{x})$$
+$$s_x = \sqrt{\frac{S_{xx}}{n-1}} \qquad\qquad s_y = \sqrt{\frac{S_{yy}}{n-1}}$$
 
-Square each residual and add them:
-
-$$\text{SSE} = \sum (y_i - \bar{y})^2 - 2b \sum (x_i - \bar{x})(y_i - \bar{y}) + b^2 \sum (x_i - \bar{x})^2$$
-
-For the five students, the three sums are 350, 57 and 10, so
-
-$$\text{SSE} = 350 - 114b + 10b^2$$
-
-This is a parabola that opens upwards. In high school, you learned that the lowest point of $Ab^2 + Bb + C$ is at $b = -\dfrac{B}{2A}$. Here,
-
-$$b = \frac{114}{2(10)} = \mathbf{5.7}$$
-
-With letters instead of numbers, the same step gives the formula above.
-
-</details>
-
-#### Example 7.16: The Best Line, Step by Step {-}
+#### Example 7.14: The Three Sums for the Five Students {-}
 
 ::: {.question}
 
-Find the line of best fit for the five students. Remember that $\bar{x} = 3$ and $\bar{y} = 64$.
+Find $S_{xx}$, $S_{yy}$ and $S_{xy}$ for the five students. Remember that $\bar{x} = 3$ and $\bar{y} = 64$.
 
 :::
 
 ::: {.solution}
 
-| $x$ | $y$ | $x - \bar{x}$ | $y - \bar{y}$ | Product | $(x - \bar{x})^2$ |
-|:-:|:-:|--:|--:|--:|--:|
-| 1 | 52 | $-2$ | $-12$ | 24 | 4 |
-| 2 | 60 | $-1$ | $-4$ | 4 | 1 |
-| 3 | 61 | $0$ | $-3$ | 0 | 0 |
-| 4 | 73 | $1$ | $9$ | 9 | 1 |
-| 5 | 74 | $2$ | $10$ | 20 | 4 |
-| **Sum** | | | | **57** | **10** |
+| $x$ | $y$ | $x - \bar{x}$ | $y - \bar{y}$ | $(x - \bar{x})^2$ | $(y - \bar{y})^2$ | $(x - \bar{x})(y - \bar{y})$ |
+|:-:|:-:|--:|--:|--:|--:|--:|
+| 1 | 52 | $-2$ | $-12$ | 4 | 144 | 24 |
+| 2 | 60 | $-1$ | $-4$ | 1 | 16 | 4 |
+| 3 | 61 | $0$ | $-3$ | 0 | 9 | 0 |
+| 4 | 73 | $1$ | $9$ | 1 | 81 | 9 |
+| 5 | 74 | $2$ | $10$ | 4 | 100 | 20 |
+| **Sum** | | $0$ | $0$ | $S_{xx} = \mathbf{10}$ | $S_{yy} = \mathbf{350}$ | $S_{xy} = \mathbf{57}$ |
 
-**Slope:**
+$S_{xy}$ is **positive**, so students who studied more tended to earn higher marks.
 
-$$b_1 = \frac{57}{10} = \mathbf{5.7}$$
+:::
 
-**Intercept:** the line goes through $(3, 64)$, so $64 = b_0 + 5.7(3)$, and $b_0 = 64 - 17.1 = \mathbf{46.9}$.
+#### Where the Slope Comes From {-}
 
-The line of best fit is $\hat{y} = 46.9 + 5.7x$.
+Take a line through $(\bar{x}, \bar{y})$ with slope $b$. Its prediction for the $i$th point is $\bar{y} + b(x_i - \bar{x})$, so the residual is
+
+$$e_i = (y_i - \bar{y}) - b(x_i - \bar{x})$$
+
+Square each residual and add them. The three sums appear:
+
+$$\text{SSE} = S_{xx}\, b^2 - 2 S_{xy}\, b + S_{yy}$$
+
+This is the U-shaped curve in the graph above. For the five students, it is $\text{SSE} = 10b^2 - 114b + 350$. A flat line has $b = 0$, so its SSE is $S_{yy} = 350$, as we found before.
+
+In high school, you learned that $Ab^2 + Bb + C$ (with $A > 0$) has its lowest point at $b = -\dfrac{B}{2A}$. Here, $A = S_{xx}$ and $B = -2S_{xy}$, so the lowest point is at
+
+$$b = \frac{2 S_{xy}}{2 S_{xx}} = \frac{S_{xy}}{S_{xx}}$$
+
+> **The best slope**
+>
+> $$b_1 = \frac{S_{xy}}{S_{xx}} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}$$
+
+#### Example 7.15: The Best Line, Step by Step {-}
+
+::: {.question}
+
+For the five students, $\bar{x} = 3$, $\bar{y} = 64$, $S_{xx} = 10$, $S_{yy} = 350$ and $S_{xy} = 57$. Find the line of best fit and its SSE.
+
+:::
+
+::: {.solution}
+
+**Step 1: the slope.**
+
+$$b_1 = \frac{S_{xy}}{S_{xx}} = \frac{57}{10} = \mathbf{5.7}$$
+
+**Step 2: the intercept.** The line goes through $(3, 64)$, so $64 = b_0 + 5.7(3)$, and $b_0 = 64 - 17.1 = \mathbf{46.9}$.
+
+**Step 3: the SSE.** Put $b = 5.7$ into the curve:
+
+$$\text{SSE} = 10(5.7)^2 - 114(5.7) + 350 = 324.9 - 649.8 + 350 = \mathbf{25.1}$$
+
+The line of best fit is $\hat{y} = 46.9 + 5.7x$. Its SSE is the lowest point on the curve, and it is the same as in Example 7.13.
 
 :::
 
@@ -2081,7 +2065,7 @@ We could also add the **absolute values** of the residuals. This gives a slightl
 
 ### Finding and Interpreting the Least Squares Line
 
-There is a shorter way to find the same line. The slope is still **rise over run**. Start at the point of the two means:
+There is another way to find the same line, without the three sums. The slope is still **rise over run**. Start at the point of the two means:
 
 - **Run:** go right by one standard deviation of $x$, which is $s_x$.
 - **Rise:** the line goes up by $r$ standard deviations of $y$, which is $r \times s_y$.
@@ -2100,7 +2084,21 @@ With this formula, we do not need the whole data set. Five numbers are enough: $
 - The slope and the correlation always have the **same sign**, because $s_x$ and $s_y$ are positive.
 - The line always passes through the point of the two means, $(\bar{x}, \bar{y})$.
 
-#### Example 7.17: The Same Line from Five Numbers {-}
+#### Two Formulas, One Slope {-}
+
+Why do $\dfrac{S_{xy}}{S_{xx}}$ and $\dfrac{s_y}{s_x}\, r$ give the same slope? The correlation can also be written with the three sums. The $n - 1$ cancels:
+
+$$r = \frac{1}{n-1} \cdot \frac{S_{xy}}{s_x\, s_y} = \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}} \qquad\qquad \frac{s_y}{s_x} = \sqrt{\frac{S_{yy}}{S_{xx}}}$$
+
+Multiply them, and $S_{yy}$ cancels too:
+
+$$b_1 = \frac{s_y}{s_x}\, r = \sqrt{\frac{S_{yy}}{S_{xx}}} \cdot \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}} = \frac{S_{xy}}{S_{xx}}$$
+
+For the five students, $r = \dfrac{57}{\sqrt{10 \times 350}} = \dfrac{57}{59.16} = \mathbf{0.963}$, the same as in Example 7.2.
+
+**Which one should we use?** With the **data**, use $S_{xy} / S_{xx}$. With only the **standard deviations** and $r$, use $(s_y / s_x)\, r$.
+
+#### Example 7.16: The Same Line from Five Numbers {-}
 
 ::: {.question}
 
@@ -2120,7 +2118,7 @@ For the five students, $\bar{x} = 3$, $s_x = 1.581$, $\bar{y} = 64$, $s_y = 9.35
 
 :::
 
-#### Example 7.18: The Line for Elmhurst {-}
+#### Example 7.17: The Line for Elmhurst {-}
 
 ::: {.question}
 
@@ -2147,7 +2145,7 @@ The diamond in the graph marks the point of the two means. The line goes through
 
 <img src="fig_ch7_elmhurst_line.png" alt="The Elmhurst data with the least squares line, which passes through the point of the two means" />
 
-#### Example 7.19: Solving for a Missing Number {-}
+#### Example 7.18: Solving for a Missing Number {-}
 
 ::: {.question}
 
@@ -2209,7 +2207,7 @@ A complete interpretation
 - says **"on average"** or **"we predict"**
 - does **not** say that $x$ causes $y$, unless the data come from a randomized experiment
 
-#### Example 7.20: Interpreting the Elmhurst Line {-}
+#### Example 7.19: Interpreting the Elmhurst Line {-}
 
 ::: {.question}
 
@@ -2246,7 +2244,7 @@ Old Faithful is a geyser in Yellowstone National Park. Park staff use the length
 
 There are **two groups** of points: short eruptions (about 2 minutes) and long ones (about 4 to 5 minutes). When a scatterplot shows groups, ask what makes them different.
 
-#### Example 7.21: Predicting Old Faithful {-}
+#### Example 7.20: Predicting Old Faithful {-}
 
 ::: {.question}
 
@@ -2274,7 +2272,7 @@ Use $\widehat{\text{wait}} = 33.5 + 10.7 \times \text{length}$, with both variab
 
 Before you predict, check the **smallest** and the **largest** $x$ in the data.
 
-#### Example 7.22: A Family with a Million Dollars {-}
+#### Example 7.21: A Family with a Million Dollars {-}
 
 ::: {.question}
 
@@ -2300,7 +2298,7 @@ How much does the line help? Without $x$, our best prediction for every student 
 
 | Name | Formula | Meaning |
 |:--|:--|:--|
-| Total sum of squares | $\text{SST} = \sum (y_i - \bar{y})^2$ | All the variability in $y$ |
+| Total sum of squares | $\text{SST} = \sum (y_i - \bar{y})^2 = S_{yy}$ | All the variability in $y$ |
 | Sum of squared errors | $\text{SSE} = \sum (y_i - \hat{y}_i)^2$ | The variability that is left around the line |
 | Regression sum of squares | $\text{SSR} = \text{SST} - \text{SSE}$ | The variability that the line explains |
 
@@ -2310,9 +2308,9 @@ How much does the line help? Without $x$, our best prediction for every student 
 >
 > $R^2$ is the **proportion of the variability in $y$ that the line explains**. It is always between 0 and 1. With one predictor, $R^2 = r^2$.
 
-If you know $s_y$, you do not have to add up the squares again: $\text{SST} = (n - 1) s_y^2$.
+The total sum of squares is the sum $S_{yy}$ that we already know. If you know $s_y$, you do not have to add up the squares again: $\text{SST} = (n - 1) s_y^2$.
 
-#### Example 7.23: R-Squared for the Five Students {-}
+#### Example 7.22: R-Squared for the Five Students {-}
 
 ::: {.question}
 
@@ -2324,7 +2322,7 @@ The marks are 52, 60, 61, 73 and 74, with $\bar{y} = 64$. The least squares line
 
 **From the sums of squares:**
 
-$$\text{SST} = (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 350$$
+$$\text{SST} = S_{yy} = (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 350$$
 
 $$R^2 = 1 - \frac{25.1}{350} = 1 - 0.072 = \mathbf{0.93}$$
 
@@ -2334,7 +2332,7 @@ $$R^2 = 1 - \frac{25.1}{350} = 1 - 0.072 = \mathbf{0.93}$$
 
 :::
 
-#### Example 7.24: From R-Squared to r {-}
+#### Example 7.23: From R-Squared to r {-}
 
 ::: {.question}
 
@@ -2362,7 +2360,7 @@ The square root does not show the sign. The **sign of the slope** does.
 - **It is not a percentage of correct predictions.** $R^2 = 0.93$ does not mean that 93% of the predictions are right.
 - **It is not the slope.** A steep line can fit badly, and a flat line can fit well.
 
-#### Example 7.25: Changing the Range of x {-}
+#### Example 7.24: Changing the Range of x {-}
 
 ::: {.question}
 
@@ -2416,7 +2414,7 @@ The level with the value 0 is the **baseline**. Here, it is **used**.
 
 Used games sold for \$42.87 on average, and new games sold for \$10.90 more on average.
 
-#### Example 7.26: Birth Weight and Smoking {-}
+#### Example 7.25: Birth Weight and Smoking {-}
 
 ::: {.question}
 
@@ -2467,7 +2465,7 @@ An outlier can matter a lot, or not at all. It depends on **where** it is.
 
 A point is influential when it is **far away in $x$** and **does not follow the pattern** of the other points.
 
-#### Example 7.27: Four Outliers {-}
+#### Example 7.26: Four Outliers {-}
 
 ::: {.question}
 
@@ -2494,7 +2492,7 @@ The next graph adds a sixth student to the five students. On the left, the new s
 
 <img src="fig_ch7_influence.png" alt="The five students with one extra point. A point at 3 hours does not change the slope, but a point at 10 hours does" />
 
-#### Example 7.28: Which Point Matters Most? {-}
+#### Example 7.27: Which Point Matters Most? {-}
 
 ::: {.question}
 
@@ -2544,7 +2542,7 @@ coef(lm(mark ~ hours, data = six_students))  # with the sixth student
 
 ## Putting It All Together
 
-#### Example 7.29: Height and Shoulder Girth {-}
+#### Example 7.28: Height and Shoulder Girth {-}
 
 ::: {.question}
 
@@ -2576,7 +2574,7 @@ For 507 active adults, shoulder girth ($x$) has a mean of 108.2 cm and a standar
 |:--|:--|:--|
 | Predicted value | $\hat{y} = b_0 + b_1 x$ | An average, not a guarantee |
 | Residual | $e = y - \hat{y}$ | Data − Fit |
-| Slope | $b_1 = \dfrac{s_y}{s_x}\, r$ | Same sign as $r$ |
+| Slope | $b_1 = \dfrac{S_{xy}}{S_{xx}} = \dfrac{s_y}{s_x}\, r$ | Same sign as $r$ |
 | Intercept | $b_0 = \bar{y} - b_1 \bar{x}$ | The line passes through $(\bar{x}, \bar{y})$ |
 | R-squared | $R^2 = r^2 = 1 - \dfrac{\text{SSE}}{\text{SST}}$ | Between 0 and 1 |
 
@@ -2593,7 +2591,49 @@ For 507 active adults, shoulder girth ($x$) has a mean of 108.2 cm and a standar
 
 ## More Practice
 
-#### Example 7.30: The Value of a Phone {-}
+#### Example 7.29: Which Variable Is the Predictor? {-}
+
+::: {.question}
+
+Name the predictor $x$ and the outcome $y$.
+
+1. We want to predict the price of a used car from its age.
+2. A shop wants to know how its ice cream sales depend on the temperature.
+3. We use the diameter of a tree to estimate how much wood it contains.
+
+:::
+
+::: {.solution}
+
+1. $x$ is the **age** and $y$ is the **price**.
+2. $x$ is the **temperature** and $y$ is the **sales**.
+3. $x$ is the **diameter** and $y$ is the **amount of wood**.
+
+The outcome is the variable that we want to **predict**. It always goes on the vertical axis.
+
+:::
+
+#### Example 7.30: Working Backwards {-}
+
+::: {.question}
+
+A line predicts how long apples stay fresh (invented data).
+
+1. For one apple, the prediction is 5.2 days and the residual is $-0.7$ days. How long did the apple stay fresh?
+2. Did the line overestimate or underestimate?
+3. Another apple stayed fresh for 6 days, with a residual of $1.5$ days. What was its prediction?
+
+:::
+
+::: {.solution}
+
+1. Data = Fit + Residual, so $y = 5.2 + (-0.7) = \mathbf{4.5}$ days.
+2. The residual is negative, so the line **overestimated**.
+3. Fit = Data − Residual, so $\hat{y} = 6 - 1.5 = \mathbf{4.5}$ days.
+
+:::
+
+#### Example 7.31: The Value of a Phone {-}
 
 ::: {.question}
 
@@ -2632,7 +2672,7 @@ The standard deviations are $s_x = 1.581$ and $s_y = 133.4$, and the correlation
 
 :::
 
-#### Example 7.31: Travel Time by Train {-}
+#### Example 7.32: Travel Time by Train {-}
 
 ::: {.question}
 
@@ -2658,7 +2698,7 @@ The Coast Starlight train runs along the west coast of the United States. For 16
 
 :::
 
-#### Example 7.32: Wood in Black Cherry Trees {-}
+#### Example 7.33: Wood in Black Cherry Trees {-}
 
 ::: {.question}
 
@@ -2680,7 +2720,7 @@ For 31 black cherry trees, a line predicts the volume of wood (cubic feet) from 
 
 :::
 
-#### Example 7.33: From R-Squared and the Slope to r {-}
+#### Example 7.34: From R-Squared and the Slope to r {-}
 
 ::: {.question}
 
@@ -2704,7 +2744,7 @@ Line B has the steepest slope, but the weakest correlation. The size of the slop
 
 :::
 
-#### Example 7.34: Perfect Correlations {-}
+#### Example 7.35: Perfect Correlations {-}
 
 ::: {.question}
 
@@ -2724,7 +2764,7 @@ Couples rent an apartment together. What is the correlation between the rent tha
 
 :::
 
-#### Example 7.35: Switching the Baseline {-}
+#### Example 7.36: Switching the Baseline {-}
 
 ::: {.question}
 
@@ -2740,7 +2780,7 @@ The two lines give the **same predictions**.
 
 :::
 
-#### Example 7.36: A Missing Mean {-}
+#### Example 7.37: A Missing Mean {-}
 
 ::: {.question}
 
@@ -2758,7 +2798,7 @@ A least squares line is $\hat{y} = 12 + 3x$, and $\bar{x} = 4$.
 
 :::
 
-#### Example 7.37: One Point Decides {-}
+#### Example 7.38: One Point Decides {-}
 
 ::: {.question}
 
@@ -2776,7 +2816,7 @@ Look again at Data set 4 in the graph of Anscombe's data. Ten points have $x = 8
 
 :::
 
-#### Example 7.38: True or False {-}
+#### Example 7.39: True or False {-}
 
 ::: {.question}
 
@@ -2800,7 +2840,7 @@ Decide whether each statement is true or false, and explain.
 
 :::
 
-#### Example 7.39: Ice Cream in Summer {-}
+#### Example 7.40: Ice Cream in Summer {-}
 
 ::: {.question}
 
@@ -2810,7 +2850,7 @@ Two students study daily ice cream sales and temperature at the same shop. Ava u
 
 ::: {.solution}
 
-**Ava.** Her temperatures cover a much wider range, so the upward trend is large compared with the scatter from day to day. In July, the temperatures are almost the same, so the scatter hides most of the trend. This is the same effect as in Example 7.25.
+**Ava.** Her temperatures cover a much wider range, so the upward trend is large compared with the scatter from day to day. In July, the temperatures are almost the same, so the scatter hides most of the trend. This is the same effect as in Example 7.24.
 
 :::
 
@@ -2820,6 +2860,7 @@ Two students study daily ice cream sales and temperature at the same shop. Ava u
 
 | Term | Meaning |
 |:--|:--|
+| Correlation ($r$) | The direction and strength of a linear relationship, from −1 to 1 |
 | Predictor (explanatory variable) | The variable $x$ that we use to predict |
 | Outcome (response variable) | The variable $y$ that we want to predict |
 | Intercept ($b_0$, $\beta_0$) | The predicted value of $y$ when $x = 0$ |
@@ -2827,10 +2868,11 @@ Two students study daily ice cream sales and temperature at the same shop. Ava u
 | Predicted value ($\hat{y}$) | The value of $y$ on the line |
 | Residual ($e$) | Data − Fit, or $y - \hat{y}$ |
 | Residual plot | A plot of the residuals against the predicted values |
-| Correlation ($r$) | The direction and strength of a linear relationship, from −1 to 1 |
 | Least squares line (line of best fit, regression line) | The line with the smallest sum of squared residuals |
+| $S_{xx}$ and $S_{yy}$ | The sums of the squared deviations of $x$ and of $y$ from their means |
+| $S_{xy}$ | The sum of the products of the deviations of $x$ and $y$. It has the same sign as the slope |
 | Extrapolation | Predicting outside the range of the data |
-| Total sum of squares (SST) | The variability of $y$ around its mean |
+| Total sum of squares (SST) | The variability of $y$ around its mean, equal to $S_{yy}$ |
 | Sum of squared errors (SSE) | The variability of $y$ around the line |
 | Regression sum of squares (SSR) | The variability that the line explains, SST − SSE |
 | $R^2$ (coefficient of determination) | The proportion of the variability in $y$ that the line explains |
@@ -2844,10 +2886,10 @@ Two students study daily ice cream sales and temperature at the same shop. Ava u
 
 ## Chapter Summary
 
-1. A **linear model** predicts an outcome $y$ from a predictor $x$: $\hat{y} = b_0 + b_1 x$. A prediction is an average, not a guarantee.
-2. A **residual** is Data − Fit. If a line is a good model, the **residual plot** shows no pattern.
-3. The **correlation** $r$ gives the direction and strength of a **linear** relationship. It has no units, and it is always between −1 and 1.
-4. The **least squares line** has the smallest sum of squared residuals. Its slope is $b_1 = \dfrac{s_y}{s_x}\, r$, its intercept is $b_0 = \bar{y} - b_1 \bar{x}$, and it passes through $(\bar{x}, \bar{y})$.
+1. The **correlation** $r$ gives the direction and strength of a **linear** relationship. It has no units, and it is always between −1 and 1.
+2. A **linear model** predicts an outcome $y$ from a predictor $x$: $\hat{y} = b_0 + b_1 x$. A prediction is an average, not a guarantee.
+3. A **residual** is Data − Fit. If a line is a good model, the **residual plot** shows no pattern.
+4. The **least squares line** has the smallest sum of squared residuals. Its slope is $b_1 = \dfrac{S_{xy}}{S_{xx}} = \dfrac{s_y}{s_x}\, r$, its intercept is $b_0 = \bar{y} - b_1 \bar{x}$, and it passes through $(\bar{x}, \bar{y})$.
 5. **Interpret** the slope with names, units and "on average". Do not claim a cause from observational data, and do not **extrapolate**.
 6. $R^2 = r^2$ is the proportion of the variability in $y$ that the line explains.
 7. With an **indicator variable**, the intercept is the average of the baseline group and the slope is the difference between the two averages.
