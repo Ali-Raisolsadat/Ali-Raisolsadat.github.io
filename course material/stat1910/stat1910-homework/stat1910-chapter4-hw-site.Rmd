@@ -316,53 +316,19 @@ document.addEventListener("DOMContentLoaded", function () {
 ::: {.question-card}
 ### Question 1
 
-A polling firm asked $800$ randomly selected Maritime adults whether they would support a four-day work week. The results, by age group, are illustrative.
-
-| Age group | Support | Oppose | Undecided | Total |
-|:--|--:|--:|--:|--:|
-| 18–34 | $180$ | $40$ | $30$ | $250$ |
-| 35–54 | $170$ | $90$ | $40$ | $300$ |
-| 55 and over | $90$ | $120$ | $40$ | $250$ |
-| Total | $440$ | $250$ | $110$ | $800$ |
-
-1. What proportion of all respondents support a four-day work week?
-2. What proportion of respondents aged 18–34 support it? Aged 55 and over?
-3. Of the respondents who support the idea, what proportion are aged 18–34?
-4. Parts 2 and 3 both involve the number $180$ but give different answers. Explain the difference in words.
-5. Do support and age group appear to be associated? Use **row proportions** to justify your answer.
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1. $$\frac{440}{800}=0.55$$
-2. 18–34: $$\frac{180}{250}=0.72$$ 55 and over: $$\frac{90}{250}=0.36$$
-3. $$\frac{180}{440}\approx0.409$$
-4. Part 2 is a **row proportion**: among people aged 18–34, $72\%$ support the idea. Part 3 is a **column proportion**: among supporters, $40.9\%$ are aged 18–34. The numerator is the same, but the group we divide by is different.
-5. Yes. The proportion who support it drops with age: $0.72$ (18–34), $170/300\approx0.567$ (35–54) and $0.36$ (55+). If the variables were independent, these row proportions would be about the same in every age group (close to the overall $0.55$).
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 2
-
 An energy advisor records the main heating source for $25$ homes she visited this month.
 
-```{r q2-data, echo=TRUE}
-heating <- tibble(
-  source = c("Heat pump", "Oil", "Heat pump", "Electric", "Oil",
-             "Heat pump", "Wood", "Heat pump", "Oil", "Electric",
-             "Heat pump", "Oil", "Heat pump", "Electric", "Heat pump",
-             "Oil", "Wood", "Heat pump", "Electric", "Oil",
-             "Heat pump", "Heat pump", "Oil", "Electric", "Heat pump")
-)
-```
+| | | | | |
+|:--|:--|:--|:--|:--|
+| Heat pump | Oil | Heat pump | Electric | Oil |
+| Heat pump | Wood | Heat pump | Oil | Electric |
+| Heat pump | Oil | Heat pump | Electric | Heat pump |
+| Oil | Wood | Heat pump | Electric | Oil |
+| Heat pump | Heat pump | Oil | Electric | Heat pump |
 
-1. Build a frequency table (counts and proportions) by hand.
-2. Check your table with `count()` and `mutate()`.
-3. **R.** Make a bar plot with the bars sorted from most to least common.
+1. Build a frequency table with the counts and the proportions.
+2. How can you check that your counts and proportions are reasonable?
+3. Sketch a bar plot by hand, with the bars sorted from most to least common.
 4. Would a pie chart be a reasonable display here? Which display makes it easier to compare Oil with Electric?
 
 <details class="solution">
@@ -379,14 +345,12 @@ heating <- tibble(
 | Wood | $2$ | $0.08$ |
 | Total | $25$ | $1.00$ |
 
-2.
-```{r q2-count, echo=TRUE}
-heating %>%
-  count(source) %>%
-  mutate(proportion = n / sum(n))
-```
-3.
-```{r q2-bar, echo=TRUE, fig.width=7, fig.height=4}
+2. The counts should add up to $25$, the number of homes: $11+7+5+2=25$. The proportions should add up to $1$: $0.44+0.28+0.20+0.08=1.00$.
+3. Your sketch should look something like this:
+
+```{r q2-bar, fig.width=7, fig.height=4}
+heating <- tibble(source = rep(c("Heat pump", "Oil", "Electric", "Wood"), times = c(11, 7, 5, 2)))
+
 ggplot(heating, aes(x = fct_infreq(source))) +
   geom_bar(fill = accent) +
   labs(x = "Main heating source", y = "Number of homes")
@@ -399,94 +363,52 @@ ggplot(heating, aes(x = fct_infreq(source))) +
 :::
 
 ::: {.question-card}
-### Question 3
+### Question 2
 
-The four plots below all show the work-week survey from Question 1.
+An instructor records the section and final result (pass or fail) for $16$ students.
 
-```{r q3-bars, fig.width=10, fig.height=7.2, out.width="100%"}
-workweek <- tibble(
-  age = rep(c("18-34", "35-54", "55+"), each = 3),
-  response = rep(c("Support", "Oppose", "Undecided"), times = 3),
-  n = c(180, 40, 30, 170, 90, 40, 90, 120, 40)
-) %>%
-  mutate(response = factor(response, levels = c("Support", "Oppose", "Undecided")))
+| Student | Section | Result | Student | Section | Result |
+|:--|:--|:--|:--|:--|:--|
+| 1 | Morning | Pass | 9 | Evening | Fail |
+| 2 | Morning | Pass | 10 | Evening | Pass |
+| 3 | Evening | Pass | 11 | Morning | Pass |
+| 4 | Morning | Fail | 12 | Evening | Fail |
+| 5 | Evening | Fail | 13 | Morning | Pass |
+| 6 | Morning | Pass | 14 | Evening | Pass |
+| 7 | Evening | Pass | 15 | Morning | Fail |
+| 8 | Morning | Pass | 16 | Evening | Fail |
 
-pal <- c(Support = accent, Oppose = red, Undecided = grey)
-base <- ggplot(workweek, aes(x = age, y = n, fill = response)) +
-  scale_fill_manual(values = pal) +
-  labs(x = "Age group", fill = NULL) +
-  theme(legend.position = "bottom")
-
-p1 <- base + geom_col() + labs(title = "A: Stacked", y = "Count")
-p2 <- base + geom_col(position = "dodge") + labs(title = "B: Dodged", y = "Count")
-p3 <- base + geom_col(position = "fill") + labs(title = "C: Standardized", y = "Proportion")
-
-widths <- workweek %>% group_by(age) %>% summarise(w = sum(n)) %>%
-  mutate(xmax = cumsum(w), xmin = xmax - w)
-mos <- workweek %>% left_join(widths, by = "age") %>% group_by(age) %>%
-  arrange(age, response) %>% mutate(p = n / w, ymax = cumsum(p), ymin = ymax - p) %>% ungroup()
-p4 <- ggplot(mos) +
-  geom_rect(aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = response),
-            colour = "white", linewidth = 1) +
-  scale_fill_manual(values = pal) +
-  scale_x_continuous(breaks = (widths$xmin + widths$xmax) / 2, labels = widths$age) +
-  labs(title = "D: Mosaic", x = "Age group (width = group size)", y = "Proportion", fill = NULL) +
-  theme(legend.position = "bottom", panel.grid = element_blank())
-
-gridExtra::grid.arrange(p1, p2, p3, p4, ncol = 2)
-```
-
-1. Which plot makes it easiest to see that the **proportion** who support the idea falls with age? Why are plots A and B less helpful for that question?
-2. Which plot makes it easiest to see the actual **number** of supporters in each age group?
-3. What extra information does the mosaic plot (D) show that the standardized bar plot (C) does not?
-4. If support did **not** depend on age, what would plot C look like?
+1. Build the $2\times2$ contingency table of section and result, including the totals.
+2. Find the row proportions. What does each row add up to?
+3. Which section had the higher pass rate? Is $16$ students enough to be confident that one section really does better?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Plot C (standardized bars), or the mosaic plot D. Each bar has height $1$, so the blue segments can be compared directly as proportions. In A and B the age groups have different sizes (the 35–54 group has $300$ people), so comparing raw counts can mislead.
-2. Plot B (dodged bars) shows each count on a common baseline.
-3. The **widths** of the mosaic columns show the size of each age group, so the 35–54 column is the widest.
-4. The coloured segments would be (roughly) the same heights in every bar, so the dividing lines would be flat across the age groups.
+1.
 
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 4
-
-A rapid test for a respiratory virus is given to $1000$ people at a clinic. Later, a lab test confirms who was truly infected. The numbers are illustrative.
-
-|  | Test positive | Test negative | Total |
+| Section | Pass | Fail | Total |
 |:--|--:|--:|--:|
-| Infected | $40$ | $10$ | $50$ |
-| Not infected | $95$ | $855$ | $950$ |
-| Total | $135$ | $865$ | $1000$ |
+| Morning | $6$ | $2$ | $8$ |
+| Evening | $4$ | $4$ | $8$ |
+| Total | $10$ | $6$ | $16$ |
 
-1. Among the infected people, what proportion tested positive?
-2. Among the people who were not infected, what proportion tested negative?
-3. A patient tests positive. Based on these data, what proportion of people who test positive are actually infected?
-4. Many people are surprised by the answer to part 3. Explain why it is so low even though the test catches most infections.
-5. Which of the proportions above are row proportions and which are column proportions?
+2. Divide each count by its row total. Each row adds up to $1$.
 
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
+| Section | Pass | Fail | Total |
+|:--|--:|--:|--:|
+| Morning | $0.75$ | $0.25$ | $1.00$ |
+| Evening | $0.50$ | $0.50$ | $1.00$ |
 
-1. $$\frac{40}{50}=0.80$$
-2. $$\frac{855}{950}=0.90$$
-3. $$\frac{40}{135}\approx0.296$$ Only about $30\%$ of positive tests come from infected people.
-4. Very few people at the clinic are infected ($50$ of $1000$). Even though only $10\%$ of the $950$ uninfected people test positive, that is still $95$ false positives, more than double the $40$ true positives.
-5. Parts 1 and 2 are **row proportions** (we divide by the row totals: infected or not). Part 3 is a **column proportion** (we divide by the column total of positive tests).
+3. The morning section had the higher pass rate ($6/8=0.75$ vs $4/8=0.50$). With only $8$ students per section, a difference of two students could easily happen by chance, so we should not be confident. The inference chapters show how to check this formally.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 5
+### Question 3
 
 The market shares of five (fictional) grocery chains are shown in two ways.
 
@@ -563,105 +485,95 @@ gridExtra::grid.arrange(yp, yb, ncol = 1)
 :::
 
 ::: {.question-card}
+### Question 4
+
+A polling firm asked $800$ randomly selected Maritime adults whether they would support a four-day work week. The results, by age group, are illustrative.
+
+| Age group | Support | Oppose | Undecided | Total |
+|:--|--:|--:|--:|--:|
+| 18–34 | $180$ | $40$ | $30$ | $250$ |
+| 35–54 | $170$ | $90$ | $40$ | $300$ |
+| 55 and over | $90$ | $120$ | $40$ | $250$ |
+| Total | $440$ | $250$ | $110$ | $800$ |
+
+1. What proportion of all respondents support a four-day work week?
+2. What proportion of respondents aged 18–34 support it? Aged 55 and over?
+3. Of the respondents who support the idea, what proportion are aged 18–34?
+4. Parts 2 and 3 both involve the number $180$ but give different answers. Explain the difference in words.
+5. Do support and age group appear to be associated? Use **row proportions** to justify your answer.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $$\frac{440}{800}=0.55$$
+2. 18–34: $$\frac{180}{250}=0.72$$ 55 and over: $$\frac{90}{250}=0.36$$
+3. $$\frac{180}{440}\approx0.409$$
+4. Part 2 is a **row proportion**: among people aged 18–34, $72\%$ support the idea. Part 3 is a **column proportion**: among supporters, $40.9\%$ are aged 18–34. The numerator is the same, but the group we divide by is different.
+5. Yes. The proportion who support it drops with age: $0.72$ (18–34), $170/300\approx0.567$ (35–54) and $0.36$ (55+). If the variables were independent, these row proportions would be about the same in every age group (close to the overall $0.55$).
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5
+
+The four plots below all show the work-week survey from Question 4.
+
+```{r q3-bars, fig.width=10, fig.height=7.2, out.width="100%"}
+workweek <- tibble(
+  age = rep(c("18-34", "35-54", "55+"), each = 3),
+  response = rep(c("Support", "Oppose", "Undecided"), times = 3),
+  n = c(180, 40, 30, 170, 90, 40, 90, 120, 40)
+) %>%
+  mutate(response = factor(response, levels = c("Support", "Oppose", "Undecided")))
+
+pal <- c(Support = accent, Oppose = red, Undecided = grey)
+base <- ggplot(workweek, aes(x = age, y = n, fill = response)) +
+  scale_fill_manual(values = pal) +
+  labs(x = "Age group", fill = NULL) +
+  theme(legend.position = "bottom")
+
+p1 <- base + geom_col() + labs(title = "A: Stacked", y = "Count")
+p2 <- base + geom_col(position = "dodge") + labs(title = "B: Dodged", y = "Count")
+p3 <- base + geom_col(position = "fill") + labs(title = "C: Standardized", y = "Proportion")
+
+widths <- workweek %>% group_by(age) %>% summarise(w = sum(n)) %>%
+  mutate(xmax = cumsum(w), xmin = xmax - w)
+mos <- workweek %>% left_join(widths, by = "age") %>% group_by(age) %>%
+  arrange(age, response) %>% mutate(p = n / w, ymax = cumsum(p), ymin = ymax - p) %>% ungroup()
+p4 <- ggplot(mos) +
+  geom_rect(aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = response),
+            colour = "white", linewidth = 1) +
+  scale_fill_manual(values = pal) +
+  scale_x_continuous(breaks = (widths$xmin + widths$xmax) / 2, labels = widths$age) +
+  labs(title = "D: Mosaic", x = "Age group (width = group size)", y = "Proportion", fill = NULL) +
+  theme(legend.position = "bottom", panel.grid = element_blank())
+
+gridExtra::grid.arrange(p1, p2, p3, p4, ncol = 2)
+```
+
+1. Which plot makes it easiest to see that the **proportion** who support the idea falls with age? Why are plots A and B less helpful for that question?
+2. Which plot makes it easiest to see the actual **number** of supporters in each age group?
+3. What extra information does the mosaic plot (D) show that the standardized bar plot (C) does not?
+4. If support did **not** depend on age, what would plot C look like?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Plot C (standardized bars), or the mosaic plot D. Each bar has height $1$, so the blue segments can be compared directly as proportions. In A and B the age groups have different sizes (the 35–54 group has $300$ people), so comparing raw counts can mislead.
+2. Plot B (dodged bars) shows each count on a common baseline.
+3. The **widths** of the mosaic columns show the size of each age group, so the 35–54 column is the widest.
+4. The coloured segments would be (roughly) the same heights in every bar, so the dividing lines would be flat across the age groups.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
 ### Question 6
-
-The `births14` data in `openintro` is a random sample of $1000$ births in the United States in 2014. We ask whether **premature birth** is associated with the mother's **smoking habit**. The $19$ births with a missing smoking habit are removed.
-
-```{r q6-births, echo=TRUE}
-births <- births14 %>%
-  filter(!is.na(habit))
-
-table(births$premie, births$habit)
-```
-
-1. Copy the contingency table and add the row and column totals.
-2. What proportion of all the births were premature?
-3. Which variable is the explanatory variable? Should you use row or column proportions to compare the two groups of mothers?
-4. Calculate the proportion of premature births in each group. Do the variables appear to be associated?
-5. A classmate says: "There were $96$ premature babies among nonsmokers and only $25$ among smokers, so premature birth is more common among nonsmokers." What is wrong with this argument?
-6. **R.** Make a stacked bar plot and a standardized bar plot of these data. Which one answers the question in part 4?
-7. Can we conclude from these data that smoking *causes* premature birth? Explain.
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1.
-
-|  | Nonsmoker | Smoker | Total |
-|:--|--:|--:|--:|
-| Full term | $771$ | $89$ | $860$ |
-| Premature | $96$ | $25$ | $121$ |
-| Total | $867$ | $114$ | $981$ |
-
-2. $$\frac{121}{981}\approx0.123$$
-3. Smoking habit is the explanatory variable. It is in the columns, so we use **column proportions** (divide by the column totals).
-4. Nonsmokers: $$\frac{96}{867}\approx0.111$$ Smokers: $$\frac{25}{114}\approx0.219$$ Yes, they appear to be associated: the proportion of premature births is about twice as high for smokers ($21.9\%$) as for nonsmokers ($11.1\%$).
-5. The classmate compares **counts**, but the groups have very different sizes ($867$ nonsmokers and $114$ smokers). We must compare **proportions**, and these show the opposite.
-6.
-```{r q6-plots, echo=TRUE, fig.width=7, fig.height=4, out.width="75%"}
-ggplot(births, aes(x = habit, fill = premie)) +
-  geom_bar() +
-  scale_fill_manual(values = c("full term" = accent, "premie" = gold)) +
-  labs(title = "Stacked", x = "Mother's smoking habit", y = "Count", fill = NULL)
-
-ggplot(births, aes(x = habit, fill = premie)) +
-  geom_bar(position = "fill") +
-  scale_fill_manual(values = c("full term" = accent, "premie" = gold)) +
-  labs(title = "Standardized", x = "Mother's smoking habit", y = "Proportion", fill = NULL)
-```
-The **standardized** bar plot, because it shows the proportion of premature births in each group. The stacked bar plot mostly shows that there are many more nonsmokers.
-
-7. No. This is an observational study: mothers were not randomly assigned to smoke. Smokers may differ from nonsmokers in other ways (such as income or prenatal care) that also affect premature birth. These are possible confounding variables.
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 7
-
-An instructor records the section and final result (pass or fail) for $16$ students.
-
-```{r q7-data, echo=TRUE}
-results <- tibble(
-  section = rep(c("Morning", "Evening"), each = 8),
-  result = c(rep("Pass", 6), rep("Fail", 2),
-             rep("Pass", 4), rep("Fail", 4))
-)
-```
-
-1. Build the $2\times2$ contingency table of section and result by hand, including totals.
-2. **R.** Use `table()` to build the same table, and `prop.table(..., margin = 1)` to find the row proportions.
-3. Which section had the higher pass rate? Is $16$ students enough to be confident that one section really does better?
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1.
-
-| Section | Pass | Fail | Total |
-|:--|--:|--:|--:|
-| Morning | $6$ | $2$ | $8$ |
-| Evening | $4$ | $4$ | $8$ |
-| Total | $10$ | $6$ | $16$ |
-
-2.
-```{r q7-solution, echo=TRUE}
-tab <- table(results$section, results$result)
-tab
-prop.table(tab, margin = 1)
-```
-
-3. The morning section had the higher pass rate ($6/8=0.75$ vs $4/8=0.50$). With only $8$ students per section, a difference of two students could easily happen by chance, so we should not be confident. The inference chapters show how to check this formally.
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 8
 
 For each situation, choose the most appropriate display: **bar plot**, **dodged bar plot**, **standardized bar plot**, **mosaic plot** or **pie chart**. Use each display once, and briefly explain each choice.
 
@@ -680,6 +592,256 @@ For each situation, choose the most appropriate display: **bar plot**, **dodged 
 3. **Standardized bar plot**: we compare proportions across groups of different sizes.
 4. **Dodged bar plot**: every combination has its own bar on a common baseline, so its count is easy to read.
 5. **Mosaic plot**: the heights show the proportion who voted and the column widths show the size of each age group.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 7
+
+A survey of $200$ households asks about the type of home (house or apartment) and whether the household has a dog. The numbers are illustrative.
+
+- $120$ of the households live in a house, and the rest live in an apartment.
+- $45\%$ of the households in a **house** have a dog.
+- $78$ households in total have a dog.
+
+1. Use these facts to complete the contingency table, including the totals.
+
+|  | Dog | No dog | Total |
+|:--|--:|--:|--:|
+| House |  |  |  |
+| Apartment |  |  |  |
+| Total |  |  | $200$ |
+
+2. What proportion of the households in an **apartment** have a dog?
+3. Of the households **with a dog**, what proportion live in a house?
+4. Do the type of home and having a dog appear to be associated? Explain.
+5. If the two variables were independent, about how many of the $80$ households in an apartment would have a dog?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Start with $0.45\times120=54$ households in a house with a dog. The other numbers follow by subtraction.
+
+|  | Dog | No dog | Total |
+|:--|--:|--:|--:|
+| House | $54$ | $66$ | $120$ |
+| Apartment | $24$ | $56$ | $80$ |
+| Total | $78$ | $122$ | $200$ |
+
+2. $$\frac{24}{80}=0.30$$
+3. $$\frac{54}{78}\approx0.692$$
+4. Yes. In a house, $45\%$ of the households have a dog, but in an apartment only $30\%$ do. If the variables were not associated, the two proportions would be about the same.
+5. The overall proportion with a dog is $78/200=0.39$. If the variables were independent, the proportion in apartments would be about the same: $0.39\times80\approx31$ households.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 8
+
+The `births14` data in `openintro` is a random sample of $1000$ births in the United States in 2014. We ask whether **premature birth** is associated with the mother's **smoking habit**. The $19$ births with a missing smoking habit are removed.
+
+|  | Nonsmoker | Smoker |
+|:--|--:|--:|
+| Full term | $771$ | $89$ |
+| Premature | $96$ | $25$ |
+
+1. Copy the contingency table and add the row and column totals.
+2. What proportion of all the births were premature?
+3. Which variable is the explanatory variable? Should you use row or column proportions to compare the two groups of mothers?
+4. Calculate the proportion of premature births in each group. Do the variables appear to be associated?
+5. A classmate says: "There were $96$ premature babies among nonsmokers and only $25$ among smokers, so premature birth is more common among nonsmokers." What is wrong with this argument?
+6. Sketch a stacked bar plot and a standardized bar plot of these data by hand. Which one answers the question in part 4?
+7. Can we conclude from these data that smoking *causes* premature birth? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1.
+
+|  | Nonsmoker | Smoker | Total |
+|:--|--:|--:|--:|
+| Full term | $771$ | $89$ | $860$ |
+| Premature | $96$ | $25$ | $121$ |
+| Total | $867$ | $114$ | $981$ |
+
+2. $$\frac{121}{981}\approx0.123$$
+3. Smoking habit is the explanatory variable. It is in the columns, so we use **column proportions** (divide by the column totals).
+4. Nonsmokers: $$\frac{96}{867}\approx0.111$$ Smokers: $$\frac{25}{114}\approx0.219$$ Yes, they appear to be associated: the proportion of premature births is about twice as high for smokers ($21.9\%$) as for nonsmokers ($11.1\%$).
+5. The classmate compares **counts**, but the groups have very different sizes ($867$ nonsmokers and $114$ smokers). We must compare **proportions**, and these show the opposite.
+6. Your sketches should look something like this:
+
+```{r q6-plots, fig.width=7, fig.height=4, out.width="75%"}
+births <- births14 %>%
+  filter(!is.na(habit))
+
+ggplot(births, aes(x = habit, fill = premie)) +
+  geom_bar() +
+  scale_fill_manual(values = c("full term" = accent, "premie" = gold)) +
+  labs(title = "Stacked", x = "Mother's smoking habit", y = "Count", fill = NULL)
+
+ggplot(births, aes(x = habit, fill = premie)) +
+  geom_bar(position = "fill") +
+  scale_fill_manual(values = c("full term" = accent, "premie" = gold)) +
+  labs(title = "Standardized", x = "Mother's smoking habit", y = "Proportion", fill = NULL)
+```
+
+The **standardized** bar plot, because it shows the proportion of premature births in each group. The stacked bar plot mostly shows that there are many more nonsmokers.
+
+7. No. This is an observational study: mothers were not randomly assigned to smoke. Smokers may differ from nonsmokers in other ways (such as income or prenatal care) that also affect premature birth. These are possible confounding variables.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 9
+
+A rapid test for a respiratory virus is given to $1000$ people at a clinic. Later, a lab test confirms who was truly infected. The numbers are illustrative.
+
+|  | Test positive | Test negative | Total |
+|:--|--:|--:|--:|
+| Infected | $40$ | $10$ | $50$ |
+| Not infected | $95$ | $855$ | $950$ |
+| Total | $135$ | $865$ | $1000$ |
+
+1. Among the infected people, what proportion tested positive?
+2. Among the people who were not infected, what proportion tested negative?
+3. A patient tests positive. Based on these data, what proportion of people who test positive are actually infected?
+4. Many people are surprised by the answer to part 3. Explain why it is so low even though the test catches most infections.
+5. Which of the proportions above are row proportions and which are column proportions?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $$\frac{40}{50}=0.80$$
+2. $$\frac{855}{950}=0.90$$
+3. $$\frac{40}{135}\approx0.296$$ Only about $30\%$ of positive tests come from infected people.
+4. Very few people at the clinic are infected ($50$ of $1000$). Even though only $10\%$ of the $950$ uninfected people test positive, that is still $95$ false positives, more than double the $40$ true positives.
+5. Parts 1 and 2 are **row proportions** (we divide by the row totals: infected or not). Part 3 is a **column proportion** (we divide by the column total of positive tests).
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 10
+
+A survey asks $800$ students how they usually travel to campus. The standardized bar plot shows the answers of $200$ first-year students and $600$ upper-year students. The numbers are illustrative.
+
+```{r q10-travel, fig.width=8, fig.height=4.6, fig.alt="Standardized bar plot. First-year students: bus 50 percent, car 20 percent, walk 30 percent. Upper-year students: bus 20 percent, car 65 percent, walk 15 percent."}
+travel <- tibble(
+  year = rep(c("First-year (n = 200)", "Upper-year (n = 600)"), each = 3),
+  mode = factor(rep(c("Bus", "Car", "Walk"), times = 2), levels = c("Walk", "Car", "Bus")),
+  p = c(0.50, 0.20, 0.30, 0.20, 0.65, 0.15)
+)
+
+ggplot(travel, aes(x = year, y = p, fill = mode)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = sprintf("%.2f", p)), position = position_stack(vjust = 0.5),
+            size = 5, colour = navy) +
+  scale_fill_manual(values = c(Bus = "#8CC4E8", Car = "#E8BE74", Walk = "#C9D1D9")) +
+  labs(x = NULL, y = "Proportion", fill = NULL)
+```
+
+1. Which year group has the larger **proportion** of students who take the bus? Which has the larger **number**?
+2. Build the contingency table of counts, including the totals.
+3. What proportion of all $800$ students take the bus? Why is it not $\dfrac{0.50+0.20}{2}=0.35$?
+4. Of the students who take the bus, what proportion are in first year? Can you read this number from the plot?
+5. The university wants to know which year group fills more seats on the bus. Which display would answer the question better: this plot or a dodged bar plot? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. First-year students have the larger proportion ($0.50$ compared with $0.20$). Upper-year students have the larger number: $0.20\times600=120$, compared with $0.50\times200=100$.
+2. Multiply each proportion by the size of its group.
+
+| Year | Bus | Car | Walk | Total |
+|:--|--:|--:|--:|--:|
+| First-year | $100$ | $40$ | $60$ | $200$ |
+| Upper-year | $120$ | $390$ | $90$ | $600$ |
+| Total | $220$ | $430$ | $150$ | $800$ |
+
+3. $$\frac{220}{800}=0.275$$ The value $0.35$ gives both groups the same weight, but there are three times as many upper-year students, so the overall proportion is closer to their $0.20$.
+4. $$\frac{100}{220}\approx0.455$$ We cannot read it directly from the plot. The plot shows proportions **within each year group**, and this proportion is within the bus riders. We also need the sizes of the groups.
+5. The **dodged bar plot**, because the question is about the **number** of students. It shows a bar of $100$ beside a bar of $120$. The standardized plot hides the sizes of the groups.
+
+</div>
+</details>
+:::
+
+## Practice for the Labs
+
+Question 11 prepares you for **Lab 2**, and it uses R. Work out each answer on paper first, and then run the code to check it.
+
+::: {.question-card}
+### Question 11
+
+The data frame below shows the departure delay, in minutes, of $12$ ferry crossings from two terminals. A negative delay means that the ferry left early. The numbers are illustrative.
+
+```{r q11-ferries, echo=TRUE}
+library(tidyverse)
+
+ferries <- tibble(
+  terminal  = rep(c("Wood Islands", "Caribou"), each = 6),
+  dep_delay = c(-2, 0, 3, 12, 4, 25,   8, 1, 15, 4, 30, 5)
+)
+```
+
+We call a crossing "on time" if its delay is **less than 5 minutes**.
+
+```{r q11-type, echo=TRUE}
+ferries <- ferries %>%
+  mutate(dep_type = ifelse(dep_delay < 5, "on time", "delayed"))
+```
+
+1. Use the rule to classify the $12$ crossings by hand. Be careful with the last one.
+2. Build the contingency table of `terminal` and `dep_type`, with totals.
+3. Calculate the on-time rate for each terminal.
+4. Write the code that calculates the two on-time rates and sorts them from highest to lowest.
+5. The code below makes a segmented bar plot. What does `fill = dep_type` do? What would you add inside `geom_bar()` to make a standardized bar plot?
+
+```{r q11-bar, echo=TRUE, eval=FALSE}
+ggplot(data = ferries, aes(x = terminal, fill = dep_type)) +
+  geom_bar()
+```
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Wood Islands: on time, on time, on time, delayed, on time, delayed. Caribou: delayed, on time, delayed, on time, delayed, delayed. The last crossing is **delayed**, because $5$ is not less than $5$.
+2.
+
+| Terminal | On time | Delayed | Total |
+|:--|--:|--:|--:|
+| Wood Islands | $4$ | $2$ | $6$ |
+| Caribou | $2$ | $4$ | $6$ |
+| Total | $6$ | $6$ | $12$ |
+
+3. Wood Islands: $4/6\approx0.667$. Caribou: $2/6\approx0.333$.
+4. Group by terminal, calculate the proportion, and then sort.
+
+```{r q11-rate, echo=TRUE}
+ferries %>%
+  group_by(terminal) %>%
+  summarise(ot_dep_rate = sum(dep_type == "on time") / n()) %>%
+  arrange(desc(ot_dep_rate))
+```
+
+5. It divides each bar into coloured segments, one for each level of `dep_type`. For a standardized bar plot, use `geom_bar(position = "fill")`.
+
+```{r q11-bar-out, echo=TRUE, fig.width=6.5, fig.height=3.6, out.width="70%"}
+ggplot(data = ferries, aes(x = terminal, fill = dep_type)) +
+  geom_bar()
+```
 
 </div>
 </details>

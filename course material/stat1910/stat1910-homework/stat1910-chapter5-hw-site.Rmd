@@ -341,81 +341,6 @@ $$0,\ 2,\ 0,\ 5,\ 12,\ 0,\ 3,\ 8,\ 1$$
 ::: {.question-card}
 ### Question 2
 
-Five students record their one-way commute times in minutes:
-
-$$12,\ 15,\ 18,\ 20,\ 25$$
-
-1. Calculate the mean.
-2. Calculate each deviation $x_i-\bar x$, and check that the deviations add to $0$.
-3. Calculate the sample variance $$s^2=\frac{\sum (x_i-\bar x)^2}{n-1}$$ and the standard deviation $s$.
-4. Interpret the standard deviation in context.
-5. **R.** Check your answers with `mean()`, `var()` and `sd()`.
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1. $$\bar x=\frac{12+15+18+20+25}{5}=\frac{90}{5}=18 \text{ minutes}$$
-2. Deviations: $-6,\ -3,\ 0,\ 2,\ 7$. Sum: $-6-3+0+2+7=0$. ✓
-3. Squared deviations: $36,\ 9,\ 0,\ 4,\ 49$, which add to $98$.
-   $$s^2=\frac{98}{5-1}=24.5 \text{ minutes}^2 \qquad s=\sqrt{24.5}\approx4.95 \text{ minutes}$$
-4. A typical student's commute time differs from the mean of $18$ minutes by about $5$ minutes.
-5.
-```{r q2-check, echo=TRUE}
-commute <- c(12, 15, 18, 20, 25)
-mean(commute)
-var(commute)
-sd(commute)
-```
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 3
-
-A walk-in clinic records the waiting times (in minutes) of $15$ patients on one morning (illustrative):
-
-$$24,\ 17,\ 31,\ 8,\ 38,\ 22,\ 72,\ 14,\ 27,\ 20,\ 31,\ 11,\ 25,\ 35,\ 17$$
-
-1. Sort the data and find the five-number summary (minimum, $Q_1$, median, $Q_3$, maximum).
-2. Calculate the IQR.
-3. Use the $1.5\times\text{IQR}$ rule to find the fences. Are there any potential outliers?
-4. Sketch the box plot. How far do the whiskers reach?
-5. **R.** Check your summary with `summary()` and draw the box plot with `ggplot()`.
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1. Sorted: $8,11,14,17,17,20,22,\mathbf{24},25,27,31,31,35,38,72$.
-    - Minimum $=8$, maximum $=72$.
-    - Median $=$ 8th value $=24$.
-    - $Q_1=$ median of the lower $7$ values $(8,\dots,22)=17$.
-    - $Q_3=$ median of the upper $7$ values $(25,\dots,72)=31$.
-2. $\text{IQR}=Q_3-Q_1=31-17=14$ minutes.
-3. $1.5\times14=21$. Lower fence: $17-21=-4$. Upper fence: $31+21=52$. The value $72$ is above $52$, so it is a **potential outlier**. No value is below $-4$.
-4. The box runs from $17$ to $31$ with a line at $24$. The lower whisker reaches the minimum, $8$. The upper whisker reaches $38$, the largest value inside the fence, and $72$ is drawn as a separate point.
-5.
-```{r q3-check, echo=TRUE, fig.width=7, fig.height=2.8}
-wait <- c(24, 17, 31, 8, 38, 22, 72, 14, 27, 20, 31, 11, 25, 35, 17)
-summary(wait)
-
-ggplot(tibble(wait), aes(x = wait)) +
-  geom_boxplot(fill = accent, alpha = 0.6, width = 0.5) +
-  labs(x = "Waiting time (minutes)", y = NULL) +
-  theme(axis.text.y = element_blank())
-```
-R uses a slightly different rule for quartiles than the hand method; for these data both give $Q_1=17$ and $Q_3=31$.
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 4
-
 Match each histogram to the variable it most likely shows, and describe each shape (symmetric, right-skewed, left-skewed, unimodal or bimodal).
 
 - (i) Annual incomes of households in a large city.
@@ -454,39 +379,7 @@ ggplot(shapes, aes(x)) +
 :::
 
 ::: {.question-card}
-### Question 5
-
-A real-estate agent lists the selling prices (in thousands of dollars) of seven homes sold in a neighbourhood last month. An eighth sale, a waterfront estate, is then added.
-
-```{r q5-robust, echo=TRUE}
-homes <- c(280, 310, 325, 340, 355, 370, 395)
-homes_plus <- c(homes, 2400)
-
-summarise_prices <- function(x) {
-  c(mean = mean(x), median = median(x), sd = sd(x), IQR = IQR(x))
-}
-round(summarise_prices(homes), 1)
-round(summarise_prices(homes_plus), 1)
-```
-
-1. Which two statistics changed a lot when the estate was added? Which two barely changed?
-2. Explain why, using the idea of a **robust** statistic.
-3. The agent wants to advertise the "typical" price in the neighbourhood. Which measure of centre and which measure of spread should she report?
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1. The **mean** jumped from about $339$ to about $597$ thousand dollars and the **SD** from about $38$ to about $729$. The **median** ($340\to347.5$) and **IQR** ($45\to55$) barely changed.
-2. The median and IQR depend only on values in the middle of the ordered data, so one extreme value cannot move them much; they are **robust**. The mean and SD use the size of every value, so a single very large price has a big effect.
-3. The **median** and the **IQR**, because the distribution is strongly right-skewed with an extreme value. The mean of $597$ thousand is larger than seven of the eight prices and does not describe a typical home.
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 6
+### Question 3
 
 1. In a survey of a town, the mean household income is \$$92{,}000$ and the median is \$$71{,}000$. What does this suggest about the shape of the distribution?
 2. On a final exam, the mean score is $64$ and the median is $72$. What shape do you expect, and what might explain it?
@@ -507,11 +400,112 @@ round(summarise_prices(homes_plus), 1)
 :::
 
 ::: {.question-card}
+### Question 4
+
+Five students record their one-way commute times in minutes:
+
+$$12,\ 15,\ 18,\ 20,\ 25$$
+
+1. Calculate the mean.
+2. Calculate each deviation $x_i-\bar x$, and check that the deviations add to $0$.
+3. Calculate the sample variance $$s^2=\frac{\sum (x_i-\bar x)^2}{n-1}$$ and the standard deviation $s$.
+4. Interpret the standard deviation in context.
+5. A sixth student has a commute of exactly $18$ minutes. Without a full calculation, will the standard deviation get larger or smaller? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $$\bar x=\frac{12+15+18+20+25}{5}=\frac{90}{5}=18 \text{ minutes}$$
+2. Deviations: $-6,\ -3,\ 0,\ 2,\ 7$. Sum: $-6-3+0+2+7=0$. ✓
+3. Squared deviations: $36,\ 9,\ 0,\ 4,\ 49$, which add to $98$.
+   $$s^2=\frac{98}{5-1}=24.5 \text{ minutes}^2 \qquad s=\sqrt{24.5}\approx4.95 \text{ minutes}$$
+4. A typical student's commute time differs from the mean of $18$ minutes by about $5$ minutes.
+5. It gets **smaller**. The new value is equal to the mean, so the mean stays $18$ and the sum of the squared deviations stays $98$. We now divide by $6-1=5$ instead of $4$: $$s=\sqrt{\frac{98}{5}}\approx4.43 \text{ minutes}$$
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5
+
+A walk-in clinic records the waiting times (in minutes) of $15$ patients on one morning (illustrative):
+
+$$24,\ 17,\ 31,\ 8,\ 38,\ 22,\ 72,\ 14,\ 27,\ 20,\ 31,\ 11,\ 25,\ 35,\ 17$$
+
+1. Sort the data and find the five-number summary (minimum, $Q_1$, median, $Q_3$, maximum).
+2. Calculate the IQR.
+3. Use the $1.5\times\text{IQR}$ rule to find the fences. Are there any potential outliers?
+4. Sketch the box plot. How far do the whiskers reach?
+5. Use the box plot to describe the shape of the distribution.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Sorted: $8,11,14,17,17,20,22,\mathbf{24},25,27,31,31,35,38,72$.
+    - Minimum $=8$, maximum $=72$.
+    - Median $=$ 8th value $=24$.
+    - $Q_1=$ median of the lower $7$ values $(8,\dots,22)=17$.
+    - $Q_3=$ median of the upper $7$ values $(25,\dots,72)=31$.
+2. $\text{IQR}=Q_3-Q_1=31-17=14$ minutes.
+3. $1.5\times14=21$. Lower fence: $17-21=-4$. Upper fence: $31+21=52$. The value $72$ is above $52$, so it is a **potential outlier**. No value is below $-4$.
+4. The box runs from $17$ to $31$ with a line at $24$. The lower whisker reaches the minimum, $8$. The upper whisker reaches $38$, the largest value inside the fence, and $72$ is drawn as a separate point. Your sketch should look something like this:
+
+```{r q3-box, fig.width=7, fig.height=2.8}
+wait <- c(24, 17, 31, 8, 38, 22, 72, 14, 27, 20, 31, 11, 25, 35, 17)
+
+ggplot(tibble(wait), aes(x = wait)) +
+  geom_boxplot(fill = accent, alpha = 0.6, width = 0.5) +
+  labs(x = "Waiting time (minutes)", y = NULL) +
+  theme(axis.text.y = element_blank())
+```
+
+5. Most of the waiting times are fairly **symmetric** around $24$ minutes: the median is in the middle of the box, and the whiskers are short on both sides. One very long wait of $72$ minutes stretches the distribution to the right.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 6
+
+A real-estate agent lists the selling prices (in thousands of dollars) of seven homes sold in a neighbourhood last month. An eighth sale, a waterfront estate, is then added. The prices are $280$, $310$, $325$, $340$, $355$, $370$ and $395$, and the estate sold for $2400$. The numbers are illustrative.
+
+| Statistic (thousands of dollars) | Seven homes | With the estate |
+|:--|--:|--:|
+| Mean | $339.3$ | $596.9$ |
+| Median | $340$ | $347.5$ |
+| SD | $38.5$ | $729.4$ |
+| IQR | $60$ | $65$ |
+
+1. Check the two medians and the two IQRs by hand. Use the median of each half for the quartiles.
+2. Which two statistics changed a lot when the estate was added? Which two barely changed?
+3. Explain why, using the idea of a **robust** statistic.
+4. The agent wants to advertise the "typical" price in the neighbourhood. Which measure of centre and which measure of spread should she report?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Checks:
+    - Seven homes: the median is the 4th value, $340$. The halves are $280,310,325$ and $355,370,395$, so $Q_1=310$, $Q_3=370$ and $\text{IQR}=60$.
+    - Eight homes: the median is $(340+355)/2=347.5$. The halves are $280,310,325,340$ and $355,370,395,2400$, so $Q_1=317.5$, $Q_3=382.5$ and $\text{IQR}=65$.
+2. The **mean** jumped from about $339$ to about $597$ thousand dollars and the **SD** from about $38$ to about $729$. The **median** ($340\to347.5$) and **IQR** ($60\to65$) barely changed.
+3. The median and IQR depend only on values in the middle of the ordered data, so one extreme value cannot move them much; they are **robust**. The mean and SD use the size of every value, so a single very large price has a big effect.
+4. The **median** and the **IQR**, because the distribution is strongly right-skewed with an extreme value. The mean of $597$ thousand is larger than seven of the eight prices and does not describe a typical home.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
 ### Question 7
 
-The `bdims` data in `openintro` contains body measurements of $507$ physically active adults. Height (`hgt`) is in centimetres, weight (`wgt`) in kilograms, and `sex` is coded $1$ for male and $0$ for female.
+The `bdims` data in `openintro` contains body measurements of $507$ physically active adults. The scatterplot shows the height and the weight of each person.
 
-```{r q7-scatter, echo=TRUE, fig.width=8, fig.height=5}
+```{r q7-scatter, fig.width=8, fig.height=5}
 body <- bdims %>%
   mutate(sex = if_else(sex == 1, "Male", "Female"))
 
@@ -524,7 +518,12 @@ ggplot(body, aes(x = hgt, y = wgt, colour = sex, shape = sex)) +
 1. Describe the relationship between height and weight: direction, form and strength.
 2. Are there any unusual observations?
 3. How do the male and female points differ?
-4. **R.** Use `group_by()` and `summarise()` to find the mean, median, SD and IQR of **weight** for each sex. Which group is more variable?
+4. The table summarizes the **weights**. Which group is more variable? What do the means and medians suggest about the shape of each distribution?
+
+| Sex | Mean (kg) | Median (kg) | SD (kg) | IQR (kg) |
+|:--|--:|--:|--:|--:|
+| Female | $60.6$ | $59.0$ | $9.6$ | $11.1$ |
+| Male | $78.1$ | $77.3$ | $10.5$ | $14.6$ |
 
 <details class="solution">
 <summary>Show solution</summary>
@@ -533,14 +532,7 @@ ggplot(body, aes(x = hgt, y = wgt, colour = sex, shape = sex)) +
 1. **Positive** (taller people tend to weigh more), roughly **linear**, and **moderately strong**, with quite a bit of scatter at every height.
 2. A few people are much heavier than others of the same height (points near the top, above $100$ kg). They are not extreme enough to change the overall pattern.
 3. Male points are shifted up and to the right (taller and heavier on average), but the two groups overlap a lot, and the positive trend appears within each sex.
-4.
-```{r q7-summary, echo=TRUE}
-body %>%
-  group_by(sex) %>%
-  summarise(mean = mean(wgt), median = median(wgt),
-            sd = sd(wgt), IQR = IQR(wgt))
-```
-Males weigh more on average (mean about $78.1$ kg vs $60.6$ kg). Males are also more variable: their SD ($10.5$ kg) and IQR ($14.6$ kg) are both larger than the females' ($9.6$ kg and $11.1$ kg).
+4. Males are more variable: their SD ($10.5$ kg) and IQR ($14.6$ kg) are both larger than the females' ($9.6$ kg and $11.1$ kg). In both groups the mean is a little larger than the median, which suggests a slight **right skew**.
 
 </div>
 </details>
@@ -548,6 +540,75 @@ Males weigh more on average (mean about $78.1$ kg vs $60.6$ kg). Males are also 
 
 ::: {.question-card}
 ### Question 8
+
+A coffee shop owner records the number of drinks sold each day for $60$ days. She reports: mean $=212$, median $=205$, SD $=41$, $Q_1=184$, $Q_3=233$, minimum $=131$, maximum $=402$.
+
+1. Calculate the IQR and the outlier fences. Is the maximum a potential outlier?
+2. What does the comparison of the mean and median suggest about the shape?
+3. On the day with $402$ drinks, a festival was held next door. Should she delete that day from her data? Explain.
+4. If she wants a single number to plan for a typical day's staffing, which centre would you recommend?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $\text{IQR}=233-184=49$, and $1.5\times49=73.5$. Lower fence: $184-73.5=110.5$. Upper fence: $233+73.5=306.5$. The maximum of $402$ is above $306.5$, so it is a potential outlier. The minimum of $131$ is above the lower fence, so it is not.
+2. The mean ($212$) is larger than the median ($205$), suggesting some **right skew**, partly due to the festival day.
+3. No, not just because it is large. It is a real observation with a known explanation. She should keep it, note the reason, and perhaps report results both with and without it. For planning ordinary days, it makes sense to treat festival days separately.
+4. The **median**, $205$ drinks, because it is not affected by unusual days like the festival.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 9
+
+The histograms below show the final exam scores (out of $100$) in three classes of $40$ students. The scores are illustrative, and every class has a mean of $50$.
+
+```{r q9-data}
+exam <- tibble(
+  class = rep(c("X", "Y", "Z"), each = 40),
+  score = c(
+    rep(c(35, 45, 55, 65), times = c(2, 18, 18, 2)),       # class X
+    rep(c(15, 25, 35, 45, 55, 65, 75, 85), each = 5),      # class Y
+    rep(c(15, 25, 75, 85), times = c(16, 4, 4, 16))        # class Z
+  )
+)
+```
+
+```{r q9-hist, fig.width=9, fig.height=3.6, fig.alt="Three histograms of exam scores with mean 50. Class X has nearly all scores between 40 and 60. Class Y has bars of equal height from 10 to 90. Class Z has one group of scores between 10 and 30 and another between 70 and 90."}
+ggplot(exam, aes(x = score)) +
+  geom_histogram(breaks = seq(0, 100, by = 10), fill = accent, colour = "white") +
+  facet_wrap(~ class, labeller = labeller(class = function(x) paste("Class", x))) +
+  scale_x_continuous(breaks = seq(0, 100, by = 20)) +
+  labs(x = "Exam score", y = "Number of students") +
+  theme(strip.text = element_text(face = "bold", colour = navy, size = 14),
+        panel.spacing = unit(1.4, "lines"))
+```
+
+1. Without calculating, rank the classes from the smallest to the largest standard deviation. Explain your ranking.
+2. A student says, "Class Y has the smallest standard deviation because all of its bars have the same height." What is wrong with this reasoning?
+3. The three standard deviations are $23.2$, $6.8$ and $33.7$. Match each one to its class.
+4. What would the standard deviation be if all $40$ students in a class scored $50$?
+5. The instructor adds $5$ points to every score in class Y. What happens to the mean and the SD? What if every original score is multiplied by $0.5$ instead, so that the exam is out of $50$?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The ranking is X, then Y, then Z. In class X, almost every score is close to the mean of $50$. In class Y, the scores are spread evenly from low to high, so some are close to the mean and some are far from it. In class Z, no score is close to the mean, because half of the students scored very low and the other half scored very high.
+2. The height of a bar shows **how many** students are in a bin, not how far their scores are from the mean. The standard deviation measures the distance from the mean along the **horizontal** axis. Bars of equal height mean that the scores are spread evenly over a wide range, so the SD is large and not small.
+3. Class X: $6.8$. Class Y: $23.2$. Class Z: $33.7$.
+4. The standard deviation would be $0$. There is no variability, because every deviation from the mean is $0$.
+5. Adding $5$ shifts the whole distribution. The mean increases by $5$ (to $55$), but the SD **does not change**, because the distances from the mean stay the same. Multiplying by $0.5$ halves the mean (to $25$) **and** halves the SD.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 10
 
 A marketing team collects the number of followers for $300$ small business social media accounts (illustrative data). The histograms show the raw counts and the $\log_{10}$ of the counts.
 
@@ -582,77 +643,119 @@ gridExtra::grid.arrange(p_raw, p_log, ncol = 2)
 </details>
 :::
 
+## Practice for the Labs
+
+Questions 11 and 12 prepare you for **Lab 2**, and they use R. Answer as much as you can on paper first, and then run the code to check it.
+
 ::: {.question-card}
-### Question 9
+### Question 11
 
-The histograms below show the final exam scores (out of $100$) in three classes of $40$ students. The scores are illustrative, and every class has a mean of $50$.
+The `ames` data in the `openintro` package describe $2930$ homes sold in Ames, Iowa. The variable `price` is the selling price in dollars. The three histograms below show the same prices with different bin widths.
 
-```{r q9-data, echo=TRUE}
-exam <- tibble(
-  class = rep(c("X", "Y", "Z"), each = 40),
-  score = c(
-    rep(c(35, 45, 55, 65), times = c(2, 18, 18, 2)),       # class X
-    rep(c(15, 25, 35, 45, 55, 65, 75, 85), each = 5),      # class Y
-    rep(c(15, 25, 75, 85), times = c(16, 4, 4, 16))        # class Z
-  )
-)
+```{r q11-code, echo=TRUE, eval=FALSE}
+library(tidyverse)
+library(openintro)
+
+ggplot(data = ames, aes(x = price)) +
+  geom_histogram(binwidth = 2000)
+ggplot(data = ames, aes(x = price)) +
+  geom_histogram(binwidth = 25000)
+ggplot(data = ames, aes(x = price)) +
+  geom_histogram(binwidth = 250000)
 ```
 
-```{r q9-hist, fig.width=9, fig.height=3.6, fig.alt="Three histograms of exam scores with mean 50. Class X has nearly all scores between 40 and 60. Class Y has bars of equal height from 10 to 90. Class Z has one group of scores between 10 and 30 and another between 70 and 90."}
-ggplot(exam, aes(x = score)) +
-  geom_histogram(breaks = seq(0, 100, by = 10), fill = accent, colour = "white") +
-  facet_wrap(~ class, labeller = labeller(class = function(x) paste("Class", x))) +
-  scale_x_continuous(breaks = seq(0, 100, by = 20)) +
-  labs(x = "Exam score", y = "Number of students") +
-  theme(strip.text = element_text(face = "bold", colour = navy, size = 14),
-        panel.spacing = unit(1.4, "lines"))
+```{r q11-hist, fig.width=10, fig.height=3.6, out.width="100%", fig.alt="Three histograms of home prices. With bins of 2000 dollars the plot is jagged, with bins of 25000 dollars it is clearly right-skewed, and with bins of 250000 dollars there are only a few wide bars."}
+bw_plot <- function(w) {
+  ggplot(ames, aes(x = price / 1000)) +
+    geom_histogram(binwidth = w / 1000, fill = accent) +
+    labs(title = paste("binwidth =", format(w, scientific = FALSE)),
+         x = "Price ($1000s)", y = "Count")
+}
+gridExtra::grid.arrange(bw_plot(2000), bw_plot(25000), bw_plot(250000), ncol = 3)
 ```
 
-1. Without calculating, rank the classes from the smallest to the largest standard deviation. Explain your ranking.
-2. A student says, "Class Y has the smallest standard deviation because all of its bars have the same height." What is wrong with this reasoning?
-3. **R.** Check your ranking with `group_by(class)` and `summarise(sd = sd(score))`.
-4. What would the standard deviation be if all $40$ students in a class scored $50$?
-5. The instructor adds $5$ points to every score in class Y. What happens to the mean and the SD? What if every original score is multiplied by $0.5$ instead, so that the exam is out of $50$?
+1. Compare the three histograms. Which one shows the shape best? What is the problem with each of the other two?
+2. Describe the shape of the distribution.
+3. The code below creates a smaller data frame. What does each condition do? Which homes are in `names_2008`?
+
+```{r q11-filter, echo=TRUE}
+names_2008 <- ames %>%
+  filter(Neighborhood == "NAmes", Yr.Sold == 2008)
+```
+
+4. Write the code that finds the mean, the median and the number of homes in `names_2008`.
+5. How would you change the `filter()` command to keep the homes that are in the neighbourhood `NAmes` **or** were sold in 2008?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. The ranking is X, then Y, then Z. In class X, almost every score is close to the mean of $50$. In class Y, the scores are spread evenly from low to high, so some are close to the mean and some are far from it. In class Z, no score is close to the mean, because half of the students scored very low and the other half scored very high.
-2. The height of a bar shows **how many** students are in a bin, not how far their scores are from the mean. The standard deviation measures the distance from the mean along the **horizontal** axis. Bars of equal height mean that the scores are spread evenly over a wide range, so the SD is large and not small.
-3. The calculation agrees with the ranking.
+1. The histogram with bins of $25000$ dollars shows the shape best. With bins of $2000$ dollars, there is too much detail, and the plot looks jagged. With bins of $250000$ dollars, almost all the homes fall in one or two bars, so the shape is hidden.
+2. It is **right-skewed** and unimodal. Most homes sold for between $100000$ and $250000$ dollars, and a few cost much more.
+3. The first condition keeps the homes in the neighbourhood called `NAmes`. The second keeps the homes sold in 2008. The comma means **and**, so `names_2008` contains the homes that meet **both** conditions. The symbol `==` means "equal to".
+4. The function `n()` counts the rows.
 
-```{r q9-check, echo=TRUE}
-exam %>%
-  group_by(class) %>%
-  summarise(mean = mean(score), sd = sd(score))
+```{r q11-summary, echo=TRUE}
+names_2008 %>%
+  summarise(mean_price = mean(price),
+            median_price = median(price),
+            n = n())
 ```
 
-4. The standard deviation would be $0$. There is no variability, because every deviation from the mean is $0$.
-5. Adding $5$ shifts the whole distribution. The mean increases by $5$ (to $55$), but the SD **does not change**, because the distances from the mean stay the same. Multiplying by $0.5$ halves the mean (to $25$) **and** halves the SD.
+5. Replace the comma with `|`, which means **or**: `filter(Neighborhood == "NAmes" | Yr.Sold == 2008)`.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 10
+### Question 12
 
-A coffee shop owner records the number of drinks sold each day for $60$ days. She reports: mean $=212$, median $=205$, SD $=41$, $Q_1=184$, $Q_3=233$, minimum $=131$, maximum $=402$.
+The code below summarizes the prices in four neighbourhoods of the `ames` data.
 
-1. Calculate the IQR and the outlier fences. Is the maximum a potential outlier?
-2. What does the comparison of the mean and median suggest about the shape?
-3. On the day with $402$ drinks, a festival was held next door. Should she delete that day from her data? Explain.
-4. If she wants a single number to plan for a typical day's staffing, which centre would you recommend?
+```{r q12-groups, echo=TRUE}
+library(tidyverse)
+library(openintro)
+
+four_areas <- ames %>%
+  filter(Neighborhood %in% c("NAmes", "OldTown", "Edwards", "NridgHt"))
+
+four_areas %>%
+  group_by(Neighborhood) %>%
+  summarise(mean_price = mean(price),
+            median_price = median(price),
+            iqr_price = IQR(price),
+            n_homes = n())
+```
+
+1. Which neighbourhood has the highest median price? Which one has the most variable prices, using the IQR?
+2. In which neighbourhoods is the mean larger than the median? What does this suggest about the shape?
+3. You are looking for the least expensive neighbourhood. Give one advantage of comparing **medians** and one advantage of comparing **means**.
+4. Which line of code would you add to sort the neighbourhoods from the highest median to the lowest?
+5. The variable `area` is the size of a home in square feet. Write the code that adds a new variable `price_sqft`, the price per square foot. Calculate it by hand for a home of $1500$ square feet that sold for $180000$ dollars.
+6. Write the code for a scatterplot of `price` (vertical axis) against `area` (horizontal axis). What association do you expect?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. $\text{IQR}=233-184=49$, and $1.5\times49=73.5$. Lower fence: $184-73.5=110.5$. Upper fence: $233+73.5=306.5$. The maximum of $402$ is above $306.5$, so it is a potential outlier. The minimum of $131$ is above the lower fence, so it is not.
-2. The mean ($212$) is larger than the median ($205$), suggesting some **right skew**, partly due to the festival day.
-3. No, not just because it is large. It is a real observation with a known explanation. She should keep it, note the reason, and perhaps report results both with and without it. For planning ordinary days, it makes sense to treat festival days separately.
-4. The **median**, $205$ drinks, because it is not affected by unusual days like the festival.
+1. `NridgHt` has the highest median ($317750$ dollars). It also has the most variable prices, because its IQR is by far the largest (about $125000$ dollars).
+2. In **all four**. This suggests that the prices are **right-skewed** in each neighbourhood: a few expensive homes pull the mean up.
+3. The **median** is robust: one very expensive home does not change it much, so it describes a typical home. The **mean** uses every price, so it is useful when the total matters, for example to estimate the total value of all the homes.
+4. Add `%>% arrange(desc(median_price))` after `summarise()`.
+5. By hand: $$\frac{180000}{1500}=120 \text{ dollars per square foot}$$
+
+```{r q12-sqft, echo=TRUE}
+four_areas <- four_areas %>%
+  mutate(price_sqft = price / area)
+```
+
+6. The association should be **positive**: larger homes tend to sell for more.
+
+```{r q12-scatter, echo=TRUE, fig.width=7, fig.height=4, out.width="75%"}
+ggplot(data = four_areas, aes(x = area, y = price)) +
+  geom_point()
+```
 
 </div>
 </details>

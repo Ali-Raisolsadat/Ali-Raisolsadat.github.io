@@ -180,7 +180,7 @@
     \item \textbf{Evaluate:} How well does the line actually fit the observed data?
   \end{itemize}
   \begin{block}{Data Sets in This Chapter}
-    To illustrate these ideas, we will work with four real-world data sets (from wildlife, geology, higher education, and online auctions) along with one small constructed example so we can carry out every calculation by hand.
+    To illustrate these ideas, we will work with four data sets (from wildlife, geology, higher education, and the \emph{Star Wars} films) along with one small constructed example so we can carry out every calculation by hand.
   \end{block}
 \end{frame}
 
@@ -198,7 +198,7 @@
       \addlinespace[0.12cm]
       \texttt{elmhurst} & \textbf{50 first-year students} at Elmhurst College: family income and university gift aid. \\
       \addlinespace[0.12cm]
-      \texttt{mariokart} & \textbf{141 eBay auctions} for \emph{Mario Kart Wii}: game condition and final sale price. \\
+      \texttt{starwars} & \textbf{58 \emph{Star Wars} characters}: height and mass. \\
       \addlinespace[0.12cm]
       \emph{Five students} & \textbf{5 hypothetical students:} hours studied and quiz score (constructed so every calculation can be done by hand). \\
       \bottomrule
@@ -913,32 +913,85 @@
 \end{frame}
 
 % SLIDE 44
-\begin{frame}{Three Sums: $S_{xx}$, $S_{yy}$ and $S_{xy}$}
-  \small
-  We do not have to try every slope. The best slope comes from sums of the \textbf{deviations from the mean}, $x_i - \bar{x}$ and $y_i - \bar{y}$:
+\begin{frame}{Different Slopes, Different SSE}
   \begin{center}
-    \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.50\linewidth} @{}}
+    \lectureimage[width=\textwidth,height=0.68\textheight,keepaspectratio]{fig_ch7_six_lines.png}
+  \end{center}
+  \small
+  All six lines pass through $(3, 64)$ (the diamond). The \textbf{green} line has the \textbf{smallest SSE}: a flatter or steeper line has longer residuals overall.
+\end{frame}
+
+% SLIDE 45
+\begin{frame}{Three Sums: $S_{xx}$, $S_{yy}$, and $S_{xy}$}
+  \small
+  Instead of testing every slope, we can compute the least squares line directly from three sums of \textbf{deviations from the mean} ($x_i - \bar{x}$ and $y_i - \bar{y}$):
+  \begin{center}
+    \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.46\linewidth} @{}}
       \toprule
       \textbf{Sum} & \textbf{Formula} & \textbf{What It Measures} \\
       \midrule
-      $S_{xx}$ & $\sum (x_i - \bar{x})^2$ & How spread out the values of $x$ are \\
+      $S_{xx}$ & $\sum_{i=1}^{n} (x_i - \bar{x})^2$ & Total squared spread of $x$ around $\bar{x}$. \\
       \addlinespace[0.12cm]
-      $S_{yy}$ & $\sum (y_i - \bar{y})^2$ & How spread out the values of $y$ are \\
+      $S_{yy}$ & $\sum_{i=1}^{n} (y_i - \bar{y})^2$ & Total squared spread of $y$ around $\bar{y}$. \\
       \addlinespace[0.12cm]
-      $S_{xy}$ & $\sum (x_i - \bar{x})(y_i - \bar{y})$ & How $x$ and $y$ move \textbf{together} \\
+      $S_{xy}$ & $\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})$ & How $x$ and $y$ vary \textbf{together}. \\
       \bottomrule
     \end{tabular}
   \end{center}
   \begin{itemize}
-    \item \textbf{Sign:} $S_{xx}$ and $S_{yy}$ are never negative, because they add squares. $S_{xy}$ can be positive or negative.
-    \item \textbf{Familiar idea:} These sums are already inside the standard deviations (Chapter 5):
+    \item \textbf{Signs:} $S_{xx} \geq 0$ and $S_{yy} \geq 0$ because they sum squares; $S_{xy}$ can be positive, negative, or zero (matching the direction of the trend).
+    \item \textbf{Connection to Chapter 5:} $S_{xx}$ and $S_{yy}$ are already the numerators inside the sample standard deviations:
       \[
-        s_x = \sqrt{\frac{S_{xx}}{n-1}} \qquad\qquad s_y = \sqrt{\frac{S_{yy}}{n-1}}
+        s_x = \sqrt{\frac{S_{xx}}{n-1}} \qquad \text{and} \qquad s_y = \sqrt{\frac{S_{yy}}{n-1}}
       \]
   \end{itemize}
 \end{frame}
 
-% SLIDE 45
+% SLIDE 46
+\begin{frame}{Seeing $S_{xx}$: Horizontal Distances}
+  \begin{figtext}[0.52]{fig_ch7_sxx.png}
+    \small
+    The dashed vertical line marks the mean, $\bar{x} = 3$. Each \textbf{square} has side length $|x_i - \bar{x}|$ and area $(x_i - \bar{x})^2$:
+    \[
+      S_{xx} = 4 + 1 + 0 + 1 + 4 = \mathbf{10}
+    \]
+    \begin{itemize}
+      \item \textbf{Zero deviation:} The student with $x = 3$ hours lies directly on the mean, contributing area $0$.
+      \item \textbf{Total spread in $x$:} The more spread out the $x$-values are, the larger the squares, and the larger $S_{xx}$.
+    \end{itemize}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 47
+\begin{frame}{Seeing $S_{yy}$: Vertical Distances}
+  \begin{figtext}[0.55]{fig_ch7_syy.png}
+    \small
+    The dashed horizontal line marks the mean, $\bar{y} = 64$. Each \textbf{square} has side length $|y_i - \bar{y}|$ and area $(y_i - \bar{y})^2$:
+    \[
+      S_{yy} = 144 + 16 + 9 + 81 + 100 = \mathbf{350}
+    \]
+    \begin{block}{A Familiar Number}
+      The \textbf{flat line} $\hat{y} = 64$ had $\text{SSE} = 350$. Thus, $S_{yy}$ is the total squared error when we ignore $x$ completely.
+    \end{block}
+  \end{figtext}
+\end{frame}
+
+% SLIDE 48
+\begin{frame}{Seeing $S_{xy}$: Both Distances Together}
+  \begin{figtext}[0.52]{fig_ch7_sxy.png}
+    \small
+    Each point forms a \textbf{rectangle} with width $|x_i - \bar{x}|$, height $|y_i - \bar{y}|$, and \textbf{signed area} $(x_i - \bar{x})(y_i - \bar{y})$:
+    $S_{xy} = 24 + 4 + 0 + 9 + 20 = \mathbf{57}$
+    \begin{itemize}
+      \item \textbf{Positive ($+$):} The point lies above both means or below both means.
+      \item \textbf{Negative ($-$):} The point lies above one mean and below the other.
+      \item \textbf{Overlapping rectangles:} Smaller rectangles sit on top of larger ones but count each rectangle's area \textbf{in full}.
+    \end{itemize}
+    Here every non-zero rectangle is positive, so $S_{xy} > 0$ and the trend slopes \textbf{upward}.
+  \end{figtext}
+\end{frame}
+
+% SLIDE 49
 \begin{frame}{Example 7.14: The Three Sums for the Five Students}
   \small
   \begin{block}{Question}
@@ -964,26 +1017,47 @@
   \end{exampleblock}
 \end{frame}
 
-% SLIDE 46
+% SLIDE 50
 \begin{frame}{Where the Slope Comes From}
   \small
-  For a line through $(\bar{x}, \bar{y})$ with slope $b$, each residual is $e_i = (y_i - \bar{y}) - b\,(x_i - \bar{x})$. Square the residuals and add them:
+  For any line passing through $(\bar{x}, \bar{y})$ with slope $b$, the predicted value is $\hat{y}_i = \bar{y} + b\,(x_i - \bar{x})$, so each residual is:
   \[
-    \text{SSE} = S_{xx}\, b^2 - 2 S_{xy}\, b + S_{yy}
+    e_i = y_i - \hat{y}_i = (y_i - \bar{y}) - b\,(x_i - \bar{x})
   \]
-  This is the \textbf{curve} from the ``Try Every Slope'' slide. For the five students, $\text{SSE} = 10b^2 - 114b + 350$.
+  Squaring each residual and summing over all $n$ observations gives $\text{SSE}$ as a quadratic function of $b$:
+  \[
+    \text{SSE}(b) = S_{xx}\, b^2 - 2 S_{xy}\, b + S_{yy}
+  \]
   \begin{itemize}
-    \item \textbf{Lowest point:} In high school, you learned that $Ab^2 + Bb + C$ (with $A > 0$) is lowest at $b = -\dfrac{B}{2A}$.
-    \item \textbf{Here:} $A = S_{xx}$ and $B = -2S_{xy}$, so the lowest point is at $b = \dfrac{2S_{xy}}{2S_{xx}} = \dfrac{S_{xy}}{S_{xx}}$.
+    \item \textbf{Five-student example:} With $S_{xx} = 10$, $S_{xy} = 57$, and $S_{yy} = 350$, this is the parabola $\text{SSE}(b) = 10b^2 - 114b + 350$ from ``Try Every Slope''.
   \end{itemize}
-  \begin{block}{The Best Slope}
+  \begin{block}{Calculus Hint}
+    Because $S_{xx} > 0$, $\text{SSE}(b)$ is an upward-opening parabola. To find the slope $b$ that minimizes it, take the \textbf{derivative} with respect to $b$ and set it equal to $0$:
     \[
-      b_1 = \frac{S_{xy}}{S_{xx}} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}
+      \frac{d\,\text{SSE}}{db} = 0
     \]
   \end{block}
 \end{frame}
 
-% SLIDE 47
+% SLIDE 51
+\begin{frame}{Finding the Least Squares Slope}
+  \small
+  Differentiating $\text{SSE}(b) = S_{xx}\, b^2 - 2 S_{xy}\, b + S_{yy}$ with respect to $b$ and setting the result to $0$:
+  \[
+    \frac{d\,\text{SSE}}{db} = 2 S_{xx}\, b - 2 S_{xy} = 0 \quad \Longrightarrow \quad 2 S_{xx}\, b = 2 S_{xy} \quad \Longrightarrow \quad b = \frac{S_{xy}}{S_{xx}}
+  \]
+  \begin{block}{The Least Squares Slope ($b_1$)}
+    \[
+      b_1 = \frac{S_{xy}}{S_{xx}} = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n} (x_i - \bar{x})^2}
+    \]
+  \end{block}
+  \begin{itemize}
+    \item \textbf{Why it is a minimum:} The second derivative is $2 S_{xx} > 0$, confirming that $b_1$ gives the unique lowest SSE.
+    \item \textbf{Five-student check:} $b_1 = \dfrac{57}{10} = \mathbf{5.7}$, matching the lowest point on the SSE curve.
+  \end{itemize}
+\end{frame}
+
+% SLIDE 52
 \begin{frame}{Example 7.15: The Best Line, Step by Step}
   \small
   \begin{block}{Question}
@@ -1007,102 +1081,107 @@
 \section{Least Squares Regression}
 % =============================================================
 
-% SLIDE 48
+% SLIDE 53
 \begin{frame}{The Slope Is Still Rise Over Run}
   \begin{figtext}[0.52]{fig_ch7_slope_sd.png}
     \small
-    There is a shorter way to find the same slope. Start at the point of the two means:
+    We can also compute the exact same slope from summary statistics. Starting at the point of averages $(\bar{x}, \bar{y})$:
     \begin{itemize}
-      \item \textbf{Run:} go right by one standard deviation of $x$, which is $s_x$.
-      \item \textbf{Rise:} the line goes up by $r$ standard deviations of $y$, which is $r \times s_y$.
+      \item \textbf{Run:} Move right by one standard deviation of $x$ ($s_x$).
+      \vspace{0.04cm}
+      \item \textbf{Rise:} The line changes vertically by $r$ standard deviations of $y$ ($r \cdot s_y$).
     \end{itemize}
     \[
-      b_1 = \frac{\text{rise}}{\text{run}} = \frac{r \times s_y}{s_x} = \frac{0.963 \times 9.354}{1.581} = \mathbf{5.7}
+      b_1 = \frac{\text{rise}}{\text{run}} = r\,\frac{s_y}{s_x} = 0.963 \cdot \frac{9.354}{1.581} \approx \mathbf{5.7}
     \]
-    When the correlation is \textbf{weaker}, the rise is smaller, so the line is \textbf{flatter}.
+    \begin{block}{Key Intuition}
+      When the correlation is \textbf{weaker} (smaller $|r|$) the rise is smaller and the regression line becomes \textbf{flatter}.
+    \end{block}
   \end{figtext}
 \end{frame}
 
-% SLIDE 49
+% SLIDE 54
 \begin{frame}{Two Formulas, One Slope}
   \small
-  The correlation can also be written with the three sums. The $n - 1$ cancels:
+  Writing both $r$ and $s_y / s_x$ in terms of the three sums, the $(n - 1)$ factors cancel:
   \[
     r = \frac{1}{n-1} \cdot \frac{S_{xy}}{s_x\, s_y} = \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}}
-    \qquad\qquad
+    \qquad \text{and} \qquad
     \frac{s_y}{s_x} = \sqrt{\frac{S_{yy}}{S_{xx}}}
   \]
-  Multiply them, and $S_{yy}$ cancels too:
+  Multiplying them together, $\sqrt{S_{yy}}$ cancels as well:
   \[
-    b_1 = \frac{s_y}{s_x}\, r = \sqrt{\frac{S_{yy}}{S_{xx}}} \cdot \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}} = \frac{S_{xy}}{S_{xx}}
+    b_1 = r\,\frac{s_y}{s_x} = \frac{S_{xy}}{\sqrt{S_{xx}\, S_{yy}}} \cdot \sqrt{\frac{S_{yy}}{S_{xx}}} = \frac{S_{xy}}{S_{xx}}
   \]
-  \begin{block}{Check with the Five Students}
+  \begin{block}{Check with the Five-Student Data}
     \[
-      r = \frac{57}{\sqrt{10 \times 350}} = \frac{57}{59.16} = \mathbf{0.963}
-      \qquad\qquad
+      r = \frac{57}{\sqrt{10 \times 350}} = \frac{57}{\sqrt{3500}} \approx \mathbf{0.963}
+      \qquad \text{and} \qquad
       b_1 = \frac{57}{10} = \mathbf{5.7}
     \]
   \end{block}
-  \textbf{Which one should we use?} With the \textbf{data}, use $S_{xy} / S_{xx}$. With only the \textbf{SDs and} $r$, use $(s_y / s_x)\, r$.
+  \textbf{Which formula to use?} Given the \textbf{raw data} (or sums), use $b_1 = S_{xy} / S_{xx}$. Given only \textbf{summary statistics} ($r$, $s_x$, $s_y$), use $b_1 = r\,(s_y / s_x)$.
 \end{frame}
 
-% SLIDE 50
+% SLIDE 55
 \begin{frame}{Finding the Least Squares Line}
-  With this formula, we do not need the whole data set. Five numbers are enough: $\bar{x}$, $s_x$, $\bar{y}$, $s_y$ and $r$.
+  \small
+  We can compute the least squares line from the sums ($S_{xy}$ and $S_{xx}$) or from just five summary statistics: $\bar{x}$, $s_x$, $\bar{y}$, $s_y$, and $r$.
   \begin{block}{Slope and Intercept}
     \[
-      b_1 = \frac{s_y}{s_x}\, r
-      \qquad\qquad
+      b_1 = \frac{S_{xy}}{S_{xx}} = r\,\frac{s_y}{s_x}
+      \qquad \text{and} \qquad
       b_0 = \bar{y} - b_1 \bar{x}
     \]
   \end{block}
   \begin{itemize}
-    \item Find the \textbf{slope first}, because the intercept needs it.
-    \item The slope and the correlation always have the \textbf{same sign}, because $s_x$ and $s_y$ are positive.
-    \item The line always passes through the point of the two means, $(\bar{x}, \bar{y})$.
+    \item \textbf{Compute $b_1$ first:} You must find the \textbf{slope} before the intercept, because $b_0$ depends on $b_1$.
+    \item \textbf{Same sign as $r$:} Because $s_x > 0$ and $s_y > 0$, the slope $b_1$ and correlation $r$ always share the \textbf{same sign}.
+    \item \textbf{Passes through $(\bar{x}, \bar{y})$:} Substituting $x = \bar{x}$ gives $\hat{y} = b_0 + b_1\bar{x} = \bar{y}$, so the line always goes through the \textbf{point of averages}.
   \end{itemize}
 \end{frame}
 
-% SLIDE 51
+% SLIDE 56
 \begin{frame}{Example 7.16: The Same Line from Five Numbers}
+  \small
   \begin{block}{Question}
-    For the five students, $\bar{x} = 3$, $s_x = 1.581$, $\bar{y} = 64$, $s_y = 9.354$ and $r = 0.963$.
+    For the five-student data, $\bar{x} = 3$, $s_x = 1.581$, $\bar{y} = 64$, $s_y = 9.354$, and $r = 0.963$.
     \begin{enumerate}
-      \item Find the least squares line.
-      \item Check that it passes through $(\bar{x}, \bar{y})$.
+      \item Find the equation of the least squares line.
+      \item Verify that the line passes through $(\bar{x}, \bar{y})$.
       \item Predict the mark of a student who studies for 3.5 hours.
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $b_1 = \dfrac{9.354}{1.581}(0.963) = \mathbf{5.7}$ and $b_0 = 64 - 5.7(3) = \mathbf{46.9}$, so $\hat{y} = 46.9 + 5.7x$.
-      \item $46.9 + 5.7(3) = 46.9 + 17.1 = 64 = \bar{y}$ \checkmark
-      \item $\hat{y} = 46.9 + 5.7(3.5) = 46.9 + 19.95 = \mathbf{66.85}$, or about 67\%
-    \end{enumerate}
-  \end{exampleblock}
+  \begin{enumerate}
+    \item $b_1 = r\,\dfrac{s_y}{s_x} = 0.963 \cdot \dfrac{9.354}{1.581} \approx \mathbf{5.7}$ and $b_0 = \bar{y} - b_1 \bar{x} = 64 - 5.7(3) = \mathbf{46.9}$, giving $\hat{y} = 46.9 + 5.7x$.
+    \item At $x = \bar{x} = 3$: $\hat{y} = 46.9 + 5.7(3) = 46.9 + 17.1 = \mathbf{64} = \bar{y}$ \checkmark
+    \item At $x = 3.5$: $\hat{y} = 46.9 + 5.7(3.5) = 46.9 + 19.95 = \mathbf{66.85}$ (about 67\%).
+  \end{enumerate}
 \end{frame}
 
-% SLIDE 52
+% SLIDE 57
 \begin{frame}{Gift Aid at Elmhurst College}
   \begin{figtext}[0.55]{fig_ch7_elmhurst.png}
+    \small
     \begin{itemize}
-      \item \textbf{Gift aid} is money that a student does not have to pay back.
-      \item The data are a random sample of \textbf{50 first-year students}.
-      \item Both variables are in \textbf{thousands of dollars}, so 100 means \$100000.
-      \item The association is \textbf{negative}: students from families with higher incomes tend to receive less aid.
+      \item \textbf{Data:} A random sample of $n = 50$ first-year students at Elmhurst College.
+      \item \textbf{Variables:} Family income ($x$) and \textbf{gift aid} ($y$, financial aid that does not need to be repaid).
+      \item \textbf{Units:} Both variables are measured in \textbf{thousands of dollars}, so $100$ represents \$100000.
+      \item \textbf{Trend:} A moderate, \textbf{negative}, roughly linear association. Students from higher-income families tend to receive less gift aid.
     \end{itemize}
   \end{figtext}
 \end{frame}
 
-% SLIDE 53
+% SLIDE 58
 \begin{frame}{Example 7.17: The Line for Elmhurst}
   \small
   \begin{block}{Question}
-    Find the least squares line that predicts gift aid from family income (both in \$1000s).
+    Find the least squares line predicting gift aid from family income (both in \$1000s):
     \begin{center}
+      \footnotesize
       \begin{tabular}{@{} l cc @{}}
         \toprule
-        & \textbf{Mean} & \textbf{Standard deviation} \\
+        \textbf{Variable} & \textbf{Mean} & \textbf{Standard Deviation} \\
         \midrule
         Family income ($x$) & 102 & 63.2 \\
         Gift aid ($y$) & 19.9 & 5.46 \\
@@ -1112,53 +1191,36 @@
       \end{tabular}
     \end{center}
   \end{block}
-  \begin{exampleblock}{Solution}
-    \[
-      b_1 = \frac{s_y}{s_x}\, r = \frac{5.46}{63.2}(-0.499) = \mathbf{-0.0431}
-      \qquad
-      b_0 = 19.9 - (-0.0431)(102) = \mathbf{24.3}
-    \]
-    The line is $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$.
-  \end{exampleblock}
+  \[
+    b_1 = r\,\frac{s_y}{s_x} = (-0.499)\,\frac{5.46}{63.2} \approx \mathbf{-0.0431}
+    \qquad \text{and} \qquad
+    b_0 = \bar{y} - b_1 \bar{x} = 19.9 - (-0.0431)(102) \approx \mathbf{24.3}
+  \]
+  Thus, the least squares line is:
+  \[
+    \widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}
+  \]
 \end{frame}
 
-% SLIDE 54
-\begin{frame}{Example 7.18: Solving for a Missing Number}
-  \begin{block}{Question}
-    \begin{enumerate}
-      \item A line has a slope of $b_1 = 1.8$. If $r = 0.6$ and $s_x = 4$, find $s_y$.
-      \item Another line has $b_1 = -3$, $s_x = 2$ and $s_y = 7.5$. Find $r$.
-      \item A classmate finds $b_1 = 2.5$ and $r = -0.4$ for the same data. Why must this be a mistake?
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    Start from $b_1 = (s_y / s_x)\, r$ and solve for the number that is missing.
-    \begin{enumerate}
-      \item $s_y = b_1 s_x / r = (1.8 \times 4)/0.6 = \mathbf{12}$
-      \item $r = b_1 s_x / s_y = (-3 \times 2)/7.5 = \mathbf{-0.8}$
-      \item The slope and the correlation must have the \textbf{same sign}.
-    \end{enumerate}
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 55
+% SLIDE 59
 \begin{frame}{Reading Software Output}
-  Software reports the line in a table. This is the output for Elmhurst:
+  \small
+  Statistical software reports the regression line in a coefficient table. Here is the output for Elmhurst:
   \begin{center}
     \begin{tabular}{@{} l rrrr @{}}
       \toprule
-      \textbf{Term} & \textbf{Estimate} & \textbf{Std.\ error} & \textbf{Statistic} & \textbf{p-value} \\
+      \textbf{Term} & \textbf{Estimate} & \textbf{Std.\ Error} & \textbf{Statistic} & \textbf{$p$-value} \\
       \midrule
-      (Intercept) & \textbf{24.3193} & 1.2915 & 18.83 & $< 0.0001$ \\
-      family\_income & \textbf{$-$0.0431} & 0.0108 & $-3.98$ & 0.0002 \\
+      \texttt{(Intercept)} & $\mathbf{24.3193}$ & $1.2915$ & $18.83$ & $< 0.0001$ \\
+      \texttt{family\_income} & $\mathbf{-0.0431}$ & $0.0108$ & $-3.98$ & $0.0002$ \\
       \bottomrule
     \end{tabular}
   \end{center}
   \begin{itemize}
-    \item The \textbf{Estimate} column gives $b_0$ (first row) and $b_1$ (second row).
-    \item The row for the slope has the name of the \textbf{predictor}.
-    \item The line is $\widehat{\text{aid}} = 24.3193 - 0.0431 \times \text{income}$, the same as our answer by hand.
-    \item The other columns are about \textbf{inference}. They are part of the second half of the course.
+    \item \textbf{Estimate column:} Reports the intercept $b_0$ (first row) and the slope $b_1$ (second row).
+    \item \textbf{Predictor label:} The slope row is named after the predictor variable (\texttt{family\_income}).
+    \item \textbf{Regression equation:} $\widehat{\text{aid}} = 24.3193 - 0.0431 \times \text{income}$, matching our hand calculation (up to rounding).
+    \item \textbf{Remaining columns:} Standard error, test statistic, and $p$-value are used for statistical \textbf{inference} (covered in the second half of the course).
   \end{itemize}
 \end{frame}
 
@@ -1166,285 +1228,227 @@
 \section{Interpreting the Line}
 % =============================================================
 
-% SLIDE 56
+% SLIDE 60
 \begin{frame}{Interpreting the Slope and the Intercept}
-  \begin{block}{Slope $b_1$}
-    When $x$ is \textbf{one unit} larger, we \textbf{predict} that $y$ is $b_1$ units larger (or smaller, if $b_1$ is negative), \textbf{on average}.
+  \small
+  \begin{block}{Slope ($b_1$)}
+    For each \textbf{1-unit increase} in $x$, we \textbf{predict} $y$ to change by $b_1$ units (increase if $b_1 > 0$, decrease if $b_1 < 0$), \textbf{on average}.
   \end{block}
-  \begin{block}{Intercept $b_0$}
-    When $x = 0$, we \textbf{predict} that $y$ is $b_0$, \textbf{on average}.
+  \begin{block}{Intercept ($b_0$)}
+    When $x = 0$, we \textbf{predict} $y$ to be $b_0$ units, \textbf{on average}.
   \end{block}
-  \begin{alertblock}{A Complete Answer}
+  \begin{alertblock}{A Complete Interpretation Always\ldots}
     \begin{itemize}
-      \item uses the \textbf{names} of the variables and their \textbf{units}
-      \item says \textbf{``on average''} or \textbf{``we predict''}
-      \item does \textbf{not} say that $x$ \textbf{causes} $y$, unless the data come from a randomized experiment
+      \item \textbf{Uses context:} Includes the variable \textbf{names} and their \textbf{units}.
+      \item \textbf{Avoids certainty:} Uses \textbf{``on average''} or \textbf{``predicted''} (never implies an exact rule for every individual).
+      \item \textbf{Avoids causation:} Does \textbf{not} claim that $x$ \textbf{causes} $y$ unless the data come from a randomized experiment.
     \end{itemize}
   \end{alertblock}
 \end{frame}
 
-% SLIDE 57
-\begin{frame}{Example 7.19: Interpreting the Elmhurst Line}
+% SLIDE 61
+\begin{frame}{Example 7.18: Interpreting the Elmhurst Line}
+  \small
   \begin{block}{Question}
-    The line is $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$, with both variables in \$1000s.
+    Using $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$ (both variables in \$1000s):
     \begin{enumerate}
-      \item Interpret the slope and the intercept.
-      \item Predict the gift aid of a student whose family income is \$80000.
+      \item Interpret the slope and the intercept in context.
+      \item Predict the gift aid for a student whose family income is \$80000.
       \item Does a higher family income \textbf{cause} a student to receive less aid?
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item \textbf{Slope:} for each extra \$1000 of family income, we predict \$43.10 \textbf{less} aid, on average. \\
-        \textbf{Intercept:} for a family with no income, we predict \$24300 of aid, on average.
-      \item $\widehat{\text{aid}} = 24.3 - 0.0431(80) = 24.3 - 3.448 = 20.852$, or about \textbf{\$20850}
-      \item The data are \textbf{observational}, so the line alone cannot show it.
-    \end{enumerate}
-  \end{exampleblock}
+  \begin{enumerate}
+    \item \textbf{Slope:} For each additional \$1000 of family income, we predict \textbf{\$43.10 less} gift aid, on average. \\
+      \textbf{Intercept:} For a family with \$0 income, we predict \textbf{\$24300} in gift aid, on average.
+    \item At $\text{income} = 80$: $\widehat{\text{aid}} = 24.3 - 0.0431(80) = 24.3 - 3.448 = 20.852$, or about \textbf{\$20850}.
+    \item \textbf{Not from these data alone.} Because the data are \textbf{observational}, the line shows an association, not a causal relationship.
+  \end{enumerate}
 \end{frame}
 
-% SLIDE 58
+% SLIDE 62
 \begin{frame}{When Does the Intercept Make Sense?}
-  The intercept is always part of the equation, but its interpretation is not always useful. Ask two questions:
+  \small
+  The intercept $b_0$ is always part of the regression equation, but its interpretation is not always meaningful. Before interpreting $b_0$, ask two questions:
   \begin{enumerate}
-    \item Is $x = 0$ \textbf{possible}?
-    \item Are there \textbf{data} near $x = 0$?
+    \item Is $x = 0$ \textbf{possible} in context?
+    \item Are there \textbf{observed data} near $x = 0$?
   \end{enumerate}
   \begin{center}
-    \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.48\linewidth} @{}}
+    \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.50\linewidth} @{}}
       \toprule
-      \textbf{Line} & \textbf{Intercept} & \textbf{Is it meaningful?} \\
+      \textbf{Model} & \textbf{Intercept ($b_0$)} & \textbf{Meaningful?} \\
       \midrule
-      Elmhurst & 24.3 & \textbf{Yes.} Some families in the data have an income of 0 or close to 0 \\
-      \addlinespace[0.1cm]
-      Possums & 41 & \textbf{No.} A possum cannot be 0 cm long, and the shortest one is 75 cm \\
+      Elmhurst & $24.3$ (\$24300) & \textbf{Yes.} Family income can be \$0, and the data include values near \$0. \\
+      \addlinespace[0.12cm]
+      Possums & $41$ (41\,mm) & \textbf{No.} A possum cannot be 0\,cm long, and the shortest observed possum is 75\,cm. \\
       \bottomrule
     \end{tabular}
   \end{center}
-  For the possums, the intercept only sets the \textbf{height of the line}.
+  \vspace{0.08cm}
+  \textbf{Takeaway:} When $x = 0$ is impossible or far outside the data, $b_0$ has no practical meaning---it simply anchors the \textbf{height of the line}.
 \end{frame}
 
-% SLIDE 59
+% SLIDE 63
 \begin{frame}{Old Faithful}
   \begin{figtext}[0.55]{fig_ch7_faithful.png}
-    Old Faithful is a geyser in Yellowstone National Park. Park staff use the length of an eruption to predict the \textbf{wait} for the next one:
-    \[
-      \widehat{\text{wait}} = 33.5 + 10.7 \times \text{length}
-    \]
-    The line has $R^2 = 0.811$. \\[0.15cm]
-    There are \textbf{two groups} of points: short eruptions (about 2 minutes) and long ones (about 4 to 5 minutes).
+    \small
+    \begin{itemize}
+      \item \textbf{Context:} Old Faithful is a geyser in Yellowstone National Park. Staff use an eruption's duration ($x$, minutes) to predict the \textbf{waiting time} until the next eruption ($y$, minutes).
+      \item \textbf{Regression line:}
+        \[
+          \widehat{\text{wait}} = 33.5 + 10.7 \times \text{length} 
+        \]
+      \item \textbf{Two clusters:} The data fall into \textbf{two distinct groups}---short eruptions (about 2 minutes) and long eruptions (about 4--5 minutes).
+    \end{itemize}
   \end{figtext}
+Note: A geyser is a rare type of hot spring that periodically shoots a jet of boiling water and steam into the air.
 \end{frame}
 
-% SLIDE 60
-\begin{frame}{Example 7.20: Predicting Old Faithful}
+% SLIDE 64
+\begin{frame}{Example 7.19: Predicting Old Faithful}
   \small
   \begin{block}{Question}
-    Use $\widehat{\text{wait}} = 33.5 + 10.7 \times \text{length}$, with both variables in minutes.
+    Using $\widehat{\text{wait}} = 33.5 + 10.7 \times \text{length}$ (both variables in minutes):
     \begin{enumerate}
-      \item An eruption lasted 4 minutes. Predict the wait for the next eruption.
-      \item The real wait was 86 minutes. Find the residual.
+      \item An eruption lasted 4 minutes. Predict the wait until the next eruption.
+      \item The actual wait was 86 minutes. Compute and interpret the residual.
       \item Interpret the slope. Should we interpret the intercept?
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $\widehat{\text{wait}} = 33.5 + 10.7(4) = 33.5 + 42.8 = \mathbf{76.3}$ minutes
-      \item $e = 86 - 76.3 = \mathbf{9.7}$ minutes, so the line \textbf{underestimated} the wait.
-      \item For each extra minute of eruption, we predict a wait \textbf{10.7 minutes longer}, on average. We should \textbf{not} interpret the intercept: an eruption cannot last 0 minutes.
-    \end{enumerate}
-  \end{exampleblock}
+  \begin{enumerate}
+    \item At $\text{length} = 4$: $\widehat{\text{wait}} = 33.5 + 10.7(4) = 33.5 + 42.8 = \mathbf{76.3}$ minutes.
+    \item $e = y - \hat{y} = 86 - 76.3 = \mathbf{9.7}$ minutes. Because $e > 0$, the line \textbf{underestimated} the actual wait.
+    \item \textbf{Slope:} For each additional minute of eruption, we predict a wait that is \textbf{10.7 minutes longer}, on average. \\
+      \textbf{Intercept:} Do \textbf{not} interpret---an eruption cannot last 0 minutes, and there are no data near $x = 0$.
+  \end{enumerate}
 \end{frame}
 
-% SLIDE 61
+% SLIDE 65
 \begin{frame}{Extrapolation}
   \begin{figtext}[0.55]{fig_ch7_extrapolation.png}
-    \textbf{Extrapolation} means using the line to predict for values of $x$ \textbf{outside the range of the data}.
+    \small
+    \textbf{Extrapolation} is using a regression line to predict $y$ for values of $x$ \textbf{outside the observed range} of the data.
     \begin{itemize}
-      \item Inside the range, the data support the line.
-      \item Outside the range, we do not know whether the relationship is still a line.
+      \item \textbf{Inside the range:} The data provide direct evidence that the linear pattern holds.
+      \item \textbf{Outside the range:} We cannot be sure the relationship stays linear---it may curve, flatten, or hit a natural boundary.
     \end{itemize}
-    \begin{alertblock}{Be Careful}
-      Before you predict, check the \textbf{smallest} and \textbf{largest} $x$ in the data.
+    \begin{alertblock}{Before You Predict}
+      Always check the \textbf{minimum} and \textbf{maximum} values of $x$ in the data set first.
     \end{alertblock}
   \end{figtext}
 \end{frame}
 
-% SLIDE 62
-\begin{frame}{Example 7.21: A Family with a Million Dollars}
+% SLIDE 66
+\begin{frame}{Example 7.20: A Family with a Million Dollars}
+  \small
   \begin{block}{Question}
-    In the Elmhurst data, family income goes from \$0 to about \$272000.
+    In the Elmhurst data, family income ranges from \$0 to about \$272000.
     \begin{enumerate}
-      \item Use $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$ to predict the aid for an income of \$1 million.
+      \item Use $\widehat{\text{aid}} = 24.3 - 0.0431 \times \text{income}$ to predict gift aid for a family income of \$1 million.
       \item What is wrong with this prediction?
     \end{enumerate}
   \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item The units are \$1000s, so $x = 1000$, not 1000000:
-        \[
-          \widehat{\text{aid}} = 24.3 - 0.0431(1000) = 24.3 - 43.1 = \mathbf{-18.8}
-        \]
-        The line predicts $-\$18800$ of aid.
-      \item Aid cannot be \textbf{negative}. An income of \$1 million is far outside the data, so this is \textbf{extrapolation}. The line does not know that aid stops at \$0.
-    \end{enumerate}
-  \end{exampleblock}
+  \begin{enumerate}
+    \item Because income is in \$1000s, \$1 million corresponds to $\text{income} = 1000$ (not 1000000):
+      \[
+        \widehat{\text{aid}} = 24.3 - 0.0431(1000) = 24.3 - 43.1 = \mathbf{-18.8}
+      \]
+      The model predicts \textbf{$-\$18800$} in gift aid.
+    \item \textbf{Extrapolation error:} Gift aid cannot be negative. An income of \$1 million lies far beyond the observed maximum (\$272000) and the linear model does not know that aid floors at \$0.
+  \end{enumerate}
 \end{frame}
 
 % =============================================================
 \section{The Strength of a Fit}
 % =============================================================
 
-% SLIDE 63
+% SLIDE 67
 \begin{frame}{How Much Does the Line Help?}
   \begin{center}
-    \lectureimage[width=\textwidth,height=0.54\textheight,keepaspectratio]{fig_ch7_variation.png}
+    \lectureimage[width=\textwidth,height=0.50\textheight,keepaspectratio]{fig_ch7_variation.png}
   \end{center}
+  \small
   \begin{itemize}
-    \item \textbf{Left:} without $x$, our best prediction for everyone is the mean, 64\%. The errors are large.
-    \item \textbf{Right:} with $x$, we predict with the line. The errors are much smaller.
+    \item \textbf{Left (ignoring $x$):} Without $x$, our best prediction for every student is the sample mean ($\bar{y} = 64\%$), which leaves large errors.
+    \item \textbf{Right (using $x$):} Predicting with the least squares line ($\hat{y}$) captures the trend and makes the residuals much smaller.
   \end{itemize}
 \end{frame}
 
-% SLIDE 64
+% SLIDE 68
 \begin{frame}{$R^2$: The Coefficient of Determination}
+  \small
   \begin{center}
-    \small
-    \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.44\linewidth} @{}}
+    \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.36\linewidth} @{}}
       \toprule
-      \textbf{Name} & \textbf{Formula} & \textbf{Meaning} \\
+      \textbf{Name} & \textbf{Formula} & \textbf{What It Measures} \\
       \midrule
-      Total sum of squares & $\text{SST} = \sum (y_i - \bar{y})^2 = S_{yy}$ & All the variability in $y$ \\
-      \addlinespace[0.1cm]
-      Sum of squared errors & $\text{SSE} = \sum (y_i - \hat{y}_i)^2$ & Variability that is left around the line \\
+      Total sum of squares & $\text{SST} = \sum_{i=1}^{n} (y_i - \bar{y})^2 = S_{yy}$ & Total variability in $y$ around $\bar{y}$. \\
+      \addlinespace[0.12cm]
+      Sum of squared errors & $\text{SSE} = \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$ & Unexplained variability left around the line. \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \begin{block}{$R$-Squared}
+  \begin{block}{$R$-Squared ($R^2$)}
     \[
       R^2 = \frac{\text{SST} - \text{SSE}}{\text{SST}} = 1 - \frac{\text{SSE}}{\text{SST}}
     \]
-    $R^2$ is the \textbf{proportion of the variability in $y$ that the line explains}. It is always between 0 and 1. With one predictor, $R^2 = r^2$.
+    \begin{itemize}
+      \item \textbf{Interpretation:} The \textbf{proportion of variability in $y$ explained by the linear model} ($0 \leq R^2 \leq 1$).
+      \item \textbf{Simple regression:} With a single predictor $x$, $R^2$ equals the squared correlation ($R^2 = r^2$).
+    \end{itemize}
   \end{block}
 \end{frame}
 
-% SLIDE 65
-\begin{frame}{Example 7.22: $R^2$ for the Five Students}
+% SLIDE 69
+\begin{frame}{Example 7.21: $R^2$ for the Five Students}
+  \small
   \begin{block}{Question}
-    The marks are 52, 60, 61, 73 and 74, with $\bar{y} = 64$. The least squares line has $\text{SSE} = 25.1$. Find $R^2$ in two ways, and interpret it.
+    For the five-student data, the marks are $52, 60, 61, 73,$ and $74$ ($\bar{y} = 64$), and the least squares line has $\text{SSE} = 25.1$. Compute $R^2$ in two ways, and interpret the result.
   \end{block}
-  \begin{exampleblock}{Solution}
-    \textbf{From the sums of squares:}
-    \[
-      \text{SST} = S_{yy} = (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 350
-    \]
-    \[
-      R^2 = 1 - \frac{25.1}{350} = 1 - 0.072 = \mathbf{0.93}
-    \]
-    \textbf{From the correlation:} $R^2 = r^2 = (0.963)^2 = \mathbf{0.93}$ \\[0.15cm]
-    \textbf{Interpretation:} the hours studied explain about \textbf{93\%} of the variability in the marks.
-  \end{exampleblock}
+  \begin{enumerate}
+    \item \textbf{From sums of squares:}
+      \[
+        \text{SST} = S_{yy} = (-12)^2 + (-4)^2 + (-3)^2 + 9^2 + 10^2 = 350
+      \]
+      \[
+        R^2 = 1 - \frac{\text{SSE}}{\text{SST}} = 1 - \frac{25.1}{350} \approx 1 - 0.072 = \mathbf{0.93}
+      \]
+    \item \textbf{From correlation:} $R^2 = r^2 = (0.963)^2 \approx \mathbf{0.93}$.
+  \end{enumerate}
+  \textbf{Interpretation:} About \textbf{93\%} of the variability in exam marks is explained by the linear relationship with hours studied.
 \end{frame}
 
-% SLIDE 66
-\begin{frame}{Example 7.23: From $R^2$ to $r$}
-  \begin{block}{Question}
-    \begin{enumerate}
-      \item For Elmhurst, $\text{SST} = 1461$ and $\text{SSE} = 1098$. Find and interpret $R^2$.
-      \item Find $r$ from $R^2$.
-      \item For Old Faithful, $R^2 = 0.811$ and the slope is 10.7. Find $r$.
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item $R^2 = 1 - 1098/1461 = 1 - 0.75 = \mathbf{0.25}$. Family income explains about \textbf{25\%} of the variability in gift aid. The other 75\% comes from things that are not in the model.
-      \item $\sqrt{0.25} = 0.5$. The slope is \textbf{negative}, so $r = \mathbf{-0.5}$.
-      \item $\sqrt{0.811} = 0.90$. The slope is \textbf{positive}, so $r = \mathbf{0.90}$.
-    \end{enumerate}
-    The square root does not show the sign. The \textbf{sign of the slope} does.
-  \end{exampleblock}
-\end{frame}
-
-% SLIDE 67
+% SLIDE 70
 \begin{frame}{What $R^2$ Does Not Tell Us}
+  \small
   \begin{itemize}
-    \item \textbf{It does not show that a line is the right model.} A curved relationship can have a large $R^2$. Look at the residual plot.
-    \item \textbf{It does not show a cause.} It only measures how well the line fits.
-    \item \textbf{A small $R^2$ is not always bad.} People are hard to predict, so an $R^2$ of 0.25 can still be useful.
-    \item \textbf{It is not a percentage of correct predictions.} $R^2 = 0.93$ does not mean that 93\% of the predictions are right.
-    \item \textbf{It is not the slope.} A steep line can fit badly, and a flat line can fit well.
+    \item \textbf{Not a test of linearity:} A curved relationship can still have a high $R^2$---always check the residual plot.
+    \item \textbf{Not proof of causation:} $R^2$ measures the strength of a linear fit, not whether $x$ causes $y$.
+    \item \textbf{Small $R^2$ can still be useful:} In fields with high natural variability (such as human behavior), $R^2 = 0.25$ can still be meaningful.
+    \item \textbf{Not prediction accuracy:} $R^2 = 0.93$ does \emph{not} mean that 93\% of predictions are correct.
+    \item \textbf{Not the slope:} A steep line can fit poorly (low $R^2$), and a nearly flat line can fit tightly (high $R^2$).
   \end{itemize}
-  \begin{block}{Remember the Limits}
+  \begin{block}{Remember the Bounds}
     \centering
     $-1 \leq r \leq 1$ \qquad and \qquad $0 \leq R^2 \leq 1$
   \end{block}
 \end{frame}
 
-% SLIDE 68
-\begin{frame}{Example 7.24: Changing the Range of $x$}
+% SLIDE 71
+\begin{frame}{Example 7.22: Changing the Range of $x$}
   \begin{figtext}[0.50]{fig_ch7_faithful.png}
     \small
     \begin{block}{Question}
-      For all 272 eruptions, $r = 0.90$. Suppose we keep only the 175 eruptions that are longer than 3 minutes. Will the correlation be larger or smaller?
+      Across all $n = 272$ eruptions, $r = 0.90$. If we keep only the $175$ eruptions longer than 3 minutes, will $r$ become larger or smaller?
     \end{block}
-    \begin{exampleblock}{Solution}
-      It is much \textbf{smaller}: $r = 0.37$. \\[0.1cm]
-      In the group on the right, the scatter around the line is about the same, but $x$ covers a \textbf{shorter range}. The upward trend is harder to see. \\[0.1cm]
-      A correlation describes only the \textbf{range of $x$} that was studied.
-    \end{exampleblock}
+    It becomes much \textbf{smaller}: $r = 0.37$.
+
+    \vspace{0.1cm}
+    Within the right-hand cluster alone, the vertical scatter around the line is similar, but $x$ spans a much \textbf{narrower range}, making the upward trend harder to distinguish.
+
+    \vspace{0.1cm}
+    \textbf{Takeaway:} Correlation always depends on the \textbf{range of $x$} being studied.
   \end{figtext}
-\end{frame}
-
-% =============================================================
-\section{Categorical Predictors with Two Levels}
-% =============================================================
-
-% SLIDE 69
-\begin{frame}{Turning a Category into a Number}
-  A line needs numbers, but a predictor can be \textbf{categorical}. When it has \textbf{two levels}, we use an \textbf{indicator variable}, which is 0 or 1.
-  \begin{block}{Mario Kart Wii: Used or New?}
-    \[
-      \text{new} = \begin{cases} 1 & \text{if the game is new} \\ 0 & \text{if the game is used} \end{cases}
-      \qquad\qquad
-      \widehat{\text{price}} = 42.87 + 10.90 \times \text{new}
-    \]
-  \end{block}
-  \begin{itemize}
-    \item The level with the value 0 is the \textbf{baseline}. Here, it is \textbf{used}.
-    \item \textbf{Used} ($\text{new} = 0$): the prediction is $42.87 + 10.90(0) = 42.87$, which is $b_0$.
-    \item \textbf{New} ($\text{new} = 1$): the prediction is $42.87 + 10.90(1) = 53.77$, which is $b_0 + b_1$.
-  \end{itemize}
-\end{frame}
-
-% SLIDE 70
-\begin{frame}{The Line Connects Two Averages}
-  \begin{figtext}[0.55]{fig_ch7_mariokart.png}
-    \begin{itemize}
-      \item The \textbf{intercept} is the \textbf{average} price of the used games (the baseline): \$42.87.
-      \item The \textbf{slope} is the \textbf{difference} between the two averages: $53.77 - 42.87 = 10.90$ dollars.
-      \item Only $x = 0$ and $x = 1$ have a meaning. A game cannot be ``half new''.
-    \end{itemize}
-  \end{figtext}
-\end{frame}
-
-% SLIDE 71
-\begin{frame}{Example 7.25: Birth Weight and Smoking}
-  \small
-  \begin{block}{Question}
-    A sample of 981 births in the United States gives the line $\widehat{\text{weight}} = 7.27 - 0.59 \times \text{smoker}$, with weight in pounds. Here, smoker is 1 if the mother smokes and 0 if she does not.
-    \begin{enumerate}
-      \item What is the average birth weight in each group?
-      \item Interpret the slope.
-      \item Does this prove that smoking causes low birth weight?
-    \end{enumerate}
-  \end{block}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item Non-smokers: \textbf{7.27} pounds. Smokers: $7.27 - 0.59 = \mathbf{6.68}$ pounds.
-      \item Babies of mothers who smoke weigh \textbf{0.59 pounds less}, on average.
-      \item \textbf{Not by itself.} The data are observational, so there may be confounding variables.
-    \end{enumerate}
-  \end{exampleblock}
 \end{frame}
 
 % =============================================================
@@ -1452,162 +1456,165 @@
 % =============================================================
 
 % SLIDE 72
-\begin{frame}{Outliers, Leverage and Influence}
+\begin{frame}{Outliers, Leverage, and Influence}
+  \small
   \begin{block}{Outlier}
-    A point that falls \textbf{far from the rest of the points}.
+    An observation that falls \textbf{far from the overall pattern} of the rest of the data (usually with a large residual).
   \end{block}
-  \begin{block}{Point with High Leverage}
-    A point that is \textbf{far from the centre in the $x$ direction}. It has the \textbf{potential} to pull the line, like a person who sits at the end of a seesaw.
+  \begin{block}{High-Leverage Point}
+    An observation whose $x$-value lies \textbf{far from $\bar{x}$}. Like a person sitting at the end of a seesaw, it has the \textbf{potential} to pull the regression line.
   \end{block}
   \begin{alertblock}{Influential Point}
-    A point that \textbf{really changes the slope}. To check, fit the line \textbf{with} and \textbf{without} the point, and compare.
+    An observation that \textbf{substantially changes the regression line} (especially the slope) when removed. To check, fit the line \textbf{with} and \textbf{without} the point and compare.
   \end{alertblock}
-  A point is influential when it is \textbf{far away in $x$} and \textbf{does not follow the pattern} of the other points.
+  \textbf{Key rule:} A point is typically influential when it has \textbf{high leverage} (extreme $x$) \emph{and} \textbf{breaks the linear pattern} of the remaining points.
 \end{frame}
 
 % SLIDE 73
-\begin{frame}{Example 7.26: Four Outliers}
+\begin{frame}{Example 7.23: Four Outliers}
   \begin{center}
-    \lectureimage[width=\textwidth,height=0.56\textheight,keepaspectratio]{fig_ch7_outliers.png}
+    \lectureimage[width=\textwidth,height=0.51\textheight,keepaspectratio]{fig_ch7_outliers.png}
   \end{center}
+  \small
   \begin{block}{Question}
-    In each graph, does the triangle have high leverage? Is it influential?
+    For each of the four scatterplots, determine whether the highlighted triangle:
+    \begin{enumerate}
+      \item has \textbf{high leverage}, and
+      \item is \textbf{influential} on the least squares line.
+    \end{enumerate}
   \end{block}
 \end{frame}
 
 % SLIDE 74
-\begin{frame}{Example 7.26: Solution}
+\begin{frame}{Example 7.23: Solution}
+  \small
   \begin{center}
-    \begin{tabular}{@{} c l l >{\raggedright\arraybackslash}p{0.52\linewidth} @{}}
+    \begin{tabular}{@{} c l l >{\raggedright\arraybackslash}p{0.50\linewidth} @{}}
       \toprule
-      & \textbf{Leverage} & \textbf{Influential?} & \textbf{Why} \\
+      \textbf{Panel} & \textbf{Leverage} & \textbf{Influential?} & \textbf{Why} \\
       \midrule
-      \textbf{A} & Low & No & It is in the middle of $x$. The two lines are almost the same \\
+      \textbf{A} & Low & No & Lies near $\bar{x}$, so the two lines are nearly identical. \\
       \addlinespace[0.12cm]
-      \textbf{B} & High & No & It is far away in $x$, but it follows the pattern \\
+      \textbf{B} & High & No & Far from $\bar{x}$, but follows the existing linear pattern. \\
       \addlinespace[0.12cm]
-      \textbf{C} & High & \textbf{Yes} & It does not follow the pattern, and it pulls the line down \\
+      \textbf{C} & High & \textbf{Yes} & Far from $\bar{x}$ and breaks the pattern, pulling the line downward. \\
       \addlinespace[0.12cm]
-      \textbf{D} & High & \textbf{Yes} & One point creates a trend that the other points do not have \\
+      \textbf{D} & High & \textbf{Yes} & Alone creates an artificial linear trend where none exists. \\
       \bottomrule
     \end{tabular}
   \end{center}
-  \begin{block}{Compare B and C}
-    Both points have high leverage. The difference is whether the point \textbf{agrees} with the others.
+  \vspace{0.1cm}
+  \begin{block}{Key Contrast: Panels B vs.\ C}
+    Both triangles have \textbf{high leverage} but only C is \textbf{influential}. High leverage creates the \emph{potential} for influence; breaking the pattern turns that potential into a large shift in the line.
   \end{block}
 \end{frame}
 
 % SLIDE 75
 \begin{frame}{One Point Can Change the Whole Line}
   \begin{center}
-    \lectureimage[width=\textwidth,height=0.52\textheight,keepaspectratio]{fig_ch7_influence.png}
+    \lectureimage[width=\textwidth,height=0.50\textheight,keepaspectratio]{fig_ch7_influence.png}
   \end{center}
+  \small
   \begin{itemize}
-    \item \textbf{Left:} a sixth student studies for 3 hours, which is the mean. The line moves down a little, but its slope does not change.
-    \item \textbf{Right:} a sixth student studies for 10 hours and gets 50\%. The slope changes from \textbf{5.7} to \textbf{$-$0.5}, and the correlation from 0.96 to $-0.15$.
+    \item \textbf{Left (low leverage):} Adding a sixth student at $x = 3$ hours (equal to $\bar{x}$) shifts the line down slightly, leaving the slope unchanged.
+    \item \textbf{Right (influential):} Adding a sixth student at $(10, 50\%)$ reverses the entire trend---the slope flips from $\mathbf{5.7}$ to $\mathbf{-0.5}$, and $r$ drops from $0.96$ to $-0.15$.
   \end{itemize}
 \end{frame}
 
 % SLIDE 76
-\begin{frame}{Example 7.27: Which Point Matters Most?}
-  \begin{figtext}[0.47]{fig_ch7_faithful.png}
-    \small
-    \begin{block}{Question}
-      We add \textbf{one} point to this graph. Which point would change the slope the most?
-      \begin{center}
-        \begin{tabular}{@{}ll@{}}
-          \textbf{(a)} $(3.5, 71)$ & \textbf{(b)} $(3.5, 45)$ \\
-          \textbf{(c)} $(5, 87)$ & \textbf{(d)} $(5, 45)$
-        \end{tabular}
-      \end{center}
-    \end{block}
-    \begin{exampleblock}{Solution}
-      The answer is \textbf{(d)}. It is far from the centre of $x$ \textbf{and} far from the line, which predicts 87 there. \\[0.1cm]
-      (a) is in the middle, on the line. (b) is far from the line, but in the middle of $x$, so it cannot tilt the line. (c) has more leverage, but it is on the line.
-    \end{exampleblock}
-  \end{figtext}
-\end{frame}
-
-% SLIDE 77
 \begin{frame}{What Should We Do with an Outlier?}
+  \small
   \begin{enumerate}
-    \item \textbf{Look for a mistake.} Was a number typed incorrectly? Are the units right? If it is a mistake, correct it.
-    \item \textbf{Ask whether it belongs.} Does the point come from the same population as the others?
-    \item \textbf{Fit the line twice}, with and without the point, and report \textbf{both} results.
-    \item \textbf{Explain} what you did and why.
+    \item \textbf{Check for data errors:} Look for typos, recording mistakes, or mismatched units. If an error is confirmed, correct it.
+    \item \textbf{Verify population membership:} Ask whether the observation truly belongs to the same population being studied.
+    \item \textbf{Compare both fits:} Fit the regression line \textbf{with} and \textbf{without} the point to assess its influence, and report \textbf{both} results.
+    \item \textbf{Document your decision:} Clearly explain what you did with the point and why.
   \end{enumerate}
-  \begin{alertblock}{Do Not Delete a Point Because It Is Inconvenient}
-    Unusual points are often the most interesting ones. A bank that ignores its largest losses will not understand its risk.
+  \begin{alertblock}{Never Delete a Point Just Because It Is Inconvenient}
+    Unusual observations are often the most informative ones; a bank that ignores its largest losses will severely underestimate its risk.
   \end{alertblock}
 \end{frame}
-
 % =============================================================
 \section{Putting It All Together}
 % =============================================================
 
-% SLIDE 78
-\begin{frame}{Example 7.28: Height and Shoulder Girth}
-  \begin{figtext}[0.45]{fig_ch7_shoulders.png}
+% SLIDE 77
+\begin{frame}{Example 7.24: Sizing Up \emph{Star Wars}}
+  \begin{figtext}[0.43]{fig_ch7_starwars.png}
     \footnotesize
     \begin{block}{Question}
-      For 507 active adults, shoulder girth ($x$) has a mean of 108.2 cm and an SD of 10.37 cm. Height ($y$) has a mean of 171.1 cm and an SD of 9.41 cm. The correlation is $r = 0.67$.
+      For $n = 58$ \emph{Star Wars} characters, height ($x$) has $\bar{x} = 174.3$\,cm and $s_x = 35.8$\,cm; mass ($y$) has $\bar{y} = 75.6$\,kg and $s_y = 29.3$\,kg. The correlation is $r = 0.75$.
       \begin{enumerate}
         \item Describe the relationship.
-        \item Find the least squares line.
-        \item Find and interpret $R^2$.
-        \item Predict the height of a person with a girth of 100 cm. This person is 160 cm tall. Find the residual.
-        \item A one-year-old has a girth of 56 cm. Should we use this line?
+        \item Find the least squares regression line.
+        \item Compute and interpret $R^2$.
+        \item Darth Vader is 202\,cm tall and 136\,kg. Predict his mass, and interpret the residual.
+        \item A Yoda action figure is 10\,cm tall. Should we use this line to predict its mass?
+        \item Jabba the Hutt (175\,cm, 1358\,kg) was left out. Would he have \textbf{high leverage}?
       \end{enumerate}
     \end{block}
   \end{figtext}
 \end{frame}
 
-% SLIDE 79
-\begin{frame}{Example 7.28: Solution}
-  \begin{exampleblock}{Solution}
-    \begin{enumerate}
-      \item The relationship is \textbf{positive}, \textbf{linear} and \textbf{moderately strong}.
-      \item $b_1 = \dfrac{9.41}{10.37}(0.67) = \mathbf{0.608}$ and $b_0 = 171.1 - 0.608(108.2) = \mathbf{105.3}$
-        \[
-          \widehat{\text{height}} = 105.3 + 0.608 \times \text{girth}
-        \]
-      \item $R^2 = (0.67)^2 = \mathbf{0.45}$. Shoulder girth explains about 45\% of the variability in height.
-      \item $\widehat{\text{height}} = 105.3 + 0.608(100) = \mathbf{166.1}$ cm. The residual is $160 - 166.1 = \mathbf{-6.1}$ cm, so the line \textbf{overestimates} this height by 6.1 cm.
-      \item \textbf{No.} These are adults with a girth from about 86 to 135 cm. This would be \textbf{extrapolation}: the line predicts 139 cm, far too tall for a one-year-old.
-    \end{enumerate}
-  \end{exampleblock}
+% SLIDE 78
+\begin{frame}{Example 7.24: Solution}
+  \footnotesize
+  \begin{enumerate}
+    \item The relationship is \textbf{positive}, roughly \textbf{linear}, and \textbf{moderately strong}.
+    \vspace{0.05cm}
+    \item $b_1 = r\,\dfrac{s_y}{s_x} = 0.75 \times \dfrac{29.3}{35.8} \approx \mathbf{0.614}$ and $b_0 = \bar{y} - b_1 \bar{x} = 75.6 - 0.614(174.3) \approx \mathbf{-31.4}$, giving:
+      \[
+        \widehat{\text{mass}} = -31.4 + 0.614 \times \text{height}
+      \]
+    \item $R^2 = r^2 = (0.75)^2 \approx \mathbf{0.56}$. About \textbf{56\%} of the variability in mass is explained by the linear relationship with height.
+    \vspace{0.05cm}
+    \item At $\text{height} = 202$: $\widehat{\text{mass}} = -31.4 + 0.614(202) \approx \mathbf{92.6}$\,kg. \\
+      Residual: $e = y - \hat{y} = 136 - 92.6 = \mathbf{43.4}$\,kg, so the line \textbf{underestimates} Darth Vader's mass by 43.4\,kg.
+    \vspace{0.05cm}
+    \item \textbf{No.} The heights in the data go from 66 to 234\,cm, so predicting at 10\,cm is \textbf{extrapolation}. The line predicts $-25.3$\,kg, and a mass cannot be negative.
+    \vspace{0.05cm}
+    \item \textbf{No.} His height is almost equal to $\bar{x}$, so he has \textbf{low leverage}. He is still an extreme \textbf{outlier}: with him, the slope barely changes (0.61 to 0.62), but the line moves up by about 22\,kg and $r$ falls from $0.75$ to $0.13$.
+  \end{enumerate}
 \end{frame}
 
-% SLIDE 80
+% SLIDE 79
 \begin{frame}{The Formulas of Chapter 7}
+  \small
   \begin{center}
-    \renewcommand{\arraystretch}{1.6}
-    \begin{tabular}{@{} l l l @{}}
+    \renewcommand{\arraystretch}{1.65}
+    \begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{0.34\linewidth} @{}}
       \toprule
-      \textbf{Quantity} & \textbf{Formula} & \textbf{Remember} \\
+      \textbf{Quantity} & \textbf{Formula} & \textbf{Key Reminder} \\
       \midrule
-      Predicted value & $\hat{y} = b_0 + b_1 x$ & An average, not a guarantee \\
-      Residual & $e = y - \hat{y}$ & Data $-$ Fit \\
-      Slope & $b_1 = \dfrac{S_{xy}}{S_{xx}} = \dfrac{s_y}{s_x}\, r$ & Same sign as $r$ \\
-      Intercept & $b_0 = \bar{y} - b_1 \bar{x}$ & The line passes through $(\bar{x}, \bar{y})$ \\
-      $R$-squared & $R^2 = r^2 = 1 - \dfrac{\text{SSE}}{\text{SST}}$ & Between 0 and 1 \\
+      Predicted value & $\hat{y} = b_0 + b_1 x$ & Predicted average, not a guarantee \\
+      Residual & $e = y - \hat{y}$ & Observed $-$ Predicted (Data $-$ Fit) \\
+      Slope & $b_1 = \dfrac{S_{xy}}{S_{xx}} = r\,\dfrac{s_y}{s_x}$ & Always shares the same sign as $r$ \\
+      Intercept & $b_0 = \bar{y} - b_1 \bar{x}$ & Line always passes through $(\bar{x}, \bar{y})$ \\
+      $R$-squared & $R^2 = r^2 = 1 - \dfrac{\text{SSE}}{\text{SST}}$ & Always satisfies $0 \leq R^2 \leq 1$ \\
       \bottomrule
     \end{tabular}
   \end{center}
 \end{frame}
 
-% SLIDE 81
+% SLIDE 80
 \begin{frame}{A Checklist for Any Regression Question}
+  \small
   \begin{enumerate}
-    \item \textbf{Plot} the data. Is the relationship roughly linear? Are there outliers?
-    \item Name the \textbf{predictor}, the \textbf{outcome} and their \textbf{units}.
-    \item Find the \textbf{line}: slope first, then intercept.
-    \item \textbf{Interpret} the slope with units and ``on average''.
-    \item \textbf{Predict}, but only inside the range of the data.
-    \item \textbf{Judge} the fit with a residual plot and $R^2$.
+    \item \textbf{Plot the data:} Check whether the relationship is roughly linear and look for outliers.
+    \vspace{0.04cm}
+    \item \textbf{Identify variables:} Name the \textbf{predictor} ($x$), the \textbf{response} ($y$), and their \textbf{units}.
+    \vspace{0.04cm}
+    \item \textbf{Fit the line:} Compute the \textbf{slope} ($b_1$) first, then the \textbf{intercept} ($b_0$).
+    \vspace{0.04cm}
+    \item \textbf{Interpret in context:} State the slope using variable names, units, and \textbf{``on average''}.
+    \vspace{0.04cm}
+    \item \textbf{Predict carefully:} Only predict within the observed range of $x$ (avoid extrapolation).
+    \vspace{0.04cm}
+    \item \textbf{Assess the fit:} Evaluate the model using both the \textbf{residual plot} and $R^2$.
   \end{enumerate}
-  \begin{block}{Next: Chapters 8 and 9}
-    One predictor is often not enough. \textbf{Chapter 8} uses several predictors at once, and \textbf{Chapter 9} predicts an outcome with only two values, such as yes or no.
+  \vspace{0.08cm}
+  \begin{block}{Looking Ahead: Chapters 8 and 9}
+    One predictor is often not enough. \textbf{Chapter 8} extends regression to multiple predictors at once, and \textbf{Chapter 9} models binary outcomes (such as yes/no).
   \end{block}
 \end{frame}
 

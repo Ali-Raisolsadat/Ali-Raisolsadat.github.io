@@ -316,38 +316,21 @@ document.addEventListener("DOMContentLoaded", function () {
 ::: {.question-card}
 ### Question 1
 
-A crop scientist on Prince Edward Island records information about potato fields at the end of the growing season. Part of the data frame is shown below.
+A vet clinic records each dog's **breed**, **weight (kg)**, **number of visits this year** and **size category** (small, medium, large).
 
-| field_id | variety | soil_type | irrigated | fertilizer (kg/ha) | blight | yield (t/ha) |
-|:--|:--|:--|:--|--:|:--|--:|
-| F01 | Russet Burbank | sandy loam | yes | 150 | none | 38.2 |
-| F02 | Yukon Gold | loam | no | 120 | mild | 31.5 |
-| F03 | Shepody | sandy loam | no | 140 | severe | 24.9 |
-| F04 | Russet Burbank | clay loam | yes | 160 | mild | 35.7 |
-| F05 | Yukon Gold | loam | yes | 130 | none | 36.1 |
-| F06 | Shepody | sandy loam | no | 110 | mild | 29.4 |
-
-1. What does one row (one case) of this data frame represent?
-2. How many observations (cases) and how many variables are shown? Is `field_id` a variable or an **identifier**?
-3. Classify each of the other six variables as numerical (continuous or discrete) or categorical (nominal or ordinal).
-4. Write one question about these fields that the scientist could answer with a **numerical** summary, and one that would need a **categorical** summary.
-5. Could these data be stored in a **matrix**, or do they need a **data frame**? Explain.
+1. What is a case?
+2. Classify each variable as numerical (continuous or discrete) or categorical (nominal or ordinal).
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Each row is one **potato field**. The field is the case (observational unit).
-2. There are $6$ observations and $7$ columns. `field_id` is an **identifier**: a unique label that tracks each row. It does not measure a characteristic of the field, so it is not counted as a variable. There are $6$ variables.
-3. Classification:
-    - `variety`: categorical, nominal (no natural order).
-    - `soil_type`: categorical, nominal.
-    - `irrigated`: categorical, nominal (two levels, yes and no).
-    - `fertilizer`: numerical, continuous (an amount that can take any value in a range).
-    - `blight`: categorical, **ordinal** (none < mild < severe).
-    - `yield`: numerical, continuous.
-4. Many answers are possible. Numerical: *What is the average yield of irrigated fields?* Categorical: *What proportion of fields had severe blight?*
-5. A **data frame**. The columns hold different data types (text such as `variety`, numbers such as `yield`), and a matrix requires every entry to be the same data type.
+1. Each **dog** is a case.
+2. Classification:
+    - Breed: categorical, nominal.
+    - Weight: numerical, continuous.
+    - Number of visits: numerical, discrete.
+    - Size category: categorical, ordinal (small < medium < large).
 
 </div>
 </details>
@@ -387,29 +370,37 @@ Classify each variable as **numerical** (continuous or discrete) or **categorica
 ::: {.question-card}
 ### Question 3
 
-In a clinical trial of a new nasal-spray flu vaccine, $1200$ adult volunteers were randomly split into two groups of $600$. One group received the vaccine and the other received a placebo spray. Researchers recorded whether each volunteer caught the flu during the following season.
+Twelve students were asked how they usually get to campus. Their answers are below.
 
-| Group | Flu | No flu | Total |
-|:--|--:|--:|--:|
-| Vaccine | $18$ | $582$ | $600$ |
-| Placebo | $42$ | $558$ | $600$ |
-| Total | $60$ | $1140$ | $1200$ |
+| Student | Mode | Student | Mode | Student | Mode |
+|:--|:--|:--|:--|:--|:--|
+| 1 | Car | 5 | Bike | 9 | Car |
+| 2 | Walk | 6 | Car | 10 | Walk |
+| 3 | Bus | 7 | Walk | 11 | Car |
+| 4 | Car | 8 | Bus | 12 | Bus |
 
-1. Which group serves as the **baseline** for comparison? What proportion of the vaccine group caught the flu? What proportion of the placebo group?
-2. Calculate the difference between the two proportions and describe it in plain language.
-3. What proportion of all $1200$ volunteers caught the flu?
-4. A friend says, "The vaccine group had fewer cases, so the vaccine definitely works." Explain why **variation** makes this conclusion too quick, and write the statistical question that a careful researcher would ask instead.
-5. The volunteers were adults who signed up for the trial. Can the results be applied to children? Explain.
+1. How many observations and how many variables are there? (Is the student number a variable or an identifier?) What type of variable is the mode of travel?
+2. List the levels of the mode of travel.
+3. Count how many students use each mode and calculate the proportion for each level.
+4. What should the proportions add up to? Check your answer to part 3.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. The **placebo group** is the baseline: it shows what happens without the vaccine. Vaccine: $$\frac{18}{600}=0.03$$ Placebo: $$\frac{42}{600}=0.07$$
-2. $$0.07-0.03=0.04$$ The flu rate in the placebo group was $4$ percentage points higher than in the vaccine group. Equivalently, $3\%$ of vaccinated volunteers caught the flu compared with $7\%$ of those who received the placebo.
-3. $$\frac{60}{1200}=0.05$$ So $5\%$ of all volunteers caught the flu.
-4. Data vary naturally from one sample to another, so two groups would rarely have exactly the same flu rate even if the vaccine did nothing. The careful question is: *Is the observed difference of $4$ percentage points large enough to be convincing evidence that the vaccine works, or could a difference this large easily happen by chance alone?* (We will learn how to answer this in the inference chapters.)
-5. Not directly. The volunteers were adults, so the results describe adults like those in the study. Children may respond differently to the vaccine, so a separate study with children would be needed.
+1. There are $12$ observations (students). The student number is an **identifier**, not a variable, so there is $1$ variable: the mode of travel, which is categorical (nominal).
+2. The levels are Bike, Bus, Car and Walk.
+3. The counts and proportions are:
+
+| Mode | Count | Proportion |
+|:--|--:|--:|
+| Car | $5$ | $5/12\approx0.417$ |
+| Walk | $3$ | $3/12=0.250$ |
+| Bus | $3$ | $3/12=0.250$ |
+| Bike | $1$ | $1/12\approx0.083$ |
+| Total | $12$ | $1.000$ |
+
+4. They should add up to $1$: $0.417+0.250+0.250+0.083=1.000$.
 
 </div>
 </details>
@@ -468,6 +459,67 @@ Decide whether each study is an **observational study** or an **experiment**. Th
 ::: {.question-card}
 ### Question 6
 
+A crop scientist on Prince Edward Island records information about potato fields at the end of the growing season. Part of the data frame is shown below.
+
+| field_id | variety | soil_type | irrigated | fertilizer (kg/ha) | blight | yield (t/ha) |
+|:--|:--|:--|:--|--:|:--|--:|
+| F01 | Russet Burbank | sandy loam | yes | 150 | none | 38.2 |
+| F02 | Yukon Gold | loam | no | 120 | mild | 31.5 |
+| F03 | Shepody | sandy loam | no | 140 | severe | 24.9 |
+| F04 | Russet Burbank | clay loam | yes | 160 | mild | 35.7 |
+| F05 | Yukon Gold | loam | yes | 130 | none | 36.1 |
+| F06 | Shepody | sandy loam | no | 110 | mild | 29.4 |
+
+1. What does one row (one case) of this data frame represent?
+2. How many observations (cases) and how many variables are shown? Is `field_id` a variable or an **identifier**?
+3. Classify each of the other six variables as numerical (continuous or discrete) or categorical (nominal or ordinal).
+4. Write one question about these fields that the scientist could answer with a **numerical** summary, and one that would need a **categorical** summary.
+5. Could these data be stored in a **matrix**, or do they need a **data frame**? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Each row is one **potato field**. The field is the case (observational unit).
+2. There are $6$ observations and $7$ columns. `field_id` is an **identifier**: a unique label that tracks each row. It does not measure a characteristic of the field, so it is not counted as a variable. There are $6$ variables.
+3. Classification:
+    - `variety`: categorical, nominal (no natural order).
+    - `soil_type`: categorical, nominal.
+    - `irrigated`: categorical, nominal (two levels, yes and no).
+    - `fertilizer`: numerical, continuous (an amount that can take any value in a range).
+    - `blight`: categorical, **ordinal** (none < mild < severe).
+    - `yield`: numerical, continuous.
+4. Many answers are possible. Numerical: *What is the average yield of irrigated fields?* Categorical: *What proportion of fields had severe blight?*
+5. A **data frame**. The columns hold different data types (text such as `variety`, numbers such as `yield`), and a matrix requires every entry to be the same data type.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 7
+
+A survey of $1000$ students finds that those who drink more coffee tend to have a **lower** GPA. The result is illustrative.
+
+1. What are the explanatory and response variables?
+2. Is the association positive or negative?
+3. Does coffee **cause** lower grades? Explain.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Explanatory: coffee consumption. Response: GPA.
+2. **Negative**: a higher coffee consumption tends to go with a lower GPA.
+3. **We cannot conclude that.** This is an observational study. For example, students who sleep less or work part-time may drink more coffee *and* have less time to study.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 8
+
 The three scatterplots below show illustrative data collected at a Charlottetown ice-cream shop on $40$ summer days.
 
 ```{r q6-assoc, fig.width=10, fig.height=3.8, out.width="100%"}
@@ -509,46 +561,38 @@ ggplot(assoc, aes(x, y)) +
 :::
 
 ::: {.question-card}
-### Question 7
+### Question 9
 
-Twelve students were asked how they usually get to campus. Their answers are below.
+In a clinical trial of a new nasal-spray flu vaccine, $1200$ adult volunteers were randomly split into two groups of $600$. One group received the vaccine and the other received a placebo spray. Researchers recorded whether each volunteer caught the flu during the following season.
 
-| Student | Mode | Student | Mode | Student | Mode |
-|:--|:--|:--|:--|:--|:--|
-| 1 | Car | 5 | Bike | 9 | Car |
-| 2 | Walk | 6 | Car | 10 | Walk |
-| 3 | Bus | 7 | Walk | 11 | Car |
-| 4 | Car | 8 | Bus | 12 | Bus |
+| Group | Flu | No flu | Total |
+|:--|--:|--:|--:|
+| Vaccine | $18$ | $582$ | $600$ |
+| Placebo | $42$ | $558$ | $600$ |
+| Total | $60$ | $1140$ | $1200$ |
 
-1. How many observations and how many variables are there? (Is the student number a variable or an identifier?) What type of variable is the mode of travel?
-2. List the levels of the mode of travel.
-3. Count how many students use each mode and calculate the proportion for each level.
-4. What should the proportions add up to? Check your answer to part 3.
+1. Which group serves as the **baseline** for comparison? What proportion of the vaccine group caught the flu? What proportion of the placebo group?
+2. Calculate the difference between the two proportions and describe it in plain language.
+3. What proportion of all $1200$ volunteers caught the flu?
+4. A friend says, "The vaccine group had fewer cases, so the vaccine definitely works." Explain why **variation** makes this conclusion too quick, and write the statistical question that a careful researcher would ask instead.
+5. The volunteers were adults who signed up for the trial. Can the results be applied to children? Explain.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. There are $12$ observations (students). The student number is an **identifier**, not a variable, so there is $1$ variable: the mode of travel, which is categorical (nominal).
-2. The levels are Bike, Bus, Car and Walk.
-3. The counts and proportions are:
-
-| Mode | Count | Proportion |
-|:--|--:|--:|
-| Car | $5$ | $5/12\approx0.417$ |
-| Walk | $3$ | $3/12=0.250$ |
-| Bus | $3$ | $3/12=0.250$ |
-| Bike | $1$ | $1/12\approx0.083$ |
-| Total | $12$ | $1.000$ |
-
-4. They should add up to $1$: $0.417+0.250+0.250+0.083=1.000$.
+1. The **placebo group** is the baseline: it shows what happens without the vaccine. Vaccine: $$\frac{18}{600}=0.03$$ Placebo: $$\frac{42}{600}=0.07$$
+2. $$0.07-0.03=0.04$$ The flu rate in the placebo group was $4$ percentage points higher than in the vaccine group. Equivalently, $3\%$ of vaccinated volunteers caught the flu compared with $7\%$ of those who received the placebo.
+3. $$\frac{60}{1200}=0.05$$ So $5\%$ of all volunteers caught the flu.
+4. Data vary naturally from one sample to another, so two groups would rarely have exactly the same flu rate even if the vaccine did nothing. The careful question is: *Is the observed difference of $4$ percentage points large enough to be convincing evidence that the vaccine works, or could a difference this large easily happen by chance alone?* (We will learn how to answer this in the inference chapters.)
+5. Not directly. The volunteers were adults, so the results describe adults like those in the study. Children may respond differently to the vaccine, so a separate study with children would be needed.
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 8
+### Question 10
 
 Read the study description and answer the questions.
 
@@ -574,66 +618,53 @@ Read the study description and answer the questions.
 </details>
 :::
 
-::: {.question-card}
-### Question 9
+## Practice for the Labs
 
-A vet clinic records each dog's **breed**, **weight (kg)**, **number of visits this year** and **size category** (small, medium, large).
-
-1. What is a case?
-2. Classify each variable as numerical (continuous or discrete) or categorical (nominal or ordinal).
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1. Each **dog** is a case.
-2. Classification:
-    - Breed: categorical, nominal.
-    - Weight: numerical, continuous.
-    - Number of visits: numerical, discrete.
-    - Size category: categorical, ordinal (small < medium < large).
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 10
-
-In a flu vaccine trial, $400$ volunteers are randomly assigned to two groups. In the vaccine group, $12$ of the $200$ volunteers catch the flu. In the placebo group, $30$ of the $200$ volunteers catch the flu. The numbers are illustrative.
-
-1. Is this an observational study or an experiment?
-2. What proportion of each group caught the flu?
-3. What is the difference between the two proportions? Describe it in words.
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1. A **randomized experiment**: the volunteers were randomly assigned to the vaccine or the placebo.
-2. Vaccine: $$\frac{12}{200}=0.06$$ Placebo: $$\frac{30}{200}=0.15$$
-3. $$0.15-0.06=0.09$$ The flu rate was $9$ **percentage points lower** in the vaccine group than in the placebo group.
-
-</div>
-</details>
-:::
+Questions 11 and 12 prepare you for **Lab 1**, and they use R. Work out each answer on paper first, and then run the code to check it.
 
 ::: {.question-card}
 ### Question 11
 
-A survey of $1000$ students finds that those who drink more coffee tend to have a **lower** GPA. The result is illustrative.
+A campus café records the number of **hot** and **cold** drinks that it sells in each of eight weeks. The numbers are illustrative.
 
-1. What are the explanatory and response variables?
-2. Is the association positive or negative?
-3. Does coffee **cause** lower grades? Explain.
+```{r q11-cafe, echo=TRUE}
+library(tidyverse)
+
+cafe <- tibble(
+  week = 1:8,
+  hot  = c(410, 395, 402, 350, 338, 310, 285, 270),
+  cold = c(120, 135, 150, 190, 230, 260, 305, 330)
+)
+
+glimpse(cafe)
+```
+
+1. What are the dimensions of this data frame? What does each row represent?
+2. What are the variable names? What type of variable is `hot`?
+3. What command extracts just the column of cold drinks? What is the first number that it prints?
+4. Write the code for a scatterplot with `week` on the horizontal axis and `cold` on the vertical axis.
+5. Is there an apparent trend in the number of cold drinks sold? What would you change in your code to draw a line graph instead?
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. Explanatory: coffee consumption. Response: GPA.
-2. **Negative**: a higher coffee consumption tends to go with a lower GPA.
-3. **We cannot conclude that.** This is an observational study. For example, students who sleep less or work part-time may drink more coffee *and* have less time to study.
+1. There are $8$ rows (observations) and $3$ columns (variables). Each row represents **one week**.
+2. The names are `week`, `hot` and `cold`. The variable `hot` is numerical and **discrete**, because it is a count.
+3. The command is `cafe$cold`. The first number is $120$, the count for week 1.
+
+```{r q11-dollar, echo=TRUE}
+cafe$cold
+```
+
+4. The first argument is the data frame. The function `aes()` says which variable goes on each axis, and `geom_point()` draws one point for each week.
+
+```{r q11-plot, echo=TRUE, fig.width=6.5, fig.height=3.6, out.width="70%"}
+ggplot(data = cafe, aes(x = week, y = cold)) +
+  geom_point()
+```
+
+5. Yes, there is an **increasing** trend: sales of cold drinks go up every week, from $120$ to $330$. For a line graph, replace `geom_point()` with `geom_line()`.
 
 </div>
 </details>
@@ -642,21 +673,56 @@ A survey of $1000$ students finds that those who drink more coffee tend to have 
 ::: {.question-card}
 ### Question 12
 
-Sixty volunteers are randomly assigned either to walk $30$ minutes a day for eight weeks or to keep their usual routine. At the end, researchers record each volunteer's **resting heart rate** (beats per minute) and whether they **sleep better** (yes or no).
+This question uses the `cafe` data frame from Question 11. The code below adds three new variables.
 
-1. What are the cases?
-2. What are the explanatory and response variables? Classify each one as numerical or categorical.
-3. Is this an observational study or an experiment? If it is an experiment, is it randomized?
-4. If the walking group has a much lower resting heart rate, could the walking be the cause?
+```{r q12-mutate, echo=TRUE}
+cafe <- cafe %>%
+  mutate(total = hot + cold,
+         hot_ratio = hot / total,
+         more_hot = hot > cold)
+```
+
+1. Calculate the values of `total`, `hot_ratio` and `more_hot` for week 1 by hand.
+2. What kind of data does `more_hot` contain? In which weeks is it `FALSE`?
+3. Explain in words what `<-` and `%>%` do in this code.
+4. Write the code for a line graph of `hot_ratio` over the eight weeks. What do you expect to see?
+5. What does the code below do? Which week is in the first row of the result?
+
+```{r q12-arrange, echo=TRUE, eval=FALSE}
+cafe %>%
+  arrange(desc(total))
+```
+
+6. Write the code that finds the minimum and the maximum of `total`.
 
 <details class="solution">
 <summary>Show solution</summary>
 <div class="solution-body">
 
-1. The cases are the $60$ volunteers.
-2. Explanatory: **group**, walking or usual routine (categorical). Responses: **resting heart rate** (numerical) and **sleeps better** (categorical).
-3. A **randomized experiment**: the researchers assigned the groups at random.
-4. **Yes.** Because of the random assignment, a large difference could be credited to the walking.
+1. `total` is $410+120=530$. `hot_ratio` is $410/530\approx0.774$. `more_hot` is `TRUE`, because $410>120$.
+2. It contains **logical** data: every value is `TRUE` or `FALSE`. It is `FALSE` in weeks 7 and 8, when the café sold more cold drinks than hot drinks ($285<305$ and $270<330$).
+3. The pipe `%>%` takes the `cafe` data frame and passes it to `mutate()`, which adds the new columns. The arrow `<-` saves the result under the name `cafe`, so the old data frame is replaced by the new one.
+4. The ratio should **decrease**, because hot drinks become a smaller part of the total.
+
+```{r q12-plot, echo=TRUE, fig.width=6.5, fig.height=3.6, out.width="70%"}
+ggplot(data = cafe, aes(x = week, y = hot_ratio)) +
+  geom_line()
+```
+
+5. It sorts the weeks by `total` in **descending** order, from largest to smallest. Week 8 is first, with $270+330=600$ drinks.
+
+```{r q12-arrange-out, echo=TRUE}
+cafe %>%
+  arrange(desc(total))
+```
+
+6. Use `min()` and `max()` inside `summarize()`.
+
+```{r q12-minmax, echo=TRUE}
+cafe %>%
+  summarize(min = min(total),
+            max = max(total))
+```
 
 </div>
 </details>

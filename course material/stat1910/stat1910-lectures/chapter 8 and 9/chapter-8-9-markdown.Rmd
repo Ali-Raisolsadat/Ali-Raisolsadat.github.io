@@ -1115,7 +1115,7 @@ Software does the fitting for us. Our work is to choose the right model, read th
 
 > **In these two chapters we will learn to**
 >
-> 1. Use a **categorical** predictor with more than two levels.
+> 1. Use a **categorical** predictor with two or more levels.
 > 2. Predict and **interpret slopes** in a multiple regression model.
 > 3. Explain why a slope changes when another predictor is added.
 > 4. Compare models with the **adjusted $R^2$**, and remove predictors that do not help.
@@ -1127,7 +1127,7 @@ Every calculation can be done by hand with a **calculator**. The R code is optio
 
 | Dataset | What it contains |
 |:--|:--|
-| `mariokart` | **141 eBay auctions** of the game Mario Kart Wii, the same data as in Chapter 7 |
+| `mariokart` | **141 eBay auctions** of the game Mario Kart Wii: price, condition and number of steering wheels |
 | `loans_full_schema` | **10,000 loans** from the company Lending Club: interest rate and facts about the borrower |
 | `resume` | **4,870 fake résumés** that were sent to real employers: did the employer call back? |
 | Twenty students | Hours studied, and whether the student passed. These data are **invented** |
@@ -1136,13 +1136,18 @@ Every calculation can be done by hand with a **calculator**. The R code is optio
 
 ## Indicator and Categorical Predictors
 
-### Two Categories: A Reminder
+### A Predictor with Two Categories
 
-At the end of Chapter 7, we predicted the price of a game from its condition:
+A line needs numbers, but a predictor can be **categorical**. For example, we can predict the price of a game from its condition, used or new:
 
 $$\widehat{\text{price}} = 42.87 + 10.90 \times \text{new}$$
 
-The **indicator** is 1 for a new game and 0 for a used game. **Used** is the baseline, and its average price is \$42.87. New games cost \$10.90 more, on average.
+An **indicator** is a variable that is 0 or 1. Here, *new* is 1 for a new game and 0 for a used game. The category with the value 0 is the **baseline**, so the baseline is **used**.
+
+- **Used** ($\text{new} = 0$): the prediction is $42.87 + 10.90(0) = 42.87$ dollars.
+- **New** ($\text{new} = 1$): the prediction is $42.87 + 10.90(1) = 53.77$ dollars.
+
+The **intercept** is the average price of the baseline group. The **slope** is the **difference** between the two averages: new games cost \$10.90 more, on average.
 
 <img src="fig_ch8_recap.png" alt="Price of used and new games, with a line that connects the two averages" />
 
@@ -1348,7 +1353,7 @@ round(coef(two_predictors), 2)
 predict(two_predictors, data.frame(new = 1, wheels = 2))
 ```
 
-The prediction is slightly different from 56.82, because R does not round the slopes. As in Chapter 7, we leave out two auctions that sold several items together.
+The prediction is slightly different from 56.82, because R does not round the slopes. We leave out two auctions that sold several items together.
 
 </details>
 
@@ -1799,7 +1804,7 @@ $$\hat{p} = \frac{e^{-1.63}}{1 + e^{-1.63}} = \frac{0.196}{1.196} = \mathbf{0.16
 
 With honours, the chance of a callback is about **twice** as large: 16% instead of 8%.
 
-We can check this with the data. Without honours, 350 of 4,613 résumés got a callback, which is 0.076. With honours, it was 42 of 257, which is 0.163. As in Chapter 7, a model with one indicator gives the value of each group, except for rounding.
+We can check this with the data. Without honours, 350 of 4,613 résumés got a callback, which is 0.076. With honours, it was 42 of 257, which is 0.163. As with the Mario Kart games, a model with one indicator gives the value of each group, except for rounding.
 
 :::
 

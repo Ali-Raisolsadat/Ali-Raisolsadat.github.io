@@ -333,7 +333,7 @@ sim_rods <- tibble(rods = rbinom(10000, size = 305, prob = 0.5))
 
 > **Case study: did Dream cheat?** In October 2020, the Minecraft creator Dream submitted a speedrun, an attempt to finish the game as fast as possible. Viewers thought that his luck was too good. Volunteer moderators counted two things over **six livestreams in a row**: how often a gold trade gave **ender pearls**, and how often a defeated monster called a **blaze** dropped a **blaze rod**. The game decides both at random. The chance is $4.7\%$ for pearls and $50\%$ for rods.
 >
-> The lecture looked mostly at the pearls. In this homework, you investigate the **rods**. Dream's counts are real (Minecraft Speedrunning Team, 2020, Appendix A). A player called **Sam** also appears, and Sam's data are **invented** for practice. You only need a pen, paper and a calculator.
+> The lecture looked mostly at the pearls. In this homework, you investigate the **rods**. Dream's counts are real (Minecraft Speedrunning Team, 2020, Appendix A). A player called **Sam** also appears, and Sam's data are **invented** for practice. For Questions 1 to 10, you only need a pen, paper and a calculator.
 
 ::: {.question-card}
 ### Question 1
@@ -388,22 +388,6 @@ Use the table from Question 1.
 3. Stream 2 has the largest count ($61$), and stream 6 has the largest proportion ($0.833$). Stream 2 had many more blazes ($83$ compared with $18$), so it had more chances to get rods. When groups have different sizes, we compare **proportions**.
 4. Stream 6 has only $18$ blazes, and a proportion based on few observations can change a lot by chance. With two fewer rods, it would be $13/18=0.722$. It is more convincing that **all six streams** are above $0.50$.
 
-<details class="r-code">
-<summary>Optional: practise in R</summary>
-
-```{r q2-r, echo=TRUE}
-library(tidyverse)
-rods <- tibble(stream = 1:6,
-               blazes = c(49, 83, 35, 75, 45, 18),
-               dropped = c(28, 61, 25, 54, 28, 15))
-
-rods %>%
-  mutate(proportion = dropped / blazes)
-
-sum(rods$dropped) / sum(rods$blazes)
-```
-
-</details>
 
 </div>
 </details>
@@ -411,6 +395,63 @@ sum(rods$dropped) / sum(rods$blazes)
 
 ::: {.question-card}
 ### Question 3
+
+Now compare Dream's **rods** with the game: $69.2\%$ and $50.0\%$.
+
+1. Calculate the difference in **percentage points**.
+2. Calculate the **ratio** of the two percentages.
+3. For the pearls ($16.0\%$ and $4.7\%$), the difference is $11.3$ percentage points and the ratio is $3.4$. A critic wants Dream's luck to sound as extreme as possible. For each item, would the critic report the difference or the ratio?
+4. Write one fair sentence about the rods that a reader who has never played Minecraft could understand.
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $69.2-50.0=19.2$ percentage points.
+2. $$\frac{69.2}{50.0}\approx1.4$$ Dream's rate was about $1.4$ times the game's rate.
+3. For the **pearls**, the critic would use the **ratio**: "more than 3 times" sounds stronger than "11 points". For the **rods**, the critic would use the **difference**: "19 points higher" sounds stronger than "1.4 times". Both measures are correct. The choice changes how the result feels.
+4. Example: *"In a normal game, about half of the blazes drop a rod, but $69\%$ of Dream's $305$ blazes did."* A fair sentence gives **both percentages**, and it says how many blazes were counted.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 4
+
+A video about the case shows this graph of the **pearls**.
+
+```{r q5-cut, fig.width=6.5, fig.height=4.4, out.width="65%", fig.alt="Bar plot of pearl percentages, 4.7 for the game and 16.0 for Dream, with a vertical axis that starts at 4 percent."}
+tibble(who = c("Game's rate", "Dream"), p = c(4.7, 16.0)) %>%
+  mutate(who = fct_inorder(who)) %>%
+  ggplot(aes(who, p)) +
+  geom_col(fill = accent, width = 0.6) +
+  geom_text(aes(label = sprintf("%.1f%%", p)), vjust = -0.5, size = 5) +
+  coord_cartesian(ylim = c(4, 17.5), expand = FALSE, xlim = c(0.4, 2.6)) +
+  scale_y_continuous(breaks = seq(4, 16, 2), labels = function(x) paste0(x, "%")) +
+  labs(title = "IMPOSSIBLE luck!", x = NULL, y = "Trades that gave pearls")
+```
+
+1. How many times taller does Dream's bar **look** than the other bar?
+2. How many times larger is Dream's percentage **really**?
+3. Which feature of the graph causes the difference? How would you fix it?
+4. Is any number in the graph wrong? Can a graph with correct numbers still mislead?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. The axis starts at $4\%$, so we only see the part of each bar above $4\%$: $$\frac{16.0-4}{4.7-4}=\frac{12.0}{0.7}\approx17 \text{ times}$$
+2. $$\frac{16.0}{4.7}\approx3.4 \text{ times}$$
+3. The vertical axis does **not start at zero**. We read a bar by its length, so the length must match the number. To fix the graph, start the axis at $0\%$. A calmer title that states the finding would also help, for example "Dream got pearls more than 3 times as often as the game's rate".
+4. No number is wrong, but the graph still misleads, because most people remember the **picture** and not the numbers.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 5
 
 Sam (invented data) also streamed for two evenings.
 
@@ -438,7 +479,56 @@ Sam (invented data) also streamed for two evenings.
 :::
 
 ::: {.question-card}
-### Question 4
+### Question 6
+
+The moderators also looked at how the luck **added up**. The table shows Dream's running total of blazes after each stream.
+
+| After stream | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|--:|--:|--:|--:|--:|--:|
+| Blazes so far | $49$ | $132$ | $167$ | $242$ | $287$ | $305$ |
+| Dream's rods so far | $28$ | $89$ | $114$ | $168$ | $196$ | $211$ |
+| Expected rods so far |  |  |  |  |  |  |
+
+1. Fill in the last row. The game's rate is $0.50$.
+2. How far ahead of the game was Dream after stream 1? After stream 6?
+3. Sketch a **line graph** by hand, with the number of blazes on the horizontal axis and the number of rods on the vertical axis. Draw one line for Dream and one for the expected number.
+4. Why is a line graph a good choice here? Why is it better to write "Dream" and "Expected" beside the lines than to use a legend?
+5. What would the two lines look like for a player with ordinary luck?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. Multiply each number of blazes by $0.50$: $24.5$, $66$, $83.5$, $121$, $143.5$ and $152.5$.
+2. After stream 1: $28-24.5=3.5$ rods. After stream 6: $211-152.5=58.5$ rods.
+3. Your sketch should look something like this:
+
+```{r running-line, fig.width=8, fig.height=4.4, fig.alt="Line graph of rods against blazes. Dream's line rises to 211 rods after 305 blazes, and the expected line rises to 152.5. The gap grows after every stream."}
+running <- tibble(blazes = c(0, 49, 132, 167, 242, 287, 305),
+                  Dream = c(0, 28, 89, 114, 168, 196, 211)) %>%
+  mutate(Expected = blazes / 2) %>%
+  pivot_longer(-blazes, names_to = "who", values_to = "rods")
+
+ggplot(running, aes(blazes, rods, colour = who)) +
+  geom_line(linewidth = 1.3) +
+  geom_point(size = 2.4) +
+  geom_text(data = filter(running, blazes == 305), aes(label = who),
+            hjust = -0.15, size = 5, show.legend = FALSE) +
+  scale_colour_manual(values = c(Dream = accent, Expected = "grey50"), guide = "none") +
+  scale_x_continuous(limits = c(0, 350)) +
+  labs(title = "Dream's lead in rods grew in every stream",
+       x = "Blazes defeated so far", y = "Rods so far")
+```
+
+4. The totals grow **over time**, and a line graph shows this kind of change well. With labels beside the lines, the reader does not have to look back and forth between the graph and a legend.
+5. The player's line would stay **close to the expected line**. It would sometimes be a little above it and sometimes a little below it.
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 7
 
 Sam made $100$ trades (invented data) and drew this graph for a class project.
 
@@ -484,84 +574,13 @@ ggplot(sam, aes(x = trades, y = reorder(item, trades),
        caption = "Invented data for STAT 1910")
 ```
 
-<details class="r-code">
-<summary>Optional: practise in R</summary>
-
-```{r q4-sam-code, echo=TRUE, eval=FALSE}
-library(tidyverse)
-sam <- tibble(item = c("Gravel", "Obsidian", "String", "Leather",
-                       "Nether brick", "Fire charge", "Ender pearls"),
-              trades = c(24, 18, 16, 14, 12, 11, 5))
-```
-
-```{r q4-bar-code, ref.label="q4-bar", echo=TRUE, eval=FALSE}
-```
-
-</details>
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 5
-
-A video about the case shows this graph of the **pearls**.
-
-```{r q5-cut, fig.width=6.5, fig.height=4.4, out.width="65%", fig.alt="Bar plot of pearl percentages, 4.7 for the game and 16.0 for Dream, with a vertical axis that starts at 4 percent."}
-tibble(who = c("Game's rate", "Dream"), p = c(4.7, 16.0)) %>%
-  mutate(who = fct_inorder(who)) %>%
-  ggplot(aes(who, p)) +
-  geom_col(fill = accent, width = 0.6) +
-  geom_text(aes(label = sprintf("%.1f%%", p)), vjust = -0.5, size = 5) +
-  coord_cartesian(ylim = c(4, 17.5), expand = FALSE, xlim = c(0.4, 2.6)) +
-  scale_y_continuous(breaks = seq(4, 16, 2), labels = function(x) paste0(x, "%")) +
-  labs(title = "IMPOSSIBLE luck!", x = NULL, y = "Trades that gave pearls")
-```
-
-1. How many times taller does Dream's bar **look** than the other bar?
-2. How many times larger is Dream's percentage **really**?
-3. Which feature of the graph causes the difference? How would you fix it?
-4. Is any number in the graph wrong? Can a graph with correct numbers still mislead?
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1. The axis starts at $4\%$, so we only see the part of each bar above $4\%$: $$\frac{16.0-4}{4.7-4}=\frac{12.0}{0.7}\approx17 \text{ times}$$
-2. $$\frac{16.0}{4.7}\approx3.4 \text{ times}$$
-3. The vertical axis does **not start at zero**. We read a bar by its length, so the length must match the number. To fix the graph, start the axis at $0\%$. A calmer title that states the finding would also help, for example "Dream got pearls more than 3 times as often as the game's rate".
-4. No number is wrong, but the graph still misleads, because most people remember the **picture** and not the numbers.
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 6
-
-Now compare Dream's **rods** with the game: $69.2\%$ and $50.0\%$.
-
-1. Calculate the difference in **percentage points**.
-2. Calculate the **ratio** of the two percentages.
-3. For the pearls ($16.0\%$ and $4.7\%$), the difference is $11.3$ percentage points and the ratio is $3.4$. A critic wants Dream's luck to sound as extreme as possible. For each item, would the critic report the difference or the ratio?
-4. Write one fair sentence about the rods that a reader who has never played Minecraft could understand.
-
-<details class="solution">
-<summary>Show solution</summary>
-<div class="solution-body">
-
-1. $69.2-50.0=19.2$ percentage points.
-2. $$\frac{69.2}{50.0}\approx1.4$$ Dream's rate was about $1.4$ times the game's rate.
-3. For the **pearls**, the critic would use the **ratio**: "more than 3 times" sounds stronger than "11 points". For the **rods**, the critic would use the **difference**: "19 points higher" sounds stronger than "1.4 times". Both measures are correct. The choice changes how the result feels.
-4. Example: *"In a normal game, about half of the blazes drop a rod, but $69\%$ of Dream's $305$ blazes did."* A fair sentence gives **both percentages**, and it says how many blazes were counted.
-
-</div>
-</details>
-:::
-
-::: {.question-card}
-### Question 7
+### Question 8
 
 The graph shows the percentage of blazes that dropped a rod in each of Dream's six streams.
 
@@ -590,7 +609,7 @@ ggplot(rods, aes(factor(stream), 100 * dropped / blazes)) +
 
 1. The **dashed line** at $50\%$. It shows what a normal game gives, so the reader can compare each stream with it.
 2. Example: *"Dream was above the game's rate in all six streams."*
-3. **No.** The streams have a **natural order**, because they happened one after the other. In that order, we can see whether the luck changed over time. Sorting by size is better for categories with no natural order, such as Sam's items in Question 4.
+3. **No.** The streams have a **natural order**, because they happened one after the other. In that order, we can see whether the luck changed over time. Sorting by size is better for categories with no natural order, such as Sam's items in Question 7.
 4. Many colour-blind readers cannot tell red from green. The cut-off of $70\%$ is also arbitrary, and the colours suggest "innocent" and "guilty", which the data do not show.
 5.
     (a) **Line graph**: it shows a total that changes over time.
@@ -602,7 +621,7 @@ ggplot(rods, aes(factor(stream), 100 * dropped / blazes)) +
 :::
 
 ::: {.question-card}
-### Question 8
+### Question 9
 
 A computer simulated $10000$ players with an **unmodified** game. Each player defeated $305$ blazes. The histogram shows how many rods they got. The mean is $152.5$ rods and the standard deviation is $8.8$ rods.
 
@@ -631,27 +650,13 @@ ggplot(sim_rods, aes(rods)) +
 4. $$\frac{211-152.5}{8.8}=\frac{58.5}{8.8}\approx6.6$$ Dream is $6.6$ standard deviations above the mean. On your sketch, Sam should be inside the right half of the histogram. Dream should be far to the right, where there are no players at all. The luckiest of the $10000$ simulated players got `r max(sim_rods$rods)` rods.
 5. Luck alone is a very poor explanation for $211$ rods. The result does **not** tell us who changed the game, or whether it was done on purpose.
 
-<details class="r-code">
-<summary>Optional: practise in R</summary>
-
-```{r q8-r, echo=TRUE}
-set.seed(1910)
-sim_rods <- rbinom(10000, size = 305, prob = 0.5)
-
-mean(sim_rods)
-sd(sim_rods)
-max(sim_rods)
-mean(sim_rods >= 211)   # nobody reached 211 rods
-```
-
-</details>
 
 </div>
 </details>
 :::
 
 ::: {.question-card}
-### Question 9
+### Question 10
 
 1. The moderators studied $6$ of Dream's $11$ streams. People noticed those six **because** the pearls looked lucky. What type of bias is this, and in which direction does it push the results?
 2. Sam makes $100$ runs and posts a video of the best $6$. Viewers conclude that Sam is the luckiest player in the world. What is wrong with their reasoning? What should they ask for?
@@ -676,6 +681,130 @@ mean(sim_rods >= 211)   # nobody reached 211 rods
 5. Example: *"In a normal game, about $50\%$ of blazes drop a rod, but Dream got rods from $69.2\%$ of his $305$ blazes. That is $6.6$ standard deviations above what we expect, and all six streams were above $50\%$. Luck is a very poor explanation, so I conclude that the game was modified. The data cannot tell us whether Dream knew about it."*
 
     A good answer compares Dream's result with what is expected, uses proportions or standard deviations, and separates **what happened** from **why it happened**.
+
+</div>
+</details>
+:::
+
+## Practice for the Labs
+
+Question 11 prepares you for **Labs 1 and 2**, and Question 12 prepares you for **Lab 4**. They use R. Work out each answer on paper first, and then run the code to check it.
+
+::: {.question-card}
+### Question 11
+
+The code below creates the data from Question 1 and adds two new variables.
+
+```{r q11-rods, echo=TRUE}
+library(tidyverse)
+
+rods <- tibble(stream = 1:6,
+               blazes = c(49, 83, 35, 75, 45, 18),
+               dropped = c(28, 61, 25, 54, 28, 15))
+
+rods <- rods %>%
+  mutate(proportion = dropped / blazes,
+         above_half = proportion > 0.5)
+```
+
+1. What are the dimensions of `rods` after this code has run?
+2. What are the values of `proportion` and `above_half` for stream 1? In how many streams is `above_half` equal to `TRUE`?
+3. Which stream is in the first row after `rods %>% arrange(desc(proportion))`?
+4. Write the code that uses `summarise()` and `sum()` to find the proportion for all six streams together.
+5. The code below makes a graph. What does each line do? Which line gives the graph an **honest** axis?
+
+```{r q11-graph, echo=TRUE, eval=FALSE}
+ggplot(data = rods, aes(x = factor(stream), y = proportion)) +
+  geom_col() +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(title = "Dream was above the game's rate in all six streams",
+       x = "Stream", y = "Proportion of blazes that dropped a rod")
+```
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. There are $6$ rows and $5$ columns: the original three variables and the two new ones.
+2. `proportion` is $28/49\approx0.571$, and `above_half` is `TRUE`. It is `TRUE` in **all six** streams.
+
+```{r q11-print, echo=TRUE}
+rods
+```
+
+3. Stream **6**, with the proportion $15/18\approx0.833$.
+4. Add up the rods and the blazes first, and then divide.
+
+```{r q11-overall, echo=TRUE}
+rods %>%
+  summarise(overall = sum(dropped) / sum(blazes))
+```
+
+5. The first line chooses the data and the variables. `geom_col()` draws one bar for each stream. `geom_hline()` adds the dashed line at the game's rate. `scale_y_continuous()` sets the vertical axis from $0$ to $1$, and this gives the **honest axis**, because the bars start at zero. `labs()` adds the title and the axis labels.
+
+```{r q11-graph-out, ref.label="q11-graph", echo=FALSE, eval=TRUE, fig.width=7.5, fig.height=4}
+```
+
+</div>
+</details>
+:::
+
+::: {.question-card}
+### Question 12
+
+In Lab 4, you will take many random samples from the same population. The code below does this for the blazes. The population has $100000$ blazes from an **unmodified** game, so exactly half of them drop a rod. The function `rep_sample_n()` is in the `infer` package.
+
+```{r q12-code, echo=TRUE, eval=FALSE}
+library(tidyverse)
+library(infer)
+
+blaze_population <- tibble(
+  rod = c(rep("yes", 50000), rep("no", 50000))
+)
+
+sample_props50 <- blaze_population %>%
+  rep_sample_n(size = 50, reps = 10000, replace = TRUE) %>%
+  group_by(replicate) %>%
+  summarise(p_hat = mean(rod == "yes"))
+
+ggplot(data = sample_props50, aes(x = p_hat)) +
+  geom_histogram(binwidth = 0.02)
+```
+
+The graph shows the result for samples of $50$ blazes, and also for samples of $305$ blazes. The standard deviation of `p_hat` is about $0.071$ for samples of $50$ and about $0.029$ for samples of $305$.
+
+```{r q12-hist, fig.width=9, fig.height=4, out.width="100%", fig.alt="Two symmetric histograms of sample proportions centred at 0.5. The one for samples of 50 blazes is wide, from about 0.25 to 0.75. The one for samples of 305 blazes is narrow, from about 0.4 to 0.6."}
+set.seed(1910)
+props <- bind_rows(
+  tibble(size = "Samples of 50 blazes", p_hat = rbinom(10000, 50, 0.5) / 50),
+  tibble(size = "Samples of 305 blazes", p_hat = rbinom(10000, 305, 0.5) / 305)
+) %>%
+  mutate(size = fct_inorder(size))
+
+ggplot(props, aes(p_hat)) +
+  geom_histogram(binwidth = 0.02, fill = grey, colour = "white") +
+  facet_wrap(~ size) +
+  scale_x_continuous(limits = c(0.2, 0.8)) +
+  labs(x = "p_hat (proportion of blazes that dropped a rod)", y = "Number of samples") +
+  theme(strip.text = element_text(face = "bold", colour = navy))
+```
+
+1. What is the population proportion, $p$? How many rows are in `sample_props50`, and what does each row represent?
+2. Describe the shape and the centre of the two distributions.
+3. Which distribution has the smaller spread? What does this tell you about larger samples?
+4. What would you change in the code to make samples of $305$ blazes?
+5. Dream's proportion was $0.692$. How many standard deviations above $0.50$ is it if it came from $50$ blazes? If it came from $305$ blazes? Which one is stronger evidence?
+
+<details class="solution">
+<summary>Show solution</summary>
+<div class="solution-body">
+
+1. $p=50000/100000=0.50$. There are $10000$ rows. Each row represents **one random sample of $50$ blazes**, and `p_hat` is its sample proportion.
+2. Both are **symmetric** and **unimodal**, and both are centred at about $0.50$, the population proportion.
+3. The distribution for samples of $305$. Proportions from larger samples vary less, so they are usually **closer to the population proportion**.
+4. Change `size = 50` to `size = 305`. It is also a good idea to change the name to `sample_props305`.
+5. With $50$ blazes: $$\frac{0.692-0.50}{0.071}\approx2.7$$ With $305$ blazes: $$\frac{0.692-0.50}{0.029}\approx6.6$$ The same proportion is much stronger evidence when it comes from the **larger sample**.
 
 </div>
 </details>
